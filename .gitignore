@@ -1,0 +1,20 @@
+# Secrets: never committed
+.env
+.env.*
+!.env.example
+**/google-services.json
+**/*service-account*.json
+**/*firebase-adminsdk*.json
+**/key.properties
+**/*.keystore
+**/*.jks
+
+# Reference material: read-only, not part of this shop
+/baianati-reference/
+
+# OS and tools
+.DS_Store
+Thumbs.db
+.claude/settings.local.json
+.idea/
+.vscode/
