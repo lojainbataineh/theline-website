@@ -62,3 +62,76 @@
 - Count channels from the order rows, not from notifications or the sidebar, which mix in other text.
 - Drive the owner's own signed-in window through a debugging port; it keeps sign-in in the owner's hands and lets every read be scripted. Delete the browser profile when done.
 - Keep the raw page dumps outside the project: they hold customer names and phones.
+
+## Step 3 — discovery and data pull
+- Date: 2026-12-21
+
+### Prompt (in full)
+
+> Step 3: discovery and data pull. Read CLAUDE.md, everything in source/,
+> baianati-reference/platform-features.md, and the Step 1 and Step 1.5
+> entries in baianati-reference/jolion/docs/MIGRATION-LOG.md first.
+> 1. Read every page of the shop's current storefront (the store link in
+> CLAUDE.md), in Arabic and in English: /home, /menu, /about, /contact,
+> /checkout. GET requests only; use curl if a web fetch fails. Save the
+> content pages (about, contact, terms, privacy) in both languages into
+> source/platform-pages/. Open the shop's Instagram page (the link in
+> CLAUDE.md) in a visible browser window and read the bio, highlights and
+> recent posts for the brand's look, colours and wording; if Instagram
+> asks for a sign-in, ask me to sign in myself in that window. Never like,
+> follow, comment or message there.
+> 2. The /menu page embeds the full catalogue as JSON: use it as the main
+> source, and check it against source/products.xlsx. Look for products
+> that are orderable but not listed on the menu, hidden categories, and
+> meal prices that do not match their sandwich prices.
+> 3. Download the logo, banners, category images and every product image
+> into assets/.
+> 4. Write data/menu.json in the same format as
+> baianati-reference/jolion/data/menu.json (categories, products in
+> several categories, Arabic and English names and descriptions, prices,
+> prep time, options and values with prices, image paths, availability).
+> Record every edit you make in a changes list with from / to / why. Never
+> change a price.
+> 5. Write docs/BRIEF.md following the structure of
+> baianati-reference/jolion/docs/BRIEF.md: brand (measure the colours from
+> the logo; the admin colour is often the platform default #F47B3F),
+> pages, menu, the ordering flow, the shop's channels, delivery pricing,
+> payments and sign-in from admin-audit.md, template leftovers found in
+> either language, what exists but is not used, and the section "Parity
+> rules and decisions" (from / to / why).
+> 6. Add the Step 3 entry to docs/MIGRATION-LOG.md.
+> Do not start building the site yet.
+
+### What was produced
+- `source/platform-pages/`: 14 pages (home, menu, about, contact, checkout, terms, privacy × AR / EN), saved as served, with session tokens and the platform's Google Maps key replaced by `REDACTED`.
+- `data/menu.json`: 12 categories (10 visible, 2 hidden: Croissant and offers) and 89 products (86 on the menu, 87 available). It has AR / EN names and descriptions, prices, prep time, options with platform ids and prices, image paths, `available`, `listed_on_menu`, all category links, the old URL, `changes` (from / to / why) and `flags`.
+- `assets/`: logo (8334² PNG), Instagram avatar (reference only), 4 page images (home about background, about hero, about image, the contact hero Unsplash default), 20 category images (home grid + menu tab icon) and 89 product images. `assets/MANIFEST.json` maps every file to its source URL and use (115 files, about 12 MB).
+- `docs/BRIEF.md`: brand, pages, menu, channels and flow, unused features, template leftovers, data check, and "Parity rules and decisions".
+
+### How it was done
+- curl with a cookie jar: Arabic first, then `/storefront/locale/toggle` for English. Every page returned 200 and is server-rendered.
+- `window.__menuProductCatalog` was parsed from `/menu` in both languages (87 products), along with the menu sections (tab order, item order, unavailable flags). The xlsx was read with Python's standard library (no openpyxl). A field-by-field comparison found **0 differences** for the 87 shared products. The 2 extra rows in the export are the disabled #88 and #89.
+- Hidden categories were found from the gaps: category ids 1–11 skip 10 (Croissant), and #87 links to 129 (offers). Both `/categories/10` and `/categories/129` return 404.
+- Colours were measured from the logo pixels with `sips` and a small BMP reader. The logo is monochrome (#231F1E), and the admin colours (#F084AA / #295560) are the shop's own, not the platform default.
+- Instagram was opened in the app's visible browser pane without signing in. The profile, bio, highlights and 12 post tiles are public. A sign-up pop-up covered the page; it was hidden on screen with a script only to read the page (no click on any account action). Captions need a sign-in, and they were not needed, so the owner was not asked to sign in. No like, follow, comment or message.
+- `dig` showed that `thelinecoffeehouse.com` (the domain in the legal pages' email) has no DNS records.
+
+### Problems and fixes
+| Problem | Fix |
+|---|---|
+| This computer is macOS, not Windows (CLAUDE.md says Windows) | Used the built-in macOS tools (`sips`, `dig`); nothing installed |
+| No openpyxl, no Pillow | xlsx read by unzipping its XML. Logo colours measured by converting to BMP with `sips` and reading the pixels in Python |
+| Saved pages held a CSRF token per session and the platform's Google Maps API key | Replaced with `REDACTED` before saving to `source/` |
+| The platform has 3 option types (checkbox, select, multiselect); JO LION's model has 2 (radio, checkbox) | Mapped select → radio and multiselect → checkbox, and kept the original in `platform_type` |
+| No meals in this shop, so the "meal vs sandwich price" check does not apply | Ran the same check within product families instead (Latte Bar, Mojito, Hookah). One odd price found (#8 White Mocha Latte 2.50 vs Mocha Latte 3.00): flagged, not changed |
+| Instagram sign-up pop-up reopens after closing | Hid it on screen with a script to read the public part; did not sign in |
+| Product images: 7 groups of products share one file | Kept as downloaded; recorded in BRIEF section 6 |
+
+### For the next shop's migration
+- Mask CSRF tokens and API keys in saved platform pages before they go into `source/` (the platform embeds its Google Maps key in every page).
+- Compare category ids with the menu tabs: a gap in the id sequence shows a hidden category even when the export has no product in it.
+- A product with no category is orderable by its link but missing from `/menu`. Look for `category_ids: []` in the catalogue.
+- Map the platform's option types (checkbox / select / multiselect) to the site's model from the start, and keep the original type.
+- For shops without meals, run the price check within product families (same drink family, same price).
+- Check the email domain on the legal pages with `dig`; template pages often carry an `info@<shop>.com` that does not exist.
+- The logo can differ between the website and Instagram (here an Arabic wordmark vs an English "THE LINE · HOOKAH & COFFEE" lockup). Read both before the design step.

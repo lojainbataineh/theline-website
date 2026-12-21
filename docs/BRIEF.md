@@ -1,0 +1,285 @@
+# ذا لاين كوفي هاوس (The Line Coffee House) — Brief (Step 3: discovery)
+
+Prepared by Baianati, 21 Dec 2026. `source/admin-audit.md` is the source of truth and wins on any conflict.
+
+Sources read:
+- `source/admin-audit.md`: the admin settings audit, with every settings value and the real orders (69).
+- `source/products.xlsx`: the admin product export (89 rows, one sheet), read with Python's standard library.
+- `baianati-reference/platform-features.md` and `platform-ux.md`: what Baianati Platform does and how its ordering screens behave.
+- Live storefront, Arabic and English, read with curl (GET only; the pages are server-rendered and need no sign-in): `/home`, `/menu`, `/about`, `/contact`, `/checkout`, `/terms`, `/privacy`, plus `/categories`, `/manage-branches` and the product page of #1 Latte. All 14 main pages are saved in `source/platform-pages/` (`<page>.<ar|en>.html`), with session tokens and the platform's Maps key replaced by `REDACTED`. Nothing was added to a cart, no code was requested and no form was sent.
+- Instagram `@thelinecoffeehouse`, opened in a visible browser window without signing in. The profile, bio, highlight names and the latest 12 post tiles are public. Captions need a sign-in, so they were not read. Nothing was liked, followed, commented or messaged.
+
+The menu data is in `data/menu.json`. Downloaded media are listed in `assets/MANIFEST.json`.
+
+---
+
+## 1. Brand
+
+### Name
+- Arabic: **ذا لاين كوفي هاوس** (site title). Short: **ذا لاين** (navbar logo text and the logo itself).
+- English: **The Line Coffee House** (site title). Short: **THE LINE** (navbar text). Home and about headings use capitals: "THE LINE COFFEE HOUSE".
+- Instagram: "The Line Coffee House". Its avatar lockup reads "THE LINE · HOOKAH & COFFEE".
+- Body copy uses "The Line" in Latin letters, even inside Arabic text ("نؤمن في The Line…").
+
+### Logo
+- **Website logo** `assets/brand/logo.png`: 8334 × 8334 PNG on an opaque white background (no transparency). It is the Arabic wordmark **«ذا لاين»** in a heavy rounded Arabic sans, with a thin diagonal line crossing it from top-left to bottom-right (the "line"). Monochrome. It is used as the navbar logo, the favicon and the apple-touch icon.
+- **Instagram lockup** `assets/brand/instagram-profile.jpg` (150², reference only): "THE" in red, "LINE" in heavy black capitals, "HOOKAH & COFFEE" in small green capitals, and the diagonal drawn as a cracked red, green, black and white line. Cups in recent posts carry an English "THE LINE" lockup crossed by a diagonal line, with **«منورنا»** under it.
+- We have no vector file and no transparent version. For the site and the app icon we will trace or mask the wordmark from the 8334 px PNG (Step 4).
+
+### Colours
+| Role | Value | Where it comes from |
+|---|---|---|
+| Logo ink | **#231F1E** (measured; darkest pixels #191514–#231F1E) | Website logo: a warm near-black |
+| Paper | #FFFFFF | Logo background |
+| Admin primary | **#F084AA** (pink) | Shop admin storefront colour, changed from the platform default (#F47B3F) by the shop |
+| Admin secondary | **#295560** (dark teal) | Shop admin, changed from the default |
+| Instagram red | ≈ #C41A2C (measured from the 150 px avatar, approximate) | "THE" in the Instagram lockup; the red heart on the cup lids |
+
+Here the admin colours are not the platform default: the shop chose a pink and a dark teal. Pink also appears in the Instagram highlight covers (pink and blue watercolour line drawings). The logo is pure black on white.
+
+### Look (Instagram and photos)
+- Real photos of the café: a grey façade with a large white Arabic sign «ذا لاين», a glass front with a black grid, red leather diner booths on a black-and-white checkerboard floor, warm pendant lights and a pink "'80s" neon, plants on the walls, and a dessert display.
+- Drinks are shown in kraft or beige paper cups and clear plastic cups, with the black "THE LINE" lockup, «منورنا», and a red heart on the lid. Warm, moody close-ups: latte art, an espresso pour, the grinder.
+- Posts are short Jordanian-Arabic reels ("POV: ذا لاين فايبز", "لما المدير يحكيلنا جيبو زباين", "افكار حلوة رفضتها الادارة — REJECTED"). They are playful, young and self-mocking.
+- Highlights: Menu, Story📸, Your visit, Drinks, Feedback, The line vibes, 🥐Croissant, World Cup vibes, Place, Tiktok. Covers are white with single-line drawings (faces, a rose) and pink and blue watercolour.
+- A World Coffee Day post (1 Oct): "سبانش لاتيه بس ب 1 دينار". This was a one-day offer, recorded only as tone; it is not a price.
+
+### Fonts
+- Storefront: **Cairo** and **Tajawal** (Google Fonts, free), with **Loew Next Arabic Bold** loaded from the platform (`/fonts/LoewNextArabic-Bold.ttf`). Loew Next is commercial, so it was not downloaded.
+- Logo lettering is artwork; no font file exists for it.
+
+### Tone
+Warm and welcoming on the site, and playful Jordanian Arabic on Instagram. Copy found:
+- Home and about: "نؤمن في The Line أن القهوة ليست مجرد مشروب، بل تجربة متكاملة…" / "At The Line, we believe coffee is an experience…". The text speaks of Irbid's coffee culture, a place to meet friends, study or work, and friendly service.
+- About features: سرعة في التحضير · تجربة كافيه مميزة · قائمة متنوعة وطلب سهل · جودة عالية وبن طازج (EN: Fast Preparation · Cozy Cafe Experience · Curated Menu · Premium Fresh Quality).
+- Cup line: **«منورنا»**. Instagram bio: "coffee ☕️, croissants 🥐, hookah, and more."
+
+### Contact facts
+- Phone: **0798109090** · WhatsApp `https://wa.me/9620798109090` (footer and floating button).
+- Email: **thelinecoffeehouse@gmail.com** (contact info). The terms and privacy pages say `info@thelinecoffeehouse.com`, but that domain has no DNS records (no MX, no A), so the address cannot receive mail (see section 6).
+- Address: «شارع المدينة المنورة، إربد». The Arabic footer and contact page show the Google plus code "GVJC+723 مجمع عمان, Irbid, Jordan" instead. Instagram: "AL MADINA ALMONAWARA st, opposite to JO LION BURGER".
+- Store pin (delivery start point): 32.538234, 35.865936 (Irbid).
+- Opening hours: **9 am – 2 am** (Instagram bio; not on the site).
+- Instagram `instagram.com/thelinecoffeehouse` (18.9K followers) · Facebook `facebook.com/profile.php?id=100085071737576` · Threads `@thelinecoffeehouse` · a linktr.ee `thelinecoffee`.
+
+### Neighbour
+The shop is opposite **JO LION Burger**, the finished Baianati migration in `baianati-reference/jolion`. JO LION's platform has its own sales units "ذا لاين-1…22", so guests at The Line's tables can also order JO LION food through JO LION's QR codes. This shop's own table QR codes (section 4) order from The Line's menu. These are two separate shops, each with its own tables, and nothing is shared.
+
+---
+
+## 2. Pages on the current storefront
+
+| Page | URL | What is on it |
+|---|---|---|
+| Home | `/home` | Header (logo, nav, language toggle, account, wishlist, cart, call button) · **no slider** (0 banners) · "Product categories" grid (10 images) · about block "ذا لاين كوفي هاوس / THE LINE COFFEE HOUSE" with 4 feature bullets on a photo background · "Products" grid (filters panel, wishlist hearts; 15 products shown: Cheesecake Frappe and 14 Mojito-section drinks) · footer (contact, categories, quick links, message form, social) |
+| Menu | `/menu` | Title, search, sticky category tabs with round images, 10 sections, item cards; tap → item sheet. Full catalogue embedded as JSON (`window.__menuProductCatalog`) |
+| Categories | `/categories`, `/categories/{id}` | Category listing; hidden categories (10, 129) return 404 |
+| Product | `/product/{slug}` | Image, name, description, price, prep time, options, note, quantity, add to cart |
+| Branches | `/manage-branches` | In the nav; **empty** ("لا توجد فروع مطابقة لبحثك") |
+| About | `/about` | Hero, "من نحن" with 3 paragraphs, 4 feature cards, 4 stats (1 branch, 100 customers, 300+ "meals daily", 4+ years), image (an Unsplash stock photo) |
+| Contact | `/contact` | Headline "التواصل معنا", social links, email, phone, address, message form. The hero is the platform's default Unsplash photo |
+| Checkout | `/checkout` | Cart → sign-in → confirm & pay (section 4) |
+| Account | sign-in sheet, `/profile`, "طلباتي" | WhatsApp-code sign-in, profile, my orders, wishlist |
+| Legal | `/terms`, `/privacy` | 7 numbered sections each, AR and EN, with contact at the end |
+| Floating | every page | WhatsApp button, "قيّم طلبك" (rate your order) pop-up, "service package / pickup location" bar, toast "تم إضافة المنتج إلى السلة!" |
+
+Language: Arabic RTL by default. The 🌐 / "English" link switches the session.
+
+---
+
+## 3. Menu structure
+
+10 visible categories, in tab order. Counts are what `/menu` shows today (86 products on the menu).
+
+| # | id | Category AR / EN (as on the site) | Items | Notes |
+|---|---|---|---|---|
+| 1 | 1 | قهوة كلاسيكية / Classic Coffee | 7 | Turkish coffee has a required sugar choice |
+| 2 | 2 | قهوة متخصصة / Specilized Coffee | 4 | V60, French Press, Chemex, AeroPress (3.00 each) |
+| 3 | 3 | فرابيه / Frappe | 6 | #87 Cheesecake is also in the hidden "offers" category |
+| 4 | 4 | ميلك شيك / Milkshakes | 7 | 3.50 each |
+| 5 | 5 | موهيتو / Mojito | 16 | Mojitos, mocktails, smoothies, lemonade and orange juice; every item has an optional "With Red Bull / With G +0.50" |
+| 6 | 6 | مشروبات باردة / Cold drink | 5 | Red Bull has required type and flavour (+0.50 each). Code Red and Boom Boom are disabled |
+| 7 | 7 | مشروبات ساخنة / Hot Drinks | 8 | Tea and green tea have free optional extras (lemon, jasmine, mango, peach) |
+| 8 | 8 | الحلويات / Desserts | 6 | 3.00–4.00 |
+| 9 | 9 | اراقيل / Hookah | 14 | 13 flavours (4.00; Nakhla two apples 4.50) + "New head" 2.00 |
+| 10 | 11 | بار اللاتيه / Latte Bar | 13 | 12 of 13 have free optional Extras (hazelnut, caramel, vanilla) |
+
+Hidden: **Croissant** (id 10, no products, the page returns 404) and **offers / العروض** (id 129, holds #87 only).
+
+Prices: 0.50 (mineral water) to 4.50 JOD. Prep time: 5 min on every product. Currency: د.أ / JOD. No sale prices. No product has variants.
+
+### Options (all that exist today; types as on the platform)
+| Products | Group | Platform type | Required | Values |
+|---|---|---|---|---|
+| Latte Bar (12 items, not #4 Lotus Latte) | Extra's | checkbox | no | Hazelnut · Caramel · Vanilla (all +0) |
+| #20 Turkish Coffee | ُSugar | select | yes | Sugar free · Medium · Extra sugar (+0) |
+| Mojito section (16 items) | Extra's | select | no | With Red Bull +0.50 · With G +0.50 |
+| #61 Red Bull | Type | select | yes | Original · Sugar Free · Coconut & Berry · Forest Fruits (+0) |
+| #61 Red Bull, #88 Code Red, #89 Boom Boom | Flavor | multiselect | yes | 12 flavours, +0.50 each |
+| #68 Green Tea, #70 Tea | Extra's | multiselect | no | Lemon · Jasmine · Mango · Peach (+0) |
+
+Every item also has the free-text note "أي طلبات خاصة؟" (up to 250 characters) and a quantity stepper.
+
+---
+
+## 4. Ordering channels and flow today
+
+### 4.1 Channels (from admin-audit.md and the order data)
+| Channel | State | Real use |
+|---|---|---|
+| **Table QR at sales units** | ON. Each table is its own sales unit. The link `/?table=…&source=qr` starts a 30-minute table session. The order is saved as "Pickup at branch" + table "TABLE <n>" + sale unit "طاولة <n> (#<n>)" + note "[وحدة البيع: طاولة <n> (#<n>)]" | **The only channel in use: 67 of 69 orders.** Tables seen: 1–4, 6, 9–13, 15, 16, 18–22 (highest 22) |
+| Pickup from the branch | ON, no fee | 2 orders, both cancelled, one a test. Not used by customers |
+| Home delivery | Switch ON, but **no distance bands**, so the checkout blocks every delivery | 0 orders. Broken / not used |
+| Car / street sales unit | Supported by the platform | 0 orders, no street units |
+
+Sales units, tables and QR links are made at platform level by Baianati.
+
+### 4.2 Delivery pricing
+Start point: the store pin (32.538234, 35.865936). Bands: **none**. With no bands every distance is blocked, so home delivery cannot be completed today. The platform supports a flat fee per band or distance × price per km; neither is set.
+
+### 4.3 Flow from item to order (table QR, the real path)
+1. **Scan** the table QR → menu with the table context bar and **"call the waiter"** (ON and used: tables 9, 19 and 22 called).
+2. **Browse** `/menu` → tap a card → item sheet: image, description, price, prep time (5 min), options, note, quantity → **add** → toast.
+3. **Cart** (`/checkout`): lines, subtotal, and the **per-person fee block**: number of people, fee per person (**0.50 JOD**) and the fee total. For example, a 9.00 subtotal with 2 people comes to 10.00, and 4.00 with 1 person comes to 4.50. The QR pop-up texts (title and message, AR and EN) and the checkout explanation are empty, so the **platform default texts** show.
+4. **Sign-in, every order, table orders included**: full name + phone → "إرسال الرمز" → code by **WhatsApp** → signed in. The account is created automatically (`phone.<number>@tenant-1.local`; 72 customers). The WhatsApp sender is set at platform level.
+5. **Confirm & pay**: **cash only** ("Cash on delivery"; all 69 orders). Card OFF (no gateway), Visa on delivery OFF, CliQ OFF (no alias, no name). Then a success screen with the reference (e.g. `PS20261216-0432`).
+6. **Team side**: live operations screen ("Process Management"): live list, "Accepting orders" switch, sound bell. Cards show the number, age, customer, table, payment, items with options, sales-unit note, total, and **Accept / Cancel / Details**. A **"Call Waiter requests" panel** has a "Resolve request" button. Order detail has status steps and **Print**.
+7. **Statuses used**: Pending → Ready → Completed, or Cancelled (50 completed, 14 cancelled, 4 pending, 1 ready). Confirmed, Processing and On the way exist but are not used.
+8. The QR welcome pop-up is OFF ("أهلاً بك / Welcome", button "متابعة / Continue").
+
+### 4.4 Volume
+69 orders since 21 Jun 2026; 511.50 JOD without the cancelled ones. Last 30 days: 11 orders, 105.50 JOD, average 9.59 JOD. 2 reviews, both 5 stars.
+
+---
+
+## 5. What exists but is not used
+
+| Feature | State today |
+|---|---|
+| Home delivery | Switched ON, no bands, so it is blocked; 0 orders |
+| Pickup from the branch | ON; 2 orders, both cancelled (one "Test flow") |
+| Street (car) sales units | Supported; no units, no orders |
+| Online card payment | OFF, no gateway |
+| Visa on delivery / pickup | OFF |
+| CliQ | OFF, alias and name empty |
+| QR welcome pop-up | OFF |
+| Statuses Confirmed / Processing / On the way | Never used; the team goes Pending → Ready → Completed |
+| Branches page | In the nav, empty |
+| Banners / home slider | 0 banners |
+| Coupons | Field at checkout, no coupons |
+| Product filters | 6 platform defaults, all inactive |
+| Wishlist | Hearts everywhere; no sign of use |
+| Hidden category "Croissant" | Exists, empty. Instagram talks about croissants, but none is on the menu |
+| Email + password registration form | Left in the page code; sign-in is by WhatsApp code only |
+| Contact form | 8 messages, all spam or marketing |
+| Stock counts | Placeholders (10000, 100000, 1000), plus **Black Eye = 1** (see menu.json flag) |
+| Cost and sale prices | Not set (so reports show a 100% margin) |
+
+Used: table QR, per-person fee, call the waiter, WhatsApp sign-in, cash, the live operations screen, order reviews (2), and the sales, customers and products reports.
+
+---
+
+## 6. Template leftovers and copy problems (both languages)
+
+| Where | AR | EN | Problem |
+|---|---|---|---|
+| Home feature bullets | منتجات عالية الجودة · خدمة عملاء ودعم جاهز · تشكيلة واسعة من المنتجات · **تجربة تسوق مريحة** | **High-quality food** · **Experienced, skilled staff** · A varied menu · Pleasant, clean atmosphere | The two lists say different things; the AR is shop-store wording ("تسوق") and the EN is restaurant wording ("food") |
+| About stats | 1 «فرع في جميع أنحاء المملكة» · 100 · 300+ «وجبة يومياً» · 4+ | "Branches across the Kingdom" · "Meals daily" | Template labels: one branch "across the Kingdom", and "meals" for a coffee house. The numbers are not backed by the audit (72 customers, ~11 orders a month online) |
+| About image / contact hero | — | — | Unsplash stock photos (the contact hero is the platform default) |
+| Contact page | «عنوان المتجر» | "**Restaurant** location" | Template label |
+| Address | Google plus code "GVJC+723 مجمع عمان, Irbid, Jordan" | Arabic text «شارع المدينة المنورة, Irbid» in the EN field | Mixed and unreadable |
+| Terms / privacy email | info@thelinecoffeehouse.com | same | Domain does not exist (no DNS); the real email is the Gmail one |
+| Terms / privacy | «الحجوزات» | "Reservations" | The shop has no reservations |
+| Privacy AR | «سياسة الخصوصية» twice as heading | — | Duplicate heading |
+| Category names | — | "Specilized Coffee", "Cold drink" | Spelling |
+| Product names | — | "Chemic's", "Lutos Latte", "Cortados", "Mstka", "RedBull", frappe names without "Frappe" (#87 "Cheesecake" = the dessert's name), lower-case hookah names | Spelling (fixed in menu.json, see 8.3) |
+| Option group names | "Extra's", "Type", "Flavor", "ُSugar" in the AR field | "ُSugar" has a stray Arabic damma | No Arabic; typo |
+| Wishlist button label | `saas::app.product-store.wishlist.save` | same | Untranslated language key shown to screen readers |
+| Product images | — | — | 7 groups of products share one photo (e.g. Espresso / Americano / Black Eye; Cappuccino / Flat White; Latte / Coconut / Almond Latte; Caramel / Cheesecake Frappe; Classic / Passion Smoothie) |
+
+---
+
+## 7. Data check: export vs live storefront
+
+`data/menu.json` was built from the `/menu` page's embedded catalogue (AR and EN) and checked field by field against `source/products.xlsx`.
+
+**Match:** for all 87 products in the catalogue, names (AR/EN), descriptions (AR/EN), prices, prep times, stock, images, URLs and option groups (type, required, values, prices) are **identical** in both sources. No product has a sale price.
+
+### 7.1 Orderable but not on the menu, hidden categories
+1. **#1 Latte (2.50)** is active and in the catalogue, and its product page opens and can be ordered, but it has **no category**, so it is not on `/menu`. Its slug is `latte-vanilla-caramel-hazelnut`, yet it has no Extras option, and its photo is the same file as #2 and #3. Kept as "active, not listed" for parity.
+2. **#88 Code Red and #89 Boom Boom** (2.50, Cold drink) are disabled in the admin, so they are missing from the catalogue (89 in the export, 87 on the site). Kept as not available.
+3. **Hidden categories:** Croissant (id 10, empty) and offers (id 129, with #87 Cheesecake Frappe, which also shows in Frappe).
+4. The export has one category per product. Only #87 has two on the site (129 and 3).
+
+### 7.2 Price checks
+- This shop has **no meals or combos**, so the "meal vs sandwich" check has nothing to compare. The same check was run within each family instead:
+  - Latte Bar: 3.00, except Cappuccino, Flat White and **White Mocha Latte (#8) at 2.50**, while Mocha Latte is 3.00. White mocha is usually the dearer one, so this may be a typo. Not changed.
+  - Mojito section: 3.00, except The Line Mojito and Mixed Smoothie at 3.50 (both plausible).
+  - Hookah: 4.00, except Two Apples Nakhla at 4.50 (premium tobacco, plausible).
+  - Option prices are consistent: every energy-drink add-on and flavour is +0.50, and every syrup and tea extra is free.
+- No price was changed anywhere.
+
+### 7.3 Problems inside the data (same in both sources)
+1. Spelling of names and option groups (section 6; fixed in menu.json).
+2. **Green / Classic / Hawaii descriptions** may be swapped (Green = "classic mint and lime", Classic = "tropical fruit", Hawaii = "green apple and mint"). Flagged, not changed.
+3. **#4 Lotus Latte** is the only Latte Bar drink without the free Extras. Flagged, not changed.
+4. **Black Eye stock = 1**: if stock is enforced, it sells out after one order. Flagged.
+5. **Red Bull**: both groups are required and every flavour is +0.50, so the lowest total is 3.00, not the 2.50 shown. Kept (platform behaviour).
+6. The Mojito section holds smoothies and juices too. Kept (category placement is clear enough, and no new category is invented).
+7. Product photos: 71 are 1372 × 784, and the others are 1376–1408 wide or portrait (600², 850 × 1243, 896 × 1200). They are bright studio-style shots on a white background, with the shop's cup lockup ("THE LINE · HOOKAH & COFFEE" + «منورنا», a red heart on the lid). A small four-point sparkle mark sits in the bottom-right corner of the ones checked (it looks like an AI image tool's mark). They do not show the café itself. Step 4 decides whether to crop out the mark.
+
+### 7.4 Products whose options could not be read
+None. All 34 products with options were read in full from both sources and match. What could not be checked without adding to a cart: how the platform shows a required multiselect (Red Bull flavour) when nothing is picked.
+
+---
+
+## 8. Parity rules and decisions
+
+Rule (CLAUDE.md "Parity first"): the new site does what Baianati Platform does today for this shop. Something changes only when the audit shows it is broken or unused, and each change is recorded from / to / why. No price is changed.
+
+### 8.1 Parity: the new site does the same as today
+| Area | What the new site does |
+|---|---|
+| Table QR | Each table is its own sales unit with its own link `?table=…&source=qr` and a 30-minute table session. Seed: tables **1–22**, code "TABLE <n>", sale unit "طاولة <n> (#<n>)". A table order is saved as pickup at the branch + table + sales unit |
+| Per-person fee | **ON, 0.50 JOD per person** for QR table orders, with the people count asked in the QR pop-up and shown in the summary (count, fee per person, fee total). Pop-up texts: the platform's default texts (the shop left its fields empty) |
+| Call the waiter | **ON**: button in the table session; requests appear on the live screen and in the app with "Resolve" |
+| Pickup from the branch | ON, no fee (it works; table orders are saved through it) |
+| Sign-in | **Every customer, table orders included**: full name + phone + one-time code by WhatsApp; the account is created automatically; no registration page |
+| Payments | **Cash** ("Cash on delivery / pickup"). Card, Visa on delivery and CliQ are built (as in JO LION) but **OFF**, as today |
+| Order statuses | Pending → Confirmed → Processing → Ready → On the way → Completed, or Cancelled (all available; the team uses Pending → Ready → Completed) |
+| Live orders | Live operations screen (web admin and the Android app): live list, sound on a new order, "Accepting orders" switch, cards with number, age, customer, table, payment, items with options and notes, sales-unit note, total, **Accept / Cancel / Details**, the **call-waiter panel**, order detail with **Print** |
+| Orders list | Filters (status, customer, table), CSV / Excel export and import, manual order |
+| Catalog | 10 visible + 2 hidden categories, products active but not listed (#1), disabled products (#88, #89), options with a price per value and required groups, CSV / Excel import and export |
+| Other | Order reviews ON, contact form, notifications, reports (sales, customers, products), dashboard |
+
+### 8.2 Changes from today (from / to / why)
+| Area | From | To | Why |
+|---|---|---|---|
+| Home delivery | Switch ON, 0 bands, so checkout blocks every delivery | **OFF at launch.** The feature is built (bands, Maps, fee) and the shop can switch it on after adding bands | Broken today: it cannot be completed, and 0 orders exist. Showing a channel that always fails is worse than hiding it |
+| Street (car) units | Supported, none set up | Built, no units seeded | Unused |
+| Brand colours | Pink #F084AA + teal #295560 (admin), logo black #231F1E | Logo black on white as the base. The admin pink and teal stay as the shop's accent colours. Final palette in docs/DESIGN.md (Step 4) | The admin colours were chosen by the shop (not the platform default) and match the Instagram highlight covers. The logo itself is monochrome |
+| Storefront font | Loew Next Arabic (paid) + Cairo / Tajawal | Free web fonts, picked in DESIGN.md | No licence for the new domain |
+| Address | Plus code (AR) / Arabic text in the EN field | AR «شارع المدينة المنورة، إربد», EN "Al-Madina Al-Munawara St, Irbid", with the map pin | Readable in both languages; same place |
+| Legal pages email | info@thelinecoffeehouse.com | thelinecoffeehouse@gmail.com | The domain does not exist; the Gmail is the admin contact |
+| Legal pages "reservations" | Mentions reservations | "Orders and enquiries" | The shop takes no reservations |
+| About stats | 1 branch "across the Kingdom", 100 customers, 300+ "meals" daily, 4+ years | Not shown | Template labels; the numbers are not backed by the audit |
+| Home feature bullets | AR and EN lists differ, with shop or restaurant wording | One list in both languages, taken from the about page's 4 features (fast preparation, café experience, varied menu and easy ordering, quality and fresh beans) | Same message in both languages; no template wording |
+| EN contact label | "Restaurant location" | "Our location" | Template label |
+| Stock images | Unsplash about image and contact hero | The shop's own photos (product images now; café photos when supplied) | Stock photos are not the shop |
+| Unused storefront parts | Empty Branches page, inactive filters, wishlist with no use | Hidden at launch; can be switched on | Unused (audit) |
+| Menu spelling | See section 6 | Fixed in menu.json (8.3) | Spelling and consistency |
+| Option group names | No Arabic ("Extra's", "Type", "Flavor"), "ُSugar" | Extras / إضافات, Sugar / السكر, Type / النوع, Flavor / النكهة | Translation and typo |
+
+### 8.3 Menu edits (all in `data/menu.json`, `changes` arrays, from / to / why)
+- Categories: "Specilized Coffee" → **Specialty Coffee** and «قهوة متخصصة» → **«قهوة مختصة»**; "Cold drink" → **Cold Drinks**.
+- Product names (EN only; 23): Vanilla / Cookies / Mocha / Cerelac / Cheesecake → **… Frappe**; Chemic's → **Chemex**; Lutos Latte → **Lotus Latte**; Cortados → **Cortado**; RedBull → **Red Bull**; Lemon-mint Smoothie → **Lemon Mint Smoothie**; Mixed Smoothies → **Mixed Smoothie**; Two apples nakhle → **Two Apples Nakhla**; Mstka → **Mastic**; 10 hookah names in title case.
+- Options (34 products): group names translated and fixed as in 8.2; value "kiwi" → "Kiwi". Types, required flags, values and prices are unchanged. Platform `select` is stored as `radio` and `multiselect` as `checkbox` (the site's two types); the original type is kept in `platform_type`.
+- Not changed, flagged only: #1 (no category), #4 (no Extras), #8 (price), #19 (stock 1), #61 (minimum total), #75–#77 (descriptions).
+
+### 8.4 Not answered by any source (defaults in use, not blocking)
+1. **Per-person pop-up texts**: the shop left them empty, so the platform's defaults show. Default: use the platform's default wording, as JO LION's code has it, in both languages.
+2. **WhatsApp sender for sign-in codes**: set at platform level. Default: the same Baianati WhatsApp Business sender approach as JO LION, behind a pluggable sender.
+3. **Domain and redirect**: Default: a 301 redirect from theline.baianati.com to the new domain, keeping the path and `?table=…&source=qr`, so the printed table QR codes keep working. Reprinting is the fallback.
+
+### 8.5 Ordering UX
+The menu, item sheet, cart bar and checkout keep Baianati Platform's UX (`baianati-reference/platform-ux.md`, `source/platform-pages/`, and JO LION's port). JO LION's small UX fixes (its BRIEF 8.5) apply where they fit; each will be listed here with from / to / why when the screens are built.

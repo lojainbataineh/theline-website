@@ -1,0 +1,697 @@
+{
+ "downloaded_on": "2026-12-21",
+ "by": "Baianati",
+ "note": "Originals as served by the platform CDN; not modified.",
+ "files": [
+  {
+   "file": "assets/brand/logo.png",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/storefront/0ClJSTKXz833ySszBVdHsAjDPmbm35WY1qximhpx.png",
+   "use": "Navbar logo, favicon and apple-touch icon on every page",
+   "bytes": 1589180
+  },
+  {
+   "file": "assets/brand/instagram-profile.jpg",
+   "source": "Instagram @thelinecoffeehouse profile picture (scontent.cdninstagram.com, 150x150)",
+   "use": "Reference only: the \"THE LINE HOOKAH & COFFEE\" lockup with red THE and green text, used on Instagram",
+   "bytes": 3287
+  },
+  {
+   "file": "assets/banners/home-about-bg.jpg",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/storefront/64gRcoTUOjlmzGEmpnDUkVEdKDgBc6Qa6Mc0C0pN.jpg",
+   "use": "Home \"about\" block background (data-lazy-bg)",
+   "bytes": 105860
+  },
+  {
+   "file": "assets/banners/about-hero.jpg",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/storefront/i1xyODyM7p6P2iNbaPPwSodnBCcmoTnqanJPhb2M.jpg",
+   "use": "About page hero background",
+   "bytes": 105860
+  },
+  {
+   "file": "assets/banners/about-image.jpg",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/storefront/3kJKCJmbzYAhSZfNmSYoY74RMRjrfMA3Nwoy8Qut.jpg",
+   "use": "About page image (audit: an Unsplash stock photo)",
+   "bytes": 377500
+  },
+  {
+   "file": "assets/banners/contact-hero-unsplash.jpg",
+   "source": "https://images.unsplash.com/photo-1556740738-b6a63e27c4df?w=1200",
+   "use": "Contact page hero: platform default Unsplash stock photo, reference only",
+   "bytes": 184960
+  },
+  {
+   "file": "assets/categories/classic-coffee.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/category/1/E0K9JsMpceoIcAFDXNUMPzfRR98REj4FuxWwJFky.webp",
+   "use": "Home category grid image, category 1",
+   "bytes": 70990
+  },
+  {
+   "file": "assets/categories/classic-coffee-menu-tab.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/category/1/Di2VXhF3EHnZwv5FJ2422DYU4YtgDpEMfTh9pxr0.webp",
+   "use": "Menu tab icon, category 1",
+   "bytes": 132568
+  },
+  {
+   "file": "assets/categories/specialty-coffee.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/category/2/RkgKgzUecduEmjpGH1z1gsZhG16RN3Nrt74jXHzM.webp",
+   "use": "Home category grid image, category 2",
+   "bytes": 95552
+  },
+  {
+   "file": "assets/categories/specialty-coffee-menu-tab.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/category/2/UF4h3FlufTjMEnsv60Itb6ahgVnlKj2TJI82mWXT.webp",
+   "use": "Menu tab icon, category 2",
+   "bytes": 71934
+  },
+  {
+   "file": "assets/categories/frappe.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/category/3/AWRGUFkA7xofdiSLVVrotd5WczejVg7vgnPLJJKs.webp",
+   "use": "Home category grid image, category 3",
+   "bytes": 69244
+  },
+  {
+   "file": "assets/categories/frappe-menu-tab.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/category/3/1pHLj4zbZ7s0zJt939mNSJyTnqT05C6jXqoaWD9w.webp",
+   "use": "Menu tab icon, category 3",
+   "bytes": 66566
+  },
+  {
+   "file": "assets/categories/milkshakes.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/category/4/HGRnsmd99Gi3ICVZmF2rdpFGOqjkxA3Y43982kUY.webp",
+   "use": "Home category grid image, category 4",
+   "bytes": 80782
+  },
+  {
+   "file": "assets/categories/milkshakes-menu-tab.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/category/4/obXVZM9nSw0OxMqY4d8dGJLOsle6fnm4J5wUFjEY.webp",
+   "use": "Menu tab icon, category 4",
+   "bytes": 105704
+  },
+  {
+   "file": "assets/categories/mojito.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/category/5/FjHUJon6QngKr0nV039m0sxrcTFGLSwph6fKYRAh.webp",
+   "use": "Home category grid image, category 5",
+   "bytes": 99552
+  },
+  {
+   "file": "assets/categories/mojito-menu-tab.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/category/5/8RMqETrKDaL9I6hnNemSQz5KJUUqbpSJGnydWIqO.webp",
+   "use": "Menu tab icon, category 5",
+   "bytes": 100966
+  },
+  {
+   "file": "assets/categories/cold-drinks.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/category/6/zYnBYv6R3TTu5sMR9W70z1LTCpz1skIv5JBNiYZ6.webp",
+   "use": "Home category grid image, category 6",
+   "bytes": 70798
+  },
+  {
+   "file": "assets/categories/cold-drinks-menu-tab.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/category/6/dUJFT0X6gwqrDeprg7cRdKu26wznA7UtN1BmSevm.webp",
+   "use": "Menu tab icon, category 6",
+   "bytes": 68128
+  },
+  {
+   "file": "assets/categories/hot-drinks.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/category/7/vWr3k91W4K5YQCQH3GhPk2K8QyJRSkSUJr1gocIh.webp",
+   "use": "Home category grid image, category 7",
+   "bytes": 83502
+  },
+  {
+   "file": "assets/categories/hot-drinks-menu-tab.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/category/7/DKg0IBQWzyZ8Ie26ze6OaxggNJKY2msx3YcuwpTf.webp",
+   "use": "Menu tab icon, category 7",
+   "bytes": 51308
+  },
+  {
+   "file": "assets/categories/desserts.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/category/8/7H0IrkWoWzyt1UVFZCyJpl0yPoi44YosjKL5FpyE.webp",
+   "use": "Home category grid image, category 8",
+   "bytes": 177530
+  },
+  {
+   "file": "assets/categories/desserts-menu-tab.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/category/8/sFk8SHa8baOlijJNPIbrhRBMVkWYZTqkRKLCTz3S.webp",
+   "use": "Menu tab icon, category 8",
+   "bytes": 137010
+  },
+  {
+   "file": "assets/categories/hookah.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/category/9/8oUahM6IZuq5ZDyUnlsXqWCWeVFfBPLKlFI9dtF5.webp",
+   "use": "Home category grid image, category 9",
+   "bytes": 73570
+  },
+  {
+   "file": "assets/categories/hookah-menu-tab.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/category/9/8AkQYqsFXT3Zeahod54wcOo4sANWoj9maedvIlLS.webp",
+   "use": "Menu tab icon, category 9",
+   "bytes": 62764
+  },
+  {
+   "file": "assets/categories/latte-bar.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/category/11/tjuwLRlhPu1AIf0WPmxbWOpMN5Wd9SKitko8ikTt.webp",
+   "use": "Home category grid image, category 11",
+   "bytes": 86634
+  },
+  {
+   "file": "assets/categories/latte-bar-menu-tab.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/category/11/JR7lxrRFF89vDFjU1SLh6xxgMBecc5xYycKdXN5s.webp",
+   "use": "Menu tab icon, category 11",
+   "bytes": 73448
+  },
+  {
+   "file": "assets/products/1-latte-vanilla-caramel-hazelnut.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/1/main/m495V6eM7cgNTLUjHBMXz4t10uHKXCyYopBl3nbZ.webp",
+   "use": "Product #1 Latte",
+   "bytes": 57636
+  },
+  {
+   "file": "assets/products/2-coconut-latte.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/2/main/qiEAc0qyTZz0XGLaP279XqIhlhKx84YVq0dsiZa2.webp",
+   "use": "Product #2 Coconut Latte",
+   "bytes": 57636
+  },
+  {
+   "file": "assets/products/3-almond-latte.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/3/main/DGafr0FP3spJXjCZK9aUCG5wabdmFZ7ipNRDB8l2.webp",
+   "use": "Product #3 Almond Latte",
+   "bytes": 57636
+  },
+  {
+   "file": "assets/products/4-lutos-latte.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/4/main/k7UuMqRQdvHHVS609ijETARieIbWPqMCpAnsUJgt.webp",
+   "use": "Product #4 Lutos Latte",
+   "bytes": 80782
+  },
+  {
+   "file": "assets/products/5-pistachio-latte.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/5/main/fJG27GaZ43s501oEKQqcnTyjG94M7euYKLGYmXvn.webp",
+   "use": "Product #5 Pistachio Latte",
+   "bytes": 86634
+  },
+  {
+   "file": "assets/products/6-pumpkin-latte.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/6/main/fVPhAE0XR1V6wg6YvKtQvliPizu5sFGdBgd22iTT.webp",
+   "use": "Product #6 Pumpkin Latte",
+   "bytes": 64542
+  },
+  {
+   "file": "assets/products/7-spanish-latte.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/7/main/7VfKrqWXasmae3Alvdk5rXOq8oYGOIIUxG0EH4Kj.webp",
+   "use": "Product #7 Spanish Latte",
+   "bytes": 73448
+  },
+  {
+   "file": "assets/products/8-white-mocha-latte.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/8/main/FH64MFyztgc0trbpsr34jfktv74xl19HL1M3mJxH.webp",
+   "use": "Product #8 White Mocha Latte",
+   "bytes": 67494
+  },
+  {
+   "file": "assets/products/9-mocha-latte.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/9/main/1tQ0iu67pfkiE0hOzXhBD3ixty4j967UzcQgvOMK.webp",
+   "use": "Product #9 Mocha Latte",
+   "bytes": 67494
+  },
+  {
+   "file": "assets/products/10-cappuccino.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/10/main/fdEpr15JxIKgOvISbkMUIDW6yJ8bRiSdQZ0apG7N.webp",
+   "use": "Product #10 Cappuccino",
+   "bytes": 72566
+  },
+  {
+   "file": "assets/products/11-chocolate-cappuccino.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/11/main/BP052t5AQ0lxclFcIB84yAVfCorqHcJ7qTTgFihi.webp",
+   "use": "Product #11 Chocolate Cappuccino",
+   "bytes": 51308
+  },
+  {
+   "file": "assets/products/12-caramel-macchiato.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/12/main/wfj5TQ3dWEECKyT70hxw9zKdf2A4EpJ4J0nMOLfL.webp",
+   "use": "Product #12 Caramel Macchiato",
+   "bytes": 59662
+  },
+  {
+   "file": "assets/products/13-cortados.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/13/main/nx3069T23PNlmYt6yecV9bgbWu22wmlj407KOG1c.webp",
+   "use": "Product #13 Cortados",
+   "bytes": 48548
+  },
+  {
+   "file": "assets/products/14-flat-white.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/14/main/hWTb8gkAo5lGxygmomyFuW2shla99tz5JYFsERaP.webp",
+   "use": "Product #14 Flat White",
+   "bytes": 72566
+  },
+  {
+   "file": "assets/products/15-espresso.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/15/main/qp3ExWKUYUDjoD3s0l4uu0HEJwBTftfGqYNjyZXD.webp",
+   "use": "Product #15 Espresso",
+   "bytes": 61788
+  },
+  {
+   "file": "assets/products/16-american.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/16/main/O73Cgrtq4wMfqYmSaMOLxchGEK0Vt9KjxFm32MJk.webp",
+   "use": "Product #16 American",
+   "bytes": 79856
+  },
+  {
+   "file": "assets/products/17-americano.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/17/main/HjWiIlGD2lfFQcIaTUPtGzeXf7asBT9btHI0PH4i.webp",
+   "use": "Product #17 Americano",
+   "bytes": 61788
+  },
+  {
+   "file": "assets/products/18-lungo.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/18/main/8PbZkUh81oRrwJsGkZYd0g0tMfSIzNI6pqGw2Bhb.webp",
+   "use": "Product #18 Lungo",
+   "bytes": 58368
+  },
+  {
+   "file": "assets/products/19-black-eye.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/19/main/Fgih8Xk9IhNyUIp6ruL1exMYFFegiWaQMHK9SRQY.webp",
+   "use": "Product #19 Black Eye",
+   "bytes": 61788
+  },
+  {
+   "file": "assets/products/20-turkish-coffee.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/20/main/orqY3AMAYrb41Ib1lj40W7qQJTXuf7TieoWWoDeH.webp",
+   "use": "Product #20 Turkish Coffee",
+   "bytes": 70990
+  },
+  {
+   "file": "assets/products/21-macchiato.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/21/main/nofMU10YMEKIkB1F15O3dWAsugSGQs8p3tOaFiQz.webp",
+   "use": "Product #21 Macchiato",
+   "bytes": 79856
+  },
+  {
+   "file": "assets/products/22-caramel-frappe.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/22/main/8vcKl1aOqFBEZ44KQm4aYSoRfjus80EdhYQAn9MY.webp",
+   "use": "Product #22 Caramel Frappe",
+   "bytes": 69244
+  },
+  {
+   "file": "assets/products/23-vanilla.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/23/main/rC5BlHunkXT0uPosNg6BYFykU1iHLkYnZ1S7292L.webp",
+   "use": "Product #23 Vanilla",
+   "bytes": 66566
+  },
+  {
+   "file": "assets/products/24-cookies.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/24/main/Dypu7tiZW8mrjEXsMfzZXe5ZoQaAwGpwXymLf0Rd.webp",
+   "use": "Product #24 Cookies",
+   "bytes": 92698
+  },
+  {
+   "file": "assets/products/25-cheesecake.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/25/main/ekeYic0JEOH2mg7UI37WTfhm47oBGXQ8zBz0cYFZ.webp",
+   "use": "Product #25 Cheesecake",
+   "bytes": 102368
+  },
+  {
+   "file": "assets/products/26-mocha.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/26/main/AegPDvf6fEDHn2JbI3aEUtYzlw63ZgYOnFpjcktn.webp",
+   "use": "Product #26 Mocha",
+   "bytes": 76668
+  },
+  {
+   "file": "assets/products/27-cerelac.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/27/main/cyNSQ6R8iAQhgTWpbVZ6gAH4RUMdzKNTm5XY10te.webp",
+   "use": "Product #27 Cerelac",
+   "bytes": 75184
+  },
+  {
+   "file": "assets/products/28-strawberries.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/28/main/6joiHYzr3LFhI8dXEouekmZhThCP3unIcrzeECqB.webp",
+   "use": "Product #28 Strawberries",
+   "bytes": 85420
+  },
+  {
+   "file": "assets/products/29-chocolate.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/29/main/RRa0B9uJWurVf8VYsqSBvQhrUWSlREUFVMO7vFt4.webp",
+   "use": "Product #29 Chocolate",
+   "bytes": 78944
+  },
+  {
+   "file": "assets/products/30-toffee.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/30/main/fPHLD6kkYGbnqfActikRa941TEN4qeghR67fgNMh.webp",
+   "use": "Product #30 Toffee",
+   "bytes": 87696
+  },
+  {
+   "file": "assets/products/31-oreo.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/31/main/1FNZTtsmIwFY50KC188a8bC8TdjCH5fnNDwmpygr.webp",
+   "use": "Product #31 Oreo",
+   "bytes": 86302
+  },
+  {
+   "file": "assets/products/32-mixed-berries.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/32/main/MC6SuRXRvZdlf1NCJUNB8rXV5fkvvWRrrjCaSt5f.webp",
+   "use": "Product #32 Mixed Berries",
+   "bytes": 107672
+  },
+  {
+   "file": "assets/products/33-pistachio.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/33/main/dCGDyjurhWf7iLuUkK3vwLfmfb1ilRZ2UeJBbyMy.webp",
+   "use": "Product #33 Pistachio",
+   "bytes": 87136
+  },
+  {
+   "file": "assets/products/34-arabian.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/34/main/PsyQQg5Nu64oA0Ivu1lHdQATtiy8Z4cvEw5oK7Yw.webp",
+   "use": "Product #34 Arabian",
+   "bytes": 105704
+  },
+  {
+   "file": "assets/products/35-v60.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/35/main/PaNou1AVerwTS7prrD9O4EbceAu3GO0kFsRPtQjT.webp",
+   "use": "Product #35 V60",
+   "bytes": 71934
+  },
+  {
+   "file": "assets/products/36-french-press.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/36/main/UZz9n70i38V1ooERwvonXd5I9Z5fPkXxKyrfdWvO.webp",
+   "use": "Product #36 French Press",
+   "bytes": 95552
+  },
+  {
+   "file": "assets/products/37-chemics.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/37/main/SJ3pJ4lqvcFFYHE51TurllbjqhExVxT6danp3nBk.webp",
+   "use": "Product #37 Chemic's",
+   "bytes": 68626
+  },
+  {
+   "file": "assets/products/38-aeropress.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/38/main/jsw0boiciV4UFEjy96bu4NJUx1Y9KEksmruXTNdw.webp",
+   "use": "Product #38 AeroPress",
+   "bytes": 61250
+  },
+  {
+   "file": "assets/products/39-two-apples-nakhle.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/39/main/7g5v4bhbXwAKNtIp6n9DZ5dXekBS6Xe1kGoo8jiR.webp",
+   "use": "Product #39 Two apples nakhle",
+   "bytes": 76590
+  },
+  {
+   "file": "assets/products/40-two-apples-mazaya.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/40/main/mZ0QWSFbORWf0foY9TlaOj7l8W3mSkn45BkHvz3a.webp",
+   "use": "Product #40 Two apples Mazaya",
+   "bytes": 76010
+  },
+  {
+   "file": "assets/products/41-gum-with-cinnamon.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/41/main/NgeGY0NavjCqv0kqNjl0DErfOBgQQLkw3polPNXd.webp",
+   "use": "Product #41 Gum with cinnamon",
+   "bytes": 93356
+  },
+  {
+   "file": "assets/products/42-blueberry.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/42/main/lqosKGToF7ILfjIoxRx7Tpgy6Q6WKIB8WDrVOySk.webp",
+   "use": "Product #42 Blueberry",
+   "bytes": 111692
+  },
+  {
+   "file": "assets/products/43-grape-with-berry.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/43/main/A5Hmoj1Hv8nEnFBd6TNTv7BHbMTIb8bJLItpVVqu.webp",
+   "use": "Product #43 Grape with berry",
+   "bytes": 136172
+  },
+  {
+   "file": "assets/products/44-candy-drops.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/44/main/vYv01xYNapTgmtOjMnl1qxEVSjvFiDFmHmr1or1B.webp",
+   "use": "Product #44 Candy drops",
+   "bytes": 147150
+  },
+  {
+   "file": "assets/products/45-lemon-with-mint.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/45/main/HDacb6CRZw9viCPucmr2ImGY7KhzWBZnTpWPwD71.webp",
+   "use": "Product #45 Lemon with mint",
+   "bytes": 115558
+  },
+  {
+   "file": "assets/products/46-gum-with-mint.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/46/main/YC6GmuX6hONAJcRX2aguUW9E66iVeMvqMsuBNXme.webp",
+   "use": "Product #46 Gum with mint",
+   "bytes": 124686
+  },
+  {
+   "file": "assets/products/47-watermelon-with-mint.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/47/main/kHvn3k8aaAwVZYqvumTwLet9gM3ELayrq8c2RBsl.webp",
+   "use": "Product #47 Watermelon with mint",
+   "bytes": 147444
+  },
+  {
+   "file": "assets/products/48-grape-with-mint.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/48/main/ia9Vel7umKM9q1GRRS59V8dFrFFVdcPoLDYlSJCM.webp",
+   "use": "Product #48 Grape with mint",
+   "bytes": 160188
+  },
+  {
+   "file": "assets/products/49-mstka.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/49/main/zFGwUDocc8W6eagdtKOiIFsz3TkRhjDl4io4fomh.webp",
+   "use": "Product #49 Mstka",
+   "bytes": 63498
+  },
+  {
+   "file": "assets/products/50-love.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/50/main/sE0NzfUl8773FFKFXy0Fnirhp7EVmrUB2fdRwMJL.webp",
+   "use": "Product #50 Love",
+   "bytes": 111446
+  },
+  {
+   "file": "assets/products/51-ruby-crush.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/51/main/lVDtdNacmpYkwePEaQB5ugazzIc5S4XGltz2HjPL.webp",
+   "use": "Product #51 Ruby crush",
+   "bytes": 115802
+  },
+  {
+   "file": "assets/products/52-new-head.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/52/main/u5AM4TgX0sGKcPERAdY6357xPS3sdw1AjJfFu6tk.webp",
+   "use": "Product #52 New head",
+   "bytes": 43106
+  },
+  {
+   "file": "assets/products/53-brownies.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/53/main/qBJwPjbX4PCb40anhApGDm7KC2Tsnega0kkhW02S.webp",
+   "use": "Product #53 Brownies",
+   "bytes": 174612
+  },
+  {
+   "file": "assets/products/54-tiramisu.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/54/main/ccVQA5YGN8v59WjWOTRuJYbl8QtritKLa2R1mWUd.webp",
+   "use": "Product #54 Tiramisu",
+   "bytes": 120032
+  },
+  {
+   "file": "assets/products/55-honey-cake.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/55/main/34UtVp1lTDE8OlyUOIQMhXWWXR4gG7PTDkCCCoZ3.webp",
+   "use": "Product #55 Honey Cake",
+   "bytes": 177530
+  },
+  {
+   "file": "assets/products/56-carrot-cake.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/56/main/3KN58LMc6BWA93odTZ78CrBZdrmlpM6Q3hbvyxxH.webp",
+   "use": "Product #56 Carrot Cake",
+   "bytes": 122622
+  },
+  {
+   "file": "assets/products/57-cookie-cake.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/57/main/tMi4byxVd5BhrpkycKWcdgFKt6BlUKFbhc00TUNg.webp",
+   "use": "Product #57 Cookie Cake",
+   "bytes": 137010
+  },
+  {
+   "file": "assets/products/58-iced-tea.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/58/main/ducuy1LPfNl32VD8xFPsocRZNFbpo3WXEm5oZh8u.webp",
+   "use": "Product #58 Iced Tea",
+   "bytes": 101828
+  },
+  {
+   "file": "assets/products/59-sparkling-water.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/59/main/M4XtPIKQuvTnAMVD9vb2eTbBLwpC4gjbYubJi0gh.webp",
+   "use": "Product #59 Sparkling Water",
+   "bytes": 66624
+  },
+  {
+   "file": "assets/products/60-soda-water.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/60/main/RfeD2tbSCZfTGdE0uUpBQ7zcibLxVhJmdaBPDwt2.webp",
+   "use": "Product #60 Soda Water",
+   "bytes": 68128
+  },
+  {
+   "file": "assets/products/61-redbull.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/61/main/6v3dx8shN3CyLgg11SrVPJ4fZCG8iF8V4A5jNQ9a.webp",
+   "use": "Product #61 RedBull",
+   "bytes": 129422
+  },
+  {
+   "file": "assets/products/62-mineral-water.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/62/main/ZLXpGWKz8gWwvJS4ZxC55ui5XXCJu37Ia4yz2HCd.webp",
+   "use": "Product #62 Mineral Water",
+   "bytes": 77116
+  },
+  {
+   "file": "assets/products/63-hot-chocolate.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/63/main/sOnjC0bhPZxGVuH9QedVw0FmFrjHiUBw4wqOMIgq.webp",
+   "use": "Product #63 Hot Chocolate",
+   "bytes": 110470
+  },
+  {
+   "file": "assets/products/64-hot-white-chocolate.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/64/main/Jno9vftBBSUae86GkgKDww8wEErSJgWwVjTwpymr.webp",
+   "use": "Product #64 Hot White Chocolate",
+   "bytes": 83502
+  },
+  {
+   "file": "assets/products/65-nescafe.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/65/main/MOgEDHlZcmQ7CBEuJ0nS4izTzd3Mp90A1d20NssW.webp",
+   "use": "Product #65 Nescafe",
+   "bytes": 132568
+  },
+  {
+   "file": "assets/products/66-sahlab.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/66/main/wP8PDcHuugU6kY7Weo6ZhHFgQVGnJrHrGo3Olheh.webp",
+   "use": "Product #66 Sahlab",
+   "bytes": 76020
+  },
+  {
+   "file": "assets/products/67-karak-tea.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/67/main/D1wLiTcA4aoDfajD6NiQMHlD4G2amGSNV7nEXiDQ.webp",
+   "use": "Product #67 Karak Tea",
+   "bytes": 79932
+  },
+  {
+   "file": "assets/products/68-green-tea.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/68/main/XpMOpVkYLHn68VII1xmbSfonA2z2nMwp1Cz4SdSj.webp",
+   "use": "Product #68 Green Tea",
+   "bytes": 75038
+  },
+  {
+   "file": "assets/products/69-herbs.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/69/main/BEjBROUvS9AWmgnnvrldrmdYqgYAby5sIFh2b5YO.webp",
+   "use": "Product #69 Herbs",
+   "bytes": 96272
+  },
+  {
+   "file": "assets/products/70-tea.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/70/main/WbvMvdhifbAEfMLz8Fb4ax8FAGdYsx2mG6JBkT8A.webp",
+   "use": "Product #70 Tea",
+   "bytes": 91214
+  },
+  {
+   "file": "assets/products/71-the-line-mojito.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/71/main/imDL8wBfMt521IDwo7iY3oAbXZoOUcgS8PAgwf8Q.webp",
+   "use": "Product #71 The Line Mojito",
+   "bytes": 78186
+  },
+  {
+   "file": "assets/products/72-sky.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/72/main/D0nRt2S7DXy5GNonPNltsJLo4GCVXtZuHekE3x9K.webp",
+   "use": "Product #72 Sky",
+   "bytes": 81886
+  },
+  {
+   "file": "assets/products/73-red.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/73/main/8jrJZ5QSOrgK2hbSDQIg5uWgoOI0TSbSDo2MTsoD.webp",
+   "use": "Product #73 Red",
+   "bytes": 88918
+  },
+  {
+   "file": "assets/products/74-space.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/74/main/uegQilR2QxkmnsDcISVNvStDFcmRb0ipPfHmkpPD.webp",
+   "use": "Product #74 Space",
+   "bytes": 99552
+  },
+  {
+   "file": "assets/products/75-green.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/75/main/xfB9YXgI92Th3zmN8YYbBXe7JCyudyRVOBfpKsyF.webp",
+   "use": "Product #75 Green",
+   "bytes": 100966
+  },
+  {
+   "file": "assets/products/76-classic.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/76/main/kRgPt43LYseJDQ47hbQPMvJnEeLfZc6bIEp7OxVp.webp",
+   "use": "Product #76 Classic",
+   "bytes": 116744
+  },
+  {
+   "file": "assets/products/77-hawaii.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/77/main/SMUmxuLDtE07DsQyy0SJAJA8nwqSPez1sBZ6U2t6.webp",
+   "use": "Product #77 Hawaii",
+   "bytes": 95852
+  },
+  {
+   "file": "assets/products/78-orange-juice.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/78/main/kqpN9JiQV0wu8QheN5mjpvYod7G3Alq5oy1L5RJC.webp",
+   "use": "Product #78 Orange Juice",
+   "bytes": 86964
+  },
+  {
+   "file": "assets/products/79-lemonade.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/79/main/yMlas1bV692dIzRT0BX7I0O2KzvZfmVO8g8rOCqc.webp",
+   "use": "Product #79 Lemonade",
+   "bytes": 87150
+  },
+  {
+   "file": "assets/products/80-passion-smoothie.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/80/main/RtvkTzbnyUoS79a47wxvHM85Yh40bTdE98sRC0C9.webp",
+   "use": "Product #80 Passion Smoothie",
+   "bytes": 116744
+  },
+  {
+   "file": "assets/products/81-mango-smoothie.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/81/main/PqxrLTnG3Xup2lfwzYLndmMHVAcNjBcbOQLztLlR.webp",
+   "use": "Product #81 Mango Smoothie",
+   "bytes": 90666
+  },
+  {
+   "file": "assets/products/82-kiwi-smoothie.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/82/main/6mWkU83pC9uc4Crh7v5C7haKEPCXHU0ScKCYT6qz.webp",
+   "use": "Product #82 Kiwi Smoothie",
+   "bytes": 123632
+  },
+  {
+   "file": "assets/products/83-watermelon-smoothie.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/83/main/h9CJKrlaF64nF4esrTaI4EFGZysUis8c5ocXVzmI.webp",
+   "use": "Product #83 Watermelon Smoothie",
+   "bytes": 121232
+  },
+  {
+   "file": "assets/products/84-lemon-mint-smoothie.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/84/main/xhrbiBEpdgBbWlxDTN99EchIDBKtidMhavL1dQ0e.webp",
+   "use": "Product #84 Lemon-mint Smoothie",
+   "bytes": 108070
+  },
+  {
+   "file": "assets/products/85-berries-smoothie.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/85/main/a8tLDovXCSHsQzHLl2O2RpNHev3f8GlFgfBg5v5p.webp",
+   "use": "Product #85 Berries Smoothie",
+   "bytes": 113212
+  },
+  {
+   "file": "assets/products/86-mixed-smoothies.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/86/main/qr8ILUi3zY07LPXySNMUFmDPULM0J9GDGLiKRcmW.webp",
+   "use": "Product #86 Mixed Smoothies",
+   "bytes": 146068
+  },
+  {
+   "file": "assets/products/87-frappe-cheesecake.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/87/main/DPmts0EvbNAHjzsQ29jnTmEzqswVDobYlIISE3YM.webp",
+   "use": "Product #87 Cheesecake",
+   "bytes": 69244
+  },
+  {
+   "file": "assets/products/88-code-red.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/88/main/ezBH7aoAdo2x7tiWhPiVAATaWMnIcnHSZsitc71P.webp",
+   "use": "Product #88 Code Red",
+   "bytes": 91294
+  },
+  {
+   "file": "assets/products/89-boom-boom.webp",
+   "source": "https://db2rqpu0c4o8y.cloudfront.net/production/tenants/1/products/89/main/G6emFp8Kv2rs0Ou9Z8azYWvwyLwXLeOFVkIeXFAO.webp",
+   "use": "Product #89 Boom Boom",
+   "bytes": 24466
+  }
+ ]
+}
