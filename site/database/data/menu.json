@@ -1,0 +1,5076 @@
+{
+ "_meta": {
+  "shop": "ذا لاين كوفي هاوس (The Line Coffee House), Irbid, Jordan",
+  "currency": "JOD",
+  "prices_include": "as shown on the storefront (no tax line seen)",
+  "sources": [
+   "source/admin-audit.md (admin settings audit, 2026-12-21)",
+   "source/products.xlsx (admin export, 89 rows, 2026-12-21)",
+   "https://theline.baianati.com/menu (AR and EN, embedded window.__menuProductCatalog and menu sections, read 2026-12-21)"
+  ],
+  "built_by": "Baianati",
+  "built_on": "2026-12-21",
+  "rules": [
+   "Names, descriptions, prices, prep times and options come from the platform. Prices are never changed. Other edits follow CLAUDE.md decision rules and are listed in each item's \"changes\" array (from/to/why).",
+   "category_id = the visible menu section the item shows in today (or its only category); category_ids = every category the platform links it to; export_category_id = the single category in the Excel export.",
+   "available = orderable on the live site today; listed_on_menu = appears on /menu.",
+   "Option type: radio = choose one, checkbox = choose any; platform_type keeps the platform's own type (select, multiselect, checkbox).",
+   "stock_qty is the platform stock counter (10000 / 100000 = effectively unlimited placeholder).",
+   "Source order: source/admin-audit.md, then the live storefront and this file, then baianati-reference/platform-features.md, then docs/BRIEF.md decisions."
+  ],
+  "counts": {
+   "products": 89,
+   "on_menu": 86,
+   "available": 87,
+   "visible_categories": 10,
+   "hidden_categories": 2
+  }
+ },
+ "categories": [
+  {
+   "id": 1,
+   "slug": "classic-coffee",
+   "name_en": "Classic Coffee",
+   "name_ar": "قهوة كلاسيكية",
+   "sort": 1,
+   "home_sort": 5,
+   "image": "assets/categories/classic-coffee.webp",
+   "image_menu_tab": "assets/categories/classic-coffee-menu-tab.webp",
+   "visible": true,
+   "product_ids": [
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21
+   ]
+  },
+  {
+   "id": 2,
+   "slug": "specialty-coffee",
+   "name_en": "Specialty Coffee",
+   "name_ar": "قهوة مختصة",
+   "sort": 2,
+   "home_sort": 10,
+   "image": "assets/categories/specialty-coffee.webp",
+   "image_menu_tab": "assets/categories/specialty-coffee-menu-tab.webp",
+   "visible": true,
+   "product_ids": [
+    35,
+    36,
+    37,
+    38
+   ],
+   "changes": [
+    {
+     "field": "name_en",
+     "from": "Specilized Coffee",
+     "to": "Specialty Coffee",
+     "why": "Spelling; \"specialty coffee\" is the trade term"
+    },
+    {
+     "field": "name_ar",
+     "from": "قهوة متخصصة",
+     "to": "قهوة مختصة",
+     "why": "\"القهوة المختصة\" is the Arabic trade term, and the shop's own about text uses it"
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "slug": "frappe",
+   "name_en": "Frappe",
+   "name_ar": "فرابيه",
+   "sort": 3,
+   "home_sort": 7,
+   "image": "assets/categories/frappe.webp",
+   "image_menu_tab": "assets/categories/frappe-menu-tab.webp",
+   "visible": true,
+   "product_ids": [
+    22,
+    23,
+    24,
+    26,
+    27,
+    87
+   ]
+  },
+  {
+   "id": 4,
+   "slug": "milkshakes",
+   "name_en": "Milkshakes",
+   "name_ar": "ميلك شيك",
+   "sort": 4,
+   "home_sort": 6,
+   "image": "assets/categories/milkshakes.webp",
+   "image_menu_tab": "assets/categories/milkshakes-menu-tab.webp",
+   "visible": true,
+   "product_ids": [
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34
+   ]
+  },
+  {
+   "id": 5,
+   "slug": "mojito",
+   "name_en": "Mojito",
+   "name_ar": "موهيتو",
+   "sort": 5,
+   "home_sort": 1,
+   "image": "assets/categories/mojito.webp",
+   "image_menu_tab": "assets/categories/mojito-menu-tab.webp",
+   "visible": true,
+   "product_ids": [
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83,
+    84,
+    85,
+    86
+   ]
+  },
+  {
+   "id": 6,
+   "slug": "cold-drinks",
+   "name_en": "Cold Drinks",
+   "name_ar": "مشروبات باردة",
+   "sort": 6,
+   "home_sort": 9,
+   "image": "assets/categories/cold-drinks.webp",
+   "image_menu_tab": "assets/categories/cold-drinks-menu-tab.webp",
+   "visible": true,
+   "product_ids": [
+    58,
+    59,
+    60,
+    61,
+    62
+   ],
+   "changes": [
+    {
+     "field": "name_en",
+     "from": "Cold drink",
+     "to": "Cold Drinks",
+     "why": "Plural, like the other category names"
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "slug": "hot-drinks",
+   "name_en": "Hot Drinks",
+   "name_ar": "مشروبات ساخنة",
+   "sort": 7,
+   "home_sort": 4,
+   "image": "assets/categories/hot-drinks.webp",
+   "image_menu_tab": "assets/categories/hot-drinks-menu-tab.webp",
+   "visible": true,
+   "product_ids": [
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70
+   ]
+  },
+  {
+   "id": 8,
+   "slug": "desserts",
+   "name_en": "Desserts",
+   "name_ar": "الحلويات",
+   "sort": 8,
+   "home_sort": 8,
+   "image": "assets/categories/desserts.webp",
+   "image_menu_tab": "assets/categories/desserts-menu-tab.webp",
+   "visible": true,
+   "product_ids": [
+    25,
+    53,
+    54,
+    55,
+    56,
+    57
+   ]
+  },
+  {
+   "id": 9,
+   "slug": "hookah",
+   "name_en": "Hookah",
+   "name_ar": "اراقيل",
+   "sort": 9,
+   "home_sort": 2,
+   "image": "assets/categories/hookah.webp",
+   "image_menu_tab": "assets/categories/hookah-menu-tab.webp",
+   "visible": true,
+   "product_ids": [
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52
+   ]
+  },
+  {
+   "id": 11,
+   "slug": "latte-bar",
+   "name_en": "Latte Bar",
+   "name_ar": "بار اللاتيه",
+   "sort": 10,
+   "home_sort": 3,
+   "image": "assets/categories/latte-bar.webp",
+   "image_menu_tab": "assets/categories/latte-bar-menu-tab.webp",
+   "visible": true,
+   "product_ids": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ]
+  },
+  {
+   "id": 10,
+   "slug": "croissant",
+   "name_en": "Croissant",
+   "name_ar": "كرواسون",
+   "sort": null,
+   "home_sort": null,
+   "image": null,
+   "image_menu_tab": null,
+   "visible": false,
+   "product_ids": [],
+   "note": "Hidden on the storefront (/categories/10 returns 404) and holds no product. Listed in the admin audit as hidden. Arabic name is our translation: the audit gives only \"Croissant\". Instagram has a \"Croissant\" highlight, but no croissant is on the menu, so none is invented."
+  },
+  {
+   "id": 129,
+   "slug": "offers",
+   "name_en": "offers",
+   "name_ar": "العروض",
+   "sort": null,
+   "home_sort": null,
+   "image": null,
+   "image_menu_tab": null,
+   "visible": false,
+   "product_ids": [
+    87
+   ],
+   "note": "Hidden on the storefront. Main category of #87 in the export; on the site #87 also shows in Frappe."
+  }
+ ],
+ "products": [
+  {
+   "id": 15,
+   "sku": "auto-mnn3lduv3m",
+   "slug": "espresso",
+   "category_id": 1,
+   "category_ids": [
+    1
+   ],
+   "export_category_id": 1,
+   "name_en": "Espresso",
+   "name_ar": "إسبريسو",
+   "description_en": "Strong, concentrated coffee shot",
+   "description_ar": "شوت قهوة قوي ومركز",
+   "price": 2.0,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [],
+   "image": "assets/products/15-espresso.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/espresso"
+  },
+  {
+   "id": 16,
+   "sku": "auto-hf5liee4ae",
+   "slug": "american",
+   "category_id": 1,
+   "category_ids": [
+    1
+   ],
+   "export_category_id": 1,
+   "name_en": "American",
+   "name_ar": "أمريكان",
+   "description_en": "Brewed black coffee",
+   "description_ar": "قهوة سوداء مقطرة",
+   "price": 2.0,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [],
+   "image": "assets/products/16-american.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/american"
+  },
+  {
+   "id": 17,
+   "sku": "auto-huqxotwzzp",
+   "slug": "americano",
+   "category_id": 1,
+   "category_ids": [
+    1
+   ],
+   "export_category_id": 1,
+   "name_en": "Americano",
+   "name_ar": "أمريكانو",
+   "description_en": "Espresso with hot water",
+   "description_ar": "إسبريسو مع ماء ساخن",
+   "price": 2.5,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [],
+   "image": "assets/products/17-americano.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/americano"
+  },
+  {
+   "id": 18,
+   "sku": "auto-uiajgsr7v1",
+   "slug": "lungo",
+   "category_id": 1,
+   "category_ids": [
+    1
+   ],
+   "export_category_id": 1,
+   "name_en": "Lungo",
+   "name_ar": "لونغو",
+   "description_en": "Long-pulled espresso shot",
+   "description_ar": "شوت إسبريسو مستخلص لفترة أطول",
+   "price": 2.5,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [],
+   "image": "assets/products/18-lungo.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 1000,
+   "old_url": "https://theline.baianati.com/product/lungo"
+  },
+  {
+   "id": 19,
+   "sku": "auto-ns1tcikckr",
+   "slug": "black-eye",
+   "category_id": 1,
+   "category_ids": [
+    1
+   ],
+   "export_category_id": 1,
+   "name_en": "Black Eye",
+   "name_ar": "بلاك آي",
+   "description_en": "Drip coffee with a double shot of espresso",
+   "description_ar": "قهوة مقطرة مع شوت مزدوج من الإسبريسو",
+   "price": 3.5,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [],
+   "image": "assets/products/19-black-eye.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 1,
+   "old_url": "https://theline.baianati.com/product/black-eye",
+   "flags": [
+    "Platform stock counter is 1 (others 10000 / 1000). If the new site enforces stock, this item sells out after one order. Kept as is; the build step decides whether stock is enforced."
+   ]
+  },
+  {
+   "id": 20,
+   "sku": "auto-lgyka3qyot",
+   "slug": "turkish-coffee",
+   "category_id": 1,
+   "category_ids": [
+    1
+   ],
+   "export_category_id": 1,
+   "name_en": "Turkish Coffee",
+   "name_ar": "قهوة تركية",
+   "description_en": "Finely ground coffee brewed with water and sugar",
+   "description_ar": "قهوة مطحونة ناعمة ومغلية مع الماء",
+   "price": 2.0,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [
+    {
+     "id": 15,
+     "name_en": "Sugar",
+     "name_ar": "السكر",
+     "type": "radio",
+     "platform_type": "select",
+     "required": true,
+     "values": [
+      {
+       "id": 43,
+       "name_en": "Sugar Free",
+       "name_ar": "بدون سكر (سادة)",
+       "price": 0.0
+      },
+      {
+       "id": 44,
+       "name_en": "Medium Sugar",
+       "name_ar": "وسط",
+       "price": 0.0
+      },
+      {
+       "id": 45,
+       "name_en": "Extra Sugar",
+       "name_ar": "سكر زيادة (حلوة)",
+       "price": 0.0
+      }
+     ]
+    }
+   ],
+   "image": "assets/products/20-turkish-coffee.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/turkish-coffee",
+   "changes": [
+    {
+     "field": "options",
+     "from": [
+      {
+       "id": 15,
+       "name_en": "ُSugar",
+       "name_ar": "ُSugar",
+       "type": "radio",
+       "platform_type": "select",
+       "required": true,
+       "values": [
+        {
+         "id": 43,
+         "name_en": "Sugar Free",
+         "name_ar": "بدون سكر (سادة)",
+         "price": 0.0
+        },
+        {
+         "id": 44,
+         "name_en": "Medium Sugar",
+         "name_ar": "وسط",
+         "price": 0.0
+        },
+        {
+         "id": 45,
+         "name_en": "Extra Sugar",
+         "name_ar": "سكر زيادة (حلوة)",
+         "price": 0.0
+        }
+       ]
+      }
+     ],
+     "to": "see options",
+     "why": "Option group names had no Arabic (\"Extra's\", \"Type\", \"Flavor\") or a stray mark (\"ُSugar\"); now Extras / إضافات, Sugar / السكر, Type / النوع, Flavor / النكهة; value \"kiwi\" capitalised. Types, required flags, values and prices unchanged."
+    }
+   ],
+   "flags": [
+    "Option types mapped to the site model: platform \"select\" = radio (one choice), \"multiselect\" = checkbox (several). The original is kept in platform_type; behaviour is the same."
+   ]
+  },
+  {
+   "id": 21,
+   "sku": "auto-8vuqtfe6zm",
+   "slug": "macchiato",
+   "category_id": 1,
+   "category_ids": [
+    1
+   ],
+   "export_category_id": 1,
+   "name_en": "Macchiato",
+   "name_ar": "ماكياتو",
+   "description_en": "Espresso stained with a small amount of milk foam",
+   "description_ar": "إسبريسو مع كمية صغيرة من رغوة الحليب",
+   "price": 2.5,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [],
+   "image": "assets/products/21-macchiato.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/macchiato"
+  },
+  {
+   "id": 35,
+   "sku": "auto-kqhhtgg0or",
+   "slug": "v60",
+   "category_id": 2,
+   "category_ids": [
+    2
+   ],
+   "export_category_id": 2,
+   "name_en": "V60",
+   "name_ar": "V60",
+   "description_en": "Pour-over coffee prepared with a V60 dripper",
+   "description_ar": "قهوة مقطرة يدوياً باستخدام أداة V60",
+   "price": 3.0,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [],
+   "image": "assets/products/35-v60.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/v60"
+  },
+  {
+   "id": 36,
+   "sku": "auto-dhhe3mhzyu",
+   "slug": "french-press",
+   "category_id": 2,
+   "category_ids": [
+    2
+   ],
+   "export_category_id": 2,
+   "name_en": "French Press",
+   "name_ar": "فرنش برس",
+   "description_en": "Coffee brewed by steeping grounds in hot water and pressing",
+   "description_ar": "قهوة محضرة بنقع البن في الماء الساخن وكبسه",
+   "price": 3.0,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [],
+   "image": "assets/products/36-french-press.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/french-press"
+  },
+  {
+   "id": 37,
+   "sku": "auto-zlnxnkflje",
+   "slug": "chemics",
+   "category_id": 2,
+   "category_ids": [
+    2
+   ],
+   "export_category_id": 2,
+   "name_en": "Chemex",
+   "name_ar": "كيميكس",
+   "description_en": "Pour-over coffee made with a Chemex for a clean cup",
+   "description_ar": "قهوة مقطرة باستخدام أداة الكيميكس",
+   "price": 3.0,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [],
+   "image": "assets/products/37-chemics.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/chemics",
+   "changes": [
+    {
+     "field": "name_en",
+     "from": "Chemic's",
+     "to": "Chemex",
+     "why": "Spelling; the description already says Chemex"
+    }
+   ]
+  },
+  {
+   "id": 38,
+   "sku": "auto-qewfrgi9hq",
+   "slug": "aeropress",
+   "category_id": 2,
+   "category_ids": [
+    2
+   ],
+   "export_category_id": 2,
+   "name_en": "AeroPress",
+   "name_ar": "آيروبرس",
+   "description_en": "Coffee brewed under pressure using an AeroPress",
+   "description_ar": "قهوة محضرة بالضغط باستخدام أداة الآيروبرس",
+   "price": 3.0,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [],
+   "image": "assets/products/38-aeropress.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/aeropress"
+  },
+  {
+   "id": 22,
+   "sku": "auto-05uwy0agra",
+   "slug": "caramel-frappe",
+   "category_id": 3,
+   "category_ids": [
+    3
+   ],
+   "export_category_id": 3,
+   "name_en": "Caramel Frappe",
+   "name_ar": "فرابيه كراميل",
+   "description_en": "Blended iced coffee with milk, ice, and caramel syrup",
+   "description_ar": "قهوة مثلجة ممزوجة مع الحليب والثلج وشراب الكراميل",
+   "price": 3.5,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [],
+   "image": "assets/products/22-caramel-frappe.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/caramel-frappe"
+  },
+  {
+   "id": 23,
+   "sku": "auto-xvthysytmt",
+   "slug": "vanilla",
+   "category_id": 3,
+   "category_ids": [
+    3
+   ],
+   "export_category_id": 3,
+   "name_en": "Vanilla Frappe",
+   "name_ar": "فرابيه فانيلا",
+   "description_en": "Blended iced coffee with milk, ice, and vanilla syrup",
+   "description_ar": "قهوة مثلجة ممزوجة مع الحليب والثلج وشراب الفانيلا",
+   "price": 3.5,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [],
+   "image": "assets/products/23-vanilla.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/vanilla",
+   "changes": [
+    {
+     "field": "name_en",
+     "from": "Vanilla",
+     "to": "Vanilla Frappe",
+     "why": "Frappe names in Arabic all say \"فرابيه\"; English now matches (Caramel Frappe already did)"
+    }
+   ]
+  },
+  {
+   "id": 24,
+   "sku": "auto-mspyz9t7rr",
+   "slug": "cookies",
+   "category_id": 3,
+   "category_ids": [
+    3
+   ],
+   "export_category_id": 3,
+   "name_en": "Cookies Frappe",
+   "name_ar": "فرابيه كوكيز",
+   "description_en": "Blended iced coffee with milk, ice, and crushed cookies",
+   "description_ar": "قهوة مثلجة ممزوجة مع الحليب والثلج وقطع الكوكيز",
+   "price": 3.5,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [],
+   "image": "assets/products/24-cookies.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/cookies",
+   "changes": [
+    {
+     "field": "name_en",
+     "from": "Cookies",
+     "to": "Cookies Frappe",
+     "why": "Frappe names in Arabic all say \"فرابيه\"; English now matches (Caramel Frappe already did)"
+    }
+   ]
+  },
+  {
+   "id": 26,
+   "sku": "auto-kppapkdo5g",
+   "slug": "mocha",
+   "category_id": 3,
+   "category_ids": [
+    3
+   ],
+   "export_category_id": 3,
+   "name_en": "Mocha Frappe",
+   "name_ar": "فرابيه موكا",
+   "description_en": "Blended iced coffee with milk, ice, and chocolate syrup",
+   "description_ar": "قهوة مثلجة ممزوجة مع الحليب والثلج وشراب الشوكولاتة",
+   "price": 3.5,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [],
+   "image": "assets/products/26-mocha.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/mocha",
+   "changes": [
+    {
+     "field": "name_en",
+     "from": "Mocha",
+     "to": "Mocha Frappe",
+     "why": "Frappe names in Arabic all say \"فرابيه\"; English now matches (Caramel Frappe already did)"
+    }
+   ]
+  },
+  {
+   "id": 27,
+   "sku": "auto-ppvmxgtflp",
+   "slug": "cerelac",
+   "category_id": 3,
+   "category_ids": [
+    3
+   ],
+   "export_category_id": 3,
+   "name_en": "Cerelac Frappe",
+   "name_ar": "فرابيه سيريلاك",
+   "description_en": "Blended iced drink with milk, ice, and Cerelac wheat cereal",
+   "description_ar": "مشروب مثلج ممزوج مع الحليب والثلج وحبوب السيريلاك",
+   "price": 3.5,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [],
+   "image": "assets/products/27-cerelac.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/cerelac",
+   "changes": [
+    {
+     "field": "name_en",
+     "from": "Cerelac",
+     "to": "Cerelac Frappe",
+     "why": "Frappe names in Arabic all say \"فرابيه\"; English now matches (Caramel Frappe already did)"
+    }
+   ]
+  },
+  {
+   "id": 87,
+   "sku": "auto-21ood0qnh2",
+   "slug": "frappe-cheesecake",
+   "category_id": 3,
+   "category_ids": [
+    129,
+    3
+   ],
+   "export_category_id": 129,
+   "name_en": "Cheesecake Frappe",
+   "name_ar": "فرابيه تشيزكيك",
+   "description_en": "Blended iced drink with milk, ice, and cheesecake flavor",
+   "description_ar": "مشروب مثلج ممزوج مع الحليب والثلج ونكهة التشيزكيك",
+   "price": 3.5,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [],
+   "image": "assets/products/87-frappe-cheesecake.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/frappe-cheesecake",
+   "changes": [
+    {
+     "field": "name_en",
+     "from": "Cheesecake",
+     "to": "Cheesecake Frappe",
+     "why": "Same English name as the dessert #25 \"Cheesecake\"; Arabic already says \"فرابيه تشيزكيك\""
+    }
+   ],
+   "flags": [
+    "Linked to the hidden \"offers\" category and to Frappe; shown in Frappe."
+   ]
+  },
+  {
+   "id": 28,
+   "sku": "auto-flratv1e5b",
+   "slug": "strawberries",
+   "category_id": 4,
+   "category_ids": [
+    4
+   ],
+   "export_category_id": 4,
+   "name_en": "Strawberries",
+   "name_ar": "فراولة",
+   "description_en": "Blended milk, ice cream, and strawberry syrup",
+   "description_ar": "حليب ممزوج مع الآيس كريم وشراب الفراولة",
+   "price": 3.5,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [],
+   "image": "assets/products/28-strawberries.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/strawberries"
+  },
+  {
+   "id": 29,
+   "sku": "auto-tgaxmdwnxq",
+   "slug": "chocolate",
+   "category_id": 4,
+   "category_ids": [
+    4
+   ],
+   "export_category_id": 4,
+   "name_en": "Chocolate",
+   "name_ar": "شوكولاتة",
+   "description_en": "Blended milk, ice cream, and chocolate syrup",
+   "description_ar": "حليب ممزوج مع الآيس كريم وشراب الشوكولاتة",
+   "price": 3.5,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [],
+   "image": "assets/products/29-chocolate.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/chocolate"
+  },
+  {
+   "id": 30,
+   "sku": "auto-r7f9e1fcvl",
+   "slug": "toffee",
+   "category_id": 4,
+   "category_ids": [
+    4
+   ],
+   "export_category_id": 4,
+   "name_en": "Toffee",
+   "name_ar": "توفي",
+   "description_en": "Blended milk, ice cream, and toffee syrup",
+   "description_ar": "حليب ممزوج مع الآيس كريم وشراب التوفي",
+   "price": 3.5,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [],
+   "image": "assets/products/30-toffee.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/toffee"
+  },
+  {
+   "id": 31,
+   "sku": "auto-ba1z3tisq6",
+   "slug": "oreo",
+   "category_id": 4,
+   "category_ids": [
+    4
+   ],
+   "export_category_id": 4,
+   "name_en": "Oreo",
+   "name_ar": "أوريو",
+   "description_en": "Blended milk, ice cream, and Oreo cookies",
+   "description_ar": "حليب ممزوج مع الآيس كريم وبسكويت الأوريو",
+   "price": 3.5,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [],
+   "image": "assets/products/31-oreo.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/oreo"
+  },
+  {
+   "id": 32,
+   "sku": "auto-uljw6ajt9x",
+   "slug": "mixed-berries",
+   "category_id": 4,
+   "category_ids": [
+    4
+   ],
+   "export_category_id": 4,
+   "name_en": "Mixed Berries",
+   "name_ar": "توت مشكل",
+   "description_en": "Blended milk, ice cream, and mixed berries",
+   "description_ar": "حليب ممزوج مع الآيس كريم والتوت المشكل",
+   "price": 3.5,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [],
+   "image": "assets/products/32-mixed-berries.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/mixed-berries"
+  },
+  {
+   "id": 33,
+   "sku": "auto-dwgtsnkscx",
+   "slug": "pistachio",
+   "category_id": 4,
+   "category_ids": [
+    4
+   ],
+   "export_category_id": 4,
+   "name_en": "Pistachio",
+   "name_ar": "فستق",
+   "description_en": "Blended milk, ice cream, and pistachio cream",
+   "description_ar": "حليب ممزوج مع الآيس كريم وكريمة الفستق",
+   "price": 3.5,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [],
+   "image": "assets/products/33-pistachio.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/pistachio"
+  },
+  {
+   "id": 34,
+   "sku": "auto-lhvwfw8zgj",
+   "slug": "arabian",
+   "category_id": 4,
+   "category_ids": [
+    4
+   ],
+   "export_category_id": 4,
+   "name_en": "Arabian",
+   "name_ar": "أرابيان شيك",
+   "description_en": "Blended milk, ice cream, and Arabian flavors",
+   "description_ar": "حليب ممزوج مع الآيس كريم والنكهات العربية",
+   "price": 3.5,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [],
+   "image": "assets/products/34-arabian.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/arabian"
+  },
+  {
+   "id": 71,
+   "sku": "auto-ahyal2hvvc",
+   "slug": "the-line-mojito",
+   "category_id": 5,
+   "category_ids": [
+    5
+   ],
+   "export_category_id": 5,
+   "name_en": "The Line Mojito",
+   "name_ar": "موهيتو ذا لاين",
+   "description_en": "Fresh lime, mint, soda and mojito syrup.",
+   "description_ar": "ليمون طازج ونعناع وصودا وشراب الموهيتو.",
+   "price": 3.5,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [
+    {
+     "id": 20,
+     "name_en": "Extras",
+     "name_ar": "إضافات",
+     "type": "radio",
+     "platform_type": "select",
+     "required": false,
+     "values": [
+      {
+       "id": 70,
+       "name_en": "With Red Bull",
+       "name_ar": "مع ريد بول",
+       "price": 0.5
+      },
+      {
+       "id": 71,
+       "name_en": "With G",
+       "name_ar": "مع جي",
+       "price": 0.5
+      }
+     ]
+    }
+   ],
+   "image": "assets/products/71-the-line-mojito.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/the-line-mojito",
+   "changes": [
+    {
+     "field": "options",
+     "from": [
+      {
+       "id": 20,
+       "name_en": "Extra's",
+       "name_ar": "Extra's",
+       "type": "radio",
+       "platform_type": "select",
+       "required": false,
+       "values": [
+        {
+         "id": 70,
+         "name_en": "With Red Bull",
+         "name_ar": "مع ريد بول",
+         "price": 0.5
+        },
+        {
+         "id": 71,
+         "name_en": "With G",
+         "name_ar": "مع جي",
+         "price": 0.5
+        }
+       ]
+      }
+     ],
+     "to": "see options",
+     "why": "Option group names had no Arabic (\"Extra's\", \"Type\", \"Flavor\") or a stray mark (\"ُSugar\"); now Extras / إضافات, Sugar / السكر, Type / النوع, Flavor / النكهة; value \"kiwi\" capitalised. Types, required flags, values and prices unchanged."
+    }
+   ],
+   "flags": [
+    "Option types mapped to the site model: platform \"select\" = radio (one choice), \"multiselect\" = checkbox (several). The original is kept in platform_type; behaviour is the same."
+   ]
+  },
+  {
+   "id": 72,
+   "sku": "auto-ljhbuhnb9c",
+   "slug": "sky",
+   "category_id": 5,
+   "category_ids": [
+    5
+   ],
+   "export_category_id": 5,
+   "name_en": "Sky",
+   "name_ar": "سكاي",
+   "description_en": "Blue citrus mocktail with soda.",
+   "description_ar": "موكتيل حمضيات أزرق مع الصودا.",
+   "price": 3.0,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [
+    {
+     "id": 21,
+     "name_en": "Extras",
+     "name_ar": "إضافات",
+     "type": "radio",
+     "platform_type": "select",
+     "required": false,
+     "values": [
+      {
+       "id": 72,
+       "name_en": "With Red Bull",
+       "name_ar": "مع ريد بول",
+       "price": 0.5
+      },
+      {
+       "id": 73,
+       "name_en": "With G",
+       "name_ar": "مع جي",
+       "price": 0.5
+      }
+     ]
+    }
+   ],
+   "image": "assets/products/72-sky.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/sky",
+   "changes": [
+    {
+     "field": "options",
+     "from": [
+      {
+       "id": 21,
+       "name_en": "Extra's",
+       "name_ar": "Extra's",
+       "type": "radio",
+       "platform_type": "select",
+       "required": false,
+       "values": [
+        {
+         "id": 72,
+         "name_en": "With Red Bull",
+         "name_ar": "مع ريد بول",
+         "price": 0.5
+        },
+        {
+         "id": 73,
+         "name_en": "With G",
+         "name_ar": "مع جي",
+         "price": 0.5
+        }
+       ]
+      }
+     ],
+     "to": "see options",
+     "why": "Option group names had no Arabic (\"Extra's\", \"Type\", \"Flavor\") or a stray mark (\"ُSugar\"); now Extras / إضافات, Sugar / السكر, Type / النوع, Flavor / النكهة; value \"kiwi\" capitalised. Types, required flags, values and prices unchanged."
+    }
+   ],
+   "flags": [
+    "Option types mapped to the site model: platform \"select\" = radio (one choice), \"multiselect\" = checkbox (several). The original is kept in platform_type; behaviour is the same."
+   ]
+  },
+  {
+   "id": 73,
+   "sku": "auto-udix9qk9xr",
+   "slug": "red",
+   "category_id": 5,
+   "category_ids": [
+    5
+   ],
+   "export_category_id": 5,
+   "name_en": "Red",
+   "name_ar": "رد",
+   "description_en": "Red berry flavored refreshing drink.",
+   "description_ar": "مشروب منعش بنكهة التوت الأحمر.",
+   "price": 3.0,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [
+    {
+     "id": 22,
+     "name_en": "Extras",
+     "name_ar": "إضافات",
+     "type": "radio",
+     "platform_type": "select",
+     "required": false,
+     "values": [
+      {
+       "id": 74,
+       "name_en": "With Red Bull",
+       "name_ar": "مع ريد بول",
+       "price": 0.5
+      },
+      {
+       "id": 75,
+       "name_en": "With G",
+       "name_ar": "مع جي",
+       "price": 0.5
+      }
+     ]
+    }
+   ],
+   "image": "assets/products/73-red.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/red",
+   "changes": [
+    {
+     "field": "options",
+     "from": [
+      {
+       "id": 22,
+       "name_en": "Extra's",
+       "name_ar": "Extra's",
+       "type": "radio",
+       "platform_type": "select",
+       "required": false,
+       "values": [
+        {
+         "id": 74,
+         "name_en": "With Red Bull",
+         "name_ar": "مع ريد بول",
+         "price": 0.5
+        },
+        {
+         "id": 75,
+         "name_en": "With G",
+         "name_ar": "مع جي",
+         "price": 0.5
+        }
+       ]
+      }
+     ],
+     "to": "see options",
+     "why": "Option group names had no Arabic (\"Extra's\", \"Type\", \"Flavor\") or a stray mark (\"ُSugar\"); now Extras / إضافات, Sugar / السكر, Type / النوع, Flavor / النكهة; value \"kiwi\" capitalised. Types, required flags, values and prices unchanged."
+    }
+   ],
+   "flags": [
+    "Option types mapped to the site model: platform \"select\" = radio (one choice), \"multiselect\" = checkbox (several). The original is kept in platform_type; behaviour is the same."
+   ]
+  },
+  {
+   "id": 74,
+   "sku": "auto-hmcrtkqjq4",
+   "slug": "space",
+   "category_id": 5,
+   "category_ids": [
+    5
+   ],
+   "export_category_id": 5,
+   "name_en": "Space",
+   "name_ar": "سبيس",
+   "description_en": "Mixed fruit mocktail with sparkling soda.",
+   "description_ar": "موكتيل فواكه مشكلة مع صودا فوارة.",
+   "price": 3.0,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [
+    {
+     "id": 23,
+     "name_en": "Extras",
+     "name_ar": "إضافات",
+     "type": "radio",
+     "platform_type": "select",
+     "required": false,
+     "values": [
+      {
+       "id": 76,
+       "name_en": "With Red Bull",
+       "name_ar": "مع ريد بول",
+       "price": 0.5
+      },
+      {
+       "id": 77,
+       "name_en": "With G",
+       "name_ar": "مع جي",
+       "price": 0.5
+      }
+     ]
+    }
+   ],
+   "image": "assets/products/74-space.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/space",
+   "changes": [
+    {
+     "field": "options",
+     "from": [
+      {
+       "id": 23,
+       "name_en": "Extra's",
+       "name_ar": "Extra's",
+       "type": "radio",
+       "platform_type": "select",
+       "required": false,
+       "values": [
+        {
+         "id": 76,
+         "name_en": "With Red Bull",
+         "name_ar": "مع ريد بول",
+         "price": 0.5
+        },
+        {
+         "id": 77,
+         "name_en": "With G",
+         "name_ar": "مع جي",
+         "price": 0.5
+        }
+       ]
+      }
+     ],
+     "to": "see options",
+     "why": "Option group names had no Arabic (\"Extra's\", \"Type\", \"Flavor\") or a stray mark (\"ُSugar\"); now Extras / إضافات, Sugar / السكر, Type / النوع, Flavor / النكهة; value \"kiwi\" capitalised. Types, required flags, values and prices unchanged."
+    }
+   ],
+   "flags": [
+    "Option types mapped to the site model: platform \"select\" = radio (one choice), \"multiselect\" = checkbox (several). The original is kept in platform_type; behaviour is the same."
+   ]
+  },
+  {
+   "id": 75,
+   "sku": "auto-q0qqhkll4s",
+   "slug": "green",
+   "category_id": 5,
+   "category_ids": [
+    5
+   ],
+   "export_category_id": 5,
+   "name_en": "Green",
+   "name_ar": "جرين",
+   "description_en": "Classic mint and lime cooler.",
+   "description_ar": "مشروب كلاسيكي بالنعناع والليمون.",
+   "price": 3.0,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [
+    {
+     "id": 24,
+     "name_en": "Extras",
+     "name_ar": "إضافات",
+     "type": "radio",
+     "platform_type": "select",
+     "required": false,
+     "values": [
+      {
+       "id": 78,
+       "name_en": "With Red Bull",
+       "name_ar": "مع ريد بول",
+       "price": 0.5
+      },
+      {
+       "id": 79,
+       "name_en": "With G",
+       "name_ar": "مع جي",
+       "price": 0.5
+      }
+     ]
+    }
+   ],
+   "image": "assets/products/75-green.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/green",
+   "changes": [
+    {
+     "field": "options",
+     "from": [
+      {
+       "id": 24,
+       "name_en": "Extra's",
+       "name_ar": "Extra's",
+       "type": "radio",
+       "platform_type": "select",
+       "required": false,
+       "values": [
+        {
+         "id": 78,
+         "name_en": "With Red Bull",
+         "name_ar": "مع ريد بول",
+         "price": 0.5
+        },
+        {
+         "id": 79,
+         "name_en": "With G",
+         "name_ar": "مع جي",
+         "price": 0.5
+        }
+       ]
+      }
+     ],
+     "to": "see options",
+     "why": "Option group names had no Arabic (\"Extra's\", \"Type\", \"Flavor\") or a stray mark (\"ُSugar\"); now Extras / إضافات, Sugar / السكر, Type / النوع, Flavor / النكهة; value \"kiwi\" capitalised. Types, required flags, values and prices unchanged."
+    }
+   ],
+   "flags": [
+    "Option types mapped to the site model: platform \"select\" = radio (one choice), \"multiselect\" = checkbox (several). The original is kept in platform_type; behaviour is the same.",
+    "Descriptions of Green, Classic and Hawaii may be swapped between items (Green = \"classic mint and lime\", Classic = \"tropical fruit\"). Not changed: no source shows the right pairing."
+   ]
+  },
+  {
+   "id": 76,
+   "sku": "auto-ocrxeyrc3d",
+   "slug": "classic",
+   "category_id": 5,
+   "category_ids": [
+    5
+   ],
+   "export_category_id": 5,
+   "name_en": "Classic",
+   "name_ar": "كلاسيك",
+   "description_en": "Tropical fruit blend with juice.",
+   "description_ar": "مزيج فواكه استوائية مع العصير.",
+   "price": 3.0,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [
+    {
+     "id": 25,
+     "name_en": "Extras",
+     "name_ar": "إضافات",
+     "type": "radio",
+     "platform_type": "select",
+     "required": false,
+     "values": [
+      {
+       "id": 80,
+       "name_en": "With Red Bull",
+       "name_ar": "مع ريد بول",
+       "price": 0.5
+      },
+      {
+       "id": 81,
+       "name_en": "With G",
+       "name_ar": "مع جي",
+       "price": 0.5
+      }
+     ]
+    }
+   ],
+   "image": "assets/products/76-classic.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/classic",
+   "changes": [
+    {
+     "field": "options",
+     "from": [
+      {
+       "id": 25,
+       "name_en": "Extra's",
+       "name_ar": "Extra's",
+       "type": "radio",
+       "platform_type": "select",
+       "required": false,
+       "values": [
+        {
+         "id": 80,
+         "name_en": "With Red Bull",
+         "name_ar": "مع ريد بول",
+         "price": 0.5
+        },
+        {
+         "id": 81,
+         "name_en": "With G",
+         "name_ar": "مع جي",
+         "price": 0.5
+        }
+       ]
+      }
+     ],
+     "to": "see options",
+     "why": "Option group names had no Arabic (\"Extra's\", \"Type\", \"Flavor\") or a stray mark (\"ُSugar\"); now Extras / إضافات, Sugar / السكر, Type / النوع, Flavor / النكهة; value \"kiwi\" capitalised. Types, required flags, values and prices unchanged."
+    }
+   ],
+   "flags": [
+    "Option types mapped to the site model: platform \"select\" = radio (one choice), \"multiselect\" = checkbox (several). The original is kept in platform_type; behaviour is the same.",
+    "Descriptions of Green, Classic and Hawaii may be swapped between items (Green = \"classic mint and lime\", Classic = \"tropical fruit\"). Not changed: no source shows the right pairing."
+   ]
+  },
+  {
+   "id": 77,
+   "sku": "auto-zfxtgt6thy",
+   "slug": "hawaii",
+   "category_id": 5,
+   "category_ids": [
+    5
+   ],
+   "export_category_id": 5,
+   "name_en": "Hawaii",
+   "name_ar": "هاواي",
+   "description_en": "Green apple and mint refresher.",
+   "description_ar": "مشروب منعش بالتفاح الأخضر والنعناع.",
+   "price": 3.0,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [
+    {
+     "id": 26,
+     "name_en": "Extras",
+     "name_ar": "إضافات",
+     "type": "radio",
+     "platform_type": "select",
+     "required": false,
+     "values": [
+      {
+       "id": 82,
+       "name_en": "With Red Bull",
+       "name_ar": "مع ريد بول",
+       "price": 0.5
+      },
+      {
+       "id": 83,
+       "name_en": "With G",
+       "name_ar": "مع جي",
+       "price": 0.5
+      }
+     ]
+    }
+   ],
+   "image": "assets/products/77-hawaii.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/hawaii",
+   "changes": [
+    {
+     "field": "options",
+     "from": [
+      {
+       "id": 26,
+       "name_en": "Extra's",
+       "name_ar": "Extra's",
+       "type": "radio",
+       "platform_type": "select",
+       "required": false,
+       "values": [
+        {
+         "id": 82,
+         "name_en": "With Red Bull",
+         "name_ar": "مع ريد بول",
+         "price": 0.5
+        },
+        {
+         "id": 83,
+         "name_en": "With G",
+         "name_ar": "مع جي",
+         "price": 0.5
+        }
+       ]
+      }
+     ],
+     "to": "see options",
+     "why": "Option group names had no Arabic (\"Extra's\", \"Type\", \"Flavor\") or a stray mark (\"ُSugar\"); now Extras / إضافات, Sugar / السكر, Type / النوع, Flavor / النكهة; value \"kiwi\" capitalised. Types, required flags, values and prices unchanged."
+    }
+   ],
+   "flags": [
+    "Option types mapped to the site model: platform \"select\" = radio (one choice), \"multiselect\" = checkbox (several). The original is kept in platform_type; behaviour is the same.",
+    "Descriptions of Green, Classic and Hawaii may be swapped between items (Green = \"classic mint and lime\", Classic = \"tropical fruit\"). Not changed: no source shows the right pairing."
+   ]
+  },
+  {
+   "id": 78,
+   "sku": "auto-3u5a1vazzr",
+   "slug": "orange-juice",
+   "category_id": 5,
+   "category_ids": [
+    5
+   ],
+   "export_category_id": 5,
+   "name_en": "Orange Juice",
+   "name_ar": "عصير برتقال",
+   "description_en": "Freshly squeezed orange juice.",
+   "description_ar": "عصير برتقال طازج.",
+   "price": 3.0,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [
+    {
+     "id": 27,
+     "name_en": "Extras",
+     "name_ar": "إضافات",
+     "type": "radio",
+     "platform_type": "select",
+     "required": false,
+     "values": [
+      {
+       "id": 84,
+       "name_en": "With Red Bull",
+       "name_ar": "مع ريد بول",
+       "price": 0.5
+      },
+      {
+       "id": 85,
+       "name_en": "With G",
+       "name_ar": "مع جي",
+       "price": 0.5
+      }
+     ]
+    }
+   ],
+   "image": "assets/products/78-orange-juice.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/orange-juice",
+   "changes": [
+    {
+     "field": "options",
+     "from": [
+      {
+       "id": 27,
+       "name_en": "Extra's",
+       "name_ar": "Extra's",
+       "type": "radio",
+       "platform_type": "select",
+       "required": false,
+       "values": [
+        {
+         "id": 84,
+         "name_en": "With Red Bull",
+         "name_ar": "مع ريد بول",
+         "price": 0.5
+        },
+        {
+         "id": 85,
+         "name_en": "With G",
+         "name_ar": "مع جي",
+         "price": 0.5
+        }
+       ]
+      }
+     ],
+     "to": "see options",
+     "why": "Option group names had no Arabic (\"Extra's\", \"Type\", \"Flavor\") or a stray mark (\"ُSugar\"); now Extras / إضافات, Sugar / السكر, Type / النوع, Flavor / النكهة; value \"kiwi\" capitalised. Types, required flags, values and prices unchanged."
+    }
+   ],
+   "flags": [
+    "Option types mapped to the site model: platform \"select\" = radio (one choice), \"multiselect\" = checkbox (several). The original is kept in platform_type; behaviour is the same."
+   ]
+  },
+  {
+   "id": 79,
+   "sku": "auto-ys52sdvxeh",
+   "slug": "lemonade",
+   "category_id": 5,
+   "category_ids": [
+    5
+   ],
+   "export_category_id": 5,
+   "name_en": "Lemonade",
+   "name_ar": "ليموناضة",
+   "description_en": "Fresh lemon juice with sugar and mint.",
+   "description_ar": "عصير ليمون طازج مع السكر والنعناع.",
+   "price": 3.0,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [
+    {
+     "id": 28,
+     "name_en": "Extras",
+     "name_ar": "إضافات",
+     "type": "radio",
+     "platform_type": "select",
+     "required": false,
+     "values": [
+      {
+       "id": 86,
+       "name_en": "With Red Bull",
+       "name_ar": "مع ريد بول",
+       "price": 0.5
+      },
+      {
+       "id": 87,
+       "name_en": "With G",
+       "name_ar": "مع جي",
+       "price": 0.5
+      }
+     ]
+    }
+   ],
+   "image": "assets/products/79-lemonade.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/lemonade",
+   "changes": [
+    {
+     "field": "options",
+     "from": [
+      {
+       "id": 28,
+       "name_en": "Extra's",
+       "name_ar": "Extra's",
+       "type": "radio",
+       "platform_type": "select",
+       "required": false,
+       "values": [
+        {
+         "id": 86,
+         "name_en": "With Red Bull",
+         "name_ar": "مع ريد بول",
+         "price": 0.5
+        },
+        {
+         "id": 87,
+         "name_en": "With G",
+         "name_ar": "مع جي",
+         "price": 0.5
+        }
+       ]
+      }
+     ],
+     "to": "see options",
+     "why": "Option group names had no Arabic (\"Extra's\", \"Type\", \"Flavor\") or a stray mark (\"ُSugar\"); now Extras / إضافات, Sugar / السكر, Type / النوع, Flavor / النكهة; value \"kiwi\" capitalised. Types, required flags, values and prices unchanged."
+    }
+   ],
+   "flags": [
+    "Option types mapped to the site model: platform \"select\" = radio (one choice), \"multiselect\" = checkbox (several). The original is kept in platform_type; behaviour is the same."
+   ]
+  },
+  {
+   "id": 80,
+   "sku": "auto-shw6a0glqt",
+   "slug": "passion-smoothie",
+   "category_id": 5,
+   "category_ids": [
+    5
+   ],
+   "export_category_id": 5,
+   "name_en": "Passion Smoothie",
+   "name_ar": "سموذي باشن فروت",
+   "description_en": "Passion fruit smoothie with ice.",
+   "description_ar": "سموذي باشن فروت مع الثلج.",
+   "price": 3.0,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [
+    {
+     "id": 29,
+     "name_en": "Extras",
+     "name_ar": "إضافات",
+     "type": "radio",
+     "platform_type": "select",
+     "required": false,
+     "values": [
+      {
+       "id": 88,
+       "name_en": "With Red Bull",
+       "name_ar": "مع ريد بول",
+       "price": 0.5
+      },
+      {
+       "id": 89,
+       "name_en": "With G",
+       "name_ar": "مع جي",
+       "price": 0.5
+      }
+     ]
+    }
+   ],
+   "image": "assets/products/80-passion-smoothie.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/passion-smoothie",
+   "changes": [
+    {
+     "field": "options",
+     "from": [
+      {
+       "id": 29,
+       "name_en": "Extra's",
+       "name_ar": "Extra's",
+       "type": "radio",
+       "platform_type": "select",
+       "required": false,
+       "values": [
+        {
+         "id": 88,
+         "name_en": "With Red Bull",
+         "name_ar": "مع ريد بول",
+         "price": 0.5
+        },
+        {
+         "id": 89,
+         "name_en": "With G",
+         "name_ar": "مع جي",
+         "price": 0.5
+        }
+       ]
+      }
+     ],
+     "to": "see options",
+     "why": "Option group names had no Arabic (\"Extra's\", \"Type\", \"Flavor\") or a stray mark (\"ُSugar\"); now Extras / إضافات, Sugar / السكر, Type / النوع, Flavor / النكهة; value \"kiwi\" capitalised. Types, required flags, values and prices unchanged."
+    }
+   ],
+   "flags": [
+    "Option types mapped to the site model: platform \"select\" = radio (one choice), \"multiselect\" = checkbox (several). The original is kept in platform_type; behaviour is the same."
+   ]
+  },
+  {
+   "id": 81,
+   "sku": "auto-tblv0smc9g",
+   "slug": "mango-smoothie",
+   "category_id": 5,
+   "category_ids": [
+    5
+   ],
+   "export_category_id": 5,
+   "name_en": "Mango Smoothie",
+   "name_ar": "سموذي مانجو",
+   "description_en": "Creamy mango smoothie.",
+   "description_ar": "سموذي مانجو كريمي.",
+   "price": 3.0,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [
+    {
+     "id": 30,
+     "name_en": "Extras",
+     "name_ar": "إضافات",
+     "type": "radio",
+     "platform_type": "select",
+     "required": false,
+     "values": [
+      {
+       "id": 90,
+       "name_en": "With Red Bull",
+       "name_ar": "مع ريد بول",
+       "price": 0.5
+      },
+      {
+       "id": 91,
+       "name_en": "With G",
+       "name_ar": "مع جي",
+       "price": 0.5
+      }
+     ]
+    }
+   ],
+   "image": "assets/products/81-mango-smoothie.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/mango-smoothie",
+   "changes": [
+    {
+     "field": "options",
+     "from": [
+      {
+       "id": 30,
+       "name_en": "Extra's",
+       "name_ar": "Extra's",
+       "type": "radio",
+       "platform_type": "select",
+       "required": false,
+       "values": [
+        {
+         "id": 90,
+         "name_en": "With Red Bull",
+         "name_ar": "مع ريد بول",
+         "price": 0.5
+        },
+        {
+         "id": 91,
+         "name_en": "With G",
+         "name_ar": "مع جي",
+         "price": 0.5
+        }
+       ]
+      }
+     ],
+     "to": "see options",
+     "why": "Option group names had no Arabic (\"Extra's\", \"Type\", \"Flavor\") or a stray mark (\"ُSugar\"); now Extras / إضافات, Sugar / السكر, Type / النوع, Flavor / النكهة; value \"kiwi\" capitalised. Types, required flags, values and prices unchanged."
+    }
+   ],
+   "flags": [
+    "Option types mapped to the site model: platform \"select\" = radio (one choice), \"multiselect\" = checkbox (several). The original is kept in platform_type; behaviour is the same."
+   ]
+  },
+  {
+   "id": 82,
+   "sku": "auto-2epsgo4o1y",
+   "slug": "kiwi-smoothie",
+   "category_id": 5,
+   "category_ids": [
+    5
+   ],
+   "export_category_id": 5,
+   "name_en": "Kiwi Smoothie",
+   "name_ar": "سموذي كيوي",
+   "description_en": "Fresh kiwi blended smoothie.",
+   "description_ar": "سموذي كيوي طازج.",
+   "price": 3.0,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [
+    {
+     "id": 31,
+     "name_en": "Extras",
+     "name_ar": "إضافات",
+     "type": "radio",
+     "platform_type": "select",
+     "required": false,
+     "values": [
+      {
+       "id": 92,
+       "name_en": "With Red Bull",
+       "name_ar": "مع ريد بول",
+       "price": 0.5
+      },
+      {
+       "id": 93,
+       "name_en": "With G",
+       "name_ar": "مع جي",
+       "price": 0.5
+      }
+     ]
+    }
+   ],
+   "image": "assets/products/82-kiwi-smoothie.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/kiwi-smoothie",
+   "changes": [
+    {
+     "field": "options",
+     "from": [
+      {
+       "id": 31,
+       "name_en": "Extra's",
+       "name_ar": "Extra's",
+       "type": "radio",
+       "platform_type": "select",
+       "required": false,
+       "values": [
+        {
+         "id": 92,
+         "name_en": "With Red Bull",
+         "name_ar": "مع ريد بول",
+         "price": 0.5
+        },
+        {
+         "id": 93,
+         "name_en": "With G",
+         "name_ar": "مع جي",
+         "price": 0.5
+        }
+       ]
+      }
+     ],
+     "to": "see options",
+     "why": "Option group names had no Arabic (\"Extra's\", \"Type\", \"Flavor\") or a stray mark (\"ُSugar\"); now Extras / إضافات, Sugar / السكر, Type / النوع, Flavor / النكهة; value \"kiwi\" capitalised. Types, required flags, values and prices unchanged."
+    }
+   ],
+   "flags": [
+    "Option types mapped to the site model: platform \"select\" = radio (one choice), \"multiselect\" = checkbox (several). The original is kept in platform_type; behaviour is the same."
+   ]
+  },
+  {
+   "id": 83,
+   "sku": "auto-enysav76a0",
+   "slug": "watermelon-smoothie",
+   "category_id": 5,
+   "category_ids": [
+    5
+   ],
+   "export_category_id": 5,
+   "name_en": "Watermelon Smoothie",
+   "name_ar": "سموذي بطيخ",
+   "description_en": "Chilled watermelon smoothie.",
+   "description_ar": "سموذي بطيخ بارد.",
+   "price": 3.0,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [
+    {
+     "id": 32,
+     "name_en": "Extras",
+     "name_ar": "إضافات",
+     "type": "radio",
+     "platform_type": "select",
+     "required": false,
+     "values": [
+      {
+       "id": 94,
+       "name_en": "With Red Bull",
+       "name_ar": "مع ريد بول",
+       "price": 0.5
+      },
+      {
+       "id": 95,
+       "name_en": "With G",
+       "name_ar": "مع جي",
+       "price": 0.5
+      }
+     ]
+    }
+   ],
+   "image": "assets/products/83-watermelon-smoothie.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/watermelon-smoothie",
+   "changes": [
+    {
+     "field": "options",
+     "from": [
+      {
+       "id": 32,
+       "name_en": "Extra's",
+       "name_ar": "Extra's",
+       "type": "radio",
+       "platform_type": "select",
+       "required": false,
+       "values": [
+        {
+         "id": 94,
+         "name_en": "With Red Bull",
+         "name_ar": "مع ريد بول",
+         "price": 0.5
+        },
+        {
+         "id": 95,
+         "name_en": "With G",
+         "name_ar": "مع جي",
+         "price": 0.5
+        }
+       ]
+      }
+     ],
+     "to": "see options",
+     "why": "Option group names had no Arabic (\"Extra's\", \"Type\", \"Flavor\") or a stray mark (\"ُSugar\"); now Extras / إضافات, Sugar / السكر, Type / النوع, Flavor / النكهة; value \"kiwi\" capitalised. Types, required flags, values and prices unchanged."
+    }
+   ],
+   "flags": [
+    "Option types mapped to the site model: platform \"select\" = radio (one choice), \"multiselect\" = checkbox (several). The original is kept in platform_type; behaviour is the same."
+   ]
+  },
+  {
+   "id": 84,
+   "sku": "auto-eqlobbxh4c",
+   "slug": "lemon-mint-smoothie",
+   "category_id": 5,
+   "category_ids": [
+    5
+   ],
+   "export_category_id": 5,
+   "name_en": "Lemon Mint Smoothie",
+   "name_ar": "سموذي ليمون ونعنع",
+   "description_en": "Lemon and mint blended smoothie.",
+   "description_ar": "سموذي ليمون ونعناع منعش.",
+   "price": 3.0,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [
+    {
+     "id": 33,
+     "name_en": "Extras",
+     "name_ar": "إضافات",
+     "type": "radio",
+     "platform_type": "select",
+     "required": false,
+     "values": [
+      {
+       "id": 96,
+       "name_en": "With Red Bull",
+       "name_ar": "مع ريد بول",
+       "price": 0.5
+      },
+      {
+       "id": 97,
+       "name_en": "With G",
+       "name_ar": "مع جي",
+       "price": 0.5
+      }
+     ]
+    }
+   ],
+   "image": "assets/products/84-lemon-mint-smoothie.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/lemon-mint-smoothie",
+   "changes": [
+    {
+     "field": "name_en",
+     "from": "Lemon-mint Smoothie",
+     "to": "Lemon Mint Smoothie",
+     "why": "Spelling, like the other smoothie names"
+    },
+    {
+     "field": "options",
+     "from": [
+      {
+       "id": 33,
+       "name_en": "Extra's",
+       "name_ar": "Extra's",
+       "type": "radio",
+       "platform_type": "select",
+       "required": false,
+       "values": [
+        {
+         "id": 96,
+         "name_en": "With Red Bull",
+         "name_ar": "مع ريد بول",
+         "price": 0.5
+        },
+        {
+         "id": 97,
+         "name_en": "With G",
+         "name_ar": "مع جي",
+         "price": 0.5
+        }
+       ]
+      }
+     ],
+     "to": "see options",
+     "why": "Option group names had no Arabic (\"Extra's\", \"Type\", \"Flavor\") or a stray mark (\"ُSugar\"); now Extras / إضافات, Sugar / السكر, Type / النوع, Flavor / النكهة; value \"kiwi\" capitalised. Types, required flags, values and prices unchanged."
+    }
+   ],
+   "flags": [
+    "Option types mapped to the site model: platform \"select\" = radio (one choice), \"multiselect\" = checkbox (several). The original is kept in platform_type; behaviour is the same."
+   ]
+  },
+  {
+   "id": 85,
+   "sku": "auto-wcq32pejsw",
+   "slug": "berries-smoothie",
+   "category_id": 5,
+   "category_ids": [
+    5
+   ],
+   "export_category_id": 5,
+   "name_en": "Berries Smoothie",
+   "name_ar": "سموذي توت",
+   "description_en": "Mixed berries smoothie.",
+   "description_ar": "سموذي توت مشكل.",
+   "price": 3.0,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [
+    {
+     "id": 34,
+     "name_en": "Extras",
+     "name_ar": "إضافات",
+     "type": "radio",
+     "platform_type": "select",
+     "required": false,
+     "values": [
+      {
+       "id": 98,
+       "name_en": "With Red Bull",
+       "name_ar": "مع ريد بول",
+       "price": 0.5
+      },
+      {
+       "id": 99,
+       "name_en": "With G",
+       "name_ar": "مع جي",
+       "price": 0.5
+      }
+     ]
+    }
+   ],
+   "image": "assets/products/85-berries-smoothie.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/berries-smoothie",
+   "changes": [
+    {
+     "field": "options",
+     "from": [
+      {
+       "id": 34,
+       "name_en": "Extra's",
+       "name_ar": "Extra's",
+       "type": "radio",
+       "platform_type": "select",
+       "required": false,
+       "values": [
+        {
+         "id": 98,
+         "name_en": "With Red Bull",
+         "name_ar": "مع ريد بول",
+         "price": 0.5
+        },
+        {
+         "id": 99,
+         "name_en": "With G",
+         "name_ar": "مع جي",
+         "price": 0.5
+        }
+       ]
+      }
+     ],
+     "to": "see options",
+     "why": "Option group names had no Arabic (\"Extra's\", \"Type\", \"Flavor\") or a stray mark (\"ُSugar\"); now Extras / إضافات, Sugar / السكر, Type / النوع, Flavor / النكهة; value \"kiwi\" capitalised. Types, required flags, values and prices unchanged."
+    }
+   ],
+   "flags": [
+    "Option types mapped to the site model: platform \"select\" = radio (one choice), \"multiselect\" = checkbox (several). The original is kept in platform_type; behaviour is the same."
+   ]
+  },
+  {
+   "id": 86,
+   "sku": "auto-h0eyhhjzgu",
+   "slug": "mixed-smoothies",
+   "category_id": 5,
+   "category_ids": [
+    5
+   ],
+   "export_category_id": 5,
+   "name_en": "Mixed Smoothie",
+   "name_ar": "سموذي مشكل",
+   "description_en": "Assorted fruit smoothie mix.",
+   "description_ar": "مزيج سموذي فواكه مشكلة.",
+   "price": 3.5,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [
+    {
+     "id": 35,
+     "name_en": "Extras",
+     "name_ar": "إضافات",
+     "type": "radio",
+     "platform_type": "select",
+     "required": false,
+     "values": [
+      {
+       "id": 100,
+       "name_en": "With Red Bull",
+       "name_ar": "مع ريد بول",
+       "price": 0.5
+      },
+      {
+       "id": 101,
+       "name_en": "With G",
+       "name_ar": "مع جي",
+       "price": 0.5
+      }
+     ]
+    }
+   ],
+   "image": "assets/products/86-mixed-smoothies.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/mixed-smoothies",
+   "changes": [
+    {
+     "field": "name_en",
+     "from": "Mixed Smoothies",
+     "to": "Mixed Smoothie",
+     "why": "One drink, singular"
+    },
+    {
+     "field": "options",
+     "from": [
+      {
+       "id": 35,
+       "name_en": "Extra's",
+       "name_ar": "Extra's",
+       "type": "radio",
+       "platform_type": "select",
+       "required": false,
+       "values": [
+        {
+         "id": 100,
+         "name_en": "With Red Bull",
+         "name_ar": "مع ريد بول",
+         "price": 0.5
+        },
+        {
+         "id": 101,
+         "name_en": "With G",
+         "name_ar": "مع جي",
+         "price": 0.5
+        }
+       ]
+      }
+     ],
+     "to": "see options",
+     "why": "Option group names had no Arabic (\"Extra's\", \"Type\", \"Flavor\") or a stray mark (\"ُSugar\"); now Extras / إضافات, Sugar / السكر, Type / النوع, Flavor / النكهة; value \"kiwi\" capitalised. Types, required flags, values and prices unchanged."
+    }
+   ],
+   "flags": [
+    "Option types mapped to the site model: platform \"select\" = radio (one choice), \"multiselect\" = checkbox (several). The original is kept in platform_type; behaviour is the same."
+   ]
+  },
+  {
+   "id": 58,
+   "sku": "auto-amisdatod2",
+   "slug": "iced-tea",
+   "category_id": 6,
+   "category_ids": [
+    6
+   ],
+   "export_category_id": 6,
+   "name_en": "Iced Tea",
+   "name_ar": "آيس تي",
+   "description_en": "Refreshing chilled tea (Peach, Mango, Jasmine & Lemon)",
+   "description_ar": "شاي مثلج ومنعش (خوخ، مانجو، ياسمين، ليمون)",
+   "price": 3.0,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [],
+   "image": "assets/products/58-iced-tea.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/iced-tea"
+  },
+  {
+   "id": 59,
+   "sku": "auto-ol1dgxz8bt",
+   "slug": "sparkling-water",
+   "category_id": 6,
+   "category_ids": [
+    6
+   ],
+   "export_category_id": 6,
+   "name_en": "Sparkling Water",
+   "name_ar": "مياه فوارة",
+   "description_en": "Carbonated mineral water",
+   "description_ar": "مياه معدنية غازية",
+   "price": 2.0,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [],
+   "image": "assets/products/59-sparkling-water.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/sparkling-water"
+  },
+  {
+   "id": 60,
+   "sku": "auto-ihc7woyhks",
+   "slug": "soda-water",
+   "category_id": 6,
+   "category_ids": [
+    6
+   ],
+   "export_category_id": 6,
+   "name_en": "Soda Water",
+   "name_ar": "مياه صودا",
+   "description_en": "Unflavored carbonated water",
+   "description_ar": "مياه غازية بدون نكهة",
+   "price": 2.0,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [],
+   "image": "assets/products/60-soda-water.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/soda-water"
+  },
+  {
+   "id": 61,
+   "sku": "auto-6edfhfwhgm",
+   "slug": "redbull",
+   "category_id": 6,
+   "category_ids": [
+    6
+   ],
+   "export_category_id": 6,
+   "name_en": "Red Bull",
+   "name_ar": "ريد بول",
+   "description_en": "Energy drink",
+   "description_ar": "مشروب طاقة",
+   "price": 2.5,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [
+    {
+     "id": 16,
+     "name_en": "Type",
+     "name_ar": "النوع",
+     "type": "radio",
+     "platform_type": "select",
+     "required": true,
+     "values": [
+      {
+       "id": 46,
+       "name_en": "Original",
+       "name_ar": "الأصلي",
+       "price": 0.0
+      },
+      {
+       "id": 47,
+       "name_en": "Sugar Free",
+       "name_ar": "بدون سكر",
+       "price": 0.0
+      },
+      {
+       "id": 48,
+       "name_en": "Coconut & Berry",
+       "name_ar": "جوز الهند والتوت",
+       "price": 0.0
+      },
+      {
+       "id": 49,
+       "name_en": "Forest Fruits",
+       "name_ar": "فاكهة الغابة",
+       "price": 0.0
+      }
+     ]
+    },
+    {
+     "id": 17,
+     "name_en": "Flavor",
+     "name_ar": "النكهة",
+     "type": "checkbox",
+     "platform_type": "multiselect",
+     "required": true,
+     "values": [
+      {
+       "id": 50,
+       "name_en": "Passion Fruit",
+       "name_ar": "باشن فروت",
+       "price": 0.5
+      },
+      {
+       "id": 51,
+       "name_en": "Strawberry",
+       "name_ar": "فراولة",
+       "price": 0.5
+      },
+      {
+       "id": 52,
+       "name_en": "Pomegranate",
+       "name_ar": "رمان",
+       "price": 0.5
+      },
+      {
+       "id": 53,
+       "name_en": "Kiwi",
+       "name_ar": "كيوي",
+       "price": 0.5
+      },
+      {
+       "id": 54,
+       "name_en": "Pineapple",
+       "name_ar": "أناناس",
+       "price": 0.5
+      },
+      {
+       "id": 55,
+       "name_en": "Green Apple",
+       "name_ar": "تفاح أخضر",
+       "price": 0.5
+      },
+      {
+       "id": 56,
+       "name_en": "Watermelon",
+       "name_ar": "بطيخ",
+       "price": 0.5
+      },
+      {
+       "id": 57,
+       "name_en": "Mango",
+       "name_ar": "مانجو",
+       "price": 0.5
+      },
+      {
+       "id": 58,
+       "name_en": "Blueberry",
+       "name_ar": "توت أزرق",
+       "price": 0.5
+      },
+      {
+       "id": 59,
+       "name_en": "Raspberry",
+       "name_ar": "توت أحمر",
+       "price": 0.5
+      },
+      {
+       "id": 60,
+       "name_en": "Mixed Berries",
+       "name_ar": "مكس بيري",
+       "price": 0.5
+      },
+      {
+       "id": 61,
+       "name_en": "Blue",
+       "name_ar": "بلو",
+       "price": 0.5
+      }
+     ]
+    }
+   ],
+   "image": "assets/products/61-redbull.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/redbull",
+   "changes": [
+    {
+     "field": "name_en",
+     "from": "RedBull",
+     "to": "Red Bull",
+     "why": "Brand spelling, as in the option \"With Red Bull\""
+    },
+    {
+     "field": "options",
+     "from": [
+      {
+       "id": 16,
+       "name_en": "Type",
+       "name_ar": "Type",
+       "type": "radio",
+       "platform_type": "select",
+       "required": true,
+       "values": [
+        {
+         "id": 46,
+         "name_en": "Original",
+         "name_ar": "الأصلي",
+         "price": 0.0
+        },
+        {
+         "id": 47,
+         "name_en": "Sugar Free",
+         "name_ar": "بدون سكر",
+         "price": 0.0
+        },
+        {
+         "id": 48,
+         "name_en": "Coconut & Berry",
+         "name_ar": "جوز الهند والتوت",
+         "price": 0.0
+        },
+        {
+         "id": 49,
+         "name_en": "Forest Fruits",
+         "name_ar": "فاكهة الغابة",
+         "price": 0.0
+        }
+       ]
+      },
+      {
+       "id": 17,
+       "name_en": "Flavor",
+       "name_ar": "Flavor",
+       "type": "checkbox",
+       "platform_type": "multiselect",
+       "required": true,
+       "values": [
+        {
+         "id": 50,
+         "name_en": "Passion Fruit",
+         "name_ar": "باشن فروت",
+         "price": 0.5
+        },
+        {
+         "id": 51,
+         "name_en": "Strawberry",
+         "name_ar": "فراولة",
+         "price": 0.5
+        },
+        {
+         "id": 52,
+         "name_en": "Pomegranate",
+         "name_ar": "رمان",
+         "price": 0.5
+        },
+        {
+         "id": 53,
+         "name_en": "kiwi",
+         "name_ar": "كيوي",
+         "price": 0.5
+        },
+        {
+         "id": 54,
+         "name_en": "Pineapple",
+         "name_ar": "أناناس",
+         "price": 0.5
+        },
+        {
+         "id": 55,
+         "name_en": "Green Apple",
+         "name_ar": "تفاح أخضر",
+         "price": 0.5
+        },
+        {
+         "id": 56,
+         "name_en": "Watermelon",
+         "name_ar": "بطيخ",
+         "price": 0.5
+        },
+        {
+         "id": 57,
+         "name_en": "Mango",
+         "name_ar": "مانجو",
+         "price": 0.5
+        },
+        {
+         "id": 58,
+         "name_en": "Blueberry",
+         "name_ar": "توت أزرق",
+         "price": 0.5
+        },
+        {
+         "id": 59,
+         "name_en": "Raspberry",
+         "name_ar": "توت أحمر",
+         "price": 0.5
+        },
+        {
+         "id": 60,
+         "name_en": "Mixed Berries",
+         "name_ar": "مكس بيري",
+         "price": 0.5
+        },
+        {
+         "id": 61,
+         "name_en": "Blue",
+         "name_ar": "بلو",
+         "price": 0.5
+        }
+       ]
+      }
+     ],
+     "to": "see options",
+     "why": "Option group names had no Arabic (\"Extra's\", \"Type\", \"Flavor\") or a stray mark (\"ُSugar\"); now Extras / إضافات, Sugar / السكر, Type / النوع, Flavor / النكهة; value \"kiwi\" capitalised. Types, required flags, values and prices unchanged."
+    }
+   ],
+   "flags": [
+    "Option types mapped to the site model: platform \"select\" = radio (one choice), \"multiselect\" = checkbox (several). The original is kept in platform_type; behaviour is the same.",
+    "Both option groups are required and every flavour is +0.50, so the lowest order total is 3.00 (2.50 + one flavour). Kept as on the platform."
+   ]
+  },
+  {
+   "id": 62,
+   "sku": "auto-nkgojgvpka",
+   "slug": "mineral-water",
+   "category_id": 6,
+   "category_ids": [
+    6
+   ],
+   "export_category_id": 6,
+   "name_en": "Mineral Water",
+   "name_ar": "مياه معدنية",
+   "description_en": "Bottled drinking water",
+   "description_ar": "مياه شرب معبأة",
+   "price": 0.5,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [],
+   "image": "assets/products/62-mineral-water.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/mineral-water"
+  },
+  {
+   "id": 63,
+   "sku": "auto-z7hyujdilq",
+   "slug": "hot-chocolate",
+   "category_id": 7,
+   "category_ids": [
+    7
+   ],
+   "export_category_id": 7,
+   "name_en": "Hot Chocolate",
+   "name_ar": "هوت شوكليت",
+   "description_en": "Warm drink made with chocolate and milk",
+   "description_ar": "مشروب دافئ محضر من الشوكولاتة والحليب",
+   "price": 2.5,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [],
+   "image": "assets/products/63-hot-chocolate.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/hot-chocolate"
+  },
+  {
+   "id": 64,
+   "sku": "auto-hi1uovkxdk",
+   "slug": "hot-white-chocolate",
+   "category_id": 7,
+   "category_ids": [
+    7
+   ],
+   "export_category_id": 7,
+   "name_en": "Hot White Chocolate",
+   "name_ar": "شوكولاتة بيضاء ساخنة",
+   "description_en": "Warm drink made with white chocolate and milk",
+   "description_ar": "مشروب دافئ محضر من الشوكولاتة البيضاء والحليب",
+   "price": 2.5,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [],
+   "image": "assets/products/64-hot-white-chocolate.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/hot-white-chocolate"
+  },
+  {
+   "id": 65,
+   "sku": "auto-8sw19c2sgs",
+   "slug": "nescafe",
+   "category_id": 7,
+   "category_ids": [
+    7
+   ],
+   "export_category_id": 7,
+   "name_en": "Nescafe",
+   "name_ar": "نسكافيه",
+   "description_en": "Classic instant coffee",
+   "description_ar": "قهوة سريعة التحضير كلاسيكية",
+   "price": 2.0,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [],
+   "image": "assets/products/65-nescafe.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/nescafe"
+  },
+  {
+   "id": 66,
+   "sku": "auto-pgxhflw1qx",
+   "slug": "sahlab",
+   "category_id": 7,
+   "category_ids": [
+    7
+   ],
+   "export_category_id": 7,
+   "name_en": "Sahlab",
+   "name_ar": "سحلب",
+   "description_en": "Traditional hot milk drink with starch and nuts",
+   "description_ar": "مشروب الحليب الساخن التقليدي مع المكسرات",
+   "price": 2.0,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [],
+   "image": "assets/products/66-sahlab.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/sahlab"
+  },
+  {
+   "id": 67,
+   "sku": "auto-0ayuovptuh",
+   "slug": "karak-tea",
+   "category_id": 7,
+   "category_ids": [
+    7
+   ],
+   "export_category_id": 7,
+   "name_en": "Karak Tea",
+   "name_ar": "شاي كرك",
+   "description_en": "Spiced black tea with milk",
+   "description_ar": "شاي أسود متبل مع الحليب",
+   "price": 2.0,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [],
+   "image": "assets/products/67-karak-tea.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/karak-tea"
+  },
+  {
+   "id": 68,
+   "sku": "auto-uhh9ivznl1",
+   "slug": "green-tea",
+   "category_id": 7,
+   "category_ids": [
+    7
+   ],
+   "export_category_id": 7,
+   "name_en": "Green Tea",
+   "name_ar": "شاي أخضر",
+   "description_en": "Steeping green tea leaves in hot water",
+   "description_ar": "أوراق الشاي الأخضر المنقوعة في الماء الساخن",
+   "price": 2.0,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [
+    {
+     "id": 18,
+     "name_en": "Extras",
+     "name_ar": "إضافات",
+     "type": "checkbox",
+     "platform_type": "multiselect",
+     "required": false,
+     "values": [
+      {
+       "id": 62,
+       "name_en": "Lemon",
+       "name_ar": "ليمون",
+       "price": 0.0
+      },
+      {
+       "id": 63,
+       "name_en": "Jasmine",
+       "name_ar": "ياسمين",
+       "price": 0.0
+      },
+      {
+       "id": 64,
+       "name_en": "Mango",
+       "name_ar": "مانجو",
+       "price": 0.0
+      },
+      {
+       "id": 65,
+       "name_en": "Peach",
+       "name_ar": "خوخ",
+       "price": 0.0
+      }
+     ]
+    }
+   ],
+   "image": "assets/products/68-green-tea.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/green-tea",
+   "changes": [
+    {
+     "field": "options",
+     "from": [
+      {
+       "id": 18,
+       "name_en": "Extra's",
+       "name_ar": "Extra's",
+       "type": "checkbox",
+       "platform_type": "multiselect",
+       "required": false,
+       "values": [
+        {
+         "id": 62,
+         "name_en": "Lemon",
+         "name_ar": "ليمون",
+         "price": 0.0
+        },
+        {
+         "id": 63,
+         "name_en": "Jasmine",
+         "name_ar": "ياسمين",
+         "price": 0.0
+        },
+        {
+         "id": 64,
+         "name_en": "Mango",
+         "name_ar": "مانجو",
+         "price": 0.0
+        },
+        {
+         "id": 65,
+         "name_en": "Peach",
+         "name_ar": "خوخ",
+         "price": 0.0
+        }
+       ]
+      }
+     ],
+     "to": "see options",
+     "why": "Option group names had no Arabic (\"Extra's\", \"Type\", \"Flavor\") or a stray mark (\"ُSugar\"); now Extras / إضافات, Sugar / السكر, Type / النوع, Flavor / النكهة; value \"kiwi\" capitalised. Types, required flags, values and prices unchanged."
+    }
+   ],
+   "flags": [
+    "Option types mapped to the site model: platform \"select\" = radio (one choice), \"multiselect\" = checkbox (several). The original is kept in platform_type; behaviour is the same."
+   ]
+  },
+  {
+   "id": 69,
+   "sku": "auto-tc6otfpj2y",
+   "slug": "herbs",
+   "category_id": 7,
+   "category_ids": [
+    7
+   ],
+   "export_category_id": 7,
+   "name_en": "Herbs",
+   "name_ar": "أعشاب",
+   "description_en": "Hot herbal infusion",
+   "description_ar": "مشروب أعشاب ساخن",
+   "price": 2.0,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [],
+   "image": "assets/products/69-herbs.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/herbs"
+  },
+  {
+   "id": 70,
+   "sku": "auto-hnqj2y4pbv",
+   "slug": "tea",
+   "category_id": 7,
+   "category_ids": [
+    7
+   ],
+   "export_category_id": 7,
+   "name_en": "Tea",
+   "name_ar": "شاي عادي",
+   "description_en": "Classic brewed black tea",
+   "description_ar": "شاي أسود كلاسيكي",
+   "price": 2.0,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [
+    {
+     "id": 19,
+     "name_en": "Extras",
+     "name_ar": "إضافات",
+     "type": "checkbox",
+     "platform_type": "multiselect",
+     "required": false,
+     "values": [
+      {
+       "id": 66,
+       "name_en": "Lemon",
+       "name_ar": "ليمون",
+       "price": 0.0
+      },
+      {
+       "id": 67,
+       "name_en": "Jasmine",
+       "name_ar": "ياسمين",
+       "price": 0.0
+      },
+      {
+       "id": 68,
+       "name_en": "Mango",
+       "name_ar": "مانجو",
+       "price": 0.0
+      },
+      {
+       "id": 69,
+       "name_en": "Peach",
+       "name_ar": "خوخ",
+       "price": 0.0
+      }
+     ]
+    }
+   ],
+   "image": "assets/products/70-tea.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/tea",
+   "changes": [
+    {
+     "field": "options",
+     "from": [
+      {
+       "id": 19,
+       "name_en": "Extra's",
+       "name_ar": "Extra's",
+       "type": "checkbox",
+       "platform_type": "multiselect",
+       "required": false,
+       "values": [
+        {
+         "id": 66,
+         "name_en": "Lemon",
+         "name_ar": "ليمون",
+         "price": 0.0
+        },
+        {
+         "id": 67,
+         "name_en": "Jasmine",
+         "name_ar": "ياسمين",
+         "price": 0.0
+        },
+        {
+         "id": 68,
+         "name_en": "Mango",
+         "name_ar": "مانجو",
+         "price": 0.0
+        },
+        {
+         "id": 69,
+         "name_en": "Peach",
+         "name_ar": "خوخ",
+         "price": 0.0
+        }
+       ]
+      }
+     ],
+     "to": "see options",
+     "why": "Option group names had no Arabic (\"Extra's\", \"Type\", \"Flavor\") or a stray mark (\"ُSugar\"); now Extras / إضافات, Sugar / السكر, Type / النوع, Flavor / النكهة; value \"kiwi\" capitalised. Types, required flags, values and prices unchanged."
+    }
+   ],
+   "flags": [
+    "Option types mapped to the site model: platform \"select\" = radio (one choice), \"multiselect\" = checkbox (several). The original is kept in platform_type; behaviour is the same."
+   ]
+  },
+  {
+   "id": 25,
+   "sku": "auto-uwt7dbqej6",
+   "slug": "cheesecake",
+   "category_id": 8,
+   "category_ids": [
+    8
+   ],
+   "export_category_id": 8,
+   "name_en": "Cheesecake",
+   "name_ar": "تشيزكيك",
+   "description_en": "Creamy dessert with a biscuit crust",
+   "description_ar": "حلوى كريمية مع طبقة من البسكويت",
+   "price": 3.5,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [],
+   "image": "assets/products/25-cheesecake.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/cheesecake"
+  },
+  {
+   "id": 53,
+   "sku": "auto-nntyhgsf1g",
+   "slug": "brownies",
+   "category_id": 8,
+   "category_ids": [
+    8
+   ],
+   "export_category_id": 8,
+   "name_en": "Brownies",
+   "name_ar": "براونيز",
+   "description_en": "Rich and fudgy chocolate baked dessert",
+   "description_ar": "حلوى شوكولاتة غنية ومخبوزة",
+   "price": 4.0,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [],
+   "image": "assets/products/53-brownies.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/brownies"
+  },
+  {
+   "id": 54,
+   "sku": "auto-recsxlkljt",
+   "slug": "tiramisu",
+   "category_id": 8,
+   "category_ids": [
+    8
+   ],
+   "export_category_id": 8,
+   "name_en": "Tiramisu",
+   "name_ar": "تيراميسو",
+   "description_en": "Classic Italian coffee-flavored dessert",
+   "description_ar": "حلوى إيطالية كلاسيكية بنكهة القهوة",
+   "price": 3.0,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [],
+   "image": "assets/products/54-tiramisu.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/tiramisu"
+  },
+  {
+   "id": 55,
+   "sku": "auto-crfardxums",
+   "slug": "honey-cake",
+   "category_id": 8,
+   "category_ids": [
+    8
+   ],
+   "export_category_id": 8,
+   "name_en": "Honey Cake",
+   "name_ar": "كيكة العسل",
+   "description_en": "Layered cake with honey and cream",
+   "description_ar": "كيكة طبقات غنية بالعسل والكريمة",
+   "price": 3.0,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [],
+   "image": "assets/products/55-honey-cake.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/honey-cake"
+  },
+  {
+   "id": 56,
+   "sku": "auto-wkk6nmorme",
+   "slug": "carrot-cake",
+   "category_id": 8,
+   "category_ids": [
+    8
+   ],
+   "export_category_id": 8,
+   "name_en": "Carrot Cake",
+   "name_ar": "كيكة الجزر",
+   "description_en": "Moist cake made with grated carrots and spices",
+   "description_ar": "كيكة هشة محضرة من الجزر المبشور والتوابل",
+   "price": 3.0,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [],
+   "image": "assets/products/56-carrot-cake.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/carrot-cake"
+  },
+  {
+   "id": 57,
+   "sku": "auto-g2ar5i7upp",
+   "slug": "cookie-cake",
+   "category_id": 8,
+   "category_ids": [
+    8
+   ],
+   "export_category_id": 8,
+   "name_en": "Cookie Cake",
+   "name_ar": "كوكي كيك",
+   "description_en": "Large baked cookie served as a cake",
+   "description_ar": "كوكي كبيرة مخبوزة على شكل كيكة",
+   "price": 3.0,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [],
+   "image": "assets/products/57-cookie-cake.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/cookie-cake"
+  },
+  {
+   "id": 39,
+   "sku": "auto-y9gogvxfgw",
+   "slug": "two-apples-nakhle",
+   "category_id": 9,
+   "category_ids": [
+    9
+   ],
+   "export_category_id": 9,
+   "name_en": "Two Apples Nakhla",
+   "name_ar": "تفاحتين نخلة",
+   "description_en": "Premium hookah with Nakhla two apples flavor",
+   "description_ar": "أرجيلة فاخرة بنكهة تفاحتين نخلة",
+   "price": 4.5,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [],
+   "image": "assets/products/39-two-apples-nakhle.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/two-apples-nakhle",
+   "changes": [
+    {
+     "field": "name_en",
+     "from": "Two apples nakhle",
+     "to": "Two Apples Nakhla",
+     "why": "Title case, like the other product names; \"Nakhla\" is the brand spelling"
+    }
+   ]
+  },
+  {
+   "id": 40,
+   "sku": "auto-2yleht3x6w",
+   "slug": "two-apples-mazaya",
+   "category_id": 9,
+   "category_ids": [
+    9
+   ],
+   "export_category_id": 9,
+   "name_en": "Two Apples Mazaya",
+   "name_ar": "تفاحتين مزايا",
+   "description_en": "Premium hookah with Mazaya two apples flavor",
+   "description_ar": "أرجيلة فاخرة بنكهة تفاحتين مزايا",
+   "price": 4.0,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [],
+   "image": "assets/products/40-two-apples-mazaya.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/two-apples-mazaya",
+   "changes": [
+    {
+     "field": "name_en",
+     "from": "Two apples Mazaya",
+     "to": "Two Apples Mazaya",
+     "why": "Title case, like the other product names"
+    }
+   ]
+  },
+  {
+   "id": 41,
+   "sku": "auto-stprt7rlii",
+   "slug": "gum-with-cinnamon",
+   "category_id": 9,
+   "category_ids": [
+    9
+   ],
+   "export_category_id": 9,
+   "name_en": "Gum with Cinnamon",
+   "name_ar": "علكة بالقرفة",
+   "description_en": "Premium hookah with gum and cinnamon flavor",
+   "description_ar": "أرجيلة فاخرة بنكهة العلكة والقرفة",
+   "price": 4.0,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [],
+   "image": "assets/products/41-gum-with-cinnamon.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/gum-with-cinnamon",
+   "changes": [
+    {
+     "field": "name_en",
+     "from": "Gum with cinnamon",
+     "to": "Gum with Cinnamon",
+     "why": "Title case, like the other product names"
+    }
+   ]
+  },
+  {
+   "id": 42,
+   "sku": "auto-lbpz0xjlkx",
+   "slug": "blueberry",
+   "category_id": 9,
+   "category_ids": [
+    9
+   ],
+   "export_category_id": 9,
+   "name_en": "Blueberry",
+   "name_ar": "توت أزرق",
+   "description_en": "Premium hookah with blueberry flavor",
+   "description_ar": "أرجيلة فاخرة بنكهة التوت الأزرق",
+   "price": 4.0,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [],
+   "image": "assets/products/42-blueberry.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/blueberry"
+  },
+  {
+   "id": 43,
+   "sku": "auto-elxri03yuz",
+   "slug": "grape-with-berry",
+   "category_id": 9,
+   "category_ids": [
+    9
+   ],
+   "export_category_id": 9,
+   "name_en": "Grape with Berry",
+   "name_ar": "عنب وتوت",
+   "description_en": "Premium hookah with grape and berry flavor",
+   "description_ar": "أرجيلة فاخرة بنكهة العنب والتوت",
+   "price": 4.0,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [],
+   "image": "assets/products/43-grape-with-berry.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/grape-with-berry",
+   "changes": [
+    {
+     "field": "name_en",
+     "from": "Grape with berry",
+     "to": "Grape with Berry",
+     "why": "Title case, like the other product names"
+    }
+   ]
+  },
+  {
+   "id": 44,
+   "sku": "auto-yizguo1lsq",
+   "slug": "candy-drops",
+   "category_id": 9,
+   "category_ids": [
+    9
+   ],
+   "export_category_id": 9,
+   "name_en": "Candy Drops",
+   "name_ar": "حلوى",
+   "description_en": "Premium hookah with sweet candy flavor",
+   "description_ar": "أرجيلة فاخرة بنكهة الحلوى",
+   "price": 4.0,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [],
+   "image": "assets/products/44-candy-drops.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/candy-drops",
+   "changes": [
+    {
+     "field": "name_en",
+     "from": "Candy drops",
+     "to": "Candy Drops",
+     "why": "Title case, like the other product names"
+    }
+   ]
+  },
+  {
+   "id": 45,
+   "sku": "auto-atwxn7rdzo",
+   "slug": "lemon-with-mint",
+   "category_id": 9,
+   "category_ids": [
+    9
+   ],
+   "export_category_id": 9,
+   "name_en": "Lemon with Mint",
+   "name_ar": "ليمون ونعنع",
+   "description_en": "Premium hookah with lemon and mint flavor",
+   "description_ar": "أرجيلة فاخرة بنكهة الليمون والنعناع",
+   "price": 4.0,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [],
+   "image": "assets/products/45-lemon-with-mint.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/lemon-with-mint",
+   "changes": [
+    {
+     "field": "name_en",
+     "from": "Lemon with mint",
+     "to": "Lemon with Mint",
+     "why": "Title case, like the other product names"
+    }
+   ]
+  },
+  {
+   "id": 46,
+   "sku": "auto-euuo8px9ys",
+   "slug": "gum-with-mint",
+   "category_id": 9,
+   "category_ids": [
+    9
+   ],
+   "export_category_id": 9,
+   "name_en": "Gum with Mint",
+   "name_ar": "علكة ونعنع",
+   "description_en": "Premium hookah with gum and mint flavor",
+   "description_ar": "أرجيلة فاخرة بنكهة العلكة والنعناع",
+   "price": 4.0,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [],
+   "image": "assets/products/46-gum-with-mint.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/gum-with-mint",
+   "changes": [
+    {
+     "field": "name_en",
+     "from": "Gum with mint",
+     "to": "Gum with Mint",
+     "why": "Title case, like the other product names"
+    }
+   ]
+  },
+  {
+   "id": 47,
+   "sku": "auto-5gdsevaljd",
+   "slug": "watermelon-with-mint",
+   "category_id": 9,
+   "category_ids": [
+    9
+   ],
+   "export_category_id": 9,
+   "name_en": "Watermelon with Mint",
+   "name_ar": "بطيخ ونعنع",
+   "description_en": "Premium hookah with watermelon and mint flavor",
+   "description_ar": "أرجيلة فاخرة بنكهة البطيخ والنعناع",
+   "price": 4.0,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [],
+   "image": "assets/products/47-watermelon-with-mint.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/watermelon-with-mint",
+   "changes": [
+    {
+     "field": "name_en",
+     "from": "Watermelon with mint",
+     "to": "Watermelon with Mint",
+     "why": "Title case, like the other product names"
+    }
+   ]
+  },
+  {
+   "id": 48,
+   "sku": "auto-zdtc4mttsv",
+   "slug": "grape-with-mint",
+   "category_id": 9,
+   "category_ids": [
+    9
+   ],
+   "export_category_id": 9,
+   "name_en": "Grape with Mint",
+   "name_ar": "عنب ونعنع",
+   "description_en": "Premium hookah with grape and mint flavor",
+   "description_ar": "أرجيلة فاخرة بنكهة العنب والنعناع",
+   "price": 4.0,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [],
+   "image": "assets/products/48-grape-with-mint.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/grape-with-mint",
+   "changes": [
+    {
+     "field": "name_en",
+     "from": "Grape with mint",
+     "to": "Grape with Mint",
+     "why": "Title case, like the other product names"
+    }
+   ]
+  },
+  {
+   "id": 49,
+   "sku": "auto-zz3sisjaqj",
+   "slug": "mstka",
+   "category_id": 9,
+   "category_ids": [
+    9
+   ],
+   "export_category_id": 9,
+   "name_en": "Mastic",
+   "name_ar": "مستكة",
+   "description_en": "Premium hookah with mastic flavor",
+   "description_ar": "أرجيلة فاخرة بنكهة المستكة",
+   "price": 4.0,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [],
+   "image": "assets/products/49-mstka.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/mstka",
+   "changes": [
+    {
+     "field": "name_en",
+     "from": "Mstka",
+     "to": "Mastic",
+     "why": "Spelling; the description says \"mastic\""
+    }
+   ]
+  },
+  {
+   "id": 50,
+   "sku": "auto-nxeic9qy92",
+   "slug": "love",
+   "category_id": 9,
+   "category_ids": [
+    9
+   ],
+   "export_category_id": 9,
+   "name_en": "Love",
+   "name_ar": "لوف",
+   "description_en": "Premium hookah with a special mixed fruit flavor",
+   "description_ar": "أرجيلة فاخرة بنكهة لوف المميزة",
+   "price": 4.0,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [],
+   "image": "assets/products/50-love.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/love"
+  },
+  {
+   "id": 51,
+   "sku": "auto-dtbnxfe1ab",
+   "slug": "ruby-crush",
+   "category_id": 9,
+   "category_ids": [
+    9
+   ],
+   "export_category_id": 9,
+   "name_en": "Ruby Crush",
+   "name_ar": "روبي كراش",
+   "description_en": "Premium hookah with a sweet icy berry flavor",
+   "description_ar": "أرجيلة فاخرة بنكهة روبي كراش",
+   "price": 4.0,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [],
+   "image": "assets/products/51-ruby-crush.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/ruby-crush",
+   "changes": [
+    {
+     "field": "name_en",
+     "from": "Ruby crush",
+     "to": "Ruby Crush",
+     "why": "Title case, like the other product names"
+    }
+   ]
+  },
+  {
+   "id": 52,
+   "sku": "auto-bh1idxpqx7",
+   "slug": "new-head",
+   "category_id": 9,
+   "category_ids": [
+    9
+   ],
+   "export_category_id": 9,
+   "name_en": "New Head",
+   "name_ar": "رأس جديد",
+   "description_en": "Fresh hookah head replacement",
+   "description_ar": "رأس أرجيلة جديد",
+   "price": 2.0,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [],
+   "image": "assets/products/52-new-head.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/new-head",
+   "changes": [
+    {
+     "field": "name_en",
+     "from": "New head",
+     "to": "New Head",
+     "why": "Title case, like the other product names"
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "sku": "auto-arl0cjhtj5",
+   "slug": "coconut-latte",
+   "category_id": 11,
+   "category_ids": [
+    11
+   ],
+   "export_category_id": 11,
+   "name_en": "Coconut Latte",
+   "name_ar": "لاتيه جوز الهند",
+   "description_en": "Espresso with steamed coconut milk",
+   "description_ar": "إسبريسو مع حليب جوز الهند المبخر",
+   "price": 3.0,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [
+    {
+     "id": 2,
+     "name_en": "Extras",
+     "name_ar": "إضافات",
+     "type": "checkbox",
+     "platform_type": "checkbox",
+     "required": false,
+     "values": [
+      {
+       "id": 4,
+       "name_en": "Hazelnut",
+       "name_ar": "بندق",
+       "price": 0.0
+      },
+      {
+       "id": 5,
+       "name_en": "Caramel",
+       "name_ar": "كراميل",
+       "price": 0.0
+      },
+      {
+       "id": 6,
+       "name_en": "Vanilla",
+       "name_ar": "فانيلا",
+       "price": 0.0
+      }
+     ]
+    }
+   ],
+   "image": "assets/products/2-coconut-latte.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/coconut-latte",
+   "changes": [
+    {
+     "field": "options",
+     "from": [
+      {
+       "id": 2,
+       "name_en": "Extra's",
+       "name_ar": "Extra's",
+       "type": "checkbox",
+       "platform_type": "checkbox",
+       "required": false,
+       "values": [
+        {
+         "id": 4,
+         "name_en": "Hazelnut",
+         "name_ar": "بندق",
+         "price": 0.0
+        },
+        {
+         "id": 5,
+         "name_en": "Caramel",
+         "name_ar": "كراميل",
+         "price": 0.0
+        },
+        {
+         "id": 6,
+         "name_en": "Vanilla",
+         "name_ar": "فانيلا",
+         "price": 0.0
+        }
+       ]
+      }
+     ],
+     "to": "see options",
+     "why": "Option group names had no Arabic (\"Extra's\", \"Type\", \"Flavor\") or a stray mark (\"ُSugar\"); now Extras / إضافات, Sugar / السكر, Type / النوع, Flavor / النكهة; value \"kiwi\" capitalised. Types, required flags, values and prices unchanged."
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "sku": "auto-gns5f6l0fa",
+   "slug": "almond-latte",
+   "category_id": 11,
+   "category_ids": [
+    11
+   ],
+   "export_category_id": 11,
+   "name_en": "Almond Latte",
+   "name_ar": "لاتيه اللوز",
+   "description_en": "Espresso with steamed almond milk",
+   "description_ar": "إسبريسو مع حليب اللوز المبخر",
+   "price": 3.0,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [
+    {
+     "id": 3,
+     "name_en": "Extras",
+     "name_ar": "إضافات",
+     "type": "checkbox",
+     "platform_type": "checkbox",
+     "required": false,
+     "values": [
+      {
+       "id": 7,
+       "name_en": "Hazelnut",
+       "name_ar": "بندق",
+       "price": 0.0
+      },
+      {
+       "id": 8,
+       "name_en": "Caramel",
+       "name_ar": "كراميل",
+       "price": 0.0
+      },
+      {
+       "id": 9,
+       "name_en": "Vanilla",
+       "name_ar": "فانيلا",
+       "price": 0.0
+      }
+     ]
+    }
+   ],
+   "image": "assets/products/3-almond-latte.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/almond-latte",
+   "changes": [
+    {
+     "field": "options",
+     "from": [
+      {
+       "id": 3,
+       "name_en": "Extra's",
+       "name_ar": "Extra's",
+       "type": "checkbox",
+       "platform_type": "checkbox",
+       "required": false,
+       "values": [
+        {
+         "id": 7,
+         "name_en": "Hazelnut",
+         "name_ar": "بندق",
+         "price": 0.0
+        },
+        {
+         "id": 8,
+         "name_en": "Caramel",
+         "name_ar": "كراميل",
+         "price": 0.0
+        },
+        {
+         "id": 9,
+         "name_en": "Vanilla",
+         "name_ar": "فانيلا",
+         "price": 0.0
+        }
+       ]
+      }
+     ],
+     "to": "see options",
+     "why": "Option group names had no Arabic (\"Extra's\", \"Type\", \"Flavor\") or a stray mark (\"ُSugar\"); now Extras / إضافات, Sugar / السكر, Type / النوع, Flavor / النكهة; value \"kiwi\" capitalised. Types, required flags, values and prices unchanged."
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "sku": "auto-thateqxhqk",
+   "slug": "lutos-latte",
+   "category_id": 11,
+   "category_ids": [
+    11
+   ],
+   "export_category_id": 11,
+   "name_en": "Lotus Latte",
+   "name_ar": "لاتيه اللوتس",
+   "description_en": "Espresso, steamed milk, and Lotus Biscoff",
+   "description_ar": "إسبريسو، حليب مبخر، وزبدة اللوتس",
+   "price": 3.0,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [],
+   "image": "assets/products/4-lutos-latte.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/lutos-latte",
+   "changes": [
+    {
+     "field": "name_en",
+     "from": "Lutos Latte",
+     "to": "Lotus Latte",
+     "why": "Spelling (Lotus Biscoff)"
+    }
+   ],
+   "flags": [
+    "The only Latte Bar drink without the free Extras option (hazelnut / caramel / vanilla). Kept as is: adding options to an item is not a spelling or consistency fix we can verify."
+   ]
+  },
+  {
+   "id": 5,
+   "sku": "auto-k4y5i4cexf",
+   "slug": "pistachio-latte",
+   "category_id": 11,
+   "category_ids": [
+    11
+   ],
+   "export_category_id": 11,
+   "name_en": "Pistachio Latte",
+   "name_ar": "لاتيه الفستق",
+   "description_en": "Espresso, steamed milk, and pistachio cream",
+   "description_ar": "إسبريسو، حليب مبخر، وكريمة الفستق",
+   "price": 3.0,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [
+    {
+     "id": 5,
+     "name_en": "Extras",
+     "name_ar": "إضافات",
+     "type": "checkbox",
+     "platform_type": "checkbox",
+     "required": false,
+     "values": [
+      {
+       "id": 13,
+       "name_en": "Hazelnut",
+       "name_ar": "بندق",
+       "price": 0.0
+      },
+      {
+       "id": 14,
+       "name_en": "Caramel",
+       "name_ar": "كراميل",
+       "price": 0.0
+      },
+      {
+       "id": 15,
+       "name_en": "Vanilla",
+       "name_ar": "فانيلا",
+       "price": 0.0
+      }
+     ]
+    }
+   ],
+   "image": "assets/products/5-pistachio-latte.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 1000,
+   "old_url": "https://theline.baianati.com/product/pistachio-latte",
+   "changes": [
+    {
+     "field": "options",
+     "from": [
+      {
+       "id": 5,
+       "name_en": "Extra's",
+       "name_ar": "Extra's",
+       "type": "checkbox",
+       "platform_type": "checkbox",
+       "required": false,
+       "values": [
+        {
+         "id": 13,
+         "name_en": "Hazelnut",
+         "name_ar": "بندق",
+         "price": 0.0
+        },
+        {
+         "id": 14,
+         "name_en": "Caramel",
+         "name_ar": "كراميل",
+         "price": 0.0
+        },
+        {
+         "id": 15,
+         "name_en": "Vanilla",
+         "name_ar": "فانيلا",
+         "price": 0.0
+        }
+       ]
+      }
+     ],
+     "to": "see options",
+     "why": "Option group names had no Arabic (\"Extra's\", \"Type\", \"Flavor\") or a stray mark (\"ُSugar\"); now Extras / إضافات, Sugar / السكر, Type / النوع, Flavor / النكهة; value \"kiwi\" capitalised. Types, required flags, values and prices unchanged."
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "sku": "auto-kc5drt84ab",
+   "slug": "pumpkin-latte",
+   "category_id": 11,
+   "category_ids": [
+    11
+   ],
+   "export_category_id": 11,
+   "name_en": "Pumpkin Latte",
+   "name_ar": "لاتيه البامبكن (القرع)",
+   "description_en": "Espresso, steamed milk, and pumpkin spice",
+   "description_ar": "إسبريسو، حليب مبخر، وتوابل القرع",
+   "price": 3.0,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [
+    {
+     "id": 6,
+     "name_en": "Extras",
+     "name_ar": "إضافات",
+     "type": "checkbox",
+     "platform_type": "checkbox",
+     "required": false,
+     "values": [
+      {
+       "id": 16,
+       "name_en": "Hazelnut",
+       "name_ar": "بندق",
+       "price": 0.0
+      },
+      {
+       "id": 17,
+       "name_en": "Caramel",
+       "name_ar": "كراميل",
+       "price": 0.0
+      },
+      {
+       "id": 18,
+       "name_en": "Vanilla",
+       "name_ar": "فانيلا",
+       "price": 0.0
+      }
+     ]
+    }
+   ],
+   "image": "assets/products/6-pumpkin-latte.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/pumpkin-latte",
+   "changes": [
+    {
+     "field": "options",
+     "from": [
+      {
+       "id": 6,
+       "name_en": "Extra's",
+       "name_ar": "Extra's",
+       "type": "checkbox",
+       "platform_type": "checkbox",
+       "required": false,
+       "values": [
+        {
+         "id": 16,
+         "name_en": "Hazelnut",
+         "name_ar": "بندق",
+         "price": 0.0
+        },
+        {
+         "id": 17,
+         "name_en": "Caramel",
+         "name_ar": "كراميل",
+         "price": 0.0
+        },
+        {
+         "id": 18,
+         "name_en": "Vanilla",
+         "name_ar": "فانيلا",
+         "price": 0.0
+        }
+       ]
+      }
+     ],
+     "to": "see options",
+     "why": "Option group names had no Arabic (\"Extra's\", \"Type\", \"Flavor\") or a stray mark (\"ُSugar\"); now Extras / إضافات, Sugar / السكر, Type / النوع, Flavor / النكهة; value \"kiwi\" capitalised. Types, required flags, values and prices unchanged."
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "sku": "auto-nafziumbo1",
+   "slug": "spanish-latte",
+   "category_id": 11,
+   "category_ids": [
+    11
+   ],
+   "export_category_id": 11,
+   "name_en": "Spanish Latte",
+   "name_ar": "لاتيه الإسباني",
+   "description_en": "Espresso, steamed milk, and condensed milk",
+   "description_ar": "إسبريسو، حليب مبخر، وحليب مكثف محلى",
+   "price": 3.0,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [
+    {
+     "id": 7,
+     "name_en": "Extras",
+     "name_ar": "إضافات",
+     "type": "checkbox",
+     "platform_type": "checkbox",
+     "required": false,
+     "values": [
+      {
+       "id": 19,
+       "name_en": "Hazelnut",
+       "name_ar": "بندق",
+       "price": 0.0
+      },
+      {
+       "id": 20,
+       "name_en": "Caramel",
+       "name_ar": "كراميل",
+       "price": 0.0
+      },
+      {
+       "id": 21,
+       "name_en": "Vanilla",
+       "name_ar": "فانيلا",
+       "price": 0.0
+      }
+     ]
+    }
+   ],
+   "image": "assets/products/7-spanish-latte.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/spanish-latte",
+   "changes": [
+    {
+     "field": "options",
+     "from": [
+      {
+       "id": 7,
+       "name_en": "Extra's",
+       "name_ar": "Extra's",
+       "type": "checkbox",
+       "platform_type": "checkbox",
+       "required": false,
+       "values": [
+        {
+         "id": 19,
+         "name_en": "Hazelnut",
+         "name_ar": "بندق",
+         "price": 0.0
+        },
+        {
+         "id": 20,
+         "name_en": "Caramel",
+         "name_ar": "كراميل",
+         "price": 0.0
+        },
+        {
+         "id": 21,
+         "name_en": "Vanilla",
+         "name_ar": "فانيلا",
+         "price": 0.0
+        }
+       ]
+      }
+     ],
+     "to": "see options",
+     "why": "Option group names had no Arabic (\"Extra's\", \"Type\", \"Flavor\") or a stray mark (\"ُSugar\"); now Extras / إضافات, Sugar / السكر, Type / النوع, Flavor / النكهة; value \"kiwi\" capitalised. Types, required flags, values and prices unchanged."
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "sku": "auto-szazrtq2j0",
+   "slug": "white-mocha-latte",
+   "category_id": 11,
+   "category_ids": [
+    11
+   ],
+   "export_category_id": 11,
+   "name_en": "White Mocha Latte",
+   "name_ar": "موكا وايت",
+   "description_en": "Espresso, steamed milk, and white chocolate",
+   "description_ar": "إسبريسو، حليب مبخر، وشوكولاتة بيضاء",
+   "price": 2.5,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [
+    {
+     "id": 8,
+     "name_en": "Extras",
+     "name_ar": "إضافات",
+     "type": "checkbox",
+     "platform_type": "checkbox",
+     "required": false,
+     "values": [
+      {
+       "id": 22,
+       "name_en": "Hazelnut",
+       "name_ar": "بندق",
+       "price": 0.0
+      },
+      {
+       "id": 23,
+       "name_en": "Caramel",
+       "name_ar": "كراميل",
+       "price": 0.0
+      },
+      {
+       "id": 24,
+       "name_en": "Vanilla",
+       "name_ar": "فانيلا",
+       "price": 0.0
+      }
+     ]
+    }
+   ],
+   "image": "assets/products/8-white-mocha-latte.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/white-mocha-latte",
+   "changes": [
+    {
+     "field": "options",
+     "from": [
+      {
+       "id": 8,
+       "name_en": "Extra's",
+       "name_ar": "Extra's",
+       "type": "checkbox",
+       "platform_type": "checkbox",
+       "required": false,
+       "values": [
+        {
+         "id": 22,
+         "name_en": "Hazelnut",
+         "name_ar": "بندق",
+         "price": 0.0
+        },
+        {
+         "id": 23,
+         "name_en": "Caramel",
+         "name_ar": "كراميل",
+         "price": 0.0
+        },
+        {
+         "id": 24,
+         "name_en": "Vanilla",
+         "name_ar": "فانيلا",
+         "price": 0.0
+        }
+       ]
+      }
+     ],
+     "to": "see options",
+     "why": "Option group names had no Arabic (\"Extra's\", \"Type\", \"Flavor\") or a stray mark (\"ُSugar\"); now Extras / إضافات, Sugar / السكر, Type / النوع, Flavor / النكهة; value \"kiwi\" capitalised. Types, required flags, values and prices unchanged."
+    }
+   ],
+   "flags": [
+    "Price 2.50 while Mocha Latte (#9) is 3.00; looks low for a white mocha, but prices are never changed."
+   ]
+  },
+  {
+   "id": 9,
+   "sku": "auto-dhntffhis7",
+   "slug": "mocha-latte",
+   "category_id": 11,
+   "category_ids": [
+    11
+   ],
+   "export_category_id": 11,
+   "name_en": "Mocha Latte",
+   "name_ar": "موكا لاتيه",
+   "description_en": "Espresso, steamed milk, and chocolate",
+   "description_ar": "إسبريسو، حليب مبخر، وشوكولاتة",
+   "price": 3.0,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [
+    {
+     "id": 9,
+     "name_en": "Extras",
+     "name_ar": "إضافات",
+     "type": "checkbox",
+     "platform_type": "checkbox",
+     "required": false,
+     "values": [
+      {
+       "id": 25,
+       "name_en": "Hazelnut",
+       "name_ar": "بندق",
+       "price": 0.0
+      },
+      {
+       "id": 26,
+       "name_en": "Caramel",
+       "name_ar": "كراميل",
+       "price": 0.0
+      },
+      {
+       "id": 27,
+       "name_en": "Vanilla",
+       "name_ar": "فانيلا",
+       "price": 0.0
+      }
+     ]
+    }
+   ],
+   "image": "assets/products/9-mocha-latte.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/mocha-latte",
+   "changes": [
+    {
+     "field": "options",
+     "from": [
+      {
+       "id": 9,
+       "name_en": "Extra's",
+       "name_ar": "Extra's",
+       "type": "checkbox",
+       "platform_type": "checkbox",
+       "required": false,
+       "values": [
+        {
+         "id": 25,
+         "name_en": "Hazelnut",
+         "name_ar": "بندق",
+         "price": 0.0
+        },
+        {
+         "id": 26,
+         "name_en": "Caramel",
+         "name_ar": "كراميل",
+         "price": 0.0
+        },
+        {
+         "id": 27,
+         "name_en": "Vanilla",
+         "name_ar": "فانيلا",
+         "price": 0.0
+        }
+       ]
+      }
+     ],
+     "to": "see options",
+     "why": "Option group names had no Arabic (\"Extra's\", \"Type\", \"Flavor\") or a stray mark (\"ُSugar\"); now Extras / إضافات, Sugar / السكر, Type / النوع, Flavor / النكهة; value \"kiwi\" capitalised. Types, required flags, values and prices unchanged."
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "sku": "auto-7bop8x5fut",
+   "slug": "cappuccino",
+   "category_id": 11,
+   "category_ids": [
+    11
+   ],
+   "export_category_id": 11,
+   "name_en": "Cappuccino",
+   "name_ar": "كابتشينو",
+   "description_en": "Espresso with steamed milk and a thick layer of foam",
+   "description_ar": "إسبريسو مع حليب مبخر وطبقة كثيفة من الرغوة",
+   "price": 2.5,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [
+    {
+     "id": 10,
+     "name_en": "Extras",
+     "name_ar": "إضافات",
+     "type": "checkbox",
+     "platform_type": "checkbox",
+     "required": false,
+     "values": [
+      {
+       "id": 28,
+       "name_en": "Hazelnut",
+       "name_ar": "بندق",
+       "price": 0.0
+      },
+      {
+       "id": 29,
+       "name_en": "Caramel",
+       "name_ar": "كراميل",
+       "price": 0.0
+      },
+      {
+       "id": 30,
+       "name_en": "Vanilla",
+       "name_ar": "فانيلا",
+       "price": 0.0
+      }
+     ]
+    }
+   ],
+   "image": "assets/products/10-cappuccino.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/cappuccino",
+   "changes": [
+    {
+     "field": "options",
+     "from": [
+      {
+       "id": 10,
+       "name_en": "Extra's",
+       "name_ar": "Extra's",
+       "type": "checkbox",
+       "platform_type": "checkbox",
+       "required": false,
+       "values": [
+        {
+         "id": 28,
+         "name_en": "Hazelnut",
+         "name_ar": "بندق",
+         "price": 0.0
+        },
+        {
+         "id": 29,
+         "name_en": "Caramel",
+         "name_ar": "كراميل",
+         "price": 0.0
+        },
+        {
+         "id": 30,
+         "name_en": "Vanilla",
+         "name_ar": "فانيلا",
+         "price": 0.0
+        }
+       ]
+      }
+     ],
+     "to": "see options",
+     "why": "Option group names had no Arabic (\"Extra's\", \"Type\", \"Flavor\") or a stray mark (\"ُSugar\"); now Extras / إضافات, Sugar / السكر, Type / النوع, Flavor / النكهة; value \"kiwi\" capitalised. Types, required flags, values and prices unchanged."
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "sku": "auto-gg0yo1fwv0",
+   "slug": "chocolate-cappuccino",
+   "category_id": 11,
+   "category_ids": [
+    11
+   ],
+   "export_category_id": 11,
+   "name_en": "Chocolate Cappuccino",
+   "name_ar": "كابتشينو بالشوكولاتة",
+   "description_en": "Espresso, steamed milk, thick foam, and chocolate",
+   "description_ar": "إسبريسو، حليب مبخر، رغوة كثيفة، وشوكولاتة",
+   "price": 3.0,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [
+    {
+     "id": 11,
+     "name_en": "Extras",
+     "name_ar": "إضافات",
+     "type": "checkbox",
+     "platform_type": "checkbox",
+     "required": false,
+     "values": [
+      {
+       "id": 31,
+       "name_en": "Hazelnut",
+       "name_ar": "بندق",
+       "price": 0.0
+      },
+      {
+       "id": 32,
+       "name_en": "Caramel",
+       "name_ar": "كراميل",
+       "price": 0.0
+      },
+      {
+       "id": 33,
+       "name_en": "Vanilla",
+       "name_ar": "فانيلا",
+       "price": 0.0
+      }
+     ]
+    }
+   ],
+   "image": "assets/products/11-chocolate-cappuccino.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/chocolate-cappuccino",
+   "changes": [
+    {
+     "field": "options",
+     "from": [
+      {
+       "id": 11,
+       "name_en": "Extra's",
+       "name_ar": "Extra's",
+       "type": "checkbox",
+       "platform_type": "checkbox",
+       "required": false,
+       "values": [
+        {
+         "id": 31,
+         "name_en": "Hazelnut",
+         "name_ar": "بندق",
+         "price": 0.0
+        },
+        {
+         "id": 32,
+         "name_en": "Caramel",
+         "name_ar": "كراميل",
+         "price": 0.0
+        },
+        {
+         "id": 33,
+         "name_en": "Vanilla",
+         "name_ar": "فانيلا",
+         "price": 0.0
+        }
+       ]
+      }
+     ],
+     "to": "see options",
+     "why": "Option group names had no Arabic (\"Extra's\", \"Type\", \"Flavor\") or a stray mark (\"ُSugar\"); now Extras / إضافات, Sugar / السكر, Type / النوع, Flavor / النكهة; value \"kiwi\" capitalised. Types, required flags, values and prices unchanged."
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "sku": "auto-1cmdxny4yr",
+   "slug": "caramel-macchiato",
+   "category_id": 11,
+   "category_ids": [
+    11
+   ],
+   "export_category_id": 11,
+   "name_en": "Caramel Macchiato",
+   "name_ar": "كراميل ماكياتو",
+   "description_en": "Steamed milk, espresso, and caramel sauce",
+   "description_ar": "حليب مبخر، إسبريسو، وصلصة الكراميل",
+   "price": 3.0,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [
+    {
+     "id": 12,
+     "name_en": "Extras",
+     "name_ar": "إضافات",
+     "type": "checkbox",
+     "platform_type": "checkbox",
+     "required": false,
+     "values": [
+      {
+       "id": 34,
+       "name_en": "Hazelnut",
+       "name_ar": "بندق",
+       "price": 0.0
+      },
+      {
+       "id": 35,
+       "name_en": "Caramel",
+       "name_ar": "كراميل",
+       "price": 0.0
+      },
+      {
+       "id": 36,
+       "name_en": "Vanilla",
+       "name_ar": "فانيلا",
+       "price": 0.0
+      }
+     ]
+    }
+   ],
+   "image": "assets/products/12-caramel-macchiato.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/caramel-macchiato",
+   "changes": [
+    {
+     "field": "options",
+     "from": [
+      {
+       "id": 12,
+       "name_en": "Extra's",
+       "name_ar": "Extra's",
+       "type": "checkbox",
+       "platform_type": "checkbox",
+       "required": false,
+       "values": [
+        {
+         "id": 34,
+         "name_en": "Hazelnut",
+         "name_ar": "بندق",
+         "price": 0.0
+        },
+        {
+         "id": 35,
+         "name_en": "Caramel",
+         "name_ar": "كراميل",
+         "price": 0.0
+        },
+        {
+         "id": 36,
+         "name_en": "Vanilla",
+         "name_ar": "فانيلا",
+         "price": 0.0
+        }
+       ]
+      }
+     ],
+     "to": "see options",
+     "why": "Option group names had no Arabic (\"Extra's\", \"Type\", \"Flavor\") or a stray mark (\"ُSugar\"); now Extras / إضافات, Sugar / السكر, Type / النوع, Flavor / النكهة; value \"kiwi\" capitalised. Types, required flags, values and prices unchanged."
+    }
+   ]
+  },
+  {
+   "id": 13,
+   "sku": "auto-v9unl0kiar",
+   "slug": "cortados",
+   "category_id": 11,
+   "category_ids": [
+    11
+   ],
+   "export_category_id": 11,
+   "name_en": "Cortado",
+   "name_ar": "كورتادو",
+   "description_en": "Equal parts espresso and steamed milk",
+   "description_ar": "كميات متساوية من الإسبريسو والحليب المبخر",
+   "price": 3.0,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [
+    {
+     "id": 13,
+     "name_en": "Extras",
+     "name_ar": "إضافات",
+     "type": "checkbox",
+     "platform_type": "checkbox",
+     "required": false,
+     "values": [
+      {
+       "id": 37,
+       "name_en": "Hazelnut",
+       "name_ar": "بندق",
+       "price": 0.0
+      },
+      {
+       "id": 38,
+       "name_en": "Caramel",
+       "name_ar": "كراميل",
+       "price": 0.0
+      },
+      {
+       "id": 39,
+       "name_en": "Vanilla",
+       "name_ar": "فانيلا",
+       "price": 0.0
+      }
+     ]
+    }
+   ],
+   "image": "assets/products/13-cortados.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/cortados",
+   "changes": [
+    {
+     "field": "name_en",
+     "from": "Cortados",
+     "to": "Cortado",
+     "why": "One drink, singular"
+    },
+    {
+     "field": "options",
+     "from": [
+      {
+       "id": 13,
+       "name_en": "Extra's",
+       "name_ar": "Extra's",
+       "type": "checkbox",
+       "platform_type": "checkbox",
+       "required": false,
+       "values": [
+        {
+         "id": 37,
+         "name_en": "Hazelnut",
+         "name_ar": "بندق",
+         "price": 0.0
+        },
+        {
+         "id": 38,
+         "name_en": "Caramel",
+         "name_ar": "كراميل",
+         "price": 0.0
+        },
+        {
+         "id": 39,
+         "name_en": "Vanilla",
+         "name_ar": "فانيلا",
+         "price": 0.0
+        }
+       ]
+      }
+     ],
+     "to": "see options",
+     "why": "Option group names had no Arabic (\"Extra's\", \"Type\", \"Flavor\") or a stray mark (\"ُSugar\"); now Extras / إضافات, Sugar / السكر, Type / النوع, Flavor / النكهة; value \"kiwi\" capitalised. Types, required flags, values and prices unchanged."
+    }
+   ]
+  },
+  {
+   "id": 14,
+   "sku": "auto-rl5ri67jl8",
+   "slug": "flat-white",
+   "category_id": 11,
+   "category_ids": [
+    11
+   ],
+   "export_category_id": 11,
+   "name_en": "Flat White",
+   "name_ar": "فلات وايت",
+   "description_en": "Espresso with smooth microfoamed milk",
+   "description_ar": "إسبريسو مع حليب مبخر بقوام سلس",
+   "price": 2.5,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [
+    {
+     "id": 14,
+     "name_en": "Extras",
+     "name_ar": "إضافات",
+     "type": "checkbox",
+     "platform_type": "checkbox",
+     "required": false,
+     "values": [
+      {
+       "id": 40,
+       "name_en": "Hazelnut",
+       "name_ar": "بندق",
+       "price": 0.0
+      },
+      {
+       "id": 41,
+       "name_en": "Caramel",
+       "name_ar": "كراميل",
+       "price": 0.0
+      },
+      {
+       "id": 42,
+       "name_en": "Vanilla",
+       "name_ar": "فانيلا",
+       "price": 0.0
+      }
+     ]
+    }
+   ],
+   "image": "assets/products/14-flat-white.webp",
+   "available": true,
+   "listed_on_menu": true,
+   "stock_qty": 10000,
+   "old_url": "https://theline.baianati.com/product/flat-white",
+   "changes": [
+    {
+     "field": "options",
+     "from": [
+      {
+       "id": 14,
+       "name_en": "Extra's",
+       "name_ar": "Extra's",
+       "type": "checkbox",
+       "platform_type": "checkbox",
+       "required": false,
+       "values": [
+        {
+         "id": 40,
+         "name_en": "Hazelnut",
+         "name_ar": "بندق",
+         "price": 0.0
+        },
+        {
+         "id": 41,
+         "name_en": "Caramel",
+         "name_ar": "كراميل",
+         "price": 0.0
+        },
+        {
+         "id": 42,
+         "name_en": "Vanilla",
+         "name_ar": "فانيلا",
+         "price": 0.0
+        }
+       ]
+      }
+     ],
+     "to": "see options",
+     "why": "Option group names had no Arabic (\"Extra's\", \"Type\", \"Flavor\") or a stray mark (\"ُSugar\"); now Extras / إضافات, Sugar / السكر, Type / النوع, Flavor / النكهة; value \"kiwi\" capitalised. Types, required flags, values and prices unchanged."
+    }
+   ]
+  },
+  {
+   "id": 1,
+   "sku": "auto-tdbsfshtg9",
+   "slug": "latte-vanilla-caramel-hazelnut",
+   "category_id": null,
+   "category_ids": [],
+   "export_category_id": null,
+   "name_en": "Latte",
+   "name_ar": "لاتيه",
+   "description_en": "A smooth, creamy espresso drink with silky steamed milk",
+   "description_ar": "مشروب إسبريسو كريمي ناعم مع حليب مبخر حريري",
+   "price": 2.5,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [],
+   "image": "assets/products/1-latte-vanilla-caramel-hazelnut.webp",
+   "available": true,
+   "listed_on_menu": false,
+   "stock_qty": 100000,
+   "old_url": "https://theline.baianati.com/product/latte-vanilla-caramel-hazelnut",
+   "flags": [
+    "Active and orderable by its link, but has no category, so it is not on /menu (platform \"active but not listed\" state). Kept for parity. Its slug mentions vanilla / caramel / hazelnut but it has no Extras option, and its image is the same file as #2 and #3."
+   ]
+  },
+  {
+   "id": 88,
+   "sku": "auto-zwrrrtnfdc",
+   "slug": "code-red",
+   "category_id": 6,
+   "category_ids": [
+    6
+   ],
+   "export_category_id": 6,
+   "name_en": "Code Red",
+   "name_ar": "كود ريد",
+   "description_en": "Energy drink",
+   "description_ar": "مشروب طاقة",
+   "price": 2.5,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [
+    {
+     "id": null,
+     "name_en": "Flavor",
+     "name_ar": "النكهة",
+     "type": "checkbox",
+     "platform_type": "multiselect",
+     "required": true,
+     "values": [
+      {
+       "id": null,
+       "name_en": "Passion Fruit",
+       "name_ar": "باشن فروت",
+       "price": 0.5
+      },
+      {
+       "id": null,
+       "name_en": "Strawberry",
+       "name_ar": "فراولة",
+       "price": 0.5
+      },
+      {
+       "id": null,
+       "name_en": "Pomegranate",
+       "name_ar": "رمان",
+       "price": 0.5
+      },
+      {
+       "id": null,
+       "name_en": "Kiwi",
+       "name_ar": "كيوي",
+       "price": 0.5
+      },
+      {
+       "id": null,
+       "name_en": "Pineapple",
+       "name_ar": "أناناس",
+       "price": 0.5
+      },
+      {
+       "id": null,
+       "name_en": "Green Apple",
+       "name_ar": "تفاح أخضر",
+       "price": 0.5
+      },
+      {
+       "id": null,
+       "name_en": "Watermelon",
+       "name_ar": "بطيخ",
+       "price": 0.5
+      },
+      {
+       "id": null,
+       "name_en": "Mango",
+       "name_ar": "مانجو",
+       "price": 0.5
+      },
+      {
+       "id": null,
+       "name_en": "Blueberry",
+       "name_ar": "توت أزرق",
+       "price": 0.5
+      },
+      {
+       "id": null,
+       "name_en": "Raspberry",
+       "name_ar": "توت أحمر",
+       "price": 0.5
+      },
+      {
+       "id": null,
+       "name_en": "Mixed Berries",
+       "name_ar": "مكس بيري",
+       "price": 0.5
+      },
+      {
+       "id": null,
+       "name_en": "Blue",
+       "name_ar": "بلو",
+       "price": 0.5
+      }
+     ]
+    }
+   ],
+   "image": "assets/products/88-code-red.webp",
+   "available": false,
+   "listed_on_menu": false,
+   "stock_qty": null,
+   "old_url": "https://theline.baianati.com/product/code-red",
+   "changes": [
+    {
+     "field": "options",
+     "from": [
+      {
+       "id": null,
+       "name_en": "Flavor",
+       "name_ar": "Flavor",
+       "type": "checkbox",
+       "platform_type": "multiselect",
+       "required": true,
+       "values": [
+        {
+         "id": null,
+         "name_en": "Passion Fruit",
+         "name_ar": "باشن فروت",
+         "price": 0.5
+        },
+        {
+         "id": null,
+         "name_en": "Strawberry",
+         "name_ar": "فراولة",
+         "price": 0.5
+        },
+        {
+         "id": null,
+         "name_en": "Pomegranate",
+         "name_ar": "رمان",
+         "price": 0.5
+        },
+        {
+         "id": null,
+         "name_en": "kiwi",
+         "name_ar": "كيوي",
+         "price": 0.5
+        },
+        {
+         "id": null,
+         "name_en": "Pineapple",
+         "name_ar": "أناناس",
+         "price": 0.5
+        },
+        {
+         "id": null,
+         "name_en": "Green Apple",
+         "name_ar": "تفاح أخضر",
+         "price": 0.5
+        },
+        {
+         "id": null,
+         "name_en": "Watermelon",
+         "name_ar": "بطيخ",
+         "price": 0.5
+        },
+        {
+         "id": null,
+         "name_en": "Mango",
+         "name_ar": "مانجو",
+         "price": 0.5
+        },
+        {
+         "id": null,
+         "name_en": "Blueberry",
+         "name_ar": "توت أزرق",
+         "price": 0.5
+        },
+        {
+         "id": null,
+         "name_en": "Raspberry",
+         "name_ar": "توت أحمر",
+         "price": 0.5
+        },
+        {
+         "id": null,
+         "name_en": "Mixed Berries",
+         "name_ar": "مكس بيري",
+         "price": 0.5
+        },
+        {
+         "id": null,
+         "name_en": "Blue",
+         "name_ar": "بلو",
+         "price": 0.5
+        }
+       ]
+      }
+     ],
+     "to": "see options",
+     "why": "Option group names had no Arabic (\"Extra's\", \"Type\", \"Flavor\") or a stray mark (\"ُSugar\"); now Extras / إضافات, Sugar / السكر, Type / النوع, Flavor / النكهة; value \"kiwi\" capitalised. Types, required flags, values and prices unchanged."
+    }
+   ],
+   "flags": [
+    "Option types mapped to the site model: platform \"select\" = radio (one choice), \"multiselect\" = checkbox (several). The original is kept in platform_type; behaviour is the same.",
+    "Disabled in the admin (out of stock); not in the menu page data. Kept as not available, for when the shop switches it back on."
+   ]
+  },
+  {
+   "id": 89,
+   "sku": "auto-pkadcwc1yd",
+   "slug": "boom-boom",
+   "category_id": 6,
+   "category_ids": [
+    6
+   ],
+   "export_category_id": 6,
+   "name_en": "Boom Boom",
+   "name_ar": "بوم بوم",
+   "description_en": "Energy drink",
+   "description_ar": "مشروب طاقة",
+   "price": 2.5,
+   "sale_price": null,
+   "prep_time_min": 5,
+   "options": [
+    {
+     "id": null,
+     "name_en": "Flavor",
+     "name_ar": "النكهة",
+     "type": "checkbox",
+     "platform_type": "multiselect",
+     "required": true,
+     "values": [
+      {
+       "id": null,
+       "name_en": "Passion Fruit",
+       "name_ar": "باشن فروت",
+       "price": 0.5
+      },
+      {
+       "id": null,
+       "name_en": "Strawberry",
+       "name_ar": "فراولة",
+       "price": 0.5
+      },
+      {
+       "id": null,
+       "name_en": "Pomegranate",
+       "name_ar": "رمان",
+       "price": 0.5
+      },
+      {
+       "id": null,
+       "name_en": "Kiwi",
+       "name_ar": "كيوي",
+       "price": 0.5
+      },
+      {
+       "id": null,
+       "name_en": "Pineapple",
+       "name_ar": "أناناس",
+       "price": 0.5
+      },
+      {
+       "id": null,
+       "name_en": "Green Apple",
+       "name_ar": "تفاح أخضر",
+       "price": 0.5
+      },
+      {
+       "id": null,
+       "name_en": "Watermelon",
+       "name_ar": "بطيخ",
+       "price": 0.5
+      },
+      {
+       "id": null,
+       "name_en": "Mango",
+       "name_ar": "مانجو",
+       "price": 0.5
+      },
+      {
+       "id": null,
+       "name_en": "Blueberry",
+       "name_ar": "توت أزرق",
+       "price": 0.5
+      },
+      {
+       "id": null,
+       "name_en": "Raspberry",
+       "name_ar": "توت أحمر",
+       "price": 0.5
+      },
+      {
+       "id": null,
+       "name_en": "Mixed Berries",
+       "name_ar": "مكس بيري",
+       "price": 0.5
+      },
+      {
+       "id": null,
+       "name_en": "Blue",
+       "name_ar": "بلو",
+       "price": 0.5
+      }
+     ]
+    }
+   ],
+   "image": "assets/products/89-boom-boom.webp",
+   "available": false,
+   "listed_on_menu": false,
+   "stock_qty": null,
+   "old_url": "https://theline.baianati.com/product/boom-boom",
+   "changes": [
+    {
+     "field": "options",
+     "from": [
+      {
+       "id": null,
+       "name_en": "Flavor",
+       "name_ar": "Flavor",
+       "type": "checkbox",
+       "platform_type": "multiselect",
+       "required": true,
+       "values": [
+        {
+         "id": null,
+         "name_en": "Passion Fruit",
+         "name_ar": "باشن فروت",
+         "price": 0.5
+        },
+        {
+         "id": null,
+         "name_en": "Strawberry",
+         "name_ar": "فراولة",
+         "price": 0.5
+        },
+        {
+         "id": null,
+         "name_en": "Pomegranate",
+         "name_ar": "رمان",
+         "price": 0.5
+        },
+        {
+         "id": null,
+         "name_en": "kiwi",
+         "name_ar": "كيوي",
+         "price": 0.5
+        },
+        {
+         "id": null,
+         "name_en": "Pineapple",
+         "name_ar": "أناناس",
+         "price": 0.5
+        },
+        {
+         "id": null,
+         "name_en": "Green Apple",
+         "name_ar": "تفاح أخضر",
+         "price": 0.5
+        },
+        {
+         "id": null,
+         "name_en": "Watermelon",
+         "name_ar": "بطيخ",
+         "price": 0.5
+        },
+        {
+         "id": null,
+         "name_en": "Mango",
+         "name_ar": "مانجو",
+         "price": 0.5
+        },
+        {
+         "id": null,
+         "name_en": "Blueberry",
+         "name_ar": "توت أزرق",
+         "price": 0.5
+        },
+        {
+         "id": null,
+         "name_en": "Raspberry",
+         "name_ar": "توت أحمر",
+         "price": 0.5
+        },
+        {
+         "id": null,
+         "name_en": "Mixed Berries",
+         "name_ar": "مكس بيري",
+         "price": 0.5
+        },
+        {
+         "id": null,
+         "name_en": "Blue",
+         "name_ar": "بلو",
+         "price": 0.5
+        }
+       ]
+      }
+     ],
+     "to": "see options",
+     "why": "Option group names had no Arabic (\"Extra's\", \"Type\", \"Flavor\") or a stray mark (\"ُSugar\"); now Extras / إضافات, Sugar / السكر, Type / النوع, Flavor / النكهة; value \"kiwi\" capitalised. Types, required flags, values and prices unchanged."
+    }
+   ],
+   "flags": [
+    "Option types mapped to the site model: platform \"select\" = radio (one choice), \"multiselect\" = checkbox (several). The original is kept in platform_type; behaviour is the same.",
+    "Disabled in the admin (out of stock); not in the menu page data. Kept as not available, for when the shop switches it back on."
+   ]
+  }
+ ]
+}

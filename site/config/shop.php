@@ -1,0 +1,98 @@
+<?php
+
+/*
+|--------------------------------------------------------------------------
+| The Line Coffee House shop settings (Baianati)
+|--------------------------------------------------------------------------
+| Values from source/admin-audit.md (how the shop is set up today on Baianati
+| Platform) and the parity decisions in docs/BRIEF.md section 8. The web admin
+| (a later step) lays the owner's saved values over these.
+*/
+
+return [
+
+    'name' => ['ar' => 'ذا لاين كوفي هاوس', 'en' => 'The Line Coffee House'],
+    'short_name' => ['ar' => 'ذا لاين', 'en' => 'THE LINE'],
+    'currency' => 'JOD',
+
+    'contact' => [
+        'phone' => '0798109090',
+        'whatsapp' => 'https://wa.me/9620798109090',
+        // The legal pages' info@thelinecoffeehouse.com has no DNS records; the admin's Gmail is used (BRIEF 8.2)
+        'email' => 'thelinecoffeehouse@gmail.com',
+        'instagram' => 'https://www.instagram.com/thelinecoffeehouse/',
+        'facebook' => 'https://www.facebook.com/profile.php?id=100085071737576',
+        // Readable address in both languages instead of the plus code (BRIEF 8.2)
+        'address' => ['ar' => 'شارع المدينة المنورة، إربد', 'en' => 'Al-Madina Al-Munawara St, Irbid'],
+        // Instagram bio; not on the old site
+        'hours' => ['ar' => '9 صباحاً – 2 بعد منتصف الليل', 'en' => '9 am – 2 am'],
+        // Store pin from the admin (delivery start point and the map link)
+        'map' => ['lat' => 32.538234, 'lng' => 35.865936],
+    ],
+
+    /*
+    | Home delivery: switched ON on the platform but with no distance bands, so
+    | every delivery is blocked and none was ever placed. OFF at launch; the
+    | feature is built and comes back when the shop adds bands (BRIEF 8.2).
+    | A band's fee is flat for the whole band; a distance on a boundary belongs
+    | to the lower band; past the last band delivery is blocked.
+    */
+    'delivery' => [
+        'enabled' => false,
+        'origin' => ['lat' => 32.538234, 'lng' => 35.865936],
+        // Each band: ['from' => km, 'to' => km, 'fee' => JOD]. None are set today (admin-audit.md).
+        'bands' => [],
+        'eta_minutes' => [30, 45],
+        // Until the Google Distance Matrix key is set, local builds show a demo distance slider
+        'demo_distance' => env('SHOP_DEMO_DISTANCE', env('APP_ENV') === 'local'),
+    ],
+
+    // Pickup from the branch: ON, no fee. Table orders are saved through it.
+    'pickup' => ['enabled' => true],
+
+    /*
+    | Table QR sales units: links carry ?table=…&source=qr. Each table is its own
+    | sales unit (tables 1–22, code "TABLE <n>", unit name "طاولة <n> (#<n>)").
+    | A session lasts 30 minutes. No street (car) units are set up; the channel
+    | is built and starts when Baianati adds one.
+    */
+    'sales_units' => [
+        'session_minutes' => 30,
+        'tables' => 22,
+        'street_units' => 0,
+        'call_waiter' => true,
+        // Per-person fee for QR table orders: ON, 0.50 JOD a person (seen in real order totals)
+        'per_person_fee' => 0.50,
+        'max_people' => 99,
+        // The shop left the QR pop-up texts and the checkout explanation empty; the site's own wording is used (BRIEF 8.5)
+        'per_person_note' => ['ar' => '', 'en' => ''],
+        'welcome_popup' => false,
+    ],
+
+    'payments' => [
+        // OFF, no gateway: shown as "not available", as on the shop's checkout today
+        'card' => ['enabled' => false, 'gateway' => null],
+        'cash' => ['enabled' => true],
+        'visa_on_delivery' => ['enabled' => false],
+        // OFF with an empty alias and name (admin-audit.md)
+        'cliq' => ['enabled' => false, 'alias' => null, 'account_name' => null],
+    ],
+
+    'note_max_length' => 250,
+    'order_note_max_length' => 500,
+    'waiter_note_max_length' => 1000,
+
+    // Home-page scroll story: synced from ../data/scenes.json by `php artisan shop:sync-data`
+    'story' => [
+        'path' => resource_path('data/scenes.json'),
+        'media_url' => '/story/',
+    ],
+
+    // Catalogue source: synced from ../data/menu.json by `php artisan shop:sync-data`
+    'menu_json' => database_path('data/menu.json'),
+
+    // Project folders outside the app (the sources of truth while the site is built)
+    'project_data_path' => base_path('../data'),
+    'project_assets_path' => base_path('../assets'),
+    'prototype_path' => base_path('../prototype'),
+];

@@ -1,0 +1,32 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Messages from the contact page form (platform fields: first name, last name, phone, email, message).
+     * Saved for the shop to read in the web admin (a later step); nothing is emailed.
+     */
+    public function up(): void
+    {
+        Schema::create('contact_messages', function (Blueprint $table) {
+            $table->id();
+            $table->string('first_name', 80);
+            $table->string('last_name', 80);
+            $table->string('phone', 20)->nullable();
+            $table->string('email');
+            $table->text('message');
+            $table->string('locale', 2)->default('ar');
+            $table->timestamp('read_at')->nullable();
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('contact_messages');
+    }
+};
