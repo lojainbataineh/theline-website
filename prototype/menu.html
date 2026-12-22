@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ar" dir="rtl" class="page-light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F4F2EE">
+<link rel="icon" href="img/icon.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700;800&family=Archivo+Black&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=1">
+<title>قائمة المنتجات — ذا لاين كوفي هاوس</title>
+</head>
+<body>
+<!-- Menu page: Baianati Platform's /menu UX (baianati-reference/platform-ux.md, source/platform-pages/menu.*.html), in The Line's look -->
+<div class="proto-flag" data-i18n="proto">نموذج تجريبي — لا يتم إرسال أي طلب</div>
+<header class="hdr" id="hdr">
+  <a class="hdr-logo" href="index.html" data-logo aria-label="The Line Coffee House"></a>
+  <nav class="hdr-nav" aria-label="Main">
+    <a href="index.html" data-i18n="nav_home">الرئيسية</a>
+    <a href="menu.html" aria-current="page" data-i18n="nav_menu">المنيو</a>
+    <a href="index.html#ways" data-i18n="nav_order_ways">طرق الطلب</a>
+  </nav>
+  <div class="hdr-actions">
+    <button class="ghost lang" aria-label="Language">EN</button>
+    <a class="ghost bag-btn" href="checkout.html" aria-label="Cart" ><svg width="24" height="24" viewBox="0 0 24 26" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 8h16l1 15H3zM8 11V6a4 4 0 0 1 8 0v5"/></svg><span class="bag-count" hidden>0</span></a>
+    <a class="ghost call-btn" id="callBtn" aria-label="Call"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></a>
+  </div>
+</header>
+
+<div class="table-bar" id="tableBar" hidden></div>
+
+<main class="mp" id="menuTop">
+  <div class="wrap mp-head">
+    <h1 class="d-m" data-i18n="mp_title">قائمة المنتجات</h1>
+    <p data-i18n="mp_sub">تصفّح المنتجات واختر ما يناسبك</p>
+    <form class="search" id="searchForm" role="search">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="search" type="search" data-i18n-ph="search_ph" placeholder="ابحث عن منتجك..." autocomplete="off">
+      <button class="btn primary xs" type="submit" data-i18n="search_btn">بحث</button>
+    </form>
+  </div>
+
+  <!-- Sticky category tab bar: "All" first, then one pill per category (round image + name) -->
+  <div class="cat-bar" id="catBar">
+    <button class="cat-arrow prev" id="catPrev" aria-label="‹">‹</button>
+    <nav class="cat-tabs" id="catTabs" aria-label="Categories"></nav>
+    <button class="cat-arrow next" id="catNext" aria-label="›">›</button>
+  </div>
+
+  <!-- All categories as sections on one page; #allAnchor is the platform's menu-all-anchor -->
+  <div class="wrap mp-list"><div class="all-anchor" id="allAnchor" aria-hidden="true"></div><div id="sections"></div></div>
+  <p class="empty" id="empty" hidden></p>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <span data-logo></span>
+    <div>
+      <p class="d-m foot-line" data-i18n="foot_line">منورنا</p>
+      <p class="muted"><span id="footAddr"></span> · <span id="footHours"></span></p>
+      <p class="muted"><a id="footPhone" dir="ltr"></a> · <a id="footMail"></a></p>
+      <p><a id="footIg" target="_blank" rel="noopener">Instagram</a> · <a id="footFb" target="_blank" rel="noopener">Facebook</a> · <a id="footWa" target="_blank" rel="noopener">WhatsApp</a></p>
+    </div>
+  </div>
+  <p class="muted small wrap">© 2026 The Line Coffee House · Baianati</p>
+</footer>
+
+<!-- Floating cart bar (platform psMenuFixedCart): View cart · count · total -->
+<a class="cart-bar" id="cartBar" href="checkout.html" aria-hidden="true" tabindex="-1"></a>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="data.js?v=1"></script>
+<script src="shop.js?v=1"></script>
+<script src="menu.js?v=1"></script>
+</body>
+</html>

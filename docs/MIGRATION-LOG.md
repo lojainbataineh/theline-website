@@ -135,3 +135,67 @@
 - For shops without meals, run the price check within product families (same drink family, same price).
 - Check the email domain on the legal pages with `dig`; template pages often carry an `info@<shop>.com` that does not exist.
 - The logo can differ between the website and Instagram (here an Arabic wordmark vs an English "THE LINE · HOOKAH & COFFEE" lockup). Read both before the design step.
+
+## Step 4 — design direction and clickable prototype
+Date: 21 Dec 2026.
+
+### Prompt
+> design direction and a clickable prototype. Read CLAUDE.md, docs/BRIEF.md, data/menu.json, assets/, baianati-reference/platform-ux.md, and the Step 2, 2b and 2c entries in baianati-reference/jolion/docs/MIGRATION-LOG.md first.
+> 1. Save the shop's live /menu and /checkout pages (Arabic, and English through the locale toggle) into source/platform-pages/, GET requests only; never submit anything there. Read their markup, CSS and inline scripts, and port the behaviour, not only the look: scroll-spy thresholds, the click lock after a tab tap, what + and − do, what is counted, and the exact wording.
+> 2. docs/DESIGN.md: colours and fonts from the shop's logo and Instagram, type scale, buttons, cards and motion rules.
+> 3. docs/STORYBOARD.md: the home-page scenes with Arabic and English text, buttons and where they go, following baianati-reference/jolion/docs/STORYBOARD.md. Use only real items, options and channels; check which items have options before planning a "build your item" scene. The final scenes, videos and motion come ready in the UI package.
+> 4. A clickable prototype in prototype/, built like baianati-reference/jolion/prototype:
+>    - index.html: the home page rendered from data/scenes.json (same format as baianati-reference/jolion/data/scenes.json). If a UI package is already in incoming-ui/, map it in as CLAUDE.md says; otherwise use the structure and GSAP ScrollTrigger motion of baianati-reference/jolion/prototype/index.html, with this shop's texts and poster images from assets/;
+>    - menu.html: the platform's menu UX (sticky category tabs with images, all categories on one page, scroll-spy, list cards whose + turns into − 1 +, item sheet, floating cart bar);
+>    - checkout.html: the platform's two steps with the shop's real channels and payment methods.
+>    Keep the story and the ordering pages separate, with one shared cart and sheet module. Animate dialogs with CSS, never with GSAP. Check fixed bars (header, table bar, cart bar) on a 375 px wide screen.
+> 5. Record every small difference from the platform in docs/BRIEF.md (from / to / why).
+> 6. Check it once on phone and desktop sizes in a visible window (deep video testing waits for the UI package), then add the Step 4 entry to docs/MIGRATION-LOG.md.
+> Do not create the Laravel project yet.مدير المشروع قرر: نعتمد شعار إنستغرام الأحمر والأخضر، ونشيل نصوص من نحن الجاهزة.
+
+(The last line, from Baianati's project manager: "adopt the red and green Instagram logo, and remove the ready-made About texts.")
+
+### Produced
+- `source/platform-pages/`: the `/menu` and `/checkout` pages (AR and EN) were already saved on the same day in Step 3 (GET only, tokens masked). They were reused, not fetched again, and set read-only (`chmod 444`). Their inline scripts were read for the behaviour listed in BRIEF 8.5.
+- `docs/DESIGN.md`: Instagram lockup palette (red #CE1126, green #007A3D, ink, paper, concrete), measured sources and contrast ratios, Alexandria + Archivo Black, type scale, components, photography and motion rules.
+- `docs/STORYBOARD.md`: 7 scenes, 47 beats, AR / EN copy, buttons and targets, the options check, copy rules (no About texts), channels.
+- `data/scenes.json`: the same format as JO LION's; every product and category id is checked against the menu at load.
+- `prototype/`: `index.html` (story), `menu.html`, `checkout.html`; `shop.js` is the one shared module (cart, item sheet, table session, people count, call waiter, toast, language); `menu.js`, `checkout.js`, `app.js` per page; `styles.css`; `data.js` (built from `data/menu.json` by `tools/build-data.py`); images by `tools/build-images.py` (89 product photos 3.7 MB, category circles, scene posters; prototype total 4.5 MB). Dialogs use CSS keyframes only; GSAP runs only the story.
+- `docs/BRIEF.md`: 8.2 brand colours, logo and About texts rows (PM decision); 8.5 rewritten with the platform behaviour kept and 14 differences (from / to / why).
+- `.claude/launch.json` for the browser pane.
+
+### Decisions
+- Colours: pink / teal → Instagram red / green (PM decision). The 150 px Instagram image blurs the green (#478067 measured); the flag green #007A3D was used since the crossing line in the lockup is the flag.
+- Logo: no vector of the lockup exists, so an inline SVG stand-in is drawn in `shop.js`; the shop's designer should send the real file.
+- Build scene: no item has burger-style toppings; the Spanish Latte's free Extras (Hazelnut, Caramel, Vanilla) plus two real desserts are the choices.
+- Delivery is OFF at launch, so its card is hidden everywhere and comes back from the setting.
+- People-count pop-up: the platform's default text cannot be read without a live table session; a placeholder is used and marked "to confirm" in BRIEF 8.5.
+
+### Checks (browser pane, 375 × 812 and 1440 × 900)
+- Story: all 7 scenes forward and back; build chips and add-ons (3.00 → 6.00), add to bag puts the latte with Caramel and the Tiramisu in the cart; cart bar and badge follow.
+- Menu: scroll-spy correct for all 10 sections down and up, "All" at the top; tab taps land 0 px from the sticky line; plain "+" turns into − 1 +; Black Eye (stock 1) stops with the max message; Turkish Coffee blocks "Add" until sugar is chosen; Red Bull with a flavour shows 3.50.
+- Table session (`?table=7&source=qr`): people pop-up, green bar with the 30-minute timer, call-waiter modal, bars stack without overlap (table bar bottom = tab bar top = 116 px).
+- Checkout: table order 9.50 + 2 × 0.50 = 10.50, the same pattern as the shop's real orders; English pickup order on desktop 8.00 with no per-person rows; cash chosen, online disabled; success screen; cart emptied.
+- Item sheet is a centred dialog on desktop. No console errors.
+
+### Problems and fixes
+| Problem | Fix |
+|---|---|
+| `preview_start` with a python command failed: macOS blocks python started by the app from reading the Desktop folder (PermissionError) | Ran `python3 -m http.server 8765` from the shell; `launch.json` holds only the URL, so the pane attaches to it |
+| No Pillow / ImageMagick on this Mac (CLAUDE.md expects Windows) | `sips` for resize and crop; colours read from a BMP export in Python |
+| `build-images.py` upscaled the 960 px café photo | Resize only when wider than the target |
+| Product photos carry a small sparkle mark at the bottom right | Crop the landscape studio shots to 1270 × 700 before resizing; originals untouched |
+| With items in the cart, the "prototype" label grew into a tall white strip on phones | The phone rule now also wins over the `.has-cart` rule |
+| The toast wrapped into two lines | `width: max-content` with a max width |
+| «طاولة 7 (#7)» showed as "(7#)" in Arabic | The number is wrapped in LRI / PDI marks |
+| "V60" at the start of an Arabic sentence moved the full stop | Reworded the line so it starts with Arabic |
+| Tapping "All" let the spy switch to the first category | Land 28 px higher (JO LION's fix) |
+| The browser pane was hidden (the user followed remotely), so timers ran slowly and the first spy test misread | Re-ran with longer waits; results above are from the slow-timer run |
+
+### For the next shop's migration
+- Read the Instagram lockup and the website logo before any colour work, and ask early for a vector file; a 150 px avatar is not enough for a logo.
+- Plan for a test table link from Baianati before Step 4: the people-count and other QR-only texts are rendered only inside a live table session.
+- Wrap any "#n" or Latin word inside Arabic UI strings in LRI / PDI (or `<bdi>`) from the start.
+- Test the fixed bars with items already in the cart: the `.has-cart` rules change positions.
+- If the browser pane may be hidden, give timer-based checks (spy lock 1100 ms, scroll end 140 ms) generous waits.
+- On macOS, run the static server from the shell, not through `preview_start` with a command.

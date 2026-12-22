@@ -1,0 +1,83 @@
+# The Line Coffee House — Design Direction
+
+Prepared by Baianati, 21 Dec 2026 (Step 4). Story scenes: `docs/STORYBOARD.md` and `data/scenes.json`. Prototype: `prototype/`.
+
+## 1. Direction in one line
+A Jordanian street café in Irbid that does coffee and hookah until 2 am: a black wordmark crossed by a line, red and green from the Instagram lockup, warm paper and concrete grey, real photos. The ordering screens keep Baianati Platform's UX (`baianati-reference/platform-ux.md`); only the look changes.
+
+**Decision (Baianati project manager, Step 4):** the brand is the **Instagram lockup**, "THE" in red, "LINE" in black, "HOOKAH & COFFEE" in green, crossed by a red / black / white / green line. It replaces the plan in BRIEF 8.2 to keep the admin pink (#F084AA) and teal (#295560) as accents. The Arabic website logo «ذا لاين» stays the Arabic wordmark for places that need Arabic lettering (app icon text, print). Ready-made "about" texts from the old site are not used anywhere (see STORYBOARD copy rules).
+
+## 2. Logo
+| Use | File | Notes |
+|---|---|---|
+| Header, footer, QR pop-up | Inline SVG in `prototype/shop.js` (`LOGO`) | A **stand-in drawing** of the Instagram lockup, set in Archivo Black. "LINE" follows `currentColor`, so it is black on light and white on the dark footer (the shop's own photos use a white version). |
+| Favicon (prototype) | `prototype/img/icon.jpg` | The 150 px Instagram avatar. |
+| Arabic wordmark | `assets/brand/logo.png` | 8334 px PNG on white; kept for the app icon and print. |
+
+We have no vector file of the Instagram lockup; the only copy is the 150 px avatar. Before launch the shop's designer should send the SVG or PDF. Until then the stand-in keeps the same parts and colours. Clear space: the height of "THE" on every side. Minimum width: 120 px.
+
+## 3. Colour
+Measured from `assets/brand/instagram-profile.jpg` (Python reading the pixels) and the website logo. The red measured #D4122E and the green measured #478067; the green is small and blurred toward the grey background in a 150 px image. Both match the Jordanian flag colours that the crossing line also uses, so the tokens use those values.
+
+| Token | Value | Use | Contrast |
+|---|---|---|---|
+| `ink` | #141212 | Text, LINE, dark story scenes, active tab | 16.7:1 on paper |
+| `paper` | #F4F2EE | Page background (warm off-white) | — |
+| `white` | #FFFFFF | Cards, sheets | — |
+| `concrete` | #C8C8C8 | Borders, the Instagram lockup's grey | ink on it 11.2:1 |
+| `stone` | #66615C | Secondary text | 5.5:1 on paper, 6.1:1 on white |
+| `line` | #E3DFD8 | Hairlines | — |
+| `red` | #CE1126 | Primary buttons, cart bar, prices on light, progress bar | white on red 5.6:1; red text on paper 5.0:1 |
+| `red-deep` | #A50E1F | Hover, error text, links | 7.0:1 on paper |
+| `green` | #007A3D | Table bar, selected choices, done steps, totals | white on green 5.5:1; green text on paper 4.9:1 |
+| `green-soft` | #E4F1E9 | Signed-in note | green text on it 4.7:1 |
+
+Rules: red is for actions (one red button per view), green is for "chosen / your table / done". Never red and green side by side as two buttons. Every text pair above passes WCAG AA.
+
+## 4. Type
+Free Google Fonts (the platform's Loew Next Arabic is a paid font; BRIEF 8.2).
+- **Archivo Black** for Latin display: heavy, wide capitals close to "LINE" in the lockup.
+- **Alexandria** (400 / 600 / 700 / 800) for all Arabic, and for Latin body text: a geometric Arabic with a heavy cut that matches the rounded heavy «ذا لاين» wordmark. One family covers both scripts in running text.
+- Display headings use `"Archivo Black", "Alexandria"`: Latin glyphs come from Archivo, Arabic falls through to Alexandria 800.
+
+| Style | Size | Line height |
+|---|---|---|
+| `d-xl` (story hero) | clamp(46px, 8vw, 104px) | 1.02 Latin, 1.2 Arabic |
+| `d-l` (scene titles) | clamp(34px, 5vw, 64px) | same |
+| `d-m` (page titles, sheets) | clamp(24px, 3vw, 34px) | same |
+| Section title (menu) | clamp(22px, 2.6vw, 28px), 800 | 1.2 |
+| Lead | clamp(16px, 1.5vw, 19px) | 1.6 |
+| Body | 16px | 1.6 |
+| Small, hints | 13–13.5px | 1.45 |
+
+## 5. Shapes and spacing
+- Gutter 20 px on phones, 6 vw on desktop. Max content width 1240 px.
+- Radius: 14 px cards, 22 px sheets, pill (999 px) buttons, chips and tabs.
+- **The line motif:** a thin red diagonal (rotated 35°) beside page titles and in the story hero, and a red / black / green rule over the menu teaser. Use it once per view, never as a pattern.
+
+## 6. Components
+- **Buttons:** primary (red fill, white text), outline (2 px current colour), sizes 48 / 40 / 34 px high; at least 44 px tap height where alone.
+- **Header** (all pages): fixed, 64 px on phones and 72 px on desktop, paper at 94 % with blur and a hairline. Logo, nav (desktop), EN / ع, cart with count, call button (menu, checkout) or "Order now" (home). A 3 px red progress bar under it on the home page.
+- **Table bar** (QR session): 52 px, green, under the header: «طاولة 7 (#7)», the 30-minute timer «ينتهي الوقت خلال: …», and a white «استدعاء النادل» button.
+- **Category tab bar** (menu): sticky under header + table bar; pills with a 34 px round category photo and the name, "All" first; active pill is ink with a red ring on the photo. Arrows on desktop.
+- **Menu section:** title, count («7 منتجات»), round chevron that collapses the list.
+- **Menu row:** white card, photo 118 × full height on the start side, name, two-line description, price, round red "+" or the − n + stepper.
+- **Item sheet:** bottom sheet on phones, 560 px centred dialog on desktop; 16:9 photo, name, description, red price with prep time, option groups in bordered boxes with green radio and checkbox marks, the note row, sticky footer with quantity and «إضافة الصنف • price».
+- **Cart bar:** red pill at the bottom, «عرض السلة», white count bubble, total.
+- **Checkout:** step bar (red current, green done), white cards, radio cards with a red border when chosen, summary card with the per-person rows in a dashed block and a green total.
+- **Toast:** ink pill above the cart bar.
+
+## 7. Photography
+- Products: the shop's own studio shots (white background, the lockup on the cup). Prototype copies are cut at the bottom-right to drop a small sparkle mark (`prototype/tools/build-images.py`); originals in `assets/` are untouched.
+- Story: the shop's café photo (`home-about-bg.jpg`, the only real photo of the place we have) for the dark scenes; product shots on the light "studio" stage with `mix-blend-mode: multiply`, so white melts into the paper.
+- Not used: the Unsplash stock photos (`about-image.jpg`, `contact-hero-unsplash.jpg`).
+
+## 8. Motion
+- Story: GSAP ScrollTrigger drives one number (story position in beats), smoothed with a lerp of 0.38. Scenes cross-fade over 0.6 beat; text panels fade and rise 48 px; posters push, float or tilt while there is no video. Numbers live in `data/scenes.json`.
+- Videos (when the UI package arrives): H.264 MP4, at most 1280 px wide (720 px for phones), no audio, short keyframe interval, loaded whole as a Blob so scrubbing works without HTTP Range.
+- Dialogs and sheets: **CSS only** (`sheet-in`, `sheet-up`, 0.32 s, ease-out). GSAP never touches a `<dialog>`.
+- Small feedback: the cart count pops (GSAP, 0.15 s); the cart bar slides up 0.25 s; section collapse 0.3 s.
+- `prefers-reduced-motion`, slow connections (Save-Data, 2G / 3G), weak devices and `?static`: the story becomes still scenes stacked on the page; no scrubbing, no transitions.
+
+## 9. Accessibility
+Arabic first (RTL), English second (LTR) with the EN / ع switch. Focus ring 2 px red. All tap targets 44 px or more. Numbers inside Arabic text are isolated (`<bdi>` or LRI / PDI) so "#7" and "V60" keep their order. Contrast as in section 3.

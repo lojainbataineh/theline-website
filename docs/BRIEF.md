@@ -257,13 +257,14 @@ Rule (CLAUDE.md "Parity first"): the new site does what Baianati Platform does t
 |---|---|---|---|
 | Home delivery | Switch ON, 0 bands, so checkout blocks every delivery | **OFF at launch.** The feature is built (bands, Maps, fee) and the shop can switch it on after adding bands | Broken today: it cannot be completed, and 0 orders exist. Showing a channel that always fails is worse than hiding it |
 | Street (car) units | Supported, none set up | Built, no units seeded | Unused |
-| Brand colours | Pink #F084AA + teal #295560 (admin), logo black #231F1E | Logo black on white as the base. The admin pink and teal stay as the shop's accent colours. Final palette in docs/DESIGN.md (Step 4) | The admin colours were chosen by the shop (not the platform default) and match the Instagram highlight covers. The logo itself is monochrome |
+| Brand colours | Pink #F084AA + teal #295560 (admin), logo black #231F1E | **Instagram lockup colours:** red #CE1126, green #007A3D, ink #141212 on warm paper #F4F2EE and concrete #C8C8C8 (docs/DESIGN.md). Pink and teal are not used | Baianati project manager's decision in Step 4: "adopt the red and green Instagram logo". Replaces the Step 3 plan to keep pink and teal as accents |
+| Logo | Arabic wordmark «ذا لاين» (website) | Instagram lockup "THE LINE · HOOKAH & COFFEE" in the header and footer (stand-in SVG until the vector arrives); the Arabic wordmark stays for the app icon and print | Same decision |
+| About texts | Ready-made "about" paragraphs, feature bullets and stats | **Not used** anywhere (home, about, footer). Copy comes only from facts (menu, address, hours, channels) and the shop's own line «منورنا» | Baianati project manager's decision in Step 4: "remove the ready-made about texts" |
 | Storefront font | Loew Next Arabic (paid) + Cairo / Tajawal | Free web fonts, picked in DESIGN.md | No licence for the new domain |
 | Address | Plus code (AR) / Arabic text in the EN field | AR «شارع المدينة المنورة، إربد», EN "Al-Madina Al-Munawara St, Irbid", with the map pin | Readable in both languages; same place |
 | Legal pages email | info@thelinecoffeehouse.com | thelinecoffeehouse@gmail.com | The domain does not exist; the Gmail is the admin contact |
 | Legal pages "reservations" | Mentions reservations | "Orders and enquiries" | The shop takes no reservations |
 | About stats | 1 branch "across the Kingdom", 100 customers, 300+ "meals" daily, 4+ years | Not shown | Template labels; the numbers are not backed by the audit |
-| Home feature bullets | AR and EN lists differ, with shop or restaurant wording | One list in both languages, taken from the about page's 4 features (fast preparation, café experience, varied menu and easy ordering, quality and fresh beans) | Same message in both languages; no template wording |
 | EN contact label | "Restaurant location" | "Our location" | Template label |
 | Stock images | Unsplash about image and contact hero | The shop's own photos (product images now; café photos when supplied) | Stock photos are not the shop |
 | Unused storefront parts | Empty Branches page, inactive filters, wishlist with no use | Hidden at launch; can be switched on | Unused (audit) |
@@ -282,4 +283,33 @@ Rule (CLAUDE.md "Parity first"): the new site does what Baianati Platform does t
 3. **Domain and redirect**: Default: a 301 redirect from theline.baianati.com to the new domain, keeping the path and `?table=…&source=qr`, so the printed table QR codes keep working. Reprinting is the fallback.
 
 ### 8.5 Ordering UX
-The menu, item sheet, cart bar and checkout keep Baianati Platform's UX (`baianati-reference/platform-ux.md`, `source/platform-pages/`, and JO LION's port). JO LION's small UX fixes (its BRIEF 8.5) apply where they fit; each will be listed here with from / to / why when the screens are built.
+The menu, item sheet, cart bar and checkout keep Baianati Platform's UX (`baianati-reference/platform-ux.md`, `source/platform-pages/`, and JO LION's port). The behaviour was read from the saved `/menu` and `/checkout` pages in Step 4, and it is kept as it is:
+- Scroll-spy line: header + table bar + tab bar + 12 px, then + 16 px.
+- "All" stays active until the first section header passes that line.
+- A tab tap locks the spy for 1100 ms.
+- The tab bar slides only when the active tab is not fully in view (8 px margin).
+- A 140 ms scroll-end check runs after scrolling stops.
+- The desktop arrows slide the tab bar 280 px.
+- The card stepper (− n +) shows only for items **without** options, and it counts only the plain line (no options, no note).
+- "+" stops at the stock counter with «تم الوصول إلى الحد الأقصى للكمية المتاحة.».
+- Section counts include orderable items only.
+- The toast stays 2400 ms.
+
+The few differences:
+
+| Area | Platform today | Prototype / new site | Why |
+|---|---|---|---|
+| Section count wording | «1 منتج», «n منتجات» for every n | Arabic number agreement: «منتج واحد», «منتجان», «3–10 منتجات», «16 منتجاً» | Spelling (same fix as JO LION) |
+| "All" tab tap | Scrolls to the all-anchor; the spy then switches to the first category | Lands 28 px higher, so "All" stays active | Tapping "All" should leave "All" selected (JO LION fix) |
+| Untranslated buttons | "Close" in English on the Arabic note and call-waiter dialogs | «إغلاق» | Translation |
+| Note placeholder | «مثال: بدون بصل، حار زيادة، الصوص على جنب» (restaurant example) | «مثال: سكر خفيف، حليب لوز، بدون ثلج» | Fits a coffee house; same field and limit (250) |
+| Menu page title | «قائمة المنتجات» / "Product list", subtitle «تصفّح المنتجات واختر ما يناسبك» | Same | Kept (parity) |
+| Wishlist hearts on cards | Shown, unused | Hidden | Unused (8.2) |
+| Delivery method card | «توصيل سريع» and «استلام من الفرع»; delivery always fails (no bands) | Only «استلام من الفرع», with the shop address; the delivery card returns when the setting is on | Delivery OFF at launch (8.2) |
+| Payment cards | «الدفع عبر الإنترنت — غير متوفر حالياً» + «الدفع عند الاستلام» | Same two | Parity (cash only) |
+| Per-person fee rows | «عدد الأشخاص», «الرسوم لكل شخص», «رسوم عدد الأشخاص», checkout note (empty) | Same rows and wording, plus a small «تعديل» link next to the count that reopens the people question | A guest who closed the pop-up, or whose group grew, can fix the count before paying |
+| People-count pop-up text | The shop's fields are empty, so the platform's default text shows. That text is only rendered inside a live table session, and it could not be read without one (we have no test table link) | Placeholder: «كم شخص على الطاولة؟» / «بنضيف 0.50 د.أ عن كل شخص على طلب الطاولة.», a 1–99 stepper, «ابدأ الطلب» | **To confirm:** read the platform's default wording from a Baianati test table link and copy it into both languages |
+| When the people pop-up shows | Not visible without a session | Once per QR scan, on the first page opened | The count is needed before the cart total is right |
+| Table bar label | Table sessions show the table and the timer «ينتهي الوقت خلال: …» | «طاولة 7 (#7)» (the sales-unit name on the shop's orders), the timer and «استدعاء النادل» | Same information, with the table name the team sees on the orders screen |
+| Call the waiter | Modal «النداء على موظف», optional note (1000), Close / «إرسال»; a cooldown after a call | Same modal; the prototype answers with a toast; the cooldown comes with the real API | Parity; the cooldown length is set on the server |
+| Icons | Font Awesome | Inline SVG | No icon font to download |
