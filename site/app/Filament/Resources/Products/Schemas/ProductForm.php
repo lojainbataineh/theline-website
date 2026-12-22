@@ -1,0 +1,100 @@
+<?php
+
+namespace App\Filament\Resources\Products\Schemas;
+
+use App\Models\Category;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
+
+/**
+ * The platform's product form: EN and AR name and description, prep time, several categories, image, price,
+ * cost price, sale price, quantity, and options (checkbox, radio or select, each value with its own price).
+ */
+class ProductForm
+{
+    public static function configure(Schema $schema): Schema
+    {
+        $categoryName = fn (Category $record): string => $record->tr('name');
+
+        return $schema->columns(3)->components([
+            Grid::make(1)->columnSpan(['default' => 3, 'lg' => 2])->schema([
+                Section::make(__('admin.product.main'))->columns(2)->schema([
+                    TextInput::make('name_ar')->label(__('admin.common.name_ar'))->required()->maxLength(255),
+                    TextInput::make('name_en')->label(__('admin.common.name_en'))->required()->maxLength(255),
+                    Textarea::make('description_ar')->label(__('admin.common.description_ar'))->rows(3)->maxLength(2000),
+                    Textarea::make('description_en')->label(__('admin.common.description_en'))->rows(3)->maxLength(2000),
+                    Select::make('category_id')->label(__('admin.product.category'))
+                        ->relationship('category', 'name_ar')
+                        ->getOptionLabelFromRecordUsing($categoryName)
+                        ->helperText(__('admin.product.category_help'))
+                        ->preload()->searchable(),
+                    Select::make('categories')->label(__('admin.product.categories'))
+                        ->relationship('categories', 'name_ar')
+                        ->getOptionLabelFromRecordUsing($categoryName)
+                        ->pivotData(['sort' => 999])
+                        ->multiple()->preload(),
+                    TextInput::make('slug')->label(__('admin.category.slug'))->required()->maxLength(255)->alphaDash()->unique(ignoreRecord: true),
+                    TextInput::make('sku')->label(__('admin.product.sku'))->maxLength(255),
+                ]),
+
+                Section::make(__('admin.product.options'))->schema([
+                    Repeater::make('optionGroups')->hiddenLabel()
+                        ->relationship()
+                        ->orderColumn('sort')
+                        ->collapsible()
+                        ->collapsed()
+                        ->itemLabel(fn (array $state): ?string => $state['name_ar'] ?? null)
+                        ->addActionLabel(__('admin.product.group'))
+                        ->columns(4)
+                        ->schema([
+                            TextInput::make('name_ar')->label(__('admin.common.name_ar'))->required()->maxLength(255),
+                            TextInput::make('name_en')->label(__('admin.common.name_en'))->required()->maxLength(255),
+                            Select::make('type')->label(__('admin.product.group_type'))
+                                ->options(__('admin.product.type'))
+                                ->default('radio')->required()->selectablePlaceholder(false),
+                            Toggle::make('required')->label(__('admin.product.required'))->inline(false),
+                            Repeater::make('values')->label(__('admin.product.values'))
+                                ->relationship()
+                                ->orderColumn('sort')
+                                ->addActionLabel(__('admin.product.value'))
+                                ->columnSpanFull()
+                                ->columns(3)
+                                ->minItems(1)
+                                ->schema([
+                                    TextInput::make('name_ar')->label(__('admin.common.name_ar'))->required()->maxLength(255),
+                                    TextInput::make('name_en')->label(__('admin.common.name_en'))->required()->maxLength(255),
+                                    TextInput::make('price')->label(__('admin.product.value_price'))->numeric()->minValue(0)->maxValue(999)->step(0.05)->default(0)->required(),
+                                ]),
+                        ]),
+                ]),
+            ]),
+
+            Grid::make(1)->columnSpan(['default' => 3, 'lg' => 1])->schema([
+                Section::make(__('admin.product.pricing'))->schema([
+                    TextInput::make('price')->label(__('admin.product.price'))->numeric()->minValue(0)->maxValue(999)->step(0.05)->required(),
+                    TextInput::make('sale_price')->label(__('admin.product.sale_price'))->helperText(__('admin.product.sale_price_help'))
+                        ->numeric()->minValue(0)->maxValue(999)->step(0.05)->lt('price'),
+                    TextInput::make('cost_price')->label(__('admin.product.cost_price'))->helperText(__('admin.product.cost_price_help'))
+                        ->numeric()->minValue(0)->maxValue(999)->step(0.01),
+                    TextInput::make('prep_time_min')->label(__('admin.product.prep'))->integer()->minValue(0)->maxValue(240),
+                    TextInput::make('stock_qty')->label(__('admin.product.stock'))->integer()->minValue(0),
+                    Toggle::make('available')->label(__('admin.product.available'))->default(true),
+                    Toggle::make('listed_on_menu')->label(__('admin.product.listed'))->helperText(__('admin.product.listed_help'))->default(true),
+                    TextInput::make('sort')->label(__('admin.common.sort'))->integer()->minValue(0)->maxValue(65535)->default(0),
+                ]),
+                Section::make(__('admin.common.image'))->schema([
+                    FileUpload::make('image')->hiddenLabel()->helperText(__('admin.product.image_help'))
+                        ->disk('site_images')->directory('images/uploads/products')->visibility('public')
+                        ->image()->maxSize(4096)->imageResizeMode('contain')->imageResizeTargetWidth('640'),
+                ]),
+            ]),
+        ]);
+    }
+}

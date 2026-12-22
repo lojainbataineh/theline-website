@@ -2,11 +2,13 @@
 
 namespace App\Enums;
 
+use Filament\Support\Contracts\HasLabel;
+
 /**
  * Sales units on Baianati Platform for The Line: the shop's tables, and street (car) units, which the platform
  * supports but the shop has not set up (source/admin-audit.md).
  */
-enum SalesUnitKind: string
+enum SalesUnitKind: string implements HasLabel
 {
     case Table = 'table';
     case Street = 'street';
@@ -37,5 +39,10 @@ enum SalesUnitKind: string
     public function isTable(): bool
     {
         return $this === self::Table;
+    }
+
+    public function getLabel(): string
+    {
+        return __('admin.sales_unit.kinds.'.$this->value);
     }
 }

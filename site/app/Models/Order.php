@@ -64,19 +64,25 @@ class Order extends Model
     }
 
     /**
-     * Moves the order on and records the change. Only the next step (or Cancelled, with a reason) is allowed.
+     * Moves the order on and records the change. Only the next step (or Cancelled, with a reason) is allowed. The row
+     * is locked and read again first, so when two devices tap at the same moment only one move happens.
      */
     public function moveTo(OrderStatus $to, ?User $by = null, ?string $reason = null): void
     {
-        if (! $this->status->canMoveTo($to, $this->channel)) {
-            throw new InvalidArgumentException("Order {$this->number} cannot move from {$this->status->value} to {$to->value}.");
-        }
         if ($to === OrderStatus::Cancelled && blank($reason)) {
             throw new InvalidArgumentException('A cancelled order needs a reason.');
         }
 
         DB::transaction(function () use ($to, $by, $reason): void {
-            $from = $this->status;
+            $from = self::whereKey($this->getKey())->lockForUpdate()->value('status');
+            $from = $from instanceof OrderStatus ? $from : OrderStatus::from($from);
+            $this->status = $from;
+            $this->syncOriginalAttribute('status');
+
+            if (! $from->canMoveTo($to, $this->channel)) {
+                throw new InvalidArgumentException("Order {$this->number} cannot move from {$from->value} to {$to->value}.");
+            }
+
             $this->update(['status' => $to]);
             $this->statusChanges()->create([
                 'from_status' => $from->value,

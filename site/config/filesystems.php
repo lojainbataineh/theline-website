@@ -38,6 +38,16 @@ return [
             'report' => false,
         ],
 
+        // Menu images uploaded from the web admin, next to the site's own images in public/images
+        'site_images' => [
+            'driver' => 'local',
+            'root' => public_path(),
+            'url' => rtrim(env('APP_URL', 'http://localhost'), '/'),
+            'visibility' => 'public',
+            'throw' => false,
+            'report' => false,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

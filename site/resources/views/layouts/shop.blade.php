@@ -91,8 +91,8 @@
   <dialog class="sheet small" id="qrPop" @if($askPeople) data-open-on-load @endif aria-labelledby="qrTitle">
     <div class="sh-in center">
       <span class="qr-logo">@include('partials.logo')</span>
-      <h2 class="d-m" id="qrTitle">{{ __('shop.people_title') }}</h2>
-      <p class="lead">{{ __('shop.people_text', ['fee' => $personFeeLabel]) }}</p>
+      <h2 class="d-m" id="qrTitle">{{ config('shop.sales_units.order_popup.title.'.app()->getLocale()) ?: __('shop.people_title') }}</h2>
+      <p class="lead">{{ config('shop.sales_units.order_popup.text.'.app()->getLocale()) ?: __('shop.people_text', ['fee' => $personFeeLabel]) }}</p>
       <div class="stepper big" role="group" aria-label="{{ __('shop.people_n') }}"><button type="button" class="ghost" id="pMinus" aria-label="{{ __('shop.qty_dec') }}">−</button><span id="pN">{{ max(1, $unit->people) }}</span><button type="button" class="ghost" id="pPlus" aria-label="{{ __('shop.qty_inc') }}">+</button></div>
       <button class="btn primary block" id="pGo" type="button">{{ __('shop.start_order') }}</button>
     </div>

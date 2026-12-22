@@ -2,11 +2,13 @@
 
 namespace App\Enums;
 
+use Filament\Support\Contracts\HasLabel;
+
 /**
  * Payment methods saved on an order. The shop uses cash only today; Visa on delivery and CliQ are built but OFF,
  * and online card has no gateway, so it is shown as "not available" and never saved (source/admin-audit.md).
  */
-enum PaymentMethod: string
+enum PaymentMethod: string implements HasLabel
 {
     case Cash = 'cash';
     case Visa = 'visa';
@@ -36,5 +38,10 @@ enum PaymentMethod: string
     public function initialPaymentStatus(): PaymentStatus
     {
         return $this === self::Cliq ? PaymentStatus::AwaitingReview : PaymentStatus::Unpaid;
+    }
+
+    public function getLabel(): string
+    {
+        return $this->label();
     }
 }

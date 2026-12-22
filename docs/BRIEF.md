@@ -349,3 +349,19 @@ The few differences:
 | Team screen look | JO LION's dark board in its own colours | Dark board in The Line's tokens: ink background, red for actions and new orders, green for "open / on", amber only for waiting waiter calls and notes | Readable from across the bar; follows DESIGN.md's red-for-action, green-for-done rule |
 | Waiter wording on the board | «نداءات الجرسون» (JO LION) | «نداءات النادل» | Matches the storefront's «استدعاء النادل» |
 | Dev banner | "no order is saved or sent" | "orders are saved here only and never reach the shop" | Orders are now saved locally; the banner must stay true |
+
+### 8.8 Step 7 decisions: web admin and the app API (from / to / why)
+
+| Area | From | To | Why |
+|---|---|---|---|
+| Where the admin's settings live | `config/shop.php` only | A saved overlay (`shop_settings`) laid over `config('shop.…')` at boot, for a fixed list of keys (`ShopSettings::EDITABLE`) | The owner changes payments, delivery and texts without a developer, and the storefront code reads config as before |
+| Home delivery switch | Platform: ON with no bands, so every delivery is blocked | Delivery cannot be switched on until at least one band is saved | admin-audit.md shows the ON-without-bands state is broken; the platform itself warns about it |
+| Store location | Two copies: delivery start point and the map pin on the pages | One field in Delivery settings; saving it updates both | Same pin on the platform (admin-audit.md) |
+| Per-person fee | Fixed in config | Editable (Storefront settings); 0 turns the fee and the people question off | It is a platform checkout option the shop uses |
+| QR pop-up texts | Platform fields are empty, platform defaults shown | Editable title and text for the people pop-up, plus the checkout note; empty = the site's own wording with the fee | Parity: empty fields keep the default |
+| CliQ settings | Alias only required | Alias and holder name both required when CliQ is on | A customer must see whose account the transfer goes to |
+| Table QR cards (`/ops/qr`) | Open to every team member (Step 6) | Owner only, like the sales units they print | The prompt limits staff to orders and the live screen |
+| Sales unit code | Kept when a unit's number changed | Code, name and match key follow the kind and number | Otherwise an edited unit would keep printing the old QR link |
+| Order moves | Checked on the loaded order | The row is locked and re-read inside the transaction | Two devices tapping at the same moment can never move one order twice |
+| Admin brand | JO LION orange and IBM Plex | Red #CE1126, green #007A3D, Alexandria, the «ذا لاين» wordmark (dark and light versions) | DESIGN.md tokens |
+| Platform import, manual orders, product CSV import / export, coupons, banners, reviews | Platform modules | Not built | Unused in admin-audit.md |

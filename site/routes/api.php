@@ -1,0 +1,40 @@
+<?php
+
+use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\DeviceController;
+use App\Http\Controllers\Api\V1\LiveController;
+use App\Http\Controllers\Api\V1\OrderController;
+use App\Http\Controllers\Api\V1\ReceivingController;
+use App\Http\Controllers\Api\V1\WaiterCallController;
+use Illuminate\Support\Facades\Route;
+
+/*
+| API for the shop's dashboard app (Flutter, Android first). Sanctum bearer tokens; team accounts only.
+| Documented in docs/API.md.
+*/
+Route::prefix('v1')->name('api.v1.')->middleware('api.locale')->group(function (): void {
+    Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:10,1')->name('login');
+
+    Route::middleware(['auth:sanctum', 'staff', 'throttle:120,1'])->group(function (): void {
+        Route::post('/auth/logout', [AuthController::class, 'logout'])->name('logout');
+        Route::get('/me', [AuthController::class, 'me'])->name('me');
+
+        Route::get('/live', LiveController::class)->name('live');
+
+        Route::get('/orders/today', [OrderController::class, 'today'])->name('orders.today');
+        Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
+        Route::post('/orders/{order}/accept', [OrderController::class, 'accept'])->name('orders.accept');
+        Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
+        Route::post('/orders/{order}/status', [OrderController::class, 'status'])->name('orders.status');
+        Route::get('/orders/{order}/receipt', [OrderController::class, 'receipt'])->name('orders.receipt');
+
+        Route::get('/settings/receiving', [ReceivingController::class, 'show'])->name('receiving.show');
+        Route::put('/settings/receiving', [ReceivingController::class, 'update'])->name('receiving.update');
+
+        Route::get('/waiter-calls', [WaiterCallController::class, 'index'])->name('waiter-calls.index');
+        Route::post('/waiter-calls/{waiterCall}/handle', [WaiterCallController::class, 'handle'])->name('waiter-calls.handle');
+
+        Route::post('/devices', [DeviceController::class, 'store'])->name('devices.store');
+        Route::delete('/devices', [DeviceController::class, 'destroy'])->name('devices.destroy');
+    });
+});

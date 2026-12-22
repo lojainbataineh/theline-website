@@ -349,3 +349,112 @@ Real phones, Safari, printing on paper, and the bell with the screen locked (the
 - Set `app.timezone` to the shop's zone in the first Laravel step.
 - Save the per-person fee and people count on the order as their own columns, not only inside the total.
 - Scope the team screen's CSS (`.ops …`) so storefront rules such as `.note` do not leak in, and keep anything JS toggles outside the Livewire-redrawn part, or re-apply it after each refresh.
+
+## Step 7 — web admin and the API for the dashboard app
+
+**Date:** 2026-12-22
+
+### Prompt (in full)
+> web admin and the API for the dashboard app. Read CLAUDE.md, docs/MIGRATION-LOG.md and the Step 4b entry in baianati-reference/jolion/docs/MIGRATION-LOG.md first. Build it like baianati-reference/jolion/site.
+>
+> 1. Check each package's version constraints against what is installed before you plan. Build the settings layer first, so every admin page saves values the storefront already reads.
+> 2. Filament admin at /admin in Arabic (English switch), covering what the shop uses in the platform admin (source/admin-audit.md):
+>   - orders list with filters, search and CSV export, order details with print (80 mm), CliQ receipts confirmed by transfer reference or rejected with a reason the customer sees;
+>   - catalogue: categories, products, options, prices, images, availability;
+>   - sales units and tables (including street units with their QR), delivery bands and the store location;
+>   - payment settings (cash, Visa on delivery, CliQ alias and holder name, card off until a gateway exists), storefront settings (call the waiter, QR pop-up texts, contact info), customers, contact messages, sales reports.
+>   Two roles: owner (everything) and staff (orders and the live screen only), enforced in policies and page access and tested on every URL.
+> 3. Sanctum API for the dashboard app, sharing one query with the live screen: staff login, live pending orders, order details, accept, cancel with reason, status changes (a second device moving the same order gets the fresh order back), the receiving-orders switch, waiter calls, saving the device's push token. Document it in docs/API.md. Test every endpoint, with Accept-Language set.
+> 4. Commit, and add the Step 7 entry to docs/MIGRATION-LOG.md.
+>
+> Do not deploy, and never send anything to the live site.
+
+### Version check (before any code)
+- **Installed before this step:** Laravel 13.48, Livewire 4.4.13, `chillerlan/php-qrcode` 5.0.5 (Step 6), PHP 8.4.14.
+- **Filament 5.12.7:** needs `chillerlan/php-qrcode` ^5, which is already installed. JO LION had to downgrade from 6; here there was no conflict, because Step 6 already followed that lesson.
+- **Filament also needs the PHP `intl` extension.** Homebrew's `php` 8.4.14 build had none. Installed Homebrew `php@8.4` (8.4.29, with intl) and linked it as `php`, so the same 8.4 line now has intl. Everything else (gd, pdo_mysql, mbstring, zip, exif, bcmath) is unchanged.
+- **Sanctum:** 4.5.0, the same line as JO LION.
+
+### Produced
+- **Settings layer (built first):**
+  - `App\Shop\ShopSettings` saves the owner's values in `shop_settings` and lays them over `config('shop.…')` at boot. Only the keys in `EDITABLE` can be saved: payments, delivery, store location, pickup, call the waiter, per-person fee, pop-up and checkout texts, and contact details.
+  - The storefront code still reads `config()`. New config keys: `delivery.origin.address` (the platform's "GVJC+723 مجمع عمان, Irbid, Jordan"), `contact.city`, and `sales_units.order_popup` (empty, so the site's own wording shows).
+  - The people pop-up now reads the saved title and text, and falls back to the site's wording with the fee.
+- **Web admin at `/admin`** (Filament 5):
+  - Arabic and right to left by default. An English switch in the user menu is saved per account.
+  - Look: The Line red and green, Alexandria, and the «ذا لاين» wordmark. Dark and light logo versions were made from `logo-wordmark-512.png` with PHP GD.
+  - **Orders:**
+    - Tabs: open / CliQ to review / all.
+    - Search by number, name or phone. Filters for status, channel, payment, sales unit, customer and dates.
+    - Refresh every 10 s, a pending count in the menu, and CSV export (UTF-8 with BOM, follows the filters, includes people and the per-person fee).
+    - The order page shows the table, people, per-person fee and history.
+    - Buttons: accept, the next step, cancel with a reason, confirm CliQ with the transfer reference, reject CliQ with a reason the customer sees, and print (the 80 mm page from Step 6).
+  - **Menu:**
+    - Categories and products, with option groups and values, prices, sale and cost price, prep time, stock, availability, menu listing and image upload.
+    - Uploaded images go to `public/images/uploads/`, which is gitignored.
+    - The main category can be empty, so #1 Latte stays off the menu but orderable from its link.
+  - **Sales units:** tables and street units. Code and name come from the kind and number («طاولة 7 (#7)», `TABLE 7`). Each unit has a QR pop-up with an SVG download, and "print all" opens `/ops/qr`.
+  - **Settings (owner only):**
+    - Payments: cash, Visa on delivery, and CliQ with alias and holder name. Card is shown but locked off.
+    - Delivery: delivery and pickup switches, bands, and the store location.
+    - Storefront: call the waiter, the per-person fee, the pop-up and checkout texts in Arabic and English, and contact details.
+  - **Other areas:** customers (read only), contact messages, team accounts (with the last-owner guard) and reports (sales, orders, average, per-person fees, delivery fees, cancelled, margin where a cost exists, daily chart, top products, top customers, by channel).
+  - **Roles:**
+    - Staff see the dashboard, orders and the live screen. Every other admin URL answers 403, enforced in policies and `canAccess`.
+    - `/ops/qr` and the QR downloads are now owner only.
+    - The live screen links to the admin.
+- **API v1** (`/api/v1`, Sanctum, team accounts only):
+  - Login, logout, me.
+  - `live` (the same `LiveOrders` query as `/ops`), today, order details, accept, status, cancel with a reason, and the receipt.
+  - The receiving switch, waiter calls, and saving and removing push tokens.
+  - Answers in Arabic, or English with `Accept-Language: en`.
+  - Order moves now lock the order row and read it again, so a stale tap answers 409 with the fresh order and adds no history row.
+  - Documented in `docs/API.md`.
+- **Data:** new tables `personal_access_tokens` and `device_tokens`. The other columns the admin needs (`users.role` and `locale`, CliQ review fields, `cost_price`) were already there from Steps 5–6.
+- **Docs:** `docs/API.md` and BRIEF 8.8 (Step 7 decisions).
+- **Tests:** 178 pass, 1,179 assertions, on MySQL `theline_testing`. 73 are new:
+  - **Admin:** every admin URL as owner (200) and as staff (403, or 200 for the dashboard and orders), listed from the route table so a new page cannot slip through. Also order buttons and stale moves, CliQ confirm and reject, CSV and print, catalogue edits reaching the menu and cart, #1 Latte without a category, every settings page changing the storefront, bands and payment checks, sales units and QR (including an edited number), team accounts, customers, messages and reports.
+  - **API:** every endpoint with `Accept-Language` set, including 401, 403, 404, 409, 422 and 429. A second device that taps after the live screen has moved the order gets 409 with the fresh order and the other person's name in its history. The app and `/ops` are checked to show the same orders. Arabic and English labels are checked.
+  - Pint and `npm run build` are clean.
+
+### Checks in the browser pane and with curl (local only; nothing was sent to theline.baianati.com)
+- **Sign-in:** the team session from Step 6's local dev button; no password was typed.
+- **Desktop:**
+  - The dashboard, then the orders list with the all tab.
+  - Order **#1003**, a new local table order (table 3, 1 person, 2.50 د.أ). Accepted from the admin: the toast showed, and the history named who accepted.
+  - Storefront settings and reports.
+- **curl against the local server,** with a temporary token made in the database and removed afterwards:
+  - me (Arabic) and live (English): Table 3 (#3) with person_fee 0.5.
+  - A second accept answered **409** with the fresh order and the Arabic stale message.
+  - processing → 200; a skip to completed → 409; cancel with no reason → 422.
+  - Order details in English, with the history.
+  - The receiving switch off showed «المحل مش مستقبل طلبات هلأ» on `/menu`, then it was switched back on.
+  - Waiter calls, device save (201) and remove (204), today, an unknown order (404), then logout and 401.
+- **Phone 375 × 812:** orders list, product edit and sales units. No sideways overflow. No console errors.
+
+### Problems and fixes
+| Problem | Fix |
+|---|---|
+| Filament needs PHP `intl`; Homebrew's `php` 8.4.14 had none | Installed `php@8.4` 8.4.29 (with intl) and linked it as `php` |
+| JO LION's delivery bands needed at least one row; The Line has none | No minimum. Delivery cannot be switched on with zero bands, so the broken platform state cannot come back |
+| JO LION's tests and texts used its brand, tables, products and addresses | Rewritten with The Line's tables, items (لاتيه, قهوة تركية, #15 Espresso) and address; a grep for the old brand now finds only code comments that credit JO LION's lessons |
+| QR file name had a space ("theline-qr-TABLE 7.svg") | `Str::slug` gives `theline-qr-table-7.svg` |
+| Editing a sales unit's number kept the old code and QR link | The model now rebuilds code, name and match key when the kind or number changes |
+| A product without an image fell back to `logo-256.png`, which this site does not have | Falls back to `logo-wordmark-512.png` |
+| The black wordmark PNG showed as a white box in the dark admin | Made dark-ink and white-ink transparent versions with GD; `darkModeBrandLogo` |
+| The dashboard's empty table said «لا يوجد orders», and the order lines showed «Qty» / «Name» at narrow widths | Arabic empty-state heading and labels on the line fields |
+| The sales units list showed «طاولة 7 (#7)» twice | The second line shows only when it differs |
+| The API's sign-in errors had no English (`lang/en/ops.php` did not exist) | Added the two messages the API uses; the `/ops` screen itself stays Arabic only |
+| A test helper replaced the wrong `foreach` (the 5-try limit test) | Restored, then re-run |
+| MySQL JSON returned the saved bands as integers and with other key order | `assertEquals` for JSON values |
+
+### Not tested
+Uploading a real image through the browser (covered by the form code and tests, not clicked), printing on a real 80 mm printer, and the Flutter app itself (next step).
+
+### For the next shop's migration
+- Check that PHP has `intl` before `composer require filament/filament`. Homebrew's main `php` build may not have it; `php@8.4` does.
+- Generate the admin-access test from the route table (every `filament.admin.*` GET route, with a real record), so a new page is checked for staff automatically.
+- Lock and re-read the order row inside `moveTo`, not only check the loaded model, so two devices at the same moment cannot both move it.
+- When a shop's platform setting is in a broken state (delivery ON with no bands), refuse that state in the admin instead of copying it.
+- Make the admin logo from the wordmark as transparent dark and light PNGs on day one; a logo on white turns into a white box in dark mode.
+- Keep the QR card pages under the same owner-only policy as the sales units.

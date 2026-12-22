@@ -2,10 +2,13 @@
 
 namespace App\Enums;
 
+use Filament\Support\Contracts\HasColor;
+use Filament\Support\Contracts\HasLabel;
+
 /**
  * Baianati Platform's order statuses: Pending → Confirmed → Processing → Ready → On the way → Completed, or Cancelled.
  */
-enum OrderStatus: string
+enum OrderStatus: string implements HasColor, HasLabel
 {
     case Pending = 'pending';
     case Confirmed = 'confirmed';
@@ -63,5 +66,22 @@ enum OrderStatus: string
             [self::Pending, self::Confirmed, self::Processing, self::Ready, self::OnTheWay, self::Completed],
             fn (self $status): bool => $status !== self::OnTheWay || $channel === OrderChannel::Delivery,
         ));
+    }
+
+    public function getLabel(): string
+    {
+        return $this->label();
+    }
+
+    public function getColor(): string
+    {
+        return match ($this) {
+            self::Pending => 'warning',
+            self::Confirmed, self::OnTheWay => 'info',
+            self::Processing => 'primary',
+            self::Ready => 'success',
+            self::Completed => 'gray',
+            self::Cancelled => 'danger',
+        };
     }
 }

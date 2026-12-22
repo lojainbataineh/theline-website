@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\ApiLocale;
 use App\Http\Middleware\CaptureSalesUnit;
 use App\Http\Middleware\EnsureStaff;
 use App\Http\Middleware\OpsArabic;
@@ -12,6 +13,7 @@ use Illuminate\Http\Request;
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
+        api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
@@ -23,9 +25,12 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'staff' => EnsureStaff::class,
             'ops.arabic' => OpsArabic::class,
+            'api.locale' => ApiLocale::class,
         ]);
         $middleware->redirectGuestsTo(fn (): string => route('ops.login'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->shouldRenderJsonWhen(fn (Request $request) => $request->expectsJson());
+        $exceptions->shouldRenderJsonWhen(
+            fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
+        );
     })->create();

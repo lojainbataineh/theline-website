@@ -8,6 +8,7 @@ use App\Models\SalesUnit;
 use App\Shop\QrCode;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Response;
+use Illuminate\Support\Str;
 
 /**
  * Printable QR cards for every active sales unit, in the platform's link format (?table=…&source=qr).
@@ -37,7 +38,7 @@ class QrController extends Controller
     {
         return response(QrCode::svg($salesUnit->qrUrl(), xmlHeader: true), 200, [
             'Content-Type' => 'image/svg+xml',
-            'Content-Disposition' => 'attachment; filename="theline-qr-'.$salesUnit->code.'.svg"',
+            'Content-Disposition' => 'attachment; filename="theline-qr-'.Str::slug($salesUnit->code).'.svg"',
         ]);
     }
 }

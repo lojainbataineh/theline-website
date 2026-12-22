@@ -21,7 +21,10 @@
     <a class="ops-brand" href="{{ route('ops.board') }}" aria-label="{{ __('ops.title') }}">@include('partials.logo')<b>{{ __('ops.title') }}</b></a>
     <nav class="ops-nav">
       <a href="{{ route('ops.board') }}" @class(['on' => request()->routeIs('ops.board')])>{{ __('ops.orders') }}</a>
-      <a href="{{ route('ops.qr') }}" @class(['on' => request()->routeIs('ops.qr')])>{{ __('ops.qr') }}</a>
+      @can('viewAny', App\Models\SalesUnit::class)
+        <a href="{{ route('ops.qr') }}" @class(['on' => request()->routeIs('ops.qr')])>{{ __('ops.qr') }}</a>
+      @endcan
+      <a href="{{ url('/admin') }}">{{ __('ops.admin') }}</a>
     </nav>
     @if (request()->routeIs('ops.board'))
       <button type="button" class="ops-sound" id="soundBtn" data-on="{{ __('ops.sound_on') }}" data-off="{{ __('ops.sound_off') }}">{{ __('ops.sound_off') }}</button>

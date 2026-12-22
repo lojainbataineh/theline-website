@@ -208,7 +208,7 @@ class BoardTest extends TestCase
     {
         $this->seed(SalesUnitSeeder::class);
         SalesUnit::factory()->inactive()->create(['number' => 50]);
-        $this->actingAs(User::factory()->staff()->create());
+        $this->actingAs(User::factory()->owner()->create());
 
         $response = $this->get('/ops/qr')->assertOk();
 
@@ -222,6 +222,11 @@ class BoardTest extends TestCase
         $this->get('/ops/qr/'.SalesUnit::where('number', 7)->value('id').'.svg')
             ->assertOk()
             ->assertHeader('Content-Type', 'image/svg+xml')
-            ->assertDownload('theline-qr-TABLE 7.svg');
+            ->assertDownload('theline-qr-table-7.svg');
+
+        // Sales units are the owner's: staff get no QR page or file
+        $this->actingAs(User::factory()->staff()->create());
+        $this->get('/ops/qr')->assertForbidden();
+        $this->get('/ops/qr/'.SalesUnit::where('number', 7)->value('id').'.svg')->assertForbidden();
     }
 }

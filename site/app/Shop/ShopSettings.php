@@ -2,21 +2,59 @@
 
 namespace App\Shop;
 
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
 /**
- * Shop settings the team changes while working. Step 6 has one: the "receiving orders" switch on the live orders
- * screen, which closes ordering on the site. The web admin's settings pages build on this store later.
+ * Shop settings the team changes: the "receiving orders" switch from the live orders screen and the app, and the
+ * settings pages of the web admin. config/shop.php holds the shop's values as set on Baianati Platform
+ * (source/admin-audit.md); a value saved here is laid over its config key when the app boots, so the storefront
+ * keeps reading config('shop.…').
  */
 final class ShopSettings
 {
     public const RECEIVING_ORDERS = 'receiving_orders';
 
-    private const KNOWN = [self::RECEIVING_ORDERS];
-
     private const CACHE_KEY = 'shop_settings';
+
+    /**
+     * Config keys (under "shop.") that the web admin may change.
+     */
+    public const EDITABLE = [
+        'payments.cash.enabled',
+        'payments.visa_on_delivery.enabled',
+        'payments.cliq.enabled',
+        'payments.cliq.alias',
+        'payments.cliq.account_name',
+        'delivery.enabled',
+        'delivery.bands',
+        'delivery.origin.lat',
+        'delivery.origin.lng',
+        'delivery.origin.address',
+        'contact.map.lat',
+        'contact.map.lng',
+        'pickup.enabled',
+        'sales_units.call_waiter',
+        'sales_units.per_person_fee',
+        'sales_units.order_popup.title.ar',
+        'sales_units.order_popup.title.en',
+        'sales_units.order_popup.text.ar',
+        'sales_units.order_popup.text.en',
+        'sales_units.per_person_note.ar',
+        'sales_units.per_person_note.en',
+        'contact.phone',
+        'contact.whatsapp',
+        'contact.email',
+        'contact.instagram',
+        'contact.facebook',
+        'contact.address.ar',
+        'contact.address.en',
+        'contact.hours.ar',
+        'contact.hours.en',
+    ];
 
     public static function get(string $key, mixed $default = null): mixed
     {
@@ -25,16 +63,65 @@ final class ShopSettings
 
     public static function set(string $key, mixed $value): void
     {
-        if (! in_array($key, self::KNOWN, true)) {
-            throw new InvalidArgumentException("Unknown shop setting [{$key}].");
+        self::setMany([$key => $value]);
+    }
+
+    /**
+     * Save several settings at once. Editable config keys also change config('shop.…') for the rest of the request.
+     *
+     * @param  array<string, mixed>  $values
+     */
+    public static function setMany(array $values): void
+    {
+        foreach ($values as $key => $value) {
+            if ($key !== self::RECEIVING_ORDERS && ! in_array($key, self::EDITABLE, true)) {
+                throw new InvalidArgumentException("Unknown shop setting [{$key}].");
+            }
         }
 
-        DB::table('shop_settings')->updateOrInsert(
-            ['key' => $key],
-            ['value' => json_encode($value, JSON_UNESCAPED_UNICODE), 'updated_at' => now(), 'created_at' => now()],
-        );
+        DB::transaction(function () use ($values): void {
+            foreach ($values as $key => $value) {
+                DB::table('shop_settings')->updateOrInsert(
+                    ['key' => $key],
+                    ['value' => json_encode($value, JSON_UNESCAPED_UNICODE), 'updated_at' => now(), 'created_at' => now()],
+                );
+            }
+        });
 
         Cache::forget(self::CACHE_KEY);
+
+        foreach ($values as $key => $value) {
+            if (in_array($key, self::EDITABLE, true)) {
+                config()->set('shop.'.$key, $value);
+            }
+        }
+    }
+
+    /**
+     * Lay the saved admin values over config('shop'). Called once at boot.
+     */
+    public static function apply(): void
+    {
+        try {
+            $saved = self::saved();
+        } catch (QueryException) {
+            // Before the first migration there is nothing to apply.
+            return;
+        }
+
+        foreach (Arr::only($saved, self::EDITABLE) as $key => $value) {
+            config()->set('shop.'.$key, $value);
+        }
+    }
+
+    /**
+     * The current values of the editable settings, saved or from config/shop.php.
+     *
+     * @return array<string, mixed>
+     */
+    public static function current(): array
+    {
+        return collect(self::EDITABLE)->mapWithKeys(fn (string $key): array => [$key => config('shop.'.$key)])->all();
     }
 
     public static function receivingOrders(): bool

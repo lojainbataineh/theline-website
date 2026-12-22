@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\LanguageController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\LegacyRedirectController;
 use App\Http\Controllers\LocaleController;
@@ -14,6 +15,7 @@ use App\Http\Controllers\WaiterCallController;
 use App\Livewire\Checkout;
 use App\Livewire\Ops\Board;
 use App\Livewire\OrderTracker;
+use App\Models\SalesUnit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -83,9 +85,13 @@ Route::prefix('ops')->name('ops.')->middleware('ops.arabic')->group(function ():
 
     Route::middleware(['auth', 'staff'])->group(function (): void {
         Route::livewire('/', Board::class)->name('board');
-        Route::get('/qr', [QrController::class, 'index'])->name('qr');
-        Route::get('/qr/{salesUnit}.svg', [QrController::class, 'download'])->name('qr.download');
+        // Table QR cards belong to the sales units, which only the owner manages
+        Route::get('/qr', [QrController::class, 'index'])->can('viewAny', SalesUnit::class)->name('qr');
+        Route::get('/qr/{salesUnit}.svg', [QrController::class, 'download'])->can('view', 'salesUnit')->name('qr.download');
         Route::get('/orders/{order}/receipt', ReceiptController::class)->name('receipt');
         Route::get('/orders/{order}/print', PrintOrderController::class)->name('print');
     });
 });
+
+// Web admin (Filament, /admin): Arabic / English switch from the user menu
+Route::get('/admin-language', LanguageController::class)->middleware(['auth', 'staff'])->name('admin.language');

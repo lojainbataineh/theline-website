@@ -5,8 +5,9 @@
 | The Line Coffee House shop settings (Baianati)
 |--------------------------------------------------------------------------
 | Values from source/admin-audit.md (how the shop is set up today on Baianati
-| Platform) and the parity decisions in docs/BRIEF.md section 8. The web admin
-| (a later step) lays the owner's saved values over these.
+| Platform) and the parity decisions in docs/BRIEF.md section 8. The owner
+| changes the keys listed in App\Shop\ShopSettings::EDITABLE from the web
+| admin; a saved value is laid over the one here when the app boots.
 */
 
 return [
@@ -24,6 +25,8 @@ return [
         'facebook' => 'https://www.facebook.com/profile.php?id=100085071737576',
         // Readable address in both languages instead of the plus code (BRIEF 8.2)
         'address' => ['ar' => 'شارع المدينة المنورة، إربد', 'en' => 'Al-Madina Al-Munawara St, Irbid'],
+        // The city a delivery address is searched in on the driver's map link
+        'city' => ['ar' => 'إربد، الأردن', 'en' => 'Irbid, Jordan'],
         // Instagram bio; not on the old site
         'hours' => ['ar' => '9 صباحاً – 2 بعد منتصف الليل', 'en' => '9 am – 2 am'],
         // Store pin from the admin (delivery start point and the map link)
@@ -39,7 +42,8 @@ return [
     */
     'delivery' => [
         'enabled' => false,
-        'origin' => ['lat' => 32.538234, 'lng' => 35.865936],
+        // The branch location on the platform (delivery start point); the admin keeps contact.map on the same pin
+        'origin' => ['lat' => 32.538234, 'lng' => 35.865936, 'address' => 'GVJC+723 مجمع عمان, Irbid, Jordan'],
         // Each band: ['from' => km, 'to' => km, 'fee' => JOD]. None are set today (admin-audit.md).
         'bands' => [],
         'eta_minutes' => [30, 45],
@@ -66,6 +70,11 @@ return [
         'max_people' => 99,
         // The shop left the QR pop-up texts and the checkout explanation empty; the site's own wording is used (BRIEF 8.5)
         'per_person_note' => ['ar' => '', 'en' => ''],
+        // People-count pop-up after a QR scan; empty = the site's own wording (lang/*/shop.php people_title / people_text)
+        'order_popup' => [
+            'title' => ['ar' => '', 'en' => ''],
+            'text' => ['ar' => '', 'en' => ''],
+        ],
         'welcome_popup' => false,
     ],
 

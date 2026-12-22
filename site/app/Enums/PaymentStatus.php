@@ -2,11 +2,14 @@
 
 namespace App\Enums;
 
+use Filament\Support\Contracts\HasColor;
+use Filament\Support\Contracts\HasLabel;
+
 /**
  * Cash and Visa are paid on delivery or pickup. A CliQ transfer waits until the team checks the receipt and enters
  * the transfer reference (paid), or rejects it with a reason (source/admin-audit.md, "CliQ").
  */
-enum PaymentStatus: string
+enum PaymentStatus: string implements HasColor, HasLabel
 {
     case Unpaid = 'unpaid';
     case AwaitingReview = 'awaiting_review';
@@ -26,5 +29,15 @@ enum PaymentStatus: string
             self::Paid => 'success',
             self::Rejected => 'danger',
         };
+    }
+
+    public function getLabel(): string
+    {
+        return $this->label();
+    }
+
+    public function getColor(): string
+    {
+        return $this->color();
     }
 }

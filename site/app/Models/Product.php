@@ -98,6 +98,6 @@ class Product extends Model
 
     public function imageUrl(): string
     {
-        return asset($this->image ?: 'images/logo-256.png');
+        return asset($this->image ?: 'images/logo-wordmark-512.png');
     }
 }
