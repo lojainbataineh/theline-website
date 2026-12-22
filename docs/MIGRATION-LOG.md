@@ -473,3 +473,136 @@ Uploading a real image through the browser (covered by the form code and tests, 
 - When a shop's platform setting is in a broken state (delivery ON with no bands), refuse that state in the admin instead of copying it.
 - Make the admin logo from the wordmark as transparent dark and light PNGs on day one; a logo on white turns into a white box in dark mode.
 - Keep the QR card pages under the same owner-only policy as the sales units.
+
+## Step 8 — the shop's dashboard app (Android APK)
+
+**Date:** 2026-12-22
+
+### Prompt (in full)
+> the shop's dashboard app (Android APK) in Flutter. Read CLAUDE.md, docs/MIGRATION-LOG.md, docs/API.md and the Step 5 entry in baianati-reference/jolion/docs/MIGRATION-LOG.md first.
+>
+> 1. Firebase first. Open console.firebase.google.com in a visible browser window and let me sign in myself with the Baianati Google account. Then guide me in simple Arabic, one screen at a time: a project named "<short name>-dashboard", Google Analytics off, an Android app with package id com.baianati.<short name>.dashboard, download google-services.json, then Project settings > Service accounts > Generate new private key. When both files are downloaded, take them from my Downloads folder: google-services.json into the app, the service-account key into the folder baianati-secrets\<short name> in my user folder, point .env at it, and delete both from Downloads. Never show their contents and never commit them.
+> 2. Install what is missing: the Flutter SDK, Android Studio with the Android SDK and an emulator, and Java. Record the Flutter version in the log.
+> 3. Copy baianati-reference/jolion/app into app/ as the starting point, and change only what belongs to the shop: package id, app name, logo, launcher icon, splash, colours from docs/DESIGN.md and the API address. The API and push code stay as they are.
+> 4. The site sends a push to every staff device on a new order and on a waiter call, with a loud custom sound on its own Android notification channel, also when the phone is locked and the app is closed.
+> 5. The API address is set per build: local for testing now, the real domain later.
+> 6. Build a debug APK and test it on the emulator against the local site: with the app closed, an order placed on the site arrives with sound, and tapping the push opens the order; accept, cancel, status changes and the switch work. Check the launcher icon and splash on a cold start.
+> 7. Commit, and add the Step 8 entry to docs/MIGRATION-LOG.md.
+>
+> Do not publish anything, and never send anything to the live site.ملاحظة: هاد الجهاز Mac مش Windows. فولدر الأسرار يكون ~/baianati-secrets/theline
+
+Baianati's note: this computer is a Mac, not Windows, and the secrets folder is `~/baianati-secrets/theline`. So the macOS tools from JO LION's log were used as they are, with no Windows equivalents needed.
+
+### Firebase (done by Baianati in the browser pane, guided screen by screen)
+- **Sign-in:** Baianati signed in to Google. Firebase then required 2-Step Verification on the account before it opened the console, and Baianati turned it on.
+- **Project:** `theline-dashboard`, with Gemini off and Google Analytics off.
+- **Android app:** `com.baianati.theline.dashboard`, nickname "The Line Dashboard", no SHA-1.
+  - The first try registered the package reversed (`baianati.theline.dashboard.com`). Firebase cannot rename a package, so a second Android app was added with the right id. Only the package ids in the downloaded file were read, to check it; the wrong file went to the Trash.
+  - The `google-services.json` in use lists both apps. The Gradle plugin uses only the entry that matches the app's id, so the extra one is harmless. Baianati may remove the wrong app in Project settings → Your apps.
+- **Service-account key:** generated in Project settings → Service accounts. Only its `type` and `project_id` were read, to check it.
+- **Where the files live:**
+  - `app/android/app/google-services.json` (mode 600, gitignored).
+  - `~/baianati-secrets/theline/firebase-service-account.json` (folder 700, file 600), outside the project.
+  - `FIREBASE_CREDENTIALS` in `site/.env` points to that file. `site/.env.example` has the key, empty.
+  - Neither file is left in Downloads. Their contents were never shown, and `git status --ignored` lists them as ignored.
+- **On the production server:** upload the key by hand outside the web root, and set `FIREBASE_CREDENTIALS` in that server's `.env`.
+
+### Setup on this Mac
+| Tool | Before | After |
+|---|---|---|
+| Flutter | 3.47.9 (Dart 3.13), in `~/develop/flutter` | **Flutter 3.50.4, Dart 3.14.4** (`flutter upgrade`). JO LION's app needs Dart ^3.14 and the `material_ui` package that came with 3.50 |
+| Android Studio | Installed | Unchanged |
+| Android SDK | Platforms 35 and 36, build-tools 35–36.1, emulator, platform-tools | Added **platform 37.0 and build-tools 37.0.0** (the notification packages need compileSdk 37). Gradle added CMake 3.22.1 by itself |
+| Java | Oracle Java 26 on the PATH, too new for Gradle | Flutter now uses Android Studio's bundled JBR (`flutter config --jdk-dir`). No separate Java install |
+| Emulator | `Medium_Phone_API_36.1` was full ("not enough space") | New AVD **`theline_pixel`** (Pixel 7, Android 16 with Google Play, 6 GB data, hardware keyboard). The existing emulators were left untouched |
+
+- **sdkmanager naming:** this sdkmanager (the new "Android CLI") names packages `platforms/android-37.0`, with a slash and a minor version. `platforms;android-37` is not found.
+
+### What was produced
+- **App `app/`** (copied from JO LION's app, without its build outputs or Firebase file):
+  - **Identity:**
+    - Package `com.baianati.theline.dashboard`; Dart package `theline_dashboard`; the Kotlin folder was moved to match.
+    - Launcher label «ذا لاين». In-app title «ذا لاين — لوحة المحل» / "The Line — Shop dashboard".
+    - The device name sent with the push token is "The Line app (Android)".
+  - **Logo and icons:** made with PHP GD from the Arabic wordmark (`assets/brand/logo.png`, the file DESIGN.md keeps for the app icon).
+    - `assets/images/logo.png`: the wordmark in white on transparent, for the dark screens.
+    - Launcher icon: the white wordmark and a short red / white / green rule (DESIGN's line motif) on ink.
+      - An **adaptive icon** (`mipmap-anydpi-v26`): an ink background with the wordmark as foreground and monochrome layer.
+      - Legacy PNGs for older launchers.
+    - **Splash:**
+      - Before Android 12: the ink background with the wordmark.
+      - Android 12 and later: the system splash on ink with the adaptive icon.
+  - **Colours from DESIGN.md** on the app's dark stage:
+    - ink #141212 background, paper #F4F2EE text, red #CE1126 for the one main action with white text, green #007A3D for "receiving on".
+    - A lifted green #6FCF97 for highlights on ink (notes, channel chip, waiter, "ready").
+    - red-deep #A50E1F for the "notifications denied" banner; a lighter red #E5323F for errors and "cancelled".
+    - The theme field names stay as in the shared code, so no screen file changed.
+  - **Push channel:** `theline_orders` with the sound `res/raw/theline_alarm`, at importance max with alarm audio usage, plus the status-bar icon `ic_stat_theline`.
+    - The sound is JO LION's own synthesised 7.3 s alarm, made by Baianati and carrying no brand, renamed for this shop.
+  - **Wording:** the site's «النادل» replaces «الويتر» in the waiter tab and the channel description.
+  - **API address per build:** `--dart-define=API_BASE=…`. The default is `http://10.0.2.2:8000`, the emulator's view of this Mac's local site. Plain http is allowed only in debug builds. The commands are in `app/README.md`.
+  - **Unchanged from JO LION:** the API client, models, live polling, the alarm loop and the push code.
+- **Site:**
+  - **Sending pushes:** `App\Shop\Push\FcmClient` (FCM HTTP v1, an openssl-signed JWT, the OAuth token cached for 50 minutes) and `App\Shop\Push\StaffPush`, ported from JO LION.
+    - The site pushes to every team device on a new order (`PlaceOrder`, after the cart is cleared) and on a waiter call.
+    - Pushes go after the response, in each account's language.
+    - Dead tokens are deleted.
+  - **Config:** `config/services.php` → `fcm` (credentials path, channel `theline_orders`, sound `theline_alarm`). Texts are in `lang/{ar,en}/app_push.php`, with «نداء النادل» as the waiter push title.
+  - **Tests:** `phpunit.xml` sets `FIREBASE_CREDENTIALS` empty, so tests can never reach Firebase with the real key.
+  - **Rate limits:** each limit now has its own counter (`throttle:…,api-login`, `api`, `table-people`, `waiter-call`). See Problems.
+  - **`docs/API.md`:** the push payloads, channel, sound and tap behaviour.
+- **Tests:**
+  - Site: 185 pass (1,207 assertions). New: `StaffPushTest` (6 tests) and a waiter-call rate-limit test.
+  - App: `flutter analyze` is clean, and the 2 model tests pass.
+
+### Emulator check against the local site (`theline_pixel`, Android 16, debug APK; nothing sent to theline.baianati.com)
+| Check | Result |
+|---|---|
+| Cold start: splash with the wordmark on ink, then sign-in, RTL, brand colours | Pass. The first start after install waits about 8 s for Firebase |
+| Sign-in with the local dev team account (password read from `.env` into `adb input`, never shown) | Pass. The device token was saved (`device_tokens` = 1), the channel `theline_orders` was created, and the notification permission was granted |
+| **App closed** (swiped away and its process killed, not force-stopped) with the screen off. Order **#1004** (pickup, cash) placed on the local storefront | Pass. Android started the app's messaging service, and the system played `android.resource://…/raw/theline_alarm` with `USAGE_ALARM` on `theline_orders`. The notification read «طلب جديد #1004» / «استلام من الفرع · زبون تجربة · 2.00 د.أ» |
+| Tapping the notification | Pass. It opened order #1004 with «قبول», and the in-app alarm was ringing (1 active track) |
+| Accept | Pass. Confirmed, with "The Line owner (dev)" in the history. The alarm stopped (0 active tracks) |
+| Status changes | Pass: «بدء التحضير» → «جاهز» → «تم التسليم», and the server shows `completed` |
+| Cancel #1003 with the reason "Out of beans" | Pass. The server shows `cancelled` with the reason |
+| Receiving switch | Pass. Off asks first, the banner turns red, and the local `/menu` shows «المحل مش مستقبل طلبات». Back on: the bar is gone |
+| **Waiter call** from table 5 (QR session) with the note «مي لو سمحت», app closed and screen off | Pass. Same sound; «نداء النادل» / «طاولة 5 (#5) — مي لو سمحت». The waiter tab showed it with a badge, and «تم» stopped the alarm |
+| Today tab | Pass: 3 orders, 16.00 د.أ, 1 cancelled, 0 open |
+| Launcher icon on the home screen | Fixed, then passed. It is now the full ink circle with the wordmark (see Problems) |
+| Not covered | A real phone with a PIN lock screen, battery savers and OEM app killers, and a release build with its own signing key. Check these on the shop's phone at handover |
+
+### Decisions (from / to / why)
+| From | To | Why |
+|---|---|---|
+| JO LION's dark night / orange theme | Ink / paper / red / green from DESIGN.md, still dark | The team uses it at the bar until 2 am. DESIGN's rule "red for the one action, green for on / done" maps directly |
+| Brand green #007A3D for text on ink | Lifted green #6FCF97 for highlights; #007A3D kept for the switch | #007A3D on ink is about 3:1, too low for small text |
+| JO LION's square PNG launcher icon | An adaptive icon plus legacy PNGs | Android 16's launcher shrank the square PNG into a white circle |
+| A new alarm sound | JO LION's synthesised alarm, renamed `theline_alarm` | It is Baianati's own sound with no brand in it. The channel and sound names are the shop's |
+| Key in `site/storage/app/firebase/` (JO LION) | `~/baianati-secrets/theline/firebase-service-account.json`, with an absolute path in `.env` | CLAUDE.md: key files live outside the project folder |
+| The app's «الويتر» | «النادل» | It matches the storefront and `/ops` (Step 6) |
+| Using the full `Medium_Phone_API_36.1` emulator after a wipe | A new AVD `theline_pixel` | Wiping could delete Baianati's other work on that emulator |
+| All `throttle:x,y` limits sharing one counter per user or IP | A named counter per limit | See Problems |
+
+### Problems and fixes
+| Problem | Fix |
+|---|---|
+| Firebase refused the console until 2-Step Verification was on | Baianati turned it on; it is an account security setting, so it was left to them |
+| The Android app was registered with the package reversed | A second Android app with the right id; the wrong file went to the Trash after only its package ids were read |
+| Flutter 3.47 cannot build JO LION's app (Dart ^3.14, `material_ui`) | `flutter upgrade` to 3.50.4 |
+| `sdkmanager "platforms;android-37"` was not found | The new Android CLI names it `platforms/android-37.0` |
+| The existing emulator had no space for the APK | A new AVD with a 6 GB data partition |
+| `am kill` did nothing while the app was in front | Go home first, then kill the cached process; the push still started the app |
+| Android's stylus tutorial caught the `adb input text` for the cancel reason | Closed it and set `stylus_handwriting_enabled 0` on the emulator |
+| **The waiter call answered 429 "Too Many Attempts" on the first try.** Laravel's plain `throttle:x,y` uses one key per signed-in user (or IP) for every route. The app polls `/api/v1/live` every 5 s as the owner, so it used up the 10-a-minute waiter limit of a browser signed in as the same owner | Each limit now has its own counter: `api-login`, `api`, `table-people`, `waiter-call`. A new test fails without the fix and passes with it |
+| The launcher icon showed as a small square in a white circle | An adaptive icon. The pre-12 splash `<bitmap>` now points at the foreground PNG, because a `<bitmap>` cannot use an adaptive XML icon |
+
+### For the next shop's migration
+- Before the Firebase step, make sure the Google account already has 2-Step Verification on, or plan for it.
+- Have Baianati paste the package id, not type it, and check the downloaded `google-services.json` package ids (only those) before moving on.
+- Run `flutter --version` first. JO LION's app needs Flutter 3.50 or later (Dart 3.14).
+- Use the Android CLI package names with a slash and a minor version (`platforms/android-37.0`).
+- Make a dedicated AVD for the shop. Do not reuse or wipe one that may hold other work.
+- Ship an adaptive launcher icon from the start, and check it on the home screen, not only in the app list or splash.
+- Give every `throttle` a named counter (`throttle:10,1,waiter-call`). Without one, the dashboard app's polling eats the storefront's limits for the same user.
+- Set `FIREBASE_CREDENTIALS` empty in `phpunit.xml`, so tests never reach Firebase with a real key in `.env`.
+- Keep the key outside the project and point `.env` at it with an absolute path.

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\WaiterCall;
+use App\Shop\Push\StaffPush;
 use App\Shop\TableSession;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -42,6 +43,7 @@ class WaiterCallController extends Controller
             'note' => filled($data['note'] ?? null) ? trim($data['note']) : null,
         ]);
         $request->session()->put($this->sessionKey($session), now()->getTimestamp());
+        StaffPush::waiterCall($call);
 
         return response()->json(['message' => __('shop.waiter_sent'), 'cooldown_remaining_seconds' => WaiterCall::COOLDOWN_SECONDS], 201);
     }

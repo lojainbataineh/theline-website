@@ -35,4 +35,18 @@ return [
         ],
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Firebase Cloud Messaging (pushes to the team's dashboard app)
+    |--------------------------------------------------------------------------
+    | Absolute path (or a path inside the project) to the service-account JSON from the Firebase console. Locally it
+    | lives outside the project in ~/baianati-secrets/theline; it is never committed. Empty path: pushes are off.
+    | The channel and sound names must match the app (app/lib/config.dart).
+    */
+    'fcm' => [
+        'credentials' => env('FIREBASE_CREDENTIALS'),
+        'android_channel' => 'theline_orders',
+        'sound' => 'theline_alarm',
+    ],
+
 ];

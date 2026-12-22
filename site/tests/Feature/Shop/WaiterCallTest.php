@@ -4,8 +4,10 @@ namespace Tests\Feature\Shop;
 
 use App\Enums\SalesUnitKind;
 use App\Models\SalesUnit;
+use App\Models\User;
 use App\Models\WaiterCall;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 class WaiterCallTest extends TestCase
@@ -75,5 +77,24 @@ class WaiterCallTest extends TestCase
         $this->get('/menu?table=TABLE-4&source=qr');
 
         $this->postJson('/waiter-calls', ['note' => str_repeat('a', 1001)])->assertUnprocessable();
+    }
+
+    /**
+     * Each rate limit keeps its own counter: the dashboard app polling the API as a team member must not use up
+     * the waiter-call limit of a browser signed in as the same person (found in the Step 8 emulator check).
+     */
+    public function test_api_polling_does_not_use_up_the_waiter_call_limit(): void
+    {
+        $owner = User::factory()->owner()->create();
+        SalesUnit::factory()->create(['number' => 5]);
+
+        Sanctum::actingAs($owner);
+        for ($i = 0; $i < 12; $i++) {
+            $this->getJson('/api/v1/live')->assertOk();
+        }
+
+        $this->actingAs($owner);
+        $this->get('/menu?table=TABLE%205&source=qr');
+        $this->postJson('/waiter-calls')->assertCreated();
     }
 }

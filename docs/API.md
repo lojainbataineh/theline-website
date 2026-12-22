@@ -261,7 +261,7 @@ Call after sign-in, and whenever Firebase gives the app a new token.
 - `platform` is `android` or `ios`. `device_name` (100) and `app_version` (20) are optional.
 - One row is kept per token. If another account signs in on the same phone, the token moves to that account.
 - `201` when new, `200` when updated: `{ "id": 4, "platform": "android" }`.
-- Sending pushes comes with the dashboard app step. This step only saves the tokens.
+- Pushes are sent from Step 8 (see Pushes below).
 
 ### DELETE /devices
 
@@ -270,6 +270,30 @@ Call after sign-in, and whenever Firebase gives the app a new token.
 ```
 
 Removes the token from this account. `204`.
+
+---
+
+## Pushes (from Step 8)
+
+The site sends a Firebase Cloud Messaging push to every device saved with `POST /devices` whose account is on
+the team (`owner` or `staff`). It sends them after the customer's response, so the customer never waits for Firebase.
+
+| `data.type` | When | Other `data` keys | Notification |
+|---|---|---|---|
+| `new_order` | An order is placed (any channel) | `order` (reference), `number` | «طلب جديد #1009», then the place · customer · total |
+| `waiter_call` | A table asks for the waiter | `call` (id) | «نداء النادل», then the table and the note |
+
+- **Language:** texts follow the account's language (`users.locale`). In Arabic titles the order number sits in a
+  left-to-right isolate, so it reads «#1009» and not «1009#».
+- **Android delivery:** each push is high priority with a 10-minute TTL.
+  - It uses the channel `theline_orders` with the sound `theline_alarm` (`res/raw/theline_alarm`), so it rings
+    with the app closed and the phone locked.
+  - The app creates that channel on first start, at maximum importance with alarm audio usage.
+- **Tapping the notification** opens the order (`new_order`), or the app on its live screen (`waiter_call`).
+- **Dead tokens:** a token that Firebase reports as unregistered (404 or `UNREGISTERED`) is deleted. Other errors
+  keep the token.
+- **Credentials:** the server reads the service-account file from `FIREBASE_CREDENTIALS` in `.env`. When it is
+  empty, no pushes are sent and everything else works.
 
 ---
 

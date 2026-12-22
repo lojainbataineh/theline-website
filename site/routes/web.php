@@ -59,11 +59,11 @@ Route::prefix('cart')->name('cart.')->controller(CartController::class)->group(f
 });
 
 // QR table session: the people count for the per-person fee
-Route::post('/table/people', [TableSessionController::class, 'people'])->middleware('throttle:30,1')->name('table.people');
+Route::post('/table/people', [TableSessionController::class, 'people'])->middleware('throttle:30,1,table-people')->name('table.people');
 
 // "Call the waiter" from a table session (5-minute cooldown, kept in the session data so a sign-in keeps it)
 Route::get('/waiter-calls/status', [WaiterCallController::class, 'status'])->name('waiter.status');
-Route::post('/waiter-calls', [WaiterCallController::class, 'store'])->middleware('throttle:10,1')->name('waiter.store');
+Route::post('/waiter-calls', [WaiterCallController::class, 'store'])->middleware('throttle:10,1,waiter-call')->name('waiter.store');
 
 // Old platform links without a page of their own
 Route::get('/product/{slug}', [LegacyRedirectController::class, 'product']);
