@@ -42,7 +42,8 @@ return [
         'site_images' => [
             'driver' => 'local',
             'root' => public_path(),
-            'url' => rtrim(env('APP_URL', 'http://localhost'), '/'),
+            // Relative links (/images/…), so the admin's image previews load on whatever host the admin is opened
+            'url' => '',
             'visibility' => 'public',
             'throw' => false,
             'report' => false,

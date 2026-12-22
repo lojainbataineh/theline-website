@@ -448,6 +448,21 @@ Real phones, Safari, printing on paper, and the bell with the screen locked (the
 | A test helper replaced the wrong `foreach` (the 5-try limit test) | Restored, then re-run |
 | MySQL JSON returned the saved bands as integers and with other key order | `assertEquals` for JSON values |
 
+### Follow-up: admin price test and the local server (same day)
+Baianati asked to open the admin, change an item's price, check it on the menu, then put it back. Then: stop the old server on port 8000, run the site again on 8000 with the new PHP, check saving there, commit the image-link fix and record both problems.
+
+- **Price test:** #15 Espresso went from 2.00 to 2.25 in the admin. The menu card and the item sheet showed 2.25. The price was then set back to 2.00, and the image stayed as it was. This was repeated on the restarted server at `127.0.0.1:8000`, with the same result and no console errors.
+
+| Problem | Fix |
+|---|---|
+| The product image preview in the admin did not load when the admin was opened on another address than `APP_URL` (`localhost:8002` against `127.0.0.1:8000`). The browser blocked the image (CORS), so a save risked touching the image field | The `site_images` disk now gives relative links (`/images/…`), so the preview loads on any host the admin is opened on. The catalogue tests pass |
+| An older `php artisan serve` from an earlier session was still on port 8000, running Homebrew PHP 8.4.14 without `intl`. Saving from the admin there failed with "Class IntlChar not found"; nothing was saved. The browser preview had moved to 8002 because 8000 was taken | Stopped that server (with Baianati's go-ahead) and started the site again on 8000; the process now runs PHP 8.4.29 with `intl`. `.claude/launch.json` now has `"autoPort": false` for the site, so it fails instead of moving to another port that does not match `.env` |
+
+- **For the next shop's migration:**
+  - After changing PHP, restart every running dev server and check its PHP with `ps`. A server started before the change keeps the old PHP.
+  - Keep the dev server on the port in `APP_URL`, with `autoPort: false`.
+  - Give uploaded images relative URLs, so the admin works on any host name.
+
 ### Not tested
 Uploading a real image through the browser (covered by the form code and tests, not clicked), printing on a real 80 mm printer, and the Flutter app itself (next step).
 
