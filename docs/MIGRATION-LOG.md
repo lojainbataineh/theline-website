@@ -199,3 +199,78 @@ Date: 21 Dec 2026.
 - Test the fixed bars with items already in the cart: the `.has-cart` rules change positions.
 - If the browser pane may be hidden, give timer-based checks (spy lock 1100 ms, scroll end 140 ms) generous waits.
 - On macOS, run the static server from the shell, not through `preview_start` with a command.
+
+
+## Step 5 — Laravel storefront
+
+### Prompt (in full)
+> build the real storefront in Laravel. Read CLAUDE.md, docs/MIGRATION-LOG.md and the Step 3 entry in baianati-reference/jolion/docs/MIGRATION-LOG.md first. Baianati approved the prototype.
+> 1. Install what this Windows computer is missing: PHP 8.3+, Composer and MySQL. Run a project-only MySQL on a free port (Docker if it works here, otherwise the simplest local option) and record the port in .env and the log.
+> 2. Create the Laravel project in site/ with the same structure as baianati-reference/jolion/site: config/shop.php for the shop's facts, the shop:sync-data command as the one way from data/ and assets/ into the site, Tailwind, Alpine.js, Livewire and GSAP. JO LION's shop:sync-data makes the web images with macOS sips; here make them with PHP (GD or Intervention Image). Install Laravel Boost. Keep committing to the git repository at the project root.
+> 3. Catalogue: migrations, models and a seeder from data/menu.json (products in several categories, option groups and values with prices, availability, prep time, Arabic and English); copy the images from assets/.
+> 4. Pages from the approved prototype, built like baianati-reference/jolion/site: home with the scroll story from data/scenes.json, menu (platform UX), item sheet, cart kept in the session, about, contact, terms, privacy with the shop's real texts. Arabic RTL by default with an English switch. Keep the platform's paths (/home, /menu, /checkout, /about, /contact, /product/…) so old links and QR codes keep working.
+> 5. Checkout as "check, then review": its screens and every channel rule the shop uses (delivery bands, pickup, table and street units from /?table=…&source=qr), stopping before an order is saved.
+> 6. Load each page once in a browser before writing tests. Feature tests for the menu, cart totals and delivery fees; check every page on phone and desktop sizes.
+> 7. Commit, and add the Step 5 entry to docs/MIGRATION-LOG.md.
+> Do not deploy anything, and never send anything to the live site.
+
+### Produced
+- **Machine:** this computer is macOS, not Windows. Already present: Homebrew PHP 8.4.14 (gd, pdo_mysql, mbstring, zip, exif, bcmath), Composer 2.9.1, Node 25, Docker Desktop 28.
+- **Database:** project-only MySQL 8.4 in Docker.
+  - Container `theline-mysql` on **127.0.0.1:3308**, volume `theline-mysql-data`, utf8mb4_unicode_ci, restarts with Docker.
+  - Databases `theline` (site) and `theline_testing` (tests); user `theline`.
+  - Passwords live in `~/baianati-secrets/theline/local-mysql.env` (mode 600) and in `site/.env` only.
+- **`site/`:** Laravel 13.48, Livewire 4 (with Alpine), Laravel Boost 2.11, Tailwind 4 (Vite plugin), GSAP 3.15 from npm. The structure follows JO LION's site:
+  - `config/shop.php` holds the shop's facts: contact, hours, map pin, delivery (OFF, no bands), pickup, sales units (22 tables, 30-minute session, 0.50 per person, call waiter), payments (cash only) and note limits.
+  - `php artisan shop:sync-data` is the only way from `data/` and `assets/` into the site. It copies `menu.json` and `scenes.json` and makes 113 web images with PHP GD (`App\Shop\WebImage`), 2.7 MB.
+  - Catalogue tables (migrations, models, factories and seeders): 12 categories, 89 products, 35 option groups, 119 values, 89 category links, 22 sales units. Platform ids and slugs are kept.
+- **Pages** (Blade, ported from the prototype): `/home` (scroll story from `scenes.json` via `App\Shop\Story`, then the menu teaser), `/menu` (platform UX), item sheet, `/about` (facts only), `/contact` (Livewire form saves to `contact_messages`), `/terms` and `/privacy` (the shop's own texts, fixed as in BRIEF 8.2).
+  - Arabic RTL by default; `/locale/en` and the platform's `/storefront/locale/toggle`.
+  - Old links redirect: `/`, `/product/{slug}`, `/categories`, `/categories/{id}` and `/manage-branches`.
+  - The QR table session is captured on any page from `?table=…&source=qr`. It brings the green bar with the timer, call the waiter and the people-count pop-up (`POST /table/people`, 1–99).
+  - The cart lives in the session (`App\Shop\Cart`); prices and stock always come from the database.
+- **Checkout** (Livewire), "check, then review":
+  - Step 1 is the cart with the order summary. In a QR table session it adds the per-person rows and an «تعديل» link.
+  - Then the sign-in sheet (name + phone; WhatsApp code later).
+  - Step 2 holds the method: pickup; delivery cards and the address sheet with band fees only when the setting is on; or the table / street unit, where street units require car type and colour. Then notes (500), coupon (always refused: the shop has none) and payment (online shown as not available, cash).
+  - "Confirm and pay" checks everything, then shows a review that says nothing was saved or sent. No order table exists yet.
+- **JS:** `resources/js/shop.js` (cart calls, item sheet, note modal, cart bar, toast, table timer, waiter modal, people count), `menu.js` (scroll-spy and card steppers on server-rendered sections), `story.js` (GSAP ScrollTrigger story engine). Dialogs animate with CSS only.
+- **Tests:** 64 PHPUnit feature tests, 475 assertions, all passing, on MySQL `theline_testing`:
+  - `MenuTest`: seeded catalogue = `menu.json`; platform order; hidden categories; #88 / #89; #1 Latte; English.
+  - `CartTest`: database prices, options, required and single-choice groups, foreign values, merge rules, note limit, stock cap, plain-line minus, price change, unavailable items.
+  - `DeliveryPricingTest`: sample bands, boundaries, and no bands means blocked.
+  - `CheckoutTest`: sign-in, pickup review, delivery off, delivery with bands, address fields, table per-person fee, the 1–99 limit, no fee without `source=qr`, street car details, unknown code, coupon, card, note limit, line changes.
+  - `PagesTest`: every page in both languages, real texts, story, old links, QR capture and the pop-up once per scan, loose table codes, `/order/pickup`, contact form.
+- **Other files:** `.claude/launch.json` entry `site` (PHP server with 4 workers); BRIEF 8.6 (Step 5 decisions).
+
+### Checks in the browser pane (before the tests)
+- **Home (desktop):** the story renders all scenes. The build scene adds caramel and cheesecake (3.00 → 6.50), and "add to bag" puts both lines in the server cart; the badge, cart bar and toast follow.
+- **Table 7 QR:** the people pop-up opens once, the count is set to 3, then the green bar shows the timer and call the waiter.
+- **Menu:** first-section cards are correct; the plain item "+" gives − 1 +; Black Eye stops at stock 1 with the platform message. The item sheet shows options and the prep time, and `#cat-9` lands on Hookah with its tab active. The old #1 Latte link opens its sheet.
+- **Checkout:** 3 × 0.50 = 1.50 and «تعديل» to 2 gives 1.00 (total 11.00). A wrong phone shows the error. The coupon is refused. The review lists the table, people, items, note, cash and 11.00.
+- **Phone (375 × 812):** home, menu, checkout, about, contact and the phone menu. Desktop (1211 px pane): home, menu, checkout, terms, about, contact and the waiter modal. No console errors.
+
+### Problems and fixes
+| Problem | Fix |
+|---|---|
+| CLAUDE.md says Windows; the machine is macOS | Used the installed Homebrew PHP and Docker; recorded in BRIEF 8.6 |
+| Port 3306 taken by another local MySQL | Project MySQL in Docker on 3308 |
+| Docker daemon not running | Started Docker Desktop, waited for the daemon |
+| `source` of the secrets file left `DB_PASSWORD` empty in `.env` | `set -a; source …; set +a`, then wrote `.env` |
+| No `timeout` command on macOS for `boost:install` | Ran it with `< /dev/null` |
+| Seeder: "option_group_id cannot be null" for #88 / #89 (options without ids in `menu.json`) | Groups and values without ids are matched by product and position; those products are seeded last |
+| `range(1, 0)` gives `[1, 0]` in PHP, so 0 street units seeded one | `for` loop |
+| Header "Build your latte" jumped to 2 % of the scene, where the panel is still faded and ignores taps (same in the prototype) | Jump to 13 % |
+| `/menu#cat-9` sometimes left "All" active: the browser's own anchor jump landed after ours | Jump again on `load` |
+| `php artisan serve` handles one request at a time, so 89 lazy images queued and looked blank | `PHP_CLI_SERVER_WORKERS=4` in `launch.json` (dev only) |
+| Checkout stayed scrolled down after a step change | Livewire dispatches `checkout-scroll`; `shop.js` scrolls to the top |
+| Tests looked for raw JSON in the page; `Js::from` escapes quotes and slashes | Test the `Story` class output instead |
+
+### For the next shop's migration
+- Check the real OS first (`uname`) and note it in the log; the rules file may say another one.
+- Start the project MySQL on a free port in Docker from the first command, and point `phpunit.xml` at a `_testing` database on it (not SQLite), as JO LION does.
+- Seed products whose options have no ids by position, and seed them last.
+- Server-render the menu sections (fast first paint, testable) and let JS only redraw the card actions.
+- Run `php artisan serve` with `PHP_CLI_SERVER_WORKERS` > 1 in the browser pane, or images queue behind each other.
+- When a header link jumps into a story scene, land where the panel is fully shown (panel `in` + ½ beat).
+- Keep a test table and a test street unit in the factories so channel rules are testable without real QR codes.

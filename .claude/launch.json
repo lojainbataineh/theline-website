@@ -5,6 +5,19 @@
       "name": "prototype",
       "url": "http://127.0.0.1:8765",
       "port": 8765
+    },
+    {
+      "name": "site",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "PHP_CLI_SERVER_WORKERS=4",
+        "php",
+        "site/artisan",
+        "serve",
+        "--host=127.0.0.1",
+        "--port=8000"
+      ],
+      "port": 8000
     }
   ]
 }

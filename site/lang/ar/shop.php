@@ -1,0 +1,108 @@
+<?php
+
+/*
+| Storefront strings (Arabic, default). Ordering wording follows Baianati Platform
+| (source/platform-pages/menu.ar.html, checkout.ar.html); the rest is The Line's voice
+| (docs/DESIGN.md, docs/STORYBOARD.md copy rules). Ported from the approved prototype.
+*/
+
+return [
+    // layout
+    'brand' => 'ذا لاين كوفي هاوس',
+    'nav_home' => 'الرئيسية',
+    'nav_menu' => 'المنيو',
+    'nav_order_ways' => 'طرق الطلب',
+    'nav_about' => 'عن ذا لاين',
+    'nav_contact' => 'تواصل معنا',
+    'nav_build' => 'ركّب لاتيهك',
+    'order_now' => 'اطلب الآن',
+    'cart' => 'السلة',
+    'call' => 'اتصل بنا',
+    'language' => 'English',
+    'language_short' => 'EN',
+    'skip' => 'تخطَّ القصة إلى المنيو',
+    'foot_line' => 'منورنا',
+    'terms' => 'الشروط والأحكام',
+    'privacy' => 'سياسة الخصوصية',
+    'rights' => 'جميع الحقوق محفوظة.',
+    'jod' => 'د.أ',
+    'min' => 'د',
+    'km' => 'كم',
+    'close' => 'إغلاق',
+    'menu_open' => 'القائمة',
+    'dev_flag' => 'نسخة تطوير — ما في أي طلب بينحفظ أو بينبعت',
+
+    // table / sales unit session (platform wording)
+    'table' => 'طاولة',
+    'street_unit' => 'طلبات السيارة',
+    'call_waiter' => 'استدعاء النادل',
+    'waiter_title' => 'النداء على موظف',
+    'waiter_note' => 'ملاحظة (اختياري)',
+    'waiter_ph' => 'أي تفاصيل إضافية لطاقم العمل...',
+    'waiter_send' => 'إرسال',
+    'waiter_dev' => 'نسخة تطوير: النداء بيوصل لشاشة الطلبات وتطبيق الفريق لما ينبنوا بالخطوة الجاية. ما انبعت إشي.',
+    'qr_remaining' => 'ينتهي الوقت خلال',
+    'qr_expired' => 'انتهت صلاحية جلسة QR. يرجى مسح رمز QR جديد للمتابعة.',
+    // The shop left its QR pop-up texts empty; the site's own wording (BRIEF 8.5, to confirm against the platform default)
+    'people_title' => 'كم شخص على الطاولة؟',
+    'people_text' => 'بنضيف :fee عن كل شخص على طلب الطاولة.',
+    'people_n' => 'عدد الأشخاص',
+    'start_order' => 'ابدأ الطلب',
+
+    // menu (platform wording)
+    'mp_title' => 'قائمة المنتجات',
+    'mp_sub' => 'تصفّح المنتجات واختر ما يناسبك',
+    'search_ph' => 'ابحث عن منتجك...',
+    'search_btn' => 'بحث',
+    'all' => 'الكل',
+    'no_found' => 'لم يتم العثور على منتجات.',
+    'unavailable' => 'غير متوفر',
+
+    // item sheet (platform wording)
+    'add_item' => 'إضافة الصنف',
+    'options_h' => 'خيارات المنتج',
+    'optional' => 'اختياري',
+    'none' => 'بدون',
+    'prep' => 'مدة التحضير',
+    'required_err' => 'يرجى تعبئة جميع خيارات التخصيص المطلوبة.',
+    'one_choice' => 'اختر خياراً واحداً فقط.',
+    'bad_option' => 'أحد الخيارات غير صالح لهذا المنتج.',
+    'bad_qty' => 'الكمية غير صالحة.',
+    'max_reached' => 'تم الوصول إلى الحد الأقصى للكمية المتاحة.',
+    'unavailable_item' => 'هذا المنتج غير متوفر حالياً.',
+    'note_q' => 'أي طلبات خاصة؟',
+    'note_add' => 'إضافة ملاحظة',
+    'note_edit' => 'تعديل',
+    'note_ph' => 'مثال: سكر خفيف، حليب لوز، بدون ثلج',
+    'note_save' => 'حفظ الملاحظة',
+    'note_long' => 'يجب ألا تتجاوز الملاحظة 250 حرفاً.',
+    'added' => 'تم إضافة المنتج إلى السلة!',
+    'view_cart' => 'عرض السلة',
+    'qty_dec' => 'إنقاص الكمية',
+    'qty_inc' => 'زيادة الكمية',
+    'add_aria' => 'إضافة',
+    'error' => 'صار خطأ، جرّب مرة ثانية.',
+
+    // home story
+    'total' => 'المجموع',
+    'add_to_bag' => 'أضف للسلة',
+    'options_needed' => 'اختار الخيارات المطلوبة أول',
+    'required' => 'مطلوب',
+    'plain' => 'بدون إضافات',
+    'qty' => 'الكمية',
+    'with' => 'مع',
+    'ch_table' => 'على طاولتك',
+    'ch_table_l' => 'امسح الـQR على طاولتك، واستدعِ النادل من نفس الصفحة. :fee عن كل شخص.',
+    'ch_table_on' => 'طاولتك جاهزة — :t',
+    'ch_pickup' => 'استلام من المحل',
+    'ch_pickup_l' => 'شارع المدينة المنورة، إربد — بدون رسوم',
+    'ch_delivery' => 'توصيل للبيت',
+    'ch_delivery_l' => 'الرسوم حسب المسافة',
+    'ch_title' => 'كيف بدك تطلب؟',
+    'ch_pick_then_menu' => 'اختار، وبعدين اختار طلبك من المنيو.',
+    'table_hint' => 'طلب الطاولة بيبدأ لما تمسح كود الـQR الموجود على الطاولة.',
+    'menu_h' => 'المنيو',
+    'menu_teaser' => 'كل الأصناف بصفحة وحدة — اختار فئة أو شوف المنيو كامل.',
+    'full_menu' => 'شوف المنيو كامل',
+    'hours' => 'ساعات العمل',
+];

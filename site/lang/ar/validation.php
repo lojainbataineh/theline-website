@@ -1,0 +1,47 @@
+<?php
+
+/*
+| Arabic validation messages for the rules the storefront uses (Baianati).
+*/
+
+return [
+    'accepted' => 'يجب قبول :attribute.',
+    'array' => 'يجب أن يكون :attribute قائمة.',
+    'between' => [
+        'numeric' => 'يجب أن يكون :attribute بين :min و :max.',
+        'string' => 'يجب أن يكون طول :attribute بين :min و :max حرفاً.',
+        'file' => 'يجب أن يكون حجم :attribute بين :min و :max كيلوبايت.',
+        'array' => 'يجب أن يحتوي :attribute على عدد عناصر بين :min و :max.',
+    ],
+    'boolean' => 'قيمة :attribute غير صالحة.',
+    'email' => 'يجب أن يكون :attribute بريداً إلكترونياً صحيحاً.',
+    'file' => 'يجب أن يكون :attribute ملفاً.',
+    'image' => 'يجب أن يكون :attribute صورة.',
+    'in' => 'قيمة :attribute غير صالحة.',
+    'integer' => 'يجب أن يكون :attribute رقماً صحيحاً.',
+    'max' => [
+        'numeric' => 'يجب ألا يزيد :attribute عن :max.',
+        'string' => 'يجب ألا يزيد طول :attribute عن :max حرفاً.',
+        'file' => 'يجب ألا يزيد حجم :attribute عن :max كيلوبايت.',
+        'array' => 'يجب ألا يحتوي :attribute على أكثر من :max عناصر.',
+    ],
+    'mimes' => 'يجب أن يكون :attribute ملفاً من نوع: :values.',
+    'min' => [
+        'numeric' => 'يجب ألا يقل :attribute عن :min.',
+        'string' => 'يجب ألا يقل طول :attribute عن :min أحرف.',
+        'file' => 'يجب ألا يقل حجم :attribute عن :min كيلوبايت.',
+        'array' => 'يجب أن يحتوي :attribute على :min عناصر على الأقل.',
+    ],
+    'numeric' => 'يجب أن يكون :attribute رقماً.',
+    'regex' => 'صيغة :attribute غير صحيحة.',
+    'required' => 'حقل :attribute مطلوب.',
+    'required_if' => 'حقل :attribute مطلوب.',
+    'string' => 'يجب أن يكون :attribute نصاً.',
+    'uploaded' => 'تعذر رفع :attribute.',
+    'throttle' => 'محاولات كثيرة. جرّب بعد شوي.',
+
+    'attributes' => [
+        'email' => 'البريد الإلكتروني',
+        'people' => 'عدد الأشخاص',
+    ],
+];

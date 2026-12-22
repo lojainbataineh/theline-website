@@ -313,3 +313,19 @@ The few differences:
 | Table bar label | Table sessions show the table and the timer «ينتهي الوقت خلال: …» | «طاولة 7 (#7)» (the sales-unit name on the shop's orders), the timer and «استدعاء النادل» | Same information, with the table name the team sees on the orders screen |
 | Call the waiter | Modal «النداء على موظف», optional note (1000), Close / «إرسال»; a cooldown after a call | Same modal; the prototype answers with a toast; the cooldown comes with the real API | Parity; the cooldown length is set on the server |
 | Icons | Font Awesome | Inline SVG | No icon font to download |
+
+### 8.6 Step 5 build decisions (from / to / why)
+
+| Area | From | To | Why |
+|---|---|---|---|
+| Build machine | CLAUDE.md expects Windows | macOS (Homebrew PHP 8.4, Composer, Node); MySQL 8.4 in Docker on port 3308 | This computer is a Mac; port 3306 is taken by another local MySQL |
+| Web images | JO LION's `shop:sync-data` uses macOS `sips` | PHP GD (`App\Shop\WebImage`): 640 px product JPEGs with the sparkle-mark crop, category circles, favicon, logo PNG | Works on any server; the prompt asks for PHP |
+| Table QR codes | Platform matches `?table=` exactly | Loose match: "TABLE 7", "table-7", "Table_7" and "7" all open table 7; unknown codes are ignored | Printed QR codes and hand-typed links keep working |
+| #1 Latte (no category) | Orderable from its old product page, not on the menu | Not on the menu; `/product/…` opens its item sheet on `/menu?item=1` and it can be ordered | Parity: old links keep working |
+| Stock counter | Platform checks it in the browser | Checked by the server cart (add, merge, quantity change) with the platform's message | A browser check alone can be bypassed |
+| `/order/delivery` while delivery is OFF | — | The link still answers; checkout falls back to pickup | Old links never break; delivery returns with the setting |
+| Sign-in | Name + phone + WhatsApp code; creates a customer | Step 5: name + phone kept in the session, local and test builds only; the "Send code" button is shown disabled | Orders, customers and WhatsApp codes come in the next steps; nothing is saved now |
+| Confirm and pay | Saves and sends the order | Checks every rule, then shows a review that says nothing was saved or sent | The Step 5 prompt stops before an order is saved |
+| Call the waiter | Sends the call to the orders screen | The modal works; Send closes it with a note that nothing was sent | The orders screen and API come later |
+| Header link "Build your latte" | Prototype jumped to 2 % of the scene, where the panel is still faded and cannot be tapped | Jumps to 13 % of the scene | The chips must be tappable when the jump ends |
+| About page | Template texts on the platform | Facts only: address and map, hours, how to order, menu categories with counts | PM decision (8.2) |
