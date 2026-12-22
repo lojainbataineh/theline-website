@@ -2,10 +2,13 @@
 
 namespace App\Providers;
 
+use App\Http\Middleware\EnsureStaff;
+use App\Http\Middleware\OpsArabic;
 use App\Shop\Cart;
 use App\Shop\Catalog;
 use App\Shop\DeliveryPricing;
 use Illuminate\Support\ServiceProvider;
+use Livewire\Livewire;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -25,6 +28,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Livewire updates on the live orders screen go through the same checks as the page itself
+        Livewire::addPersistentMiddleware([EnsureStaff::class, OpsArabic::class]);
     }
 }

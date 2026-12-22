@@ -29,7 +29,7 @@ return [
     'km' => 'km',
     'close' => 'Close',
     'menu_open' => 'Menu',
-    'dev_flag' => 'Development build — no order is saved or sent',
+    'dev_flag' => 'Development build — orders are saved here only and never reach the shop',
 
     // table / sales unit session (platform wording)
     'table' => 'Table',
@@ -39,7 +39,9 @@ return [
     'waiter_note' => 'Note (optional)',
     'waiter_ph' => 'Any extra details for the team...',
     'waiter_send' => 'Send',
-    'waiter_dev' => 'Development build: the call reaches the orders screen and the team app once they are built in the next step. Nothing was sent.',
+    'waiter_sent' => 'The team got your call and is on the way.',
+    'waiter_wait' => 'You can call again in :t',
+    'my_orders' => 'My orders',
     'qr_remaining' => 'Session expires in',
     'qr_expired' => 'The QR session has expired. Please scan a new QR code to continue.',
     'people_title' => 'How many people at the table?',

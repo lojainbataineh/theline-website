@@ -229,11 +229,36 @@ if (tableBar) {
   };
   upd(); tick = setInterval(upd, 1000);
 }
+// Call the waiter (platform ensureCallWaiterModal): the call shows on the live orders screen, then the button counts
+// down the platform's 5-minute cooldown, which the server also checks.
 const waiterSheet = $("#waiterSheet");
-if (waiterSheet) {
-  $("#waiterBtn")?.addEventListener("click", () => { $("textarea", waiterSheet).value = ""; waiterSheet.showModal(); $("textarea", waiterSheet).focus(); });
-  // Step 5: the call is not sent anywhere yet; the orders screen that receives it comes with the orders step.
-  $("#waiterForm").addEventListener("submit", e => { e.preventDefault(); waiterSheet.close(); toast(t("waiter_dev")); });
+const waiterBtn = $("#waiterBtn");
+let waiterTimer = 0;
+function waiterCooldown(seconds) {
+  clearInterval(waiterTimer);
+  let left = Math.max(0, seconds | 0);
+  const paint = () => {
+    const mmss = `${String(Math.floor(left / 60)).padStart(2, "0")}:${String(left % 60).padStart(2, "0")}`;
+    waiterBtn.disabled = left > 0;
+    waiterBtn.textContent = left > 0 ? `⏱ ${mmss}` : waiterBtn.dataset.label;
+    const wait = $("#waiterWait");
+    wait.hidden = left <= 0;
+    wait.textContent = t("waiter_wait").replace(":t", mmss);
+  };
+  paint();
+  if (left > 0) waiterTimer = setInterval(() => { left--; paint(); if (left <= 0) clearInterval(waiterTimer); }, 1000);
+}
+if (waiterSheet && waiterBtn) {
+  fetch(CFG.routes.waiterStatus, { credentials: "same-origin", headers: { Accept: "application/json" } })
+    .then(r => r.json()).then(d => waiterCooldown(d.cooldown_remaining_seconds)).catch(() => {});
+  waiterBtn.addEventListener("click", () => { $("textarea", waiterSheet).value = ""; waiterSheet.showModal(); $("textarea", waiterSheet).focus(); });
+  $("#waiterForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const { res, data } = await post("POST", CFG.routes.waiter, { note: $("textarea", waiterSheet).value });
+    if (res.ok) { waiterSheet.close(); toast(data.message || t("waiter_sent")); }
+    else toast(data.message || t("error"));
+    if (data.cooldown_remaining_seconds) waiterCooldown(data.cooldown_remaining_seconds);
+  });
 }
 const qrPop = $("#qrPop");
 export function askPeople() {

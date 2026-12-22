@@ -30,7 +30,7 @@ return [
     'km' => 'كم',
     'close' => 'إغلاق',
     'menu_open' => 'القائمة',
-    'dev_flag' => 'نسخة تطوير — ما في أي طلب بينحفظ أو بينبعت',
+    'dev_flag' => 'نسخة تطوير — الطلبات بتنحفظ هون بس وما بتوصل للمحل',
 
     // table / sales unit session (platform wording)
     'table' => 'طاولة',
@@ -40,7 +40,9 @@ return [
     'waiter_note' => 'ملاحظة (اختياري)',
     'waiter_ph' => 'أي تفاصيل إضافية لطاقم العمل...',
     'waiter_send' => 'إرسال',
-    'waiter_dev' => 'نسخة تطوير: النداء بيوصل لشاشة الطلبات وتطبيق الفريق لما ينبنوا بالخطوة الجاية. ما انبعت إشي.',
+    'waiter_sent' => 'وصل النداء للموظفين، جايينك.',
+    'waiter_wait' => 'تقدر تنادي مرة ثانية بعد :t',
+    'my_orders' => 'طلباتي',
     'qr_remaining' => 'ينتهي الوقت خلال',
     'qr_expired' => 'انتهت صلاحية جلسة QR. يرجى مسح رمز QR جديد للمتابعة.',
     // The shop left its QR pop-up texts empty; the site's own wording (BRIEF 8.5, to confirm against the platform default)

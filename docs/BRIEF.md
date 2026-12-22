@@ -329,3 +329,23 @@ The few differences:
 | Call the waiter | Sends the call to the orders screen | The modal works; Send closes it with a note that nothing was sent | The orders screen and API come later |
 | Header link "Build your latte" | Prototype jumped to 2 % of the scene, where the panel is still faded and cannot be tapped | Jumps to 13 % of the scene | The chips must be tappable when the jump ends |
 | About page | Template texts on the platform | Facts only: address and map, hours, how to order, menu categories with counts | PM decision (8.2) |
+
+### 8.7 Step 6 decisions: orders and the live orders screen (from / to / why)
+
+| Area | From | To | Why |
+|---|---|---|---|
+| New orders reaching the shop | Platform pushes them live to the operations screen | `/ops` asks the server every 5 s; a new order or waiter call shows without a reload | Same result for the team with no websocket server to run on shared hosting; the dashboard app gets Firebase push in its own step (JO LION Step 4a) |
+| Order bell | Platform sound file | Bell drawn with Web Audio, repeating every 4 s while an order or a waiter call waits, behind a «شغّل الصوت» tap once per shift | No sound file to license; browsers block sound until a tap, so the tap is explicit |
+| Order numbers | Platform references (PS20261216-0432) | New numbers from #1001, plus a random 10-character reference for the tracking link | The new site's orders are a new set; numbers are easy to guess, so the link uses the reference and only the customer who ordered can open it |
+| Per-person fee on the order | Platform adds it to the grand total | Saved on the order as `people` and `person_fee`, shown on the board, the details, the print and the customer's page | The team and the customer see why the total is higher than the items (9.00 + 2 people = 10.00) |
+| Table code on the order | "TABLE <n>" | The code as scanned (e.g. `table-19`), plus the sales unit and its name «طاولة <n> (#<n>)» | Same as the platform; the loose match already finds the unit |
+| Tables seeded | Tables 1–22 (admin-audit.md; 5, 7, 8, 14 and 17 not seen in orders) | All 22 kept, codes `TABLE 1`–`TABLE 22`; no street units | Every table has a printed QR; the five unseen ones are tables that simply had no order yet |
+| "On the way" | Available for every order | Delivery only | Table, pickup and street orders never travel |
+| Visa on delivery, CliQ | OFF (admin-audit.md) | Built (CliQ receipt on the private disk, team-only link) and OFF | Parity; the shop can switch them on later from the admin |
+| Waiter call cooldown | Platform: 5 minutes per table session | 5 minutes, kept in the session data, so it survives the customer's sign-in (which changes the session id) | The prompt asks for it, and JO LION found the session-id trap |
+| Team sign-in in local builds | JO LION typed the dev password | A local-only «دخول بحساب الفريق التجريبي» button (the route does not exist outside `local`); the password is random in `.env` and nobody reads it | CLAUDE.md: never type a password |
+| Team roles | JO LION 4a used `is_staff`, then moved to roles in 4b | `users.role` (owner / staff) from the start; both open `/ops` | Lesson from JO LION: no second migration later |
+| App time zone | UTC | `Asia/Amman` | Order times on the board, the print and the customer's page must be the shop's local time |
+| Team screen look | JO LION's dark board in its own colours | Dark board in The Line's tokens: ink background, red for actions and new orders, green for "open / on", amber only for waiting waiter calls and notes | Readable from across the bar; follows DESIGN.md's red-for-action, green-for-done rule |
+| Waiter wording on the board | «نداءات الجرسون» (JO LION) | «نداءات النادل» | Matches the storefront's «استدعاء النادل» |
+| Dev banner | "no order is saved or sent" | "orders are saved here only and never reach the shop" | Orders are now saved locally; the banner must stay true |

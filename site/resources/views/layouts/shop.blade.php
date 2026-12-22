@@ -13,9 +13,10 @@
     $askPeople = $unit && $unit->chargesPerPerson() && ! session('qr_popup_seen');
     if ($askPeople) { session(['qr_popup_seen' => true]); }
     $personFeeLabel = Money::format((float) config('shop.sales_units.per_person_fee'));
+    $receiving = \App\Shop\ShopSettings::receivingOrders();
 @endphp
 <!doctype html>
-<html lang="{{ app()->getLocale() }}" dir="{{ $isAr ? 'rtl' : 'ltr' }}" @class(['page-light' => $page !== 'home', 'has-table' => $unit, 'has-cart' => $cart['count'] > 0 && $page !== 'checkout'])>
+<html lang="{{ app()->getLocale() }}" dir="{{ $isAr ? 'rtl' : 'ltr' }}" @class(['page-light' => $page !== 'home', 'has-table' => $unit, 'is-closed' => ! $receiving, 'has-cart' => $cart['count'] > 0 && $page !== 'checkout'])>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -40,12 +41,16 @@
 
 @include('partials.header', ['page' => $page, 'cart' => $cart])
 
+@unless ($receiving)
+  <p class="closed-bar" role="status">{{ __('orders.closed_bar') }}</p>
+@endunless
+
 @if ($unit)
   {{-- QR session bar: the sales unit, the 30-minute timer and call the waiter --}}
   <div class="table-bar" id="tableBar" data-seconds-left="{{ $unit->secondsLeft() }}">
     <span class="tb-meta"><b>{{ $unit->isStreet() ? '🚗' : '☕' }} <bdi>{{ $unit->label() }}</bdi></b><small id="tbTimer"></small></span>
     @if ($unit->showsWaiterButton())
-      <button class="btn primary xs" id="waiterBtn" type="button">🔔 {{ __('shop.call_waiter') }}</button>
+      <button class="btn primary xs" id="waiterBtn" type="button" data-label="🔔 {{ __('shop.call_waiter') }}">🔔 {{ __('shop.call_waiter') }}</button>
     @endif
   </div>
 @endif
@@ -70,10 +75,11 @@
 
 @if ($unit?->showsWaiterButton())
   {{-- Call the waiter (platform ensureCallWaiterModal: title, optional note up to 1000, Close / Send).
-       Sending reaches the orders screen once it is built; in Step 5 nothing is sent. --}}
+       The call shows on the live orders screen; the same table session may call again after 5 minutes. --}}
   <dialog class="sheet small" id="waiterSheet" aria-labelledby="waiterTitle">
     <form class="sh-in" id="waiterForm" novalidate>
       <h3 class="nm-title" id="waiterTitle">{{ __('shop.waiter_title') }}</h3>
+      <p class="hint" id="waiterWait" hidden></p>
       <label class="field"><span>{{ __('shop.waiter_note') }}</span><textarea name="note" maxlength="{{ config('shop.waiter_note_max_length') }}" placeholder="{{ __('shop.waiter_ph') }}"></textarea></label>
       <div class="nm-actions"><button type="button" class="btn outline sm" data-close>{{ __('shop.close') }}</button><button type="submit" class="btn primary sm">{{ __('shop.waiter_send') }}</button></div>
     </form>
@@ -106,6 +112,8 @@
             'checkout' => route('checkout'),
             'order' => url('/order'),
             'people' => route('table.people'),
+            'waiter' => route('waiter.store'),
+            'waiterStatus' => route('waiter.status'),
         ],
         'channel' => session('checkout.method'),
         'session' => $unit ? ['table' => $unit->isTable(), 'street' => $unit->isStreet(), 'label' => $unit->label(), 'people' => $unit->peopleCount(), 'max_people' => (int) config('shop.sales_units.max_people')] : null,

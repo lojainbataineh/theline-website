@@ -82,6 +82,23 @@ return [
     'order_note_max_length' => 500,
     'waiter_note_max_length' => 1000,
 
+    /*
+    | Orders. Numbers start here on the new site; the platform's own numbers
+    | (PS…) stay in its export. The live orders screen checks for new orders
+    | every few seconds (no websocket server to run on the hosting).
+    */
+    'orders' => [
+        'first_number' => 1001,
+        'board_poll_seconds' => 5,
+        'track_poll_seconds' => 10,
+    ],
+
+    // Local builds only: the team account the seeder creates for the live orders screen (values in .env)
+    'dev_staff' => [
+        'email' => env('DEV_STAFF_EMAIL'),
+        'password' => env('DEV_STAFF_PASSWORD'),
+    ],
+
     // Home-page scroll story: synced from ../data/scenes.json by `php artisan shop:sync-data`
     'story' => [
         'path' => resource_path('data/scenes.json'),

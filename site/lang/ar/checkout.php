@@ -89,13 +89,14 @@ return [
     'card_off' => 'الدفع عبر الإنترنت غير متوفر حالياً.',
     'qr_expired' => 'انتهت صلاحية جلسة QR. يرجى مسح رمز QR جديد للمتابعة.',
 
-    // Step 5 stops before an order is saved: "check, then review"
-    'review_title' => 'راجع طلبك',
-    'review_l' => 'كل البيانات صحيحة. حفظ الطلب وإرساله للمحل بيجي بالخطوة الجاية، فما انحفظ ولا انبعت أي إشي.',
-    'review_where' => 'طريقة الاستلام',
-    'review_items' => 'الأصناف',
-    'review_pay' => 'الدفع',
-    'review_customer' => 'الزبون',
-    'review_notes' => 'ملاحظات',
-    'back_edit' => 'رجوع للتعديل',
+    // Payment methods built but OFF today (admin-audit.md): Visa on delivery and CliQ with a receipt
+    'pay_visa' => 'الدفع عند الاستلام باستخدام فيزا',
+    'pay_visa_l' => 'ادفع ببطاقة فيزا عند استلام الطلب',
+    'pay_cliq' => 'CliQ',
+    'pay_cliq_l' => 'ارفع صورة أو ملف التحويل؛ سيتم تأكيد الطلب بعد مراجعة الإدارة',
+    'cliq_alias' => 'الاسم المستعار / الجوال:',
+    'cliq_name' => 'اسم الحساب:',
+    'cliq_file' => 'إرفاق صورة/ملف المعاملة',
+    'uploading' => 'جاري الرفع…',
+    'need_receipt' => 'ارفع صورة إيصال CliQ.',
 ];

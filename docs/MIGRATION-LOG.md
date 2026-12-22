@@ -274,3 +274,78 @@ Date: 21 Dec 2026.
 - Run `php artisan serve` with `PHP_CLI_SERVER_WORKERS` > 1 in the browser pane, or images queue behind each other.
 - When a header link jumps into a story scene, land where the panel is fully shown (panel `in` + ½ beat).
 - Keep a test table and a test street unit in the factories so channel rules are testable without real QR codes.
+
+## Step 6 — orders and the live orders screen
+
+**Date:** 2026-12-22
+
+### Prompt (in full)
+> orders and the live orders screen. Read CLAUDE.md, docs/MIGRATION-LOG.md and the Step 4a entry in baianati-reference/jolion/docs/MIGRATION-LOG.md first. Build it like baianati-reference/jolion/site.
+>
+> 1. Save orders from checkout for every channel the shop uses, as the platform does: delivery (address, band fee), pickup, table (pickup + table + sales unit), street unit (car type and colour). Save each line as a snapshot with its options, notes and price. Totals, payment method, CliQ receipt in private storage. Statuses Pending → Confirmed → Processing → Ready → On the way (delivery only) → Completed, or Cancelled with a reason, with a history of who did what. Success page, "my orders" and a tracking page only the customer who ordered can open.
+> 2. Sales units and tables: seed them from source/admin-audit.md and the table codes in the platform's real orders (match codes without case, spaces or dashes), with printable QR cards in the platform's link format (/?table=…&source=qr). Ignore unknown table codes.
+> 3. Live orders screen /ops in Arabic, like the platform's operations screen: new orders arrive without a reload, a loud bell rings until someone handles the order (with a "turn sound on" tap at the start of a shift), Accept sets Confirmed, Cancel asks a reason, status buttons move an order on, and a "receiving orders" switch closes ordering on the site. "Call the waiter" from a table session shows here, with its cooldown kept across a sign-in.
+> 4. Keep a dev-only sign-in until the WhatsApp step. Feature tests for every channel and status. Place a test order from a second browser tab while /ops is open and check it arrives with the bell.
+> 5. Commit, and add the Step 6 entry to docs/MIGRATION-LOG.md.
+>
+> Do not deploy, and never send anything to the live site.
+
+Before this prompt, the Step 7 prompt (web admin and API) arrived first. Step 6 had not been done, so Baianati was asked and chose «ابعتلي خطوة 6 أول» (send Step 6 first); Step 7 waits.
+
+### Produced
+- **New package:** `chillerlan/php-qrcode` 5 (the QR cards, as in JO LION). Checked against the installed Laravel 13 / PHP 8.4 before installing.
+- **New tables:** `customers`, `orders` (with `people` and `person_fee`), `order_lines`, `order_status_changes`, `waiter_calls`, `shop_settings`, and `users.role` (owner / staff) with `users.locale`.
+- **Saving an order (`App\Shop\PlaceOrder`), called by "Confirm and pay":**
+  - **Pickup:** no fee, `delivery_method = pickup`.
+  - **Delivery** (OFF at launch, built): address, distance and band fee; refused past the last band.
+  - **Table:** pickup + the unit + its name «طاولة 7 (#7)» + the code as scanned, plus the people count and the per-person fee (0.50 JOD a person) when the session came from a QR scan.
+  - **Street unit:** pickup + the unit + car type and colour (required).
+  - Each line is a snapshot: Arabic and English names, unit price with options, quantity, the chosen options (group, value, price) and the note. A later menu change does not touch it.
+  - Totals: subtotal, delivery fee, per-person fee, discount (0: no coupons) and total. Payment method and status: cash and Visa "unpaid", CliQ "awaiting receipt review" with the receipt on the private disk (`storage/app/private/receipts`), opened only from `/ops`.
+  - Numbers from **#1001** under a row lock; a random 10-character reference for the tracking link. Order, lines and the first history row in one transaction; then the cart is cleared.
+  - Refused while the shop is not receiving orders.
+- **Statuses (`OrderStatus`, `Order::moveTo`):** Pending → Confirmed → Processing → Ready → (On the way, delivery only) → Completed, or Cancelled from any open status with a reason. Skips and moves from a finished order are refused. Every move is a row in `order_status_changes` (from, to, who, reason, time).
+- **Customer pages:** the success screen once after placing (number, reference, prep time); `/orders` «طلباتي» (linked in the header and the phone menu); `/orders/{reference}` with steps and times, table and people, payment, lines, totals and the cancel reason, refreshing every 10 s, opened only by the customer who ordered.
+- **Sales units:** the 22 tables from Step 5 (`TABLE 1`–`TABLE 22`, loose matching, unknown codes ignored). `/ops/qr` prints a card per active unit with an SVG QR of `https://<site>/?table=TABLE+n&source=qr`; `/ops/qr/{id}.svg` downloads one.
+- **Live orders screen `/ops` (Arabic, team only):** two columns (new / in progress) and today's counters; refresh every 5 s; Web Audio bell every 4 s while an order or waiter call waits, behind «شغّل الصوت»; tab title shows the waiting count; «قبول» → Confirmed, then «بدء التحضير» → «جاهز» → («طلع مع السائق» for delivery) → «تم التسليم»; «إلغاء» with a required reason (3–300); «التفاصيل» with customer, table, unit, people, car or address, payment, receipt link, lines, notes, totals and the history with names; «طباعة» opens an 80 mm print page; the «استقبال الطلبات» switch closes ordering (storefront bar, checkout notice, server refusal); waiter calls at the top with «تم»; a tap on an order another device already moved shows a short notice and changes nothing.
+- **Call the waiter (storefront):** the platform window with an optional note (1000), sent to `/ops`; a 5-minute cooldown on the button (⏱ 04:59) and on the server, kept in the session data so a customer sign-in does not reset it.
+- **Team accounts:** `/ops/login` (email + password, 5 tries a minute); `php artisan shop:staff {email} --role=owner|staff` (password typed at the prompt). Local builds: `DevStaffSeeder` makes an owner from `DEV_STAFF_EMAIL` / `DEV_STAFF_PASSWORD` in `.env` (random, never read), and a local-only «دخول بحساب الفريق التجريبي» button signs in with it.
+- **Customer sign-in:** still the dev-only name + phone (local and test builds); it now creates or finds the `customers` row and keeps its id in the session.
+- **Other:** `config/shop.php` gains `orders` (first number 1001, poll 5 s / 10 s) and `dev_staff`; time zone `Asia/Amman`; `resources/js/ops.js`; BRIEF 8.7 (Step 6 decisions).
+- **Tests:** 105 PHPUnit feature tests, 664 assertions, all passing on MySQL `theline_testing`. New or rewritten: `CheckoutTest` (every channel saved with its fields, line snapshots, numbering, closed shop, table code as scanned, per-person fee with and without `source=qr`, unknown table, card / CliQ / Visa OFF, Visa and CliQ when switched on with the private receipt, one account per phone), `OrderTrackingTest` (my orders, ownership, live status, on-the-way for delivery only, table and per-person fee, cancel reason), `WaiterCallTest` (session needed, note, cooldown, cooldown across a sign-in, street units, note limit), `Ops/OrderStatusTest` (every status, skips, reasons, finished orders), `Ops/BoardTest` (sign-in, guests and non-team refused, owner and staff, accept / advance / double tap / cancel, switch, waiter calls, details with history and receipt, print for the team only, the dev sign-in missing outside local, QR page and SVG download).
+
+### Checks in the browser pane (local only; nothing was sent to theline.baianati.com)
+- Desktop `/ops`: dev team sign-in, «شغّل الصوت» (the test bell made 12 oscillators).
+- Second tab at phone size (375 × 812): `/?table=TABLE%207&source=qr` → people pop-up set to 2 → «استدعاء النادل» with a note. Within 5 s the call showed on `/ops`, the tab title read "(1)", and the bell rang (24 oscillators = 2 rings).
+- Checkout: sign-in as a test customer; the waiter countdown was still running after the sign-in (04:39); note «سكر خفيف»; «التأكيد والدفع» → success screen for **#1001**. Within 5 s the order was on `/ops` with the table, «عدد الأشخاص: 2», the items with options, the note and **11.00 د.أ** (10.00 + 2 × 0.50), and the bell rang.
+- «تم» on the waiter call, «قبول»: the bell stopped (0 oscillators, ring 0), and the customer's page moved to «مؤكد» by itself. «بدء التحضير», details with history and names, the print page and the QR page.
+- «استقبال الطلبات» closed: the storefront shows «المحل مش مستقبل طلبات هلأ» under the table bar; reopened.
+- `/ops` at phone size. No console errors in either tab.
+
+### Problems and fixes
+| Problem | Fix |
+|---|---|
+| The Step 7 prompt came before Step 6 was done | Asked Baianati; Step 6 first |
+| JO LION's enums and User implement Filament interfaces; Filament is not installed yet | Ported without them; Step 7 adds them back with Filament |
+| CLAUDE.md forbids typing a password, but `/ops` needs a team sign-in in the browser check | Random password written straight into `.env`, never read; a local-only dev sign-in route and button (absent outside `local`, tested) |
+| Waiter and order notes showed as empty white boxes on `/ops` | The storefront's `.note` rule (white box) leaked in; `.ops .note` resets it |
+| The «شغّل الصوت» hint came back after each 5-second refresh | `ops.js` sets the hint's `hidden` again every second (the hint lives inside the Livewire part that is redrawn) |
+| Order times showed in UTC (08:51 instead of 11:51) | `app.timezone` = `Asia/Amman`, as JO LION |
+| "Total" in the details showed in dark grey; «طاولة 7 (#7)» read backwards | Ops colour for `.sum.total`; `<bdi>` around unit names in details and print |
+| Print showed «الدفع عند الاستلام · الدفع عند الاستلام» | The payment status prints only when it is not "unpaid" |
+| "My orders" split «#1001 · طلب على الطاولة» over two lines on a phone | The number and channel sit in one inline span |
+| Closed bar and table bar both use `--bar`; with both on, the table bar grew to 92 px | Table bar height fixed at 52 px; `--bar` is the sum for the page offset |
+| MySQL JSON columns returned keys in another order, failing `assertSame` | `assertEquals` for JSON arrays |
+| The board said «نداءات الجرسون» while the storefront says «استدعاء النادل» | «نداءات النادل» |
+
+### Not tested
+Real phones, Safari, printing on paper, and the bell with the screen locked (the dashboard app's push covers that).
+
+### For the next shop's migration
+- Check that the previous step is done before starting the one in the prompt; ask if the order is off.
+- Port JO LION's models and enums without the Filament interfaces until Filament is installed, or install Filament first.
+- Use `users.role` from day one (not `is_staff`).
+- Plan the team sign-in for the browser check up front: a local-only dev sign-in with a random `.env` password, so nobody types a password.
+- Set `app.timezone` to the shop's zone in the first Laravel step.
+- Save the per-person fee and people count on the order as their own columns, not only inside the total.
+- Scope the team screen's CSS (`.ops …`) so storefront rules such as `.note` do not leak in, and keep anything JS toggles outside the Livewire-redrawn part, or re-apply it after each refresh.

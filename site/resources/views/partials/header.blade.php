@@ -14,6 +14,7 @@
     @endif
     <a class="nav-extra" href="{{ route('about') }}" @if($page === 'about') aria-current="page" @endif>{{ __('shop.nav_about') }}</a>
     <a class="nav-extra" href="{{ route('contact') }}" @if($page === 'contact') aria-current="page" @endif>{{ __('shop.nav_contact') }}</a>
+    <a class="nav-extra" href="{{ route('orders.index') }}" @if($page === 'orders') aria-current="page" @endif>{{ __('shop.my_orders') }}</a>
   </nav>
   <div class="hdr-actions">
     <a class="ghost lang" href="{{ route('locale', ['locale' => $isAr ? 'en' : 'ar', 'redirect' => request()->getRequestUri()]) }}" hreflang="{{ $isAr ? 'en' : 'ar' }}" aria-label="{{ __('shop.language') }}">{{ __('shop.language_short') }}</a>
@@ -42,5 +43,6 @@
     <a href="{{ route('home') }}#ways">{{ __('shop.nav_order_ways') }}</a>
     <a href="{{ route('about') }}">{{ __('shop.nav_about') }}</a>
     <a href="{{ route('contact') }}">{{ __('shop.nav_contact') }}</a>
+    <a href="{{ route('orders.index') }}">{{ __('shop.my_orders') }}</a>
   </nav>
 </header>

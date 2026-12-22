@@ -2,10 +2,14 @@
 
 namespace App\Livewire;
 
+use App\Enums\OrderChannel;
+use App\Enums\PaymentMethod;
 use App\Shop\Cart;
-use App\Shop\CartLine;
+use App\Shop\CustomerSession;
 use App\Shop\DeliveryPricing;
 use App\Shop\Money;
+use App\Shop\PlaceOrder;
+use App\Shop\ShopSettings;
 use App\Shop\TableSession;
 use Illuminate\Contracts\View\View;
 use Illuminate\Validation\Rule;
@@ -13,18 +17,22 @@ use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\On;
 use Livewire\Component;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
+use Livewire\WithFileUploads;
 
 /**
  * Checkout, as on Baianati Platform's /checkout: step 1 cart and order summary (with the per-person fee rows in a QR
  * table session), then sign-in, then step 2 with the delivery method (pickup, delivery when the shop switches it on,
  * or the table or car of a QR sales unit), car details for street units, notes, coupon and payment.
  *
- * Step 5 stops before an order is saved: "Confirm and pay" checks everything an order needs, then shows a review.
- * Nothing is saved or sent. Sign-in is name and phone in local and test builds until the WhatsApp code arrives,
- * and it is kept in the session only (no customer account is created yet).
+ * "Confirm and pay" saves the order (Pending) and opens its tracking page with the success screen. Sign-in is name
+ * and phone in local and test builds until the WhatsApp code arrives; the customer account is created on first
+ * sign-in. Online card payment waits for a gateway.
  */
 class Checkout extends Component
 {
+    use WithFileUploads;
+
     public int $step = 1;
 
     public string $method = 'pickup';
@@ -56,13 +64,14 @@ class Checkout extends Component
 
     public string $coupon = '';
 
-    /** @var array<string, mixed>|null What the order would be; shown instead of saving it */
-    public ?array $review = null;
+    /** @var TemporaryUploadedFile|null The CliQ transfer receipt (CliQ is OFF today) */
+    public $receipt = null;
 
     public function mount(): void
     {
         $this->method = $this->pickMethod(session('checkout.method'));
-        $this->customer = session('checkout.customer');
+        $customer = CustomerSession::current();
+        $this->customer = $customer ? ['name' => $customer->name, 'phone' => $customer->phone] : null;
         $this->savedAddress = session('checkout.address');
 
         if ($this->savedAddress) {
@@ -135,9 +144,8 @@ class Checkout extends Component
             'phone' => ['required', 'regex:/^07\d{8}$/'],
         ], ['phone.regex' => __('checkout.bad_phone')], ['name' => __('checkout.name'), 'phone' => __('checkout.phone')]);
 
-        session()->regenerate();
-        $this->customer = ['name' => trim($data['name']), 'phone' => $data['phone']];
-        session(['checkout.customer' => $this->customer]);
+        $customer = CustomerSession::signIn(trim($data['name']), $data['phone']);
+        $this->customer = ['name' => $customer->name, 'phone' => $customer->phone];
         $this->signInOpen = false;
         $this->step = 2;
         $this->dispatch('checkout-scroll');
@@ -145,14 +153,8 @@ class Checkout extends Component
 
     public function backToCart(): void
     {
-        $this->review = null;
         $this->step = 1;
         $this->dispatch('checkout-scroll');
-    }
-
-    public function backToEdit(): void
-    {
-        $this->review = null;
     }
 
     /**
@@ -162,7 +164,6 @@ class Checkout extends Component
     public function peopleChanged(): void
     {
         unset($this->totals);
-        $this->review = null;
     }
 
     public function updatedMethod(string $value): void
@@ -170,6 +171,11 @@ class Checkout extends Component
         $this->method = $this->pickMethod($value);
         session(['checkout.method' => $this->method]);
         $this->resetValidation();
+    }
+
+    public function updatedPayment(): void
+    {
+        $this->resetValidation(['payment', 'receipt']);
     }
 
     /* ---------- address (delivery only) ---------- */
@@ -206,18 +212,24 @@ class Checkout extends Component
         $this->addError('coupon', __('checkout.coupon_bad'));
     }
 
-    /* ---------- confirm: check, then review ---------- */
+    /* ---------- confirm ---------- */
 
     /**
-     * "Confirm and pay": checks the order as the platform does, then shows what would be saved. Nothing is saved.
+     * "Confirm and pay": checks the order as the platform does, saves it as Pending and opens its tracking page.
      */
-    public function placeOrder(): void
+    public function placeOrder(PlaceOrder $placeOrder): void
     {
-        if ($this->cart()->isEmpty() || ! $this->customer) {
-            $this->customer = session('checkout.customer');
+        $customer = CustomerSession::current();
+
+        if ($this->cart()->isEmpty() || ! $customer) {
+            $this->customer = null;
             $this->step = 1;
 
             return;
+        }
+
+        if (! ShopSettings::receivingOrders()) {
+            throw ValidationException::withMessages(['closed' => __('orders.closed')]);
         }
 
         $channel = $this->channel();
@@ -241,40 +253,37 @@ class Checkout extends Component
             'carColor' => [Rule::requiredIf($channel === 'street'), 'nullable', 'string', 'max:40'],
             'notes' => ['nullable', 'string', 'max:'.config('shop.order_note_max_length')],
             'payment' => ['required', Rule::in($this->paymentOptions())],
+            'receipt' => [Rule::requiredIf($this->payment === 'cliq'), 'nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
         ], [
             'carType.required' => __('checkout.need_car'),
             'carColor.required' => __('checkout.need_car'),
             'payment.in' => __('checkout.card_off'),
+            'receipt.required' => __('checkout.need_receipt'),
         ], [
             'carType' => __('checkout.car_type'),
             'carColor' => __('checkout.car_color'),
             'notes' => __('checkout.notes'),
+            'receipt' => __('checkout.cliq_file'),
         ]);
 
         $session = TableSession::current();
-        $totals = $this->totals;
+        $payment = PaymentMethod::from($this->payment);
 
-        $this->review = [
-            'channel' => $channel,
-            'where' => $this->whereText($channel, $session),
-            'unit_name' => $session?->unit->name,
-            'people' => $totals['people'],
-            'lines' => $this->cart()->lines()->map(fn (CartLine $line): array => [
-                'name' => $line->product->tr('name'),
-                'qty' => $line->qty,
-                'extra' => collect([$line->optionsText(), $line->note])->filter()->implode(' — '),
-                'total' => Money::format($line->total()),
-            ])->values()->all(),
-            'customer' => $this->customer,
-            'payment' => __('checkout.pay_'.$this->payment),
-            'notes' => trim($this->notes),
-            'subtotal' => $totals['subtotal'],
-            'person_fee' => $totals['person_fee'],
-            'fee' => $totals['fee'],
-            'due' => $totals['due'],
-            'prep' => $this->cart()->prepMinutes(),
-        ];
-        $this->dispatch('checkout-scroll');
+        $order = $placeOrder->handle(
+            customer: $customer,
+            channel: OrderChannel::from($channel),
+            payment: $payment,
+            address: $channel === 'delivery' ? $this->savedAddress : null,
+            session: $session,
+            carType: trim($this->carType),
+            carColor: trim($this->carColor),
+            notes: trim($this->notes),
+            receipt: $payment === PaymentMethod::Cliq ? $this->receipt : null,
+        );
+
+        session(['order_placed' => $order->reference]);
+        $this->dispatch('cart-updated', state: $this->cart()->state());
+        $this->redirectRoute('orders.show', ['order' => $order->reference]);
     }
 
     /* ---------- figures ---------- */
@@ -346,15 +355,18 @@ class Checkout extends Component
     }
 
     /**
-     * Payment methods a customer can pick: cash only today. Card, Visa on delivery and CliQ are OFF (admin-audit.md).
+     * Payment methods a customer can pick: cash only today. Visa on delivery and CliQ are built but OFF, and online
+     * card has no gateway, so it is shown as "not available" and cannot be chosen (source/admin-audit.md).
      *
      * @return list<string>
      */
     public function paymentOptions(): array
     {
-        return array_values(array_filter([
-            config('shop.payments.cash.enabled') ? 'cash' : null,
-        ]));
+        return collect(PaymentMethod::cases())
+            ->filter(fn (PaymentMethod $method): bool => $method->isEnabled())
+            ->map(fn (PaymentMethod $method): string => $method->value)
+            ->values()
+            ->all();
     }
 
     /**
@@ -373,16 +385,8 @@ class Checkout extends Component
             'methods' => $this->methods(),
             'unit' => TableSession::current(),
             'pricing' => app(DeliveryPricing::class),
+            'receiving' => ShopSettings::receivingOrders(),
         ])->extends('layouts.shop', ['title' => __('checkout.title'), 'page' => 'checkout'])->section('content');
-    }
-
-    private function whereText(string $channel, ?TableSession $session): string
-    {
-        return match ($channel) {
-            'table', 'street' => $session->label().($channel === 'street' ? ' · '.trim($this->carType).' / '.trim($this->carColor) : ''),
-            'delivery' => __('checkout.fast').' — '.$this->savedAddress['building'].'، '.$this->savedAddress['street'],
-            default => __('checkout.pickup').' — '.config('shop.contact.address.'.app()->getLocale()),
-        };
     }
 
     private function cart(): Cart
@@ -393,7 +397,6 @@ class Checkout extends Component
     private function cartChanged(): void
     {
         unset($this->totals);
-        $this->review = null;
         $this->dispatch('cart-updated', state: $this->cart()->state());
 
         if ($this->cart()->isEmpty()) {

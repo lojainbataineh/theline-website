@@ -2,19 +2,30 @@
 
 namespace Tests\Feature\Shop;
 
+use App\Enums\OrderChannel;
+use App\Enums\OrderStatus;
+use App\Enums\PaymentMethod;
+use App\Enums\PaymentStatus;
 use App\Livewire\Checkout;
+use App\Models\Customer;
+use App\Models\OptionGroup;
+use App\Models\OptionValue;
+use App\Models\Order;
 use App\Models\Product;
 use App\Models\SalesUnit;
 use App\Shop\Cart;
+use App\Shop\ShopSettings;
 use Database\Seeders\SalesUnitSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use Tests\TestCase;
 
 /**
- * Step 5 checkout: "check, then review". Confirm and pay checks every rule an order needs and shows the review;
- * nothing is saved or sent (orders arrive in the next step).
+ * Checkout saves orders for every channel the shop has, the platform's way: pickup, delivery (when switched on),
+ * table (pickup + table + sales unit, with the per-person fee) and street unit (car type and colour).
  */
 class CheckoutTest extends TestCase
 {
@@ -59,10 +70,11 @@ class CheckoutTest extends TestCase
             ->assertHasNoErrors()
             ->assertSet('step', 2);
 
-        $this->assertSame(['name' => 'Test Guest', 'phone' => '0791234567'], session('checkout.customer'));
+        $this->assertDatabaseHas(Customer::class, ['name' => 'Test Guest', 'phone' => '0791234567']);
+        $this->assertSame(Customer::where('phone', '0791234567')->value('id'), session('customer_id'));
     }
 
-    public function test_a_pickup_order_is_checked_and_reviewed_without_being_saved(): void
+    public function test_a_pickup_order_is_saved_as_pending_and_opens_its_tracking_page(): void
     {
         $this->signedIn()
             ->assertSee(__('checkout.pickup'))
@@ -70,13 +82,65 @@ class CheckoutTest extends TestCase
             ->set('notes', 'Less sugar')
             ->call('placeOrder')
             ->assertHasNoErrors()
-            ->assertSet('review.channel', 'pickup')
-            ->assertSet('review.due', 6.0)
-            ->assertSet('review.notes', 'Less sugar')
-            ->assertSee(__('checkout.review_title'))
-            ->assertSee(__('checkout.review_l'));
+            ->assertRedirect(route('orders.show', Order::first()));
 
-        $this->assertSame(2, app(Cart::class)->count(), 'The cart is kept: nothing was ordered.');
+        $order = Order::with(['lines', 'statusChanges'])->first();
+        $this->assertSame(OrderChannel::Pickup, $order->channel);
+        $this->assertSame('pickup', $order->delivery_method);
+        $this->assertNull($order->sales_unit_id);
+        $this->assertSame(OrderStatus::Pending, $order->status);
+        $this->assertSame(1001, $order->number);
+        $this->assertSame('6.00', $order->subtotal);
+        $this->assertSame('6.00', $order->total);
+        $this->assertSame('Less sugar', $order->notes);
+        $this->assertSame(5, $order->prep_minutes);
+        $this->assertSame(PaymentMethod::Cash, $order->payment_method);
+        $this->assertSame(PaymentStatus::Unpaid, $order->payment_status);
+        $this->assertSame(['Test Guest', '0791234567'], [$order->customer_name, $order->customer_phone]);
+        $this->assertSame([null, 'pending'], [$order->statusChanges->first()->from_status, $order->statusChanges->first()->to_status->value]);
+        $this->assertTrue(app(Cart::class)->isEmpty(), 'The cart is cleared once the order is saved.');
+
+        $this->get(route('orders.show', $order))->assertOk()->assertSee(__('orders.placed_title'))->assertSee('#1001');
+        $this->get(route('orders.show', $order))->assertOk()->assertDontSee(__('orders.placed_title'));
+    }
+
+    public function test_each_line_is_saved_as_a_snapshot_with_its_options_and_note(): void
+    {
+        app(Cart::class)->clear();
+        $product = Product::factory()->create(['price' => 3.0, 'name_ar' => 'لاتيه', 'name_en' => 'Latte']);
+        $extras = OptionGroup::factory()->for($product)->multiple()->create(['name_ar' => 'إضافات', 'name_en' => 'Extras']);
+        $caramel = OptionValue::factory()->for($extras, 'group')->create(['name_ar' => 'كراميل', 'name_en' => 'Caramel', 'price' => 0.5]);
+        app(Cart::class)->add($product->id, 2, [$caramel->id], 'Oat milk');
+
+        $this->signedIn()->call('placeOrder')->assertHasNoErrors();
+
+        $line = Order::first()->lines->first();
+        $this->assertSame(['لاتيه', 'Latte', '3.50', 2, '7.00', 'Oat milk'], [$line->name_ar, $line->name_en, $line->unit_price, $line->qty, $line->total, $line->note]);
+        $this->assertEquals([['group_ar' => 'إضافات', 'group_en' => 'Extras', 'name_ar' => 'كراميل', 'name_en' => 'Caramel', 'price' => 0.5]], $line->options);
+
+        $product->update(['price' => 9.0, 'name_ar' => 'اسم جديد']);
+        $this->assertSame(['لاتيه', '3.50'], [$line->fresh()->name_ar, $line->fresh()->unit_price], 'A later menu change does not rewrite an old order.');
+    }
+
+    public function test_order_numbers_follow_on(): void
+    {
+        Order::factory()->create(['number' => 1041]);
+
+        $this->signedIn()->call('placeOrder')->assertHasNoErrors();
+
+        $this->assertSame(1042, Order::latest('id')->first()->number);
+    }
+
+    public function test_no_order_is_saved_while_the_shop_is_not_receiving_orders(): void
+    {
+        ShopSettings::set(ShopSettings::RECEIVING_ORDERS, false);
+
+        $this->get('/checkout')->assertSee(__('orders.closed'));
+        $this->get('/menu')->assertSee(__('orders.closed_bar'));
+        $this->signedIn()->call('placeOrder')->assertHasErrors('closed');
+
+        $this->assertSame(0, Order::count());
+        $this->assertSame(2, app(Cart::class)->count());
     }
 
     public function test_delivery_is_refused_while_the_shop_has_it_off(): void
@@ -107,9 +171,13 @@ class CheckoutTest extends TestCase
             ->set('address', self::ADDRESS)
             ->call('saveAddress')
             ->call('placeOrder')
-            ->assertHasNoErrors()
-            ->assertSet('review.fee', 1.5)
-            ->assertSet('review.due', 7.5);
+            ->assertHasNoErrors();
+
+        $order = Order::first();
+        $this->assertSame(OrderChannel::Delivery, $order->channel);
+        $this->assertSame('delivery', $order->delivery_method);
+        $this->assertEquals(['building' => 'Test building', 'street' => 'Test street', 'apartment' => '4', 'floor' => '2', 'directions' => ''], $order->address);
+        $this->assertSame(['4.00', '1.50', '7.50'], [$order->distance_km, $order->delivery_fee, $order->total]);
     }
 
     public function test_the_address_fields_are_required(): void
@@ -133,11 +201,25 @@ class CheckoutTest extends TestCase
             ->assertSee('طاولة 7 (#7)')
             ->assertSee('1.50 د.أ')
             ->call('placeOrder')
-            ->assertHasNoErrors()
-            ->assertSet('review.channel', 'table')
-            ->assertSet('review.people', 3)
-            ->assertSet('review.person_fee', 1.5)
-            ->assertSet('review.due', 7.5);
+            ->assertHasNoErrors();
+
+        $order = Order::first();
+        $this->assertSame(OrderChannel::Table, $order->channel);
+        $this->assertSame('pickup', $order->delivery_method, 'A table order is pickup at the branch plus the table, as on the platform.');
+        $this->assertSame(SalesUnit::where('number', 7)->value('id'), $order->sales_unit_id);
+        $this->assertSame('طاولة 7 (#7)', $order->sales_unit_name);
+        $this->assertSame('TABLE 7', $order->table_code);
+        $this->assertSame([3, '1.50', '6.00', '7.50'], [$order->people, $order->person_fee, $order->subtotal, $order->total]);
+    }
+
+    public function test_a_table_order_keeps_the_code_as_it_was_scanned(): void
+    {
+        $this->seedTables();
+        $this->get('/?table=table-19&source=qr');
+
+        $this->signedIn()->call('placeOrder')->assertHasNoErrors();
+
+        $this->assertSame(['table-19', 'طاولة 19 (#19)', 1], [Order::first()->table_code, Order::first()->sales_unit_name, Order::first()->people]);
     }
 
     public function test_the_people_count_stays_between_1_and_99(): void
@@ -156,7 +238,10 @@ class CheckoutTest extends TestCase
         $this->get('/?table=7');
 
         $this->postJson('/table/people', ['people' => 3])->assertStatus(409);
-        $this->signedIn()->call('placeOrder')->assertSet('review.channel', 'table')->assertSet('review.person_fee', 0.0)->assertSet('review.due', 6.0);
+        $this->signedIn()->call('placeOrder')->assertHasNoErrors();
+
+        $order = Order::first();
+        $this->assertSame([OrderChannel::Table, 0, '0.00', '6.00'], [$order->channel, $order->people, $order->person_fee, $order->total]);
     }
 
     public function test_a_street_unit_order_needs_the_car_details(): void
@@ -170,8 +255,10 @@ class CheckoutTest extends TestCase
             ->set('carType', 'Kia')
             ->set('carColor', 'White')
             ->call('placeOrder')
-            ->assertHasNoErrors()
-            ->assertSet('review.channel', 'street');
+            ->assertHasNoErrors();
+
+        $order = Order::first();
+        $this->assertSame([OrderChannel::Street, 'pickup', 'Kia', 'White', 'شارع 1 (#1)', 0], [$order->channel, $order->delivery_method, $order->car_type, $order->car_color, $order->sales_unit_name, $order->people]);
     }
 
     public function test_an_unknown_table_code_is_ignored(): void
@@ -179,7 +266,9 @@ class CheckoutTest extends TestCase
         $this->seedTables();
         $this->get('/?table=TABLE%2099&source=qr');
 
-        $this->signedIn()->call('placeOrder')->assertSet('review.channel', 'pickup');
+        $this->signedIn()->call('placeOrder')->assertHasNoErrors();
+
+        $this->assertSame([OrderChannel::Pickup, null], [Order::first()->channel, Order::first()->sales_unit_id]);
     }
 
     public function test_every_coupon_is_refused(): void
@@ -189,7 +278,35 @@ class CheckoutTest extends TestCase
 
     public function test_online_card_payment_is_refused(): void
     {
-        $this->signedIn()->set('payment', 'card')->call('placeOrder')->assertHasErrors('payment')->assertSet('review', null);
+        $this->signedIn()->set('payment', 'card')->call('placeOrder')->assertHasErrors('payment');
+        $this->signedIn()->set('payment', 'cliq')->call('placeOrder')->assertHasErrors('payment');
+
+        $this->assertSame(0, Order::count(), 'CliQ and Visa are OFF for this shop, like online card.');
+    }
+
+    public function test_visa_on_delivery_is_saved_once_switched_on(): void
+    {
+        config(['shop.payments.visa_on_delivery.enabled' => true]);
+
+        $this->signedIn()->set('payment', 'visa')->call('placeOrder')->assertHasNoErrors();
+
+        $this->assertSame([PaymentMethod::Visa, PaymentStatus::Unpaid], [Order::first()->payment_method, Order::first()->payment_status]);
+    }
+
+    public function test_a_cliq_order_keeps_its_receipt_on_the_private_disk_once_switched_on(): void
+    {
+        Storage::fake('local');
+        config(['shop.payments.cliq' => ['enabled' => true, 'alias' => 'THELINE', 'account_name' => 'The Line']]);
+
+        $checkout = $this->signedIn()->set('payment', 'cliq')->assertSee('THELINE');
+        $checkout->call('placeOrder')->assertHasErrors('receipt');
+
+        $checkout->set('receipt', UploadedFile::fake()->image('transfer.jpg'))->call('placeOrder')->assertHasNoErrors();
+
+        $order = Order::first();
+        $this->assertSame([PaymentMethod::Cliq, PaymentStatus::AwaitingReview], [$order->payment_method, $order->payment_status]);
+        Storage::disk('local')->assertExists($order->receipt_path);
+        $this->assertStringStartsWith('receipts/', $order->receipt_path);
     }
 
     public function test_an_order_note_longer_than_500_characters_is_refused(): void
@@ -208,6 +325,16 @@ class CheckoutTest extends TestCase
             ->assertSee('6.00 د.أ')
             ->call('removeLine', $key)
             ->assertSee(__('checkout.cart_empty'));
+    }
+
+    public function test_a_returning_customer_keeps_one_account(): void
+    {
+        $this->signedIn()->call('placeOrder');
+        app(Cart::class)->add($this->product->id);
+        $this->signedIn()->call('placeOrder');
+
+        $this->assertSame(1, Customer::count());
+        $this->assertSame(2, Customer::first()->orders()->count());
     }
 
     private function signedIn(): Testable

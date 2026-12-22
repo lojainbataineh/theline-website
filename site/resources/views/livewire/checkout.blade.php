@@ -1,5 +1,5 @@
 {{-- Checkout: Baianati Platform's /checkout UX (baianati-reference/platform-ux.md, source/platform-pages/checkout.*.html)
-     in The Line's look. Step 5 stops at a review: no order is saved or sent. --}}
+     in The Line's look. "Confirm and pay" saves the order and opens its tracking page. --}}
 @php
     use App\Shop\Money;
     $totals = $this->totals;
@@ -12,40 +12,10 @@
       <li class="{{ $step === 2 ? 'on' : '' }}"><span>2</span>{{ __('checkout.step_pay') }}</li>
     </ol>
 
-    @if ($review)
-      {{-- Review: what the order would be. Saving it comes with the orders step. --}}
-      <div class="co-done" id="review">
-        <div class="ok-ic" aria-hidden="true">✓</div>
-        <h1 class="d-m">{{ __('checkout.review_title') }}</h1>
-        <p class="dev-note">{{ __('checkout.review_l') }}</p>
-        <div class="co-box">
-          <h3>{{ __('checkout.review_where') }}</h3>
-          <p><bdi>{{ $review['where'] }}</bdi>@if ($review['people']) · {{ __('checkout.persons') }}: {{ $review['people'] }}@endif</p>
-          <h3>{{ __('checkout.review_customer') }}</h3>
-          <p>{{ $review['customer']['name'] }} · <span dir="ltr">{{ $review['customer']['phone'] }}</span></p>
-          <h3>{{ __('checkout.review_items') }}</h3>
-          <ul class="rv-lines">
-            @foreach ($review['lines'] as $line)
-              <li><span><b>{{ $line['qty'] }}×</b> {{ $line['name'] }}@if ($line['extra'])<small>{{ $line['extra'] }}</small>@endif</span><span>{{ $line['total'] }}</span></li>
-            @endforeach
-          </ul>
-          @if ($review['notes'] !== '')
-            <h3>{{ __('checkout.review_notes') }}</h3><p>{{ $review['notes'] }}</p>
-          @endif
-          <h3>{{ __('checkout.review_pay') }}</h3><p>{{ $review['payment'] }}</p>
-          <div class="sum"><span>{{ __('checkout.subtotal') }}</span><b>{{ $money($review['subtotal']) }}</b></div>
-          @if ($review['people'])
-            <div class="sum"><span>{{ __('checkout.persons_fee') }}</span><span>{{ $money($review['person_fee']) }}</span></div>
-          @endif
-          @if ($review['channel'] === 'delivery')
-            <div class="sum"><span>{{ __('checkout.shipping') }}</span><span>{{ $money($review['fee']) }}</span></div>
-          @endif
-          <div class="sum"><span>{{ __('checkout.prep_eta') }}</span><span>{{ $review['prep'] }} {{ __('shop.min') }}</span></div>
-          <div class="sum total"><span>{{ __('checkout.due') }}</span><span>{{ $money($review['due']) }}</span></div>
-        </div>
-        <div class="btn-row center"><button type="button" class="btn primary" wire:click="backToEdit">{{ __('checkout.back_edit') }}</button><a class="btn outline" href="{{ route('menu') }}">{{ __('checkout.browse') }}</a></div>
-      </div>
-    @elseif ($cart->isEmpty())
+    @unless ($receiving)
+      <p class="closed-note" role="status">{{ __('orders.closed') }}</p>
+    @endunless
+    @if ($cart->isEmpty())
       <div class="co-empty"><p>{{ __('checkout.cart_empty') }}</p><a class="btn primary" href="{{ route('menu') }}">{{ __('checkout.browse') }}</a></div>
     @else
       <div class="co-grid">
@@ -110,6 +80,18 @@
             <label class="rcard off"><input type="radio" disabled><span class="rc-t"><b>{{ __('checkout.pay_online') }}</b><small>{{ __('checkout.not_avail') }}</small></span></label>
             @foreach ($this->paymentOptions() as $key)
               <label class="rcard"><input type="radio" name="payment" value="{{ $key }}" wire:model.live="payment"><span class="rc-t"><b>{{ __('checkout.pay_'.$key) }}</b><small>{{ __('checkout.pay_'.$key.'_l') }}</small></span></label>
+              @if ($key === 'cliq' && $payment === 'cliq')
+                <div class="co-box cliq-box">
+                  <p>{{ __('checkout.cliq_alias') }} <b dir="ltr">{{ config('shop.payments.cliq.alias') }}</b></p>
+                  @if (config('shop.payments.cliq.account_name'))
+                    <p>{{ __('checkout.cliq_name') }} <b>{{ config('shop.payments.cliq.account_name') }}</b></p>
+                  @endif
+                  <label class="field @error('receipt') err @enderror"><span>{{ __('checkout.cliq_file') }} *</span><input type="file" wire:model="receipt" accept="image/*,.pdf"></label>
+                  <p class="hint" wire:loading wire:target="receipt">{{ __('checkout.uploading') }}</p>
+                  @if ($receipt && ! $errors->has('receipt'))<p class="hint">✓ {{ $receipt->getClientOriginalName() }}</p>@endif
+                  @error('receipt') <small class="field-err">{{ $message }}</small> @enderror
+                </div>
+              @endif
             @endforeach
             @error('payment') <p class="field-err">{{ $message }}</p> @enderror
           @endif
@@ -143,7 +125,8 @@
           @if ($step === 1)
             <button type="button" class="btn primary block" wire:click="proceed">{{ __('checkout.continue') }}</button>
           @else
-            <button type="button" class="btn primary block" wire:click="placeOrder" wire:loading.attr="disabled" @disabled($totals['blocked'])>{{ __('checkout.confirm_pay') }}</button>
+            @error('closed') <p class="field-err">{{ $message }}</p> @enderror
+            <button type="button" class="btn primary block" wire:click="placeOrder" wire:loading.attr="disabled" @disabled($totals['blocked'] || ! $receiving)>{{ __('checkout.confirm_pay') }}</button>
             <button type="button" class="btn outline block" wire:click="backToCart">{{ __('checkout.back_cart') }}</button>
           @endif
         </aside>

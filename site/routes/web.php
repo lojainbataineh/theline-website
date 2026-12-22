@@ -3,9 +3,17 @@
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\LegacyRedirectController;
 use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\Ops\AuthController;
+use App\Http\Controllers\Ops\PrintOrderController;
+use App\Http\Controllers\Ops\QrController;
+use App\Http\Controllers\Ops\ReceiptController;
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\TableSessionController;
+use App\Http\Controllers\WaiterCallController;
 use App\Livewire\Checkout;
+use App\Livewire\Ops\Board;
+use App\Livewire\OrderTracker;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -23,6 +31,10 @@ Route::get('/about', [PageController::class, 'about'])->name('about');
 Route::get('/contact', [PageController::class, 'contact'])->name('contact');
 Route::get('/terms', [PageController::class, 'terms'])->name('terms');
 Route::get('/privacy', [PageController::class, 'privacy'])->name('privacy');
+
+// The customer's orders: "my orders" and one order's tracking page (success screen right after placing it)
+Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
+Route::livewire('/orders/{order}', OrderTracker::class)->name('orders.show');
 
 // "How to order" on the home page: remember pickup (or delivery, when on) for checkout, then open the menu
 Route::get('/order/{channel}', function (Request $request, string $channel) {
@@ -47,8 +59,33 @@ Route::prefix('cart')->name('cart.')->controller(CartController::class)->group(f
 // QR table session: the people count for the per-person fee
 Route::post('/table/people', [TableSessionController::class, 'people'])->middleware('throttle:30,1')->name('table.people');
 
+// "Call the waiter" from a table session (5-minute cooldown, kept in the session data so a sign-in keeps it)
+Route::get('/waiter-calls/status', [WaiterCallController::class, 'status'])->name('waiter.status');
+Route::post('/waiter-calls', [WaiterCallController::class, 'store'])->middleware('throttle:10,1')->name('waiter.store');
+
 // Old platform links without a page of their own
 Route::get('/product/{slug}', [LegacyRedirectController::class, 'product']);
 Route::get('/categories/{category}', [LegacyRedirectController::class, 'category'])->whereNumber('category');
 Route::permanentRedirect('/categories', '/menu');
 Route::permanentRedirect('/manage-branches', '/contact');
+
+/*
+| The shop team: live orders screen (platform "إدارة العمليات"), printable table QR cards, CliQ receipts and print.
+*/
+Route::prefix('ops')->name('ops.')->middleware('ops.arabic')->group(function (): void {
+    Route::get('/login', [AuthController::class, 'create'])->name('login');
+    Route::post('/login', [AuthController::class, 'store'])->name('login.store');
+    Route::post('/logout', [AuthController::class, 'destroy'])->name('logout');
+
+    if (app()->environment('local')) {
+        Route::post('/dev-login', [AuthController::class, 'devLogin'])->name('dev-login');
+    }
+
+    Route::middleware(['auth', 'staff'])->group(function (): void {
+        Route::livewire('/', Board::class)->name('board');
+        Route::get('/qr', [QrController::class, 'index'])->name('qr');
+        Route::get('/qr/{salesUnit}.svg', [QrController::class, 'download'])->name('qr.download');
+        Route::get('/orders/{order}/receipt', ReceiptController::class)->name('receipt');
+        Route::get('/orders/{order}/print', PrintOrderController::class)->name('print');
+    });
+});
