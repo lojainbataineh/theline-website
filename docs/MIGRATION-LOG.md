@@ -606,3 +606,83 @@ Baianati's note: this computer is a Mac, not Windows, and the secrets folder is 
 - Give every `throttle` a named counter (`throttle:10,1,waiter-call`). Without one, the dashboard app's polling eats the storefront's limits for the same user.
 - Set `FIREBASE_CREDENTIALS` empty in `phpunit.xml`, so tests never reach Firebase with a real key in `.env`.
 - Keep the key outside the project and point `.env` at it with an absolute path.
+
+## Step 9 — the dashboard app on a real Android phone
+
+**Date:** 2026-12-22
+
+### Prompt (in full)
+> test the app on a real Android phone on the same Wi-Fi as this computer. Read CLAUDE.md and docs/MIGRATION-LOG.md first.
+>
+> 1. Serve the local site on this computer's local network address, and if Windows Firewall blocks it, allow it after asking me.
+> 2. Build a debug APK whose API address is that address. Keep the emulator build as it is.
+> 3. Tell me in simple Arabic how to get the APK onto my phone and install it (including allowing installs from this source).
+> 4. When I say it is installed, place a test order on the local site and ask me in Arabic to check each of these, one at a time: the push arrives with sound with the screen locked, with the app closed from the recent apps, and with battery saving on.
+> 5. Add the Step 9 entry to docs/MIGRATION-LOG.md with the phone model and the results.
+
+### Setup
+- **Phone:** ZTE Blade A56, on the same Wi-Fi as this Mac. The Android version was not recorded.
+- **Local network address:** `192.168.1.214` (en0).
+- **Site on the network:** a new `site-lan` entry in `.claude/launch.json` runs `php artisan serve --host=0.0.0.0 --port=8001`.
+  - The existing `site` entry (127.0.0.1:8000, used by the emulator) is unchanged.
+  - Links follow the request host, so `APP_URL` did not need to change.
+- **Firewall:** this computer is a Mac, and its application firewall is off (`socketfilterfw --getglobalstate`: disabled). Nothing had to be allowed.
+- **Phone APK:** `flutter build apk --debug --dart-define=API_BASE=http://192.168.1.214:8001`, saved as `app/build/app/outputs/flutter-apk/theline-dashboard-lan-debug.apk`.
+  - The emulator APK (`app-debug.apk`, `http://10.0.2.2:8000`) was put back as it was.
+  - Each file was checked for its own address in `kernel_blob.bin`.
+- **Getting it onto the phone:**
+  - A one-off `python3 -m http.server 8002`, serving a folder that held only the APK. Baianati downloaded it in Chrome on the phone.
+  - Installed it after allowing installs from Chrome and passing Play Protect's warning.
+  - Signed in with the dev team account from `site/.env`, typed by Baianati.
+  - The download server was stopped after the install.
+- **Token:** the phone registered as `device_tokens` id 3. The emulator, still running on this Mac, kept id 2 and received every push too.
+
+### Results (local site only; nothing sent to theline.baianati.com)
+| # | Check | Order | Result |
+|---|---|---|---|
+| 1 | App open, then screen locked | #1005 | **Pass**: push with the alarm sound on the lock screen |
+| 2a | App swiped away from recent apps, screen locked | #1006 | **Fail**: no push. The order showed only once the app was opened (it polls the site) |
+| 2b | Same, after setting the app's battery to unrestricted and allowing background activity and auto-start | #1007 | **Fail**: no push on the phone (the emulator rang) |
+| 2c | App **locked in recent apps** (🔒 on its card), screen locked | #1008 | **Pass**: push with sound |
+| 3 | Battery saving on, app locked in recent apps, screen locked | #1009 | **Pass**: push with sound |
+
+- The site logged no push errors for any order, and FCM accepted every send: no token was deleted as dead.
+
+### Problems and fixes
+| Problem | Fix |
+|---|---|
+| On the ZTE Blade A56, swiping the app away from recent apps stops it completely. FCM does not deliver to a stopped app, so no push arrives until the app is opened again. The phone's battery settings did not change this | **Lock the app in recent apps.** The system then keeps it, and pushes arrive with sound, also with battery saving on. This is a phone setting, not a code change. Tell the shop team to lock the app on every staff phone and never swipe it away |
+| A waiter call rang only "when I opened the app", with no notification in the bar | The app was in the foreground when the push came (its token was re-registered seconds before). Before each check, confirm the app is closed or in the background and the screen is locked. The `device_tokens.updated_at` time shows when the app last started |
+| The push that appeared "on the laptop" for #1007 looked like a pass | It came from the emulator (`theline_pixel`) still running on this Mac. When testing a real phone, close the emulator or log out its token first |
+
+### Follow-up checks (same day, app still locked in recent apps)
+| # | Check | Trigger | Result |
+|---|---|---|---|
+| 4 | Tap the push | Order #1010 (pickup, cash) | **Pass**: the app opened order #1010 with «قبول» |
+| 5a | Waiter call, table 5 | Calls #3 (14:44) and #4 (16:26) | **Not a valid check**: the phone re-registered its token 14 s before call #4, so the app had just been opened. In the foreground the app rings its own alarm and shows no tray notification, as designed |
+| 5b | Waiter call, table 6, app locked in recent apps, screen locked | Call #5, note «تجربة شاشة مقفولة» | **Pass**: «نداء النادل» on the lock screen with sound |
+| 6 | Phone restarted and unlocked once, app **not** opened, screen locked | Order #1011 (table 6, 2.50 د.أ with the people fee) | **Pass**: push with sound |
+
+- Table 5 could not call again right away: the storefront shows its cooldown timer in place of the waiter button, so table 6 was used.
+
+### Not tested (deferred)
+- **Release build with its own signing key:** deferred to Step 12.
+- **ZTE's "ultra" power-saving mode:** deferred to the shop's own phone at handover. It is on the handover checklist below.
+- Test orders #1005–#1011 and waiter calls #3–#5 are in the local database only. Most were never confirmed or completed.
+
+### Handover checklist (staff phones)
+Run these on each of the shop's own phones at handover, with the release build:
+- [ ] Install the app, sign in, and allow notifications.
+- [ ] Lock the app in recent apps (🔒), and tell the team never to swipe it away.
+- [ ] App battery: unrestricted, with background activity and auto-start allowed where the phone offers them.
+- [ ] A test order arrives with sound: with the screen locked, with battery saving on, and after a restart without opening the app.
+- [ ] A waiter call arrives with sound with the screen locked.
+- [ ] **Ultra / super power-saving mode** (ZTE and similar phones): turn it on, place a test order, and record whether the push arrives. If it does not, tell the team not to use that mode on the shop's phone. Deferred from Step 9.
+
+### For the next shop's migration
+- Before testing a real phone, stop the emulator, or remove its device token, so every result comes from the phone.
+- Serve the site on `0.0.0.0` on its own port and build the phone APK with `--dart-define=API_BASE=http://<LAN IP>:<port>`. Keep the emulator build and its server untouched.
+- Serving the APK from a one-file folder over the LAN is the easiest install for a non-technical user. It needs no cable and no USB debugging.
+- Before each push check, make sure the app is not in the foreground: a foreground push rings in the app and shows no notification, which can look like a failure.
+- Each table has a cooldown between waiter calls; use another table for a quick repeat.
+- Expect OEM phones (ZTE, Xiaomi, Oppo, Huawei and others) to stop a swiped-away app. Add "lock the app in recent apps" and "battery: unrestricted" to the handover checklist for staff phones, and test the shop's own phone at handover.
