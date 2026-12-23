@@ -7,14 +7,21 @@ import '../l10n.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/motion.dart';
 import '../widgets/order_actions.dart';
 import 'receipt_screen.dart';
 
 /// Everything about one order, as the web order page shows it, with the same buttons.
 class OrderScreen extends StatefulWidget {
-  const OrderScreen({super.key, required this.reference});
+  const OrderScreen({super.key, required this.reference, this.number, this.heroTag});
 
   final String reference;
+
+  /// Known when opened from a card, so the title shows the number at once and its hero has a place to land.
+  final int? number;
+
+  /// The card's hero tag; null when opened from a notification.
+  final Object? heroTag;
 
   @override
   State<OrderScreen> createState() => _OrderScreenState();
@@ -52,9 +59,12 @@ class _OrderScreenState extends State<OrderScreen> {
   @override
   Widget build(BuildContext context) {
     final order = _order;
+    final number = order?.number ?? widget.number;
 
     return Scaffold(
-      appBar: AppBar(title: Text(order == null ? tr(context, 'details') : '#${order.number}')),
+      appBar: AppBar(
+        title: number == null ? Text(tr(context, 'details')) : OrderNumberHero(tag: widget.heroTag, number: number),
+      ),
       body: order == null
           ? Center(child: _error != null ? Text(_error!) : const CircularProgressIndicator())
           : RefreshIndicator(

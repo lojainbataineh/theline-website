@@ -66,7 +66,7 @@ class Order {
     : id = json['id'],
       number = json['number'],
       reference = json['reference'],
-      createdAt = DateTime.parse(json['created_at']).toLocal(),
+      createdAt = _date(json['created_at']),
       ageMinutes = json['age_minutes'] ?? 0,
       status = json['status'],
       statusLabel = json['status_label'] ?? '',
@@ -100,7 +100,9 @@ class Order {
   final int id;
   final int number;
   final String reference;
-  final DateTime createdAt;
+
+  /// When the order was placed; null when the API sent no readable date.
+  final DateTime? createdAt;
   final int ageMinutes;
   final String status;
   final String statusLabel;
@@ -151,8 +153,8 @@ class WaiterCall {
 class LiveData {
   LiveData.fromJson(Map<String, dynamic> json)
     : receiving = json['receiving'] == true,
-      pending = ((json['pending'] as List?) ?? []).map((o) => Order.fromJson(o)).toList(),
-      working = ((json['working'] as List?) ?? []).map((o) => Order.fromJson(o)).toList(),
+      pending = newestFirst(((json['pending'] as List?) ?? []).map((o) => Order.fromJson(o))),
+      working = newestFirst(((json['working'] as List?) ?? []).map((o) => Order.fromJson(o))),
       calls = ((json['waiter_calls'] as List?) ?? []).map((c) => WaiterCall.fromJson(c)).toList(),
       pollSeconds = json['poll_seconds'] ?? 5;
 
@@ -165,7 +167,7 @@ class LiveData {
 
 class TodayData {
   TodayData.fromJson(Map<String, dynamic> json)
-    : orders = ((json['data'] as List?) ?? []).map((o) => Order.fromJson(o)).toList(),
+    : orders = newestFirst(((json['data'] as List?) ?? []).map((o) => Order.fromJson(o))),
       count = json['summary']?['orders'] ?? 0,
       cancelled = json['summary']?['cancelled'] ?? 0,
       open = json['summary']?['open'] ?? 0,
@@ -176,4 +178,20 @@ class TodayData {
   final int cancelled;
   final int open;
   final double sales;
+}
+
+/// Reads an API date safely: null when it is missing or not a valid date.
+DateTime? _date(Object? value) => value is String ? DateTime.tryParse(value)?.toLocal() : null;
+
+/// The one order rule for every order list in the app: the newest order first.
+/// Orders without a date go last; equal times fall back to the higher id (the later order).
+List<Order> newestFirst(Iterable<Order> orders) {
+  return orders.toList()..sort((a, b) {
+    final at = a.createdAt, bt = b.createdAt;
+    if (at != null && bt != null && at != bt) return bt.compareTo(at);
+    if (at != null && bt == null) return -1;
+    if (at == null && bt != null) return 1;
+
+    return b.id.compareTo(a.id);
+  });
 }

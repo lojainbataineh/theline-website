@@ -6,6 +6,7 @@ import '../state/app_state.dart';
 import '../theme.dart';
 import 'cancel_dialog.dart';
 import 'common.dart';
+import 'motion.dart';
 
 /// The same buttons as the web live screen: one main step (Accept, then each next status) and Cancel.
 class OrderActions extends StatelessWidget {
@@ -33,9 +34,13 @@ class OrderActions extends StatelessWidget {
             flex: 3,
             child: FilledButton(
               onPressed: busy ? null : () => run(() => order.isPending ? state.accept(order) : state.advance(order)),
-              child: busy
-                  ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Brand.mane))
-                  : Text(order.nextLabel ?? ''),
+              child: MotionSwap(
+                value: busy ? 'busy' : 'step:${order.nextStatus}',
+                alignment: Alignment.center,
+                child: busy
+                    ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Brand.mane))
+                    : Text(order.nextLabel ?? ''),
+              ),
             ),
           ),
         if (order.nextStatus != null && order.canCancel) const SizedBox(width: 10),

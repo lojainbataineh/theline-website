@@ -6,17 +6,22 @@ import '../screens/order_screen.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import 'common.dart';
+import 'motion.dart';
 import 'order_actions.dart';
 
 /// One order on the live screen: what to make, where it goes, and the buttons.
 class OrderCard extends StatelessWidget {
-  const OrderCard(this.order, {super.key});
+  const OrderCard(this.order, {super.key, this.screen = 'live'});
 
   final Order order;
+
+  /// Which list the card is on, for its hero tag (see [orderHeroTag]).
+  final String screen;
 
   @override
   Widget build(BuildContext context) {
     final locale = AppScope.of(context).locale;
+    final heroTag = orderHeroTag(screen, order.reference);
 
     return Card(
       shape: RoundedRectangleBorder(
@@ -25,7 +30,12 @@ class OrderCard extends StatelessWidget {
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(20),
-        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => OrderScreen(reference: order.reference))),
+        onTap: () => Navigator.push(
+          context,
+          OrderRoute(
+            builder: (_) => OrderScreen(reference: order.reference, number: order.number, heroTag: heroTag),
+          ),
+        ),
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -33,7 +43,11 @@ class OrderCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Text('#${order.number}', style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900)),
+                  OrderNumberHero(
+                    tag: heroTag,
+                    number: order.number,
+                    style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900),
+                  ),
                   const SizedBox(width: 10),
                   StatusChip(order),
                   const Spacer(),

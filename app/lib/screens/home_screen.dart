@@ -1,11 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
+import '../api/models.dart';
 import '../l10n.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/motion.dart';
 import '../widgets/order_card.dart';
+import '../widgets/order_list.dart';
 import 'order_screen.dart';
 import 'today_tab.dart';
 
@@ -41,7 +44,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (reference != null) {
       state.openOrderRequest = null;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) Navigator.push(context, MaterialPageRoute(builder: (_) => OrderScreen(reference: reference)));
+        if (mounted) Navigator.push(context, OrderRoute(builder: (_) => OrderScreen(reference: reference)));
       });
     }
   }
@@ -172,23 +175,91 @@ class _LiveTab extends StatelessWidget {
 
     if (live == null) return const Center(child: CircularProgressIndicator());
 
+    // Both lists stay in the tree even when empty, so a leaving card can finish its motion and a list never
+    // starts over (which would replay every card).
     return RefreshIndicator(
       onRefresh: state.refreshLive,
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
-        children: [
-          if (live.pending.isEmpty && live.working.isEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: 120),
-              child: Center(
-                child: Text(tr(context, 'no_orders'), style: const TextStyle(color: Brand.ash, fontSize: 17)),
-              ),
+      child: CustomScrollView(
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
+            sliver: SliverMainAxisGroup(
+              slivers: [
+                SliverToBoxAdapter(child: _EmptyLive(visible: live.pending.isEmpty && live.working.isEmpty)),
+                SliverToBoxAdapter(
+                  child: _SectionHeading(
+                    visible: live.pending.isNotEmpty,
+                    text: '${tr(context, 'new_orders')} (${live.pending.length})',
+                    color: Brand.orange,
+                  ),
+                ),
+                SliverOrderList(orders: live.pending, itemBuilder: _card),
+                SliverToBoxAdapter(
+                  child: _SectionHeading(
+                    visible: live.working.isNotEmpty,
+                    text: '${tr(context, 'working')} (${live.working.length})',
+                    color: Brand.cream,
+                  ),
+                ),
+                SliverOrderList(orders: live.working, itemBuilder: _card),
+              ],
             ),
-          if (live.pending.isNotEmpty) _Heading('${tr(context, 'new_orders')} (${live.pending.length})', Brand.orange),
-          for (final order in live.pending) Padding(padding: const EdgeInsets.only(bottom: 12), child: OrderCard(order)),
-          if (live.working.isNotEmpty) _Heading('${tr(context, 'working')} (${live.working.length})', Brand.cream),
-          for (final order in live.working) Padding(padding: const EdgeInsets.only(bottom: 12), child: OrderCard(order)),
+          ),
         ],
+      ),
+    );
+  }
+
+  static Widget _card(BuildContext context, Order order) =>
+      Padding(padding: const EdgeInsets.only(bottom: 12), child: OrderCard(order));
+}
+
+/// "No orders" fades in once the last card has gone, not on top of it.
+class _EmptyLive extends StatelessWidget {
+  const _EmptyLive({required this.visible});
+
+  final bool visible;
+
+  @override
+  Widget build(BuildContext context) => AnimatedSwitcher(
+    duration: Motion.reduced(context) ? Duration.zero : Motion.card,
+    // Gone at once when an order arrives, so the new card never sits under the empty message's space.
+    reverseDuration: Duration.zero,
+    switchInCurve: const Interval(.5, 1, curve: Motion.enter),
+    switchOutCurve: Motion.exit,
+    child: visible
+        ? Padding(
+            key: const ValueKey('empty'),
+            padding: const EdgeInsets.only(top: 120),
+            child: Center(
+              child: Text(tr(context, 'no_orders'), style: const TextStyle(color: Brand.ash, fontSize: 17)),
+            ),
+          )
+        : const SizedBox(key: ValueKey('orders'), width: double.infinity),
+  );
+}
+
+/// A section heading that opens and closes with its list instead of jumping.
+class _SectionHeading extends StatelessWidget {
+  const _SectionHeading({required this.visible, required this.text, required this.color});
+
+  final bool visible;
+  final String text;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final duration = Motion.reduced(context) ? Duration.zero : Motion.section;
+
+    return AnimatedSize(
+      duration: duration,
+      curve: Motion.change,
+      alignment: AlignmentDirectional.topStart,
+      child: AnimatedOpacity(
+        duration: duration,
+        curve: Motion.change,
+        opacity: visible ? 1 : 0,
+        child: visible ? _Heading(text, color) : const SizedBox(width: double.infinity),
       ),
     );
   }

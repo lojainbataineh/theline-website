@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../api/models.dart';
 import '../theme.dart';
+import 'motion.dart';
 
 /// Status colours: new = the action red, confirmed and on the way = blue, preparing = paper, ready = green
 /// (lifted for text on ink), cancelled = light red, completed = grey.
@@ -37,13 +38,18 @@ class StatusChip extends StatelessWidget {
 
   final Order order;
 
+  /// The chip fades and swaps only when the status itself changes, not on every poll.
   @override
-  Widget build(BuildContext context) => Chip2(order.statusLabel, color: statusColor(order.status));
+  Widget build(BuildContext context) => MotionSwap(
+    value: order.status,
+    child: Chip2(order.statusLabel, color: statusColor(order.status)),
+  );
 }
 
-String clock(DateTime time) => '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
+String clock(DateTime? time) => time == null ? '--:--' : '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
 
-String waited(DateTime since, String locale) {
+String waited(DateTime? since, String locale) {
+  if (since == null) return '';
   final minutes = DateTime.now().difference(since).inMinutes;
   if (locale == 'en') return minutes < 1 ? 'now' : '$minutes min ago';
 

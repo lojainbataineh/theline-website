@@ -6,6 +6,7 @@ import '../l10n.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/motion.dart';
 import 'order_screen.dart';
 
 /// Every order since midnight with the day's count and sales. Reloads when opened and on pull.
@@ -86,10 +87,23 @@ class _TodayTabState extends State<TodayTab> {
               padding: const EdgeInsets.only(bottom: 8),
               child: Card(
                 child: ListTile(
-                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => OrderScreen(reference: order.reference))),
+                  onTap: () => Navigator.push(
+                    context,
+                    OrderRoute(
+                      builder: (_) => OrderScreen(
+                        reference: order.reference,
+                        number: order.number,
+                        heroTag: orderHeroTag('today', order.reference),
+                      ),
+                    ),
+                  ),
                   title: Row(
                     children: [
-                      Text('#${order.number}', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18)),
+                      OrderNumberHero(
+                        tag: orderHeroTag('today', order.reference),
+                        number: order.number,
+                        style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18),
+                      ),
                       const SizedBox(width: 8),
                       StatusChip(order),
                     ],
