@@ -686,3 +686,59 @@ Run these on each of the shop's own phones at handover, with the release build:
 - Before each push check, make sure the app is not in the foreground: a foreground push rings in the app and shows no notification, which can look like a failure.
 - Each table has a cooldown between waiter calls; use another table for a quick repeat.
 - Expect OEM phones (ZTE, Xiaomi, Oppo, Huawei and others) to stop a swiped-away app. Add "lock the app in recent apps" and "battery: unrestricted" to the handover checklist for staff phones, and test the shop's own phone at handover.
+
+## Release signing for the dashboard app (brought forward from Step 12)
+
+**Date:** 2026-12-23
+
+### Prompt (in full)
+> Release signing
+
+It was Baianati's answer to "what do we work on next?" after a baseline check of the app. That check changed no file, and its results are below.
+
+### Baseline check before the change (local only; nothing sent to theline.baianati.com)
+| Check | Result |
+|---|---|
+| Firebase service-account key at the path in `FIREBASE_CREDENTIALS` | First **missing**: `~/baianati-secrets/theline` held only `.DS_Store`. Baianati put the file back. It is a valid service-account file for `theline-dashboard` (mode 600), and Google issued an access token with it. Its contents were never shown |
+| `flutter analyze`, `flutter test` | Clean; 2 tests pass |
+| Site tests (`theline_testing` database, Firebase off) | 185 pass |
+| Emulator `theline_pixel`, app closed (process killed) and screen locked; table order **#1012** placed on the local storefront | Push «طلب جديد #1012» at importance max, with `theline_alarm` played by the system. Tapping it opened #1012. Accept → processing → ready → completed worked, and the alarm stopped |
+
+### Produced
+- **Upload key:** `~/baianati-secrets/theline/theline-upload.jks`. PKCS12, alias `theline-upload`, RSA 4096, valid 10,000 days (until May 2054), `CN=The Line Coffee House, O=Baianati, C=JO`.
+  - The password was generated with `openssl rand` and passed to `keytool` through an environment variable. It was never shown or typed.
+  - It is stored only in `~/baianati-secrets/theline/key.properties` (`storeFile`, `keyAlias`, `storePassword`, `keyPassword`). Both files are mode 600 and outside the project.
+  - Certificate SHA-256: `A6:E7:B4:8C:88:EA:28:F1:32:6E:58:C9:C0:6F:1D:02:C0:D0:44:F3:43:5B:F8:BE:3B:27:2C:F9:05:F6:2B:A1`.
+- **`app/android/app/build.gradle.kts`:**
+  - Reads `key.properties` from the secrets folder, or from the path in `THELINE_KEY_PROPERTIES`.
+  - Signs release builds with it.
+  - Stops a release build with a clear message when the file is missing. The old fallback to the debug key is gone.
+- **`app/README.md`:** a "Release signing" section with where the files live, the fingerprint and the backup rule.
+- **`app/android/.gitignore`:** now ignores `/build/`, which the release build created.
+
+### Checks
+| Check | Result |
+|---|---|
+| `flutter build apk --release` | Built `app-release.apk` (54.5 MB) |
+| `apksigner verify --print-certs` | v2 signature, DN `CN=The Line Coffee House, O=Baianati, C=JO`, SHA-256 equal to the keystore's and different from the debug key's |
+| Release manifest and resources | `com.baianati.theline.dashboard`, label «ذا لاين», 1.0.0, `usesCleartextTraffic=false`. `raw/theline_alarm` and `drawable/ic_stat_theline` survive resource shrinking |
+| Release build with `THELINE_KEY_PROPERTIES=/nonexistent/...` | Stops: "Release signing: … was not found" |
+| `flutter build apk --debug` | Still builds, signed with the Android debug key as before |
+
+### Decisions (from / to / why)
+| From | To | Why |
+|---|---|---|
+| Release signed with the debug key (Flutter template) | The shop's own upload key; no fallback | A debug-signed release cannot be updated later with a real key, and any machine's debug key could replace it |
+| `android/key.properties` inside the project (Flutter's guide) | `key.properties` and the keystore in `~/baianati-secrets/theline` | CLAUDE.md: key files live outside the project and never go into git |
+| A password chosen by a person | A random 32-character password, never shown | CLAUDE.md: never type or show a password |
+
+### Not done
+- **The real domain:** a release build for the shop needs `--dart-define=API_BASE=https://<shop domain>`. The test `app-release.apk` uses the default `http://10.0.2.2:8000`, which a release build cannot reach (no cleartext), so it is only a signing check. Do not install it.
+- **Backup of the upload key:** Baianati should copy both files to a safe place, for example the password manager. Without them, no update can be installed over the app.
+- **Firebase SHA fingerprint:** not needed. FCM does not check the signing certificate.
+
+### For the next shop's migration
+- Set up release signing when the app is copied, not at the end. Put the keystore and `key.properties` in the shop's secrets folder, and make a release build stop when they are missing.
+- In `build.gradle.kts`, import `java.util.Properties` at the top. Inside the script, `java.` refers to Gradle's `java` extension, so `java.util.Properties()` does not compile.
+- Pass keystore passwords to `keytool` with `-storepass:env` and `-keypass:env`, never on the command line.
+- Check that the secrets folder still holds the Firebase key before any push test. It was found empty a day after Step 9.

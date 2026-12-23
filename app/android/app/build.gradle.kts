@@ -1,7 +1,24 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+// Release signing: the upload key and its passwords live outside the project, in Baianati's secrets folder
+// (~/baianati-secrets/theline/key.properties), and are never committed. THELINE_KEY_PROPERTIES may point elsewhere,
+// for example on a build server. A release build without it stops, so it is never signed with the debug key.
+val keyPropertiesFile = file(
+    System.getenv("THELINE_KEY_PROPERTIES")
+        ?: "${System.getProperty("user.home")}/baianati-secrets/theline/key.properties",
+)
+val keyProperties = Properties().apply {
+    if (keyPropertiesFile.exists()) keyPropertiesFile.inputStream().use { load(it) }
+}
+val wantsRelease = gradle.startParameter.taskNames.any { it.contains("Release", ignoreCase = true) }
+if (wantsRelease && keyProperties.isEmpty) {
+    throw GradleException("Release signing: ${keyPropertiesFile.path} was not found. See app/README.md.")
 }
 
 android {
@@ -33,14 +50,23 @@ android {
         manifestPlaceholders["usesCleartextTraffic"] = "false"
     }
 
+    signingConfigs {
+        if (!keyProperties.isEmpty) {
+            create("release") {
+                storeFile = file(keyProperties.getProperty("storeFile"))
+                storePassword = keyProperties.getProperty("storePassword")
+                keyAlias = keyProperties.getProperty("keyAlias")
+                keyPassword = keyProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         debug {
             manifestPlaceholders["usesCleartextTraffic"] = "true"
         }
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release")
         }
     }
 }
