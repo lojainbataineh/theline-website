@@ -8,6 +8,7 @@ import '../api/models.dart';
 import '../l10n.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
+import 'category_form_screen.dart';
 import 'option_group_screen.dart';
 
 /// Add a product ([product] null) or edit one, with the web admin's product form fields and limits, including its
@@ -34,6 +35,8 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
   late final _prep = TextEditingController(text: widget.product?.prepMinutes?.toString() ?? '');
   late final _stock = TextEditingController(text: widget.product?.stockQty?.toString() ?? '');
   late int? _categoryId = widget.product?.categoryId;
+  /// The categories to choose from; one added here with "+ New category" joins them and is chosen.
+  late final List<CategoryOption> _categories = [...widget.categories];
   late bool _available = widget.product?.available ?? true;
   late bool _listed = widget.product?.listedOnMenu ?? true;
 
@@ -119,6 +122,18 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
     }
   }
 
+  /// Adds a category without leaving this form: everything typed here stays, and the new category is chosen.
+  Future<void> _newCategory() async {
+    // Coming back must not reopen the keyboard on the field that had it.
+    FocusManager.instance.primaryFocus?.unfocus();
+    final created = await Navigator.push<CategoryItem>(context, MaterialPageRoute(builder: (_) => const CategoryFormScreen()));
+    if (created == null || !mounted) return;
+    setState(() {
+      _categories.add(created.option);
+      _categoryId = created.id;
+    });
+  }
+
   Future<void> _editOption([int? index]) async {
     final result = await Navigator.push<OptionGroupResult>(
       context,
@@ -168,7 +183,8 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
   Widget build(BuildContext context) {
     final editing = widget.product != null;
     final existingImage = widget.product?.hasImage == true ? widget.product?.imageUrl : null;
-    final categoryIds = widget.categories.map((c) => c.id).toSet();
+    final categoryIds = _categories.map((c) => c.id).toSet();
+    final owner = AppScope.of(context).user?.isOwner ?? false;
 
     return Scaffold(
       appBar: AppBar(title: Text(tr(context, editing ? 'edit_product' : 'add_product'))),
@@ -210,14 +226,34 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
             _field(_descriptionEn, 'description_en', lines: 3, max: 2000, rtl: false),
             Padding(
               padding: const EdgeInsets.only(bottom: 14),
-              child: DropdownButtonFormField<int?>(
-                initialValue: categoryIds.contains(_categoryId) ? _categoryId : null,
-                decoration: InputDecoration(labelText: tr(context, 'category'), helperText: tr(context, 'category_help')),
-                items: [
-                  DropdownMenuItem<int?>(value: null, child: Text(tr(context, 'no_category'))),
-                  for (final category in widget.categories) DropdownMenuItem<int?>(value: category.id, child: Text(category.name)),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: DropdownButtonFormField<int?>(
+                      // A new key when a category is added here, so the field shows the new choice.
+                      key: ValueKey(_categories.length),
+                      initialValue: categoryIds.contains(_categoryId) ? _categoryId : null,
+                      isExpanded: true,
+                      decoration: InputDecoration(
+                        labelText: tr(context, 'category'),
+                        helperText: tr(context, 'category_help'),
+                        helperMaxLines: 2,
+                      ),
+                      items: [
+                        DropdownMenuItem<int?>(value: null, child: Text(tr(context, 'no_category'))),
+                        for (final category in _categories) DropdownMenuItem<int?>(value: category.id, child: Text(category.name)),
+                      ],
+                      onChanged: _saving ? null : (value) => setState(() => _categoryId = value),
+                    ),
+                  ),
+                  // Owner only, as on the site (CategoryPolicy).
+                  if (owner)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(start: 6, top: 6),
+                      child: TextButton(onPressed: _saving ? null : _newCategory, child: Text(tr(context, 'new_category'))),
+                    ),
                 ],
-                onChanged: _saving ? null : (value) => setState(() => _categoryId = value),
               ),
             ),
             Row(

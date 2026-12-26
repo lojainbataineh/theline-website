@@ -186,6 +186,37 @@ const _strings = <String, Map<String, String>>{
   'channel_name': {'ar': 'طلبات ذا لاين', 'en': 'The Line orders'},
   'channel_desc': {'ar': 'طلبات جديدة ونداءات النادل، بصوت عالي', 'en': 'New orders and waiter calls, loud'},
   'error': {'ar': 'صار خطأ', 'en': 'Something went wrong'},
+  'categories': {'ar': 'التصنيفات', 'en': 'Categories'},
+  'categories_hint': {'ar': 'الأسماء والترتيب والصور واللي ظاهر بالمنيو', 'en': 'Names, order, pictures and what shows on the menu'},
+  'add_category': {'ar': 'إضافة تصنيف', 'en': 'Add category'},
+  'edit_category': {'ar': 'تعديل التصنيف', 'en': 'Edit category'},
+  'new_category': {'ar': '+ فئة جديدة', 'en': '+ New category'},
+  'search_categories': {'ar': 'ابحث عن تصنيف', 'en': 'Search categories'},
+  'no_categories': {'ar': 'ما في تصنيفات', 'en': 'No categories'},
+  'visible_on_menu': {'ar': 'ظاهر بالمنيو', 'en': 'Shown on the menu'},
+  'visible_help': {
+    'ar': 'التصنيف المخفي (مثل «العروض») ما بيظهر كقسم بالمنيو.',
+    'en': 'A hidden category (like "offers") is not a section of the menu.',
+  },
+  'hidden': {'ar': 'مخفي', 'en': 'Hidden'},
+  'slug': {'ar': 'الرابط (slug)', 'en': 'Link (slug)'},
+  'slug_help': {'ar': 'بينكتب لحاله من الاسم بالإنجليزي، وبتقدر تغيّره', 'en': 'Filled in from the English name; you can change it'},
+  'bad_slug': {'ar': 'حروف وأرقام وشرطات (-) بس، بدون مسافات', 'en': 'Letters, numbers and dashes (-) only, no spaces'},
+  'menu_order': {'ar': 'الترتيب', 'en': 'Order'},
+  'menu_order_help': {'ar': 'الأصغر أول؛ الجديد بيروح آخر واحد', 'en': 'Smallest first; a new one goes last'},
+  'home_order': {'ar': 'ترتيبه بالرئيسية', 'en': 'Order on the home page'},
+  'section_image': {'ar': 'الصورة', 'en': 'Image'},
+  'tab_icon': {'ar': 'أيقونة التبويب', 'en': 'Tab icon'},
+  'camera': {'ar': 'الكاميرا', 'en': 'Camera'},
+  'gallery': {'ar': 'المعرض', 'en': 'Gallery'},
+  'delete_category': {'ar': 'حذف التصنيف', 'en': 'Delete category'},
+  'delete_category_ask': {'ar': 'متأكد بدك تحذف «{name}»؟ ما في رجعة.', 'en': 'Delete "{name}"? This cannot be undone.'},
+  'delete': {'ar': 'احذف', 'en': 'Delete'},
+  'deleted': {'ar': 'انحذف', 'en': 'Deleted'},
+  'has_products_hint': {
+    'ar': 'فيه منتجات: انقلها أو أخفي التصنيف بدل ما تحذفه.',
+    'en': 'It has products: move them, or hide the category instead.',
+  },
 };
 
 String tr(BuildContext context, String key) => trFor(AppScope.of(context).locale, key);
@@ -193,3 +224,16 @@ String tr(BuildContext context, String key) => trFor(AppScope.of(context).locale
 String trFor(String locale, String key) => _strings[key]?[locale] ?? _strings[key]?['ar'] ?? key;
 
 String money(BuildContext context, double value) => '${value.toStringAsFixed(2)} ${tr(context, 'jod')}';
+
+/// "3 منتجات" / "3 products", with the Arabic plural forms.
+String productsCount(BuildContext context, int count) {
+  if (AppScope.of(context).locale == 'en') return count == 1 ? '1 product' : '$count products';
+
+  return switch (count) {
+    0 => 'ما فيه منتجات',
+    1 => 'منتج واحد',
+    2 => 'منتجين',
+    <= 10 => '$count منتجات',
+    _ => '$count منتج',
+  };
+}

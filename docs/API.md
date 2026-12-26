@@ -23,8 +23,8 @@ same query (`App\Shop\LiveOrders`), so they always show the same orders.
 | Status | When | Body |
 |---|---|---|
 | 401 | No token, or the token was revoked | `{"message": "Unauthenticated."}` |
-| 403 | The account is no longer on the team | `{"message": "..."}` |
-| 404 | Unknown order or waiter call | `{"message": "..."}` |
+| 403 | The account is no longer on the team, or an owner-only endpoint called by staff | `{"message": "..."}` |
+| 404 | Unknown order, waiter call or category | `{"message": "..."}` |
 | 409 | The order changed on another device (already accepted, already moved, or closed) | `{"message": "...", "order": {Order}}` |
 | 422 | Validation | `{"message": "...", "errors": {"field": ["..."]}}` |
 | 429 | Too many requests | `{"message": "..."}` |
@@ -479,6 +479,54 @@ the team (`owner` or `staff`). It sends them after the customer's response, so t
 
 ---
 
+## Categories (owner)
+
+The app's «التصنيفات» screen in the admin tab. Every endpoint is owner only: staff get `403` («هاي الميزة للمالك
+بس.»), with nothing changed, and the app hides the screen and the «+ فئة جديدة» button from them. The fields,
+rules and messages are the web admin's (`App\Shop\CategoryRules`, used by both), and the policy is the same
+(`CategoryPolicy`). The menu reads categories on every request (there is no menu cache), so a change shows in
+the web admin and on `/menu` at once. A category shows on the menu only while it is visible and has a menu item.
+
+### Category
+```json
+{
+  "id": 3, "name": "فرابيه", "name_ar": "فرابيه", "name_en": "Frappe", "slug": "frappe",
+  "visible": true, "sort": 3, "home_sort": 7,
+  "image_url": "https://example.test/images/uploads/categories/abc.jpg", "image_tab_url": null,
+  "products_count": 6, "can_delete": false
+}
+```
+- `name` is in the request's language. `products_count` counts the products whose section this is.
+- `can_delete` is false while any product is in the category (as its section or linked to it).
+
+### GET /categories
+Every category in menu order (`sort`, then id; those without an order last), hidden ones included:
+`{ "data": [Category], "next_sort": 11 }`. `next_sort` is the order a new category gets (last).
+
+### POST /categories
+JSON `{ name_ar, name_en, slug, visible?, sort?, home_sort? }`. `201`: `{ "data": Category }`.
+- `name_ar`, `name_en`: required, up to 255, unique («في فئة اسمها بالعربي «…». اختار اسم ثاني.»).
+- `slug`: required, letters, numbers, `-` and `_` only, unique. The app fills it from the English name.
+- `visible`: defaults to true. `sort`, `home_sort`: whole numbers 0–65535; an empty `sort` means last.
+
+### PATCH /categories/{id}
+The same fields, each optional; only those sent change. The category's own names do not count as taken.
+`200`: `{ "data": Category }`.
+
+### PUT /categories/{id}/visibility
+`{ "visible": false }` (the «ظاهر بالمنيو» switch). `200`: `{ "data": Category }`.
+
+### POST /categories/{id}/image
+`multipart/form-data` with `slot` (`image`: the menu section picture, up to 4 MB; `image_tab`: the tab icon, up
+to 2 MB) and `image` (JPEG, PNG, WebP or GIF). The app takes it from the camera or the gallery and resizes it
+first (640 px and 160 px wide, as the web admin does). `200`: `{ "data": Category }`.
+
+### DELETE /categories/{id}
+`204` when the category is empty. With products: `422` and
+`{"message": "ما بينحذف تصنيف فيه منتجات. انقل منتجاته أو أخفيه."}`; nothing is deleted.
+
+---
+
 ## Admin panel (owner)
 
 The app opens the Filament web admin (`/admin`) full screen in a WebView, signed in as the same user. The API token
@@ -520,4 +568,7 @@ Rate limited to 10 a minute per IP.
 4. Waiter call: `POST /waiter-calls/{id}/handle`.
 5. Shop status: `PUT /settings/status` (open, busy with extra minutes and duration, or paused).
 6. Admin panel (owner): `POST /admin/login-link`, then post its `token` to `url` inside the WebView.
+   Categories (owner): `GET /categories`; add with `POST /categories` (then `POST /categories/{id}/image` for each
+   picture), edit with `PATCH`, the switch with `PUT /categories/{id}/visibility`, and `DELETE` (show the `422`
+   message as it comes).
 7. Sign out: `DELETE /devices`, then `POST /auth/logout`, then clear the WebView cookies.

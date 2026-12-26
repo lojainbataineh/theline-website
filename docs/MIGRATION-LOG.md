@@ -1208,3 +1208,99 @@ It was Baianati's answer to "what do we work on next?" after a baseline check of
 - Group the admin products list by menu section from the start, unpaginated, with counts from one grouped query.
 - In Filament, use a closure for `authorize()` on an action that checks a different model than its page.
 - Ship `unique` and `alpha_dash` in the Arabic validation file.
+
+## Dashboard app: category management in the admin tab
+
+### Prompt
+> Add category management to the "الإدارة" tab in the bottom navigation of
+> the Flutter dashboard app, as native Flutter screens, not the WebView.
+> Read CLAUDE.md, docs/MIGRATION-LOG.md and docs/API.md first, then look at
+> what the الإدارة tab contains now and match its design. Keep everything
+> already there, and keep the admin panel in the three-dot menu.
+> 1. Add a "التصنيفات" entry in the tab. It lists all categories in menu
+> order with Arabic and English names, product count and a "ظاهر بالمنيو"
+> switch, plus search.
+> 2. "إضافة تصنيف" opens a form with the same fields and validation as the
+> Filament category form: Arabic name, English name, slug, visible in menu,
+> order, home page order, image and tab icon. Fill the slug from the English
+> name automatically, still editable. Default order is last.
+> 3. Tapping a category opens the same form for editing. Delete asks for
+> confirmation and is refused with a clear Arabic message if the category
+> has products.
+> 4. In the tab's product add/edit screen, if there is one, add "+ فئة جديدة"
+> beside the category field. After saving, select the new category and keep
+> everything already typed.
+> 5. Add the Sanctum endpoints needed: list, create, update, visibility,
+> delete, and image upload from camera and gallery. Share the validation
+> and policy with Filament so the rules exist in one place. Reject duplicate
+> names.
+> 6. Owner only: hide it from staff in the app and return 403 from the API.
+> 7. Changes must show in the Filament admin and on the storefront menu
+> right away. Clear any menu cache.
+> 8. Test every endpoint and both roles, run the full test suite, build a
+> new test APK, open it on the emulator, commit, and update docs/API.md and
+> docs/MIGRATION-LOG.md.
+> Do not deploy, and never send anything to the live site.
+
+### What was produced
+- **One set of rules:** `site/app/Shop/CategoryRules.php` holds the category fields' rules (required, 255 long,
+  unique names and slug, `alpha_dash` slug, order 0–65535), the Arabic duplicate-name messages, the image limits
+  and folder, and the next order (last + 1). The Filament category form (`CategoryResource::form()`) and the new
+  API both use it.
+- **Policy:** `CategoryPolicy::delete` now gives its reason: staff get «هاي الميزة للمالك بس.» (403), and a
+  category with products gets «ما بينحذف تصنيف فيه منتجات. انقل منتجاته أو أخفيه.» (422). Filament still hides
+  its delete button for both.
+- **API (Sanctum, owner only):** `Api/V1/CategoryController` and `Http/Resources/V1/CategoryResource`:
+  `GET/POST /categories`, `PATCH /categories/{id}`, `PUT /categories/{id}/visibility`,
+  `POST /categories/{id}/image` (`slot` image or image_tab) and `DELETE /categories/{id}`. Documented in
+  docs/API.md, "Categories (owner)".
+- **Menu cache:** there is none. The menu (`App\Shop\Catalog`) and Filament read categories on each request,
+  so nothing needs clearing; the tests check the menu right after each change.
+- **App:**
+  - `screens/categories_screen.dart`: the list in menu order with picture, name in the app language, the other
+    language's name, product count and «مخفي», a «ظاهر بالمنيو» switch (moves at once, goes back if refused),
+    search over both names and the slug, pull to refresh, and «إضافة تصنيف».
+  - `screens/category_form_screen.dart`: the Filament form's fields and checks; the slug follows the English
+    name until typed by hand; order prefilled with the next one; image (640 px) and tab icon (160 px) from the
+    camera or the gallery (`widgets/photo_picker.dart`); delete with a confirmation and the server's message.
+    A category saved before a picture failed is not added twice on retry.
+  - Admin tab: a «التصنيفات» card under the sales summary, owner only; the product list reloads after it.
+  - Product form: «+ فئة جديدة» beside the category field (owner only). The new category joins the list and is
+    chosen; everything typed stays.
+- **Tests:** `site/tests/Feature/Api/CategoryApiTest.php` (10): list order and counts, create (last, in
+  Filament), the shared rules, edit, visibility off the menu, a new category reaching the menu with a product,
+  both image slots and bad files, delete refused with products and allowed when empty, staff `403` on all six
+  endpoints with nothing changed, guest `401` and customer `403`. `app/test/category_test.dart` (2).
+
+### Checks
+| Check | Result |
+|---|---|
+| Site test suite | 244 passed (Filament admin tests 60 passed after the form change) |
+| `flutter analyze` / `flutter test` | No issues / 25 passed |
+| APKs | LAN `theline-dashboard-lan-debug.apk` (API 192.168.1.214:8001) and the emulator build, installed |
+| Emulator, owner | «التصنيفات» card; 12 categories in menu order with counts; a duplicate «Frappe» refused in Arabic; slug `qa-test-cat` filled from the name; saved with order 11; search; image from the camera and tab icon from the gallery saved and shown; switch off saved; shown in Filament at once; «+ فئة جديدة» in the product form saved «QAsecond» (order 12), chose it and kept the typed name; deleting «فرابيه» refused with the Arabic message; both test categories deleted |
+| Staff | Covered by the API tests (403 on every endpoint) and the app's owner check; no staff sign-in was made on the emulator |
+| Data | Test categories, their uploaded files and the emulator's test picture removed; 12 categories as before |
+
+### Problems and fixes
+- Categories without an order (the hidden «كرواسون» and «العروض») sorted first in MySQL. The list now puts
+  them last.
+- Coming back from a form reopened the keyboard on the search box; the app now clears focus before opening a
+  screen.
+- `dart format` reformatted untouched files; those were restored, and only the changed lines were kept.
+- A Livewire table test inside a Sanctum API test found no records (the API guard stays active); the test
+  checks the web admin page as the owner instead.
+
+### Decisions (from / to / why)
+| From | To | Why |
+|---|---|---|
+| Category rules only in the Filament form | `App\Shop\CategoryRules`, used by Filament and the API | The prompt: rules in one place |
+| Delete refused as a plain 403 | 422 with the reason; 403 only for staff | The app can show why |
+| A new category from the product form with order 11 typed in | Order left empty, the site puts it last | The product form does not load the category list's next order |
+| The list title in Arabic always | Name in the app language, the other underneath | Matches the rest of the app in English |
+
+### For the next shop's migration
+- Put each resource's validation in one `App\Shop\…Rules` class from the start, and have policies return
+  `Response` with the reason, so the API and Filament agree.
+- Sort nullable `sort` columns with `orderByRaw('sort is null')` first.
+- Run `dart format` only on the files you changed.

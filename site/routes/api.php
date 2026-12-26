@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\AdminLinkController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\DeviceController;
 use App\Http\Controllers\Api\V1\LiveController;
 use App\Http\Controllers\Api\V1\OrderController;
@@ -44,6 +45,13 @@ Route::prefix('v1')->name('api.v1.')->middleware('api.locale')->group(function (
         Route::patch('/products/{product}', [ProductController::class, 'update'])->name('products.update');
         Route::put('/products/{product}/options', [ProductController::class, 'options'])->name('products.options');
         Route::post('/products/{product}/image', [ProductController::class, 'image'])->name('products.image');
+
+        Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
+        Route::post('/categories', [CategoryController::class, 'store'])->name('categories.store');
+        Route::patch('/categories/{category}', [CategoryController::class, 'update'])->name('categories.update');
+        Route::put('/categories/{category}/visibility', [CategoryController::class, 'visibility'])->name('categories.visibility');
+        Route::post('/categories/{category}/image', [CategoryController::class, 'image'])->name('categories.image');
+        Route::delete('/categories/{category}', [CategoryController::class, 'destroy'])->name('categories.destroy');
 
         Route::get('/reports/summary', [ReportController::class, 'summary'])->name('reports.summary');
 

@@ -6,6 +6,7 @@ import '../l10n.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import 'categories_screen.dart';
 import 'product_form_screen.dart';
 
 /// The shop admin inside the orders app: the owner's sales summary, and for the whole team the product list with
@@ -92,6 +93,12 @@ class _AdminTabState extends State<AdminTab> {
     if (saved == true) await _load();
   }
 
+  /// The owner's categories screen; the product list and the product form's categories reload after it.
+  Future<void> _openCategories() async {
+    await Navigator.push<void>(context, MaterialPageRoute(builder: (_) => const CategoriesScreen()));
+    await _load();
+  }
+
   @override
   Widget build(BuildContext context) {
     final groups = _groups;
@@ -113,6 +120,18 @@ class _AdminTabState extends State<AdminTab> {
           if (_summary != null) ...[
             _Heading(tr(context, 'sales_summary')),
             _SummaryView(_summary!),
+            const SizedBox(height: 18),
+          ],
+          if (AppScope.of(context).user?.isOwner ?? false) ...[
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.category_outlined, color: Brand.orange),
+                title: Text(tr(context, 'categories'), style: const TextStyle(fontWeight: FontWeight.w800)),
+                subtitle: Text(tr(context, 'categories_hint'), style: const TextStyle(color: Brand.ash)),
+                trailing: Icon(Directionality.of(context) == TextDirection.rtl ? Icons.chevron_left : Icons.chevron_right, color: Brand.ash),
+                onTap: _openCategories,
+              ),
+            ),
             const SizedBox(height: 18),
           ],
           Row(

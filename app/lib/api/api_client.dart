@@ -121,6 +121,29 @@ class ApiClient {
     return ProductItem.fromJson((await _send(() => _dio.post('/products/$id/image', data: form)))['data']);
   }
 
+  /// Owner only: every category in menu order (docs/API.md, "Categories (owner)").
+  Future<CategoryList> categories() async => CategoryList.fromJson(await _send(() => _dio.get('/categories')));
+
+  /// Adds a category ([id] null) or changes the fields in [fields].
+  Future<CategoryItem> saveCategory(int? id, Map<String, dynamic> fields) async {
+    final data = await _send(() => id == null ? _dio.post('/categories', data: fields) : _dio.patch('/categories/$id', data: fields));
+
+    return CategoryItem.fromJson(data['data']);
+  }
+
+  Future<CategoryItem> setCategoryVisible(int id, bool visible) async =>
+      CategoryItem.fromJson((await _send(() => _dio.put('/categories/$id/visibility', data: {'visible': visible})))['data']);
+
+  /// [slot] is 'image' (the menu section picture) or 'image_tab' (the tab icon); already resized on the phone.
+  Future<CategoryItem> uploadCategoryImage(int id, String slot, Uint8List bytes, String fileName) async {
+    final form = FormData.fromMap({'slot': slot, 'image': MultipartFile.fromBytes(bytes, filename: fileName)});
+
+    return CategoryItem.fromJson((await _send(() => _dio.post('/categories/$id/image', data: form)))['data']);
+  }
+
+  /// Refused with a clear message (422) while the category has products.
+  Future<void> deleteCategory(int id) => _send(() => _dio.delete('/categories/$id'));
+
   Future<SalesSummary> salesSummary() async => SalesSummary.fromJson(await _send(() => _dio.get('/reports/summary')));
 
   Future<void> handleCall(int id) => _send(() => _dio.post('/waiter-calls/$id/handle'));

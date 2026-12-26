@@ -371,6 +371,7 @@ class ProductGroup {
 }
 
 class CategoryOption {
+  CategoryOption(this.id, this.name);
   CategoryOption.fromJson(Map<String, dynamic> json) : id = json['id'], name = json['name'] ?? '';
 
   final int id;
@@ -419,3 +420,49 @@ class SalesSummary {
   final SalesFigures last30;
   final List<TopProduct> topProducts;
 }
+
+/// A category on the categories screen (GET /categories).
+class CategoryItem {
+  CategoryItem.fromJson(Map<String, dynamic> json)
+    : id = json['id'],
+      name = json['name'] ?? '',
+      nameAr = json['name_ar'] ?? '',
+      nameEn = json['name_en'] ?? '',
+      slug = json['slug'] ?? '',
+      visible = json['visible'] ?? true,
+      sort = json['sort'],
+      homeSort = json['home_sort'],
+      imageUrl = json['image_url'],
+      tabIconUrl = json['image_tab_url'],
+      productsCount = json['products_count'] ?? 0,
+      canDelete = json['can_delete'] ?? false;
+
+  final int id;
+  final String name;
+  final String nameAr;
+  final String nameEn;
+  final String slug;
+  bool visible;
+  final int? sort;
+  final int? homeSort;
+  final String? imageUrl;
+  final String? tabIconUrl;
+  final int productsCount;
+  final bool canDelete;
+
+  CategoryOption get option => CategoryOption(id, name);
+}
+
+/// GET /categories: every category in menu order, and the order a new one gets.
+class CategoryList {
+  CategoryList.fromJson(Map<String, dynamic> json)
+    : items = ((json['data'] as List?) ?? []).map((c) => CategoryItem.fromJson(c)).toList(),
+      nextSort = json['next_sort'] ?? 1;
+
+  final List<CategoryItem> items;
+  final int nextSort;
+}
+
+/// A link name like the site's: lower case, dashes between words (Str::slug).
+String slugify(String text) =>
+    text.toLowerCase().replaceAll(RegExp(r"['’]"), '').replaceAll(RegExp(r'[^a-z0-9]+'), '-').replaceAll(RegExp(r'^-+|-+$'), '');

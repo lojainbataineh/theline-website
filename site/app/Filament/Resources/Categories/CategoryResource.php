@@ -4,7 +4,9 @@ namespace App\Filament\Resources\Categories;
 
 use App\Filament\Resources\Categories\Pages\ManageCategories;
 use App\Models\Category;
+use App\Shop\CategoryRules;
 use BackedEnum;
+use Closure;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -50,17 +52,21 @@ class CategoryResource extends Resource
     }
 
     /**
-     * The one category form: the categories page and "New category" in the product form both use it.
+     * The one category form: the categories page and "New category" in the product form both use it. Its rules come
+     * from App\Shop\CategoryRules, which the dashboard app's API uses too.
      */
     public static function form(Schema $schema): Schema
     {
+        $rules = fn (string $field): Closure => fn (?Category $record): array => CategoryRules::rules($record)[$field];
+        $image = CategoryRules::IMAGES;
+
         return $schema->columns(['default' => 1, 'sm' => 2])->components([
             TextInput::make('name_ar')->label(__('admin.common.name_ar'))->required()->maxLength(255)
-                ->unique(ignoreRecord: true)
-                ->validationMessages(['unique' => __('admin.category.name_ar_taken')]),
+                ->rules($rules('name_ar'))
+                ->validationMessages(['unique' => CategoryRules::messages()['name_ar.unique']]),
             TextInput::make('name_en')->label(__('admin.common.name_en'))->required()->maxLength(255)
-                ->unique(ignoreRecord: true)
-                ->validationMessages(['unique' => __('admin.category.name_en_taken')])
+                ->rules($rules('name_en'))
+                ->validationMessages(['unique' => CategoryRules::messages()['name_en.unique']])
                 // A new category gets its link from the English name; an existing link is never changed.
                 ->live(onBlur: true)
                 ->afterStateUpdated(function (Get $get, Set $set, ?string $state, ?Category $record): void {
@@ -68,18 +74,18 @@ class CategoryResource extends Resource
                         $set('slug', Str::slug((string) $state));
                     }
                 }),
-            TextInput::make('slug')->label(__('admin.category.slug'))->required()->maxLength(255)->alphaDash()->unique(ignoreRecord: true),
+            TextInput::make('slug')->label(__('admin.category.slug'))->required()->maxLength(255)->rules($rules('slug')),
             Toggle::make('visible')->label(__('admin.category.visible'))->helperText(__('admin.category.visible_help'))->default(true)->inline(false),
             // A new category goes last on the menu unless the owner picks another place.
-            TextInput::make('sort')->label(__('admin.common.sort'))->integer()->minValue(0)->maxValue(65535)
-                ->default(fn (): int => (int) Category::query()->max('sort') + 1),
-            TextInput::make('home_sort')->label(__('admin.category.home_sort'))->integer()->minValue(0)->maxValue(65535),
+            TextInput::make('sort')->label(__('admin.common.sort'))->integer()->rules($rules('sort'))
+                ->default(fn (): int => CategoryRules::nextSort()),
+            TextInput::make('home_sort')->label(__('admin.category.home_sort'))->integer()->rules($rules('home_sort')),
             FileUpload::make('image')->label(__('admin.common.image'))
-                ->disk('site_images')->directory('images/uploads/categories')->visibility('public')
-                ->image()->maxSize(4096)->imageResizeMode('contain')->imageResizeTargetWidth('640'),
+                ->disk('site_images')->directory(CategoryRules::IMAGE_DIRECTORY)->visibility('public')
+                ->image()->maxSize($image['image']['max_kb'])->imageResizeMode('contain')->imageResizeTargetWidth((string) $image['image']['width']),
             FileUpload::make('image_tab')->label(__('admin.category.image_tab'))
-                ->disk('site_images')->directory('images/uploads/categories')->visibility('public')
-                ->image()->maxSize(2048)->imageResizeMode('contain')->imageResizeTargetWidth('160'),
+                ->disk('site_images')->directory(CategoryRules::IMAGE_DIRECTORY)->visibility('public')
+                ->image()->maxSize($image['image_tab']['max_kb'])->imageResizeMode('contain')->imageResizeTargetWidth((string) $image['image_tab']['width']),
         ]);
     }
 
