@@ -9,15 +9,13 @@ use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
 /**
- * Shop settings the team changes: the "receiving orders" switch from the live orders screen and the app, and the
+ * Shop settings the team changes: the shop status (ShopStatus) from the live orders screen, the app and the web admin, and the
  * settings pages of the web admin. config/shop.php holds the shop's values as set on Baianati Platform
  * (source/admin-audit.md); a value saved here is laid over its config key when the app boots, so the storefront
  * keeps reading config('shop.…').
  */
 final class ShopSettings
 {
-    public const RECEIVING_ORDERS = 'receiving_orders';
-
     private const CACHE_KEY = 'shop_settings';
 
     /**
@@ -74,7 +72,7 @@ final class ShopSettings
     public static function setMany(array $values): void
     {
         foreach ($values as $key => $value) {
-            if ($key !== self::RECEIVING_ORDERS && ! in_array($key, self::EDITABLE, true)) {
+            if ($key !== ShopStatus::SETTING && ! in_array($key, self::EDITABLE, true)) {
                 throw new InvalidArgumentException("Unknown shop setting [{$key}].");
             }
         }
@@ -124,9 +122,12 @@ final class ShopSettings
         return collect(self::EDITABLE)->mapWithKeys(fn (string $key): array => [$key => config('shop.'.$key)])->all();
     }
 
+    /**
+     * Whether the site takes orders now: open or busy, not paused (ShopStatus).
+     */
     public static function receivingOrders(): bool
     {
-        return (bool) self::get(self::RECEIVING_ORDERS, true);
+        return ShopStatus::current()->acceptsOrders();
     }
 
     /**

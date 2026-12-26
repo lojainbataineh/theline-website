@@ -11,10 +11,7 @@
 @endphp
 <main class="ops-board" wire:poll.{{ config('shop.orders.board_poll_seconds') }}s data-ring="{{ $ring }}" data-latest="{{ $latestKey }}">
   <div class="ops-bar">
-    <button type="button" role="switch" aria-checked="{{ $receiving ? 'true' : 'false' }}" @class(['ops-switch', 'on' => $receiving]) wire:click="toggleReceiving">
-      <span class="knob" aria-hidden="true"></span>
-      <span>{{ __('ops.receiving') }}: <b>{{ $receiving ? __('ops.receiving_on') : __('ops.receiving_off') }}</b></span>
-    </button>
+    @include('ops.partials.shop-status', ['status' => $status])
     <div class="ops-stats">
       <span>{{ __('ops.new') }} <b>{{ $pending->count() }}</b></span>
       <span>{{ __('ops.working') }} <b>{{ $working->count() }}</b></span>
@@ -152,6 +149,34 @@
           <button type="button" class="btn outline" wire:click="closeDetails">{{ __('ops.close') }}</button>
         </div>
       </div>
+    </div>
+  @endif
+  @if ($busyOpen)
+    <div class="ops-modal" role="dialog" aria-modal="true" aria-labelledby="busyTitle">
+      <form class="ops-card ops-busy" wire:submit="saveBusy">
+        <h2 id="busyTitle">{{ __('status.state.busy') }}</h2>
+        <p class="ops-muted">{{ __('status.state_hint.busy') }}</p>
+        <fieldset><legend>{{ __('status.extra') }}</legend>
+          <div class="ops-chips">
+            @foreach (\App\Shop\ShopStatus::EXTRA_MINUTES as $m)
+              <label class="ops-chip"><input type="radio" wire:model="busyExtra" value="{{ $m }}"><span>{{ __('status.extra_n', ['n' => $m]) }}</span></label>
+            @endforeach
+          </div>
+        </fieldset>
+        <fieldset><legend>{{ __('status.duration') }}</legend>
+          <div class="ops-chips">
+            @foreach (['30', '60', '120', 'off'] as $d)
+              <label class="ops-chip"><input type="radio" wire:model="busyFor" value="{{ $d }}"><span>{{ __('status.duration_n.'.$d) }}</span></label>
+            @endforeach
+          </div>
+        </fieldset>
+        @error('busyExtra')<p class="field-err">{{ $message }}</p>@enderror
+        @error('busyFor')<p class="field-err">{{ $message }}</p>@enderror
+        <div class="ops-actions">
+          <button type="submit" class="btn primary">{{ __('status.set_busy') }}</button>
+          <button type="button" class="btn outline" wire:click="closeBusy">{{ __('status.cancel') }}</button>
+        </div>
+      </form>
     </div>
   @endif
 </main>

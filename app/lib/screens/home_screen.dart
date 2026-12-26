@@ -9,11 +9,12 @@ import '../widgets/common.dart';
 import '../widgets/motion.dart';
 import '../widgets/order_card.dart';
 import '../widgets/order_list.dart';
+import '../widgets/shop_status_bar.dart';
 import 'order_screen.dart';
 import 'admin_tab.dart';
 import 'today_tab.dart';
 
-/// The live screen: new and in-progress orders, waiter calls and today's orders, with the receiving switch on top.
+/// The live screen: new and in-progress orders, waiter calls and today's orders, with the shop status (open, busy, paused) on top.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -50,33 +51,9 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  Future<void> _toggleReceiving(bool value) async {
-    final state = AppScope.read(context);
-    if (!value) {
-      final sure = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          backgroundColor: Brand.char,
-          content: Text(tr(context, 'receiving_off_confirm')),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: Text(tr(context, 'back'), style: const TextStyle(color: Brand.cream)),
-            ),
-            FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(tr(context, 'turn_off'))),
-          ],
-        ),
-      );
-      if (sure != true) return;
-    }
-    final error = await state.setReceiving(value);
-    if (error != null && mounted) toast(context, error);
-  }
-
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
-    final receiving = state.live?.receiving ?? true;
 
     return Scaffold(
       appBar: AppBar(
@@ -106,18 +83,7 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       body: Column(
         children: [
-          Material(
-            color: receiving ? Brand.green.withValues(alpha: .18) : Brand.red.withValues(alpha: .30),
-            child: SwitchListTile(
-              value: receiving,
-              onChanged: state.live == null ? null : _toggleReceiving,
-              activeThumbColor: Brand.green,
-              title: Text(
-                tr(context, receiving ? 'receiving_on' : 'receiving_off'),
-                style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
-              ),
-            ),
-          ),
+          const ShopStatusBar(),
           if (state.offline) _Banner(tr(context, 'offline'), Brand.red),
           if (!state.push.available)
             _Banner(tr(context, 'push_off'), Brand.char2)

@@ -6,6 +6,7 @@ use App\Enums\OrderChannel;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
+use App\Enums\ShopState;
 use App\Livewire\Checkout;
 use App\Models\Customer;
 use App\Models\OptionGroup;
@@ -14,7 +15,7 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\SalesUnit;
 use App\Shop\Cart;
-use App\Shop\ShopSettings;
+use App\Shop\ShopStatus;
 use Database\Seeders\SalesUnitSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -133,7 +134,7 @@ class CheckoutTest extends TestCase
 
     public function test_no_order_is_saved_while_the_shop_is_not_receiving_orders(): void
     {
-        ShopSettings::set(ShopSettings::RECEIVING_ORDERS, false);
+        ShopStatus::change(ShopState::Paused, null, 'admin');
 
         $this->get('/checkout')->assertSee(__('orders.closed'));
         $this->get('/menu')->assertSee(__('orders.closed_bar'));

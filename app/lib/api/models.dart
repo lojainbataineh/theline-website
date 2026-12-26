@@ -153,15 +153,56 @@ class WaiterCall {
   final DateTime createdAt;
 }
 
+/// The shop's ordering status: open, busy (orders still come in, with [extraMinutes] more wait) or paused.
+class ShopStatus {
+  const ShopStatus({required this.status, this.extraMinutes = 0, this.endsAt, this.changedBy});
+
+  ShopStatus.fromJson(Map<String, dynamic> json)
+    : status = const {'open', 'busy', 'paused'}.contains(json['status']) ? json['status'] : 'open',
+      extraMinutes = (json['extra_minutes'] as num?)?.toInt() ?? 0,
+      endsAt = _date(json['ends_at']),
+      changedBy = json['changed_by'];
+
+  /// The status from an older server that only sends the receiving switch.
+  ShopStatus.fromReceiving(bool receiving) : this(status: receiving ? 'open' : 'paused');
+
+  static const extraChoices = [10, 20, 30, 45];
+
+  /// How long busy lasts, in minutes; null means until someone changes it.
+  static const durationChoices = <int?>[30, 60, 120, null];
+
+  final String status;
+  final int extraMinutes;
+  final DateTime? endsAt;
+  final String? changedBy;
+
+  bool get isOpen => status == 'open';
+  bool get isBusy => status == 'busy';
+  bool get isPaused => status == 'paused';
+
+  /// Whole minutes until busy ends by itself (at least 1); null when it does not end by itself.
+  int? minutesLeft([DateTime? now]) {
+    final end = endsAt;
+    if (end == null) return null;
+    final seconds = end.difference(now ?? DateTime.now()).inSeconds;
+
+    return seconds <= 0 ? 1 : (seconds / 60).ceil();
+  }
+}
+
 class LiveData {
   LiveData.fromJson(Map<String, dynamic> json)
     : receiving = json['receiving'] == true,
+      shopStatus = json['shop_status'] is Map<String, dynamic>
+          ? ShopStatus.fromJson(json['shop_status'])
+          : ShopStatus.fromReceiving(json['receiving'] == true),
       pending = newestFirst(((json['pending'] as List?) ?? []).map((o) => Order.fromJson(o))),
       working = newestFirst(((json['working'] as List?) ?? []).map((o) => Order.fromJson(o))),
       calls = ((json['waiter_calls'] as List?) ?? []).map((c) => WaiterCall.fromJson(c)).toList(),
       pollSeconds = json['poll_seconds'] ?? 5;
 
   final bool receiving;
+  final ShopStatus shopStatus;
   final List<Order> pending;
   final List<Order> working;
   final List<WaiterCall> calls;

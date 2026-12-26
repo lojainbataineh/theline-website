@@ -3,12 +3,14 @@
 namespace App\Livewire\Ops;
 
 use App\Enums\OrderStatus;
+use App\Enums\ShopState;
 use App\Models\Order;
 use App\Models\User;
 use App\Models\WaiterCall;
 use App\Shop\LiveOrders;
-use App\Shop\ShopSettings;
+use App\Shop\ShopStatus;
 use Illuminate\Contracts\View\View;
+use Illuminate\Validation\Rule;
 use InvalidArgumentException;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
@@ -30,6 +32,13 @@ class Board extends Component
     public string $cancelReason = '';
 
     public string $flash = '';
+
+    /** The busy picker: open, and the extra minutes and duration chosen in it ('off' = until turned off). */
+    public bool $busyOpen = false;
+
+    public int $busyExtra = 20;
+
+    public string $busyFor = '60';
 
     public function accept(int $id): void
     {
@@ -82,10 +91,41 @@ class Board extends Component
         $this->detailsId = null;
     }
 
-    public function toggleReceiving(): void
+    public function setOpen(): void
+    {
+        ShopStatus::change(ShopState::Open, $this->staff(), 'ops');
+        $this->busyOpen = false;
+    }
+
+    public function pause(): void
+    {
+        ShopStatus::change(ShopState::Paused, $this->staff(), 'ops');
+        $this->busyOpen = false;
+    }
+
+    public function openBusy(): void
     {
         $this->staff();
-        ShopSettings::set(ShopSettings::RECEIVING_ORDERS, ! ShopSettings::receivingOrders());
+        $current = ShopStatus::current();
+        $this->busyExtra = $current->extraMinutes ?: 20;
+        $this->busyOpen = true;
+    }
+
+    public function closeBusy(): void
+    {
+        $this->busyOpen = false;
+    }
+
+    public function saveBusy(): void
+    {
+        $user = $this->staff();
+        $this->validate([
+            'busyExtra' => ['required', 'integer', Rule::in(ShopStatus::EXTRA_MINUTES)],
+            'busyFor' => ['required', Rule::in([...array_map('strval', ShopStatus::DURATIONS), 'off'])],
+        ]);
+
+        ShopStatus::change(ShopState::Busy, $user, 'ops', $this->busyExtra, $this->busyFor === 'off' ? null : (int) $this->busyFor);
+        $this->busyOpen = false;
     }
 
     public function handleCall(int $id): void
@@ -117,7 +157,7 @@ class Board extends Component
             'pending' => $pending,
             'working' => $working,
             'calls' => $calls,
-            'receiving' => ShopSettings::receivingOrders(),
+            'status' => ShopStatus::current(),
             'completedToday' => (clone $today)->count(),
             'salesToday' => (float) (clone $today)->sum('total'),
             'ring' => $pending->count() + $calls->count(),

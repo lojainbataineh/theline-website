@@ -186,9 +186,9 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     }
   }
 
-  Future<String?> setReceiving(bool value) async {
+  Future<String?> setShopStatus(String status, {int? extraMinutes, int? durationMinutes}) async {
     try {
-      await api.setReceiving(value);
+      await api.setShopStatus(status, extraMinutes: extraMinutes, durationMinutes: durationMinutes);
       return null;
     } on ApiException catch (e) {
       return e.message;

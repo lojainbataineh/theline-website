@@ -141,9 +141,11 @@ export function openItem(id) {
 function itemUnit() {
   return cur.p.price + $$("#itemSheet input:checked").reduce((a, i) => a + (+i.dataset.price || 0), 0);
 }
+// A busy shop adds its extra wait to the item's preparation time.
+const prepMinutes = p => (p.prep || 0) + (CFG.shop?.busy_extra || 0);
 function updItem() {
   const p = cur.p, u = itemUnit();
-  $("#isPrice").innerHTML = `<b>${money(u)}</b>${p.prep ? `<span class="prep">⏱ ${t("prep")}: ${p.prep} ${t("min")}</span>` : ""}`;
+  $("#isPrice").innerHTML = `<b>${money(u)}</b>${prepMinutes(p) ? `<span class="prep">⏱ ${t("prep")}: ${prepMinutes(p)} ${t("min")}</span>` : ""}`;
   $("#iQty").textContent = cur.qty;
   $("#iAdd").textContent = `${t("add_item")} • ${money(u * cur.qty)}`;
   $("#noteSum").textContent = cur.note;

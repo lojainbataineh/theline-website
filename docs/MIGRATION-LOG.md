@@ -947,3 +947,86 @@ It was Baianati's answer to "what do we work on next?" after a baseline check of
 ### For the next shop's migration
 - Build the options endpoint with the product form: a shop edits options as often as prices.
 - Keep option edits as one replace-the-list call with ids, so the app never has to track adds and deletes one by one.
+
+## Shop status: open, busy and paused
+
+### Prompt
+> Add a "busy" state for the shop. Read CLAUDE.md, docs/MIGRATION-LOG.md and docs/API.md first, then find how the receiving-orders switch works now and extend it. Do not build a second, separate switch.
+> 1. One shop status with three values: open, busy, paused. Paused behaves exactly like the switch being off today. Migrate the current value.
+> 2. Busy: customers can still order. Staff pick the extra delay (10, 20, 30 or 45 minutes) and when it ends (30 min, 1 hour, 2 hours, or until I turn it off). When it expires the status returns to open by itself, computed from the saved end time so it does not depend on a cron job.
+> 3. Storefront: a clear Arabic/English notice with the extra delay on the menu, cart and checkout pages. Add the delay to any preparation time already shown. Check the status again on the server at checkout.
+> 4. Control it from the Flutter app, /ops and the Filament admin, for both owner and staff. Show the current status in colour with the time left, and refresh it on other devices the way live orders already refresh.
+> 5. API: return status, extra minutes and end time. Keep the old receiving-orders endpoint working so installed APKs do not break. Update docs/API.md.
+> 6. Record who changed the status and when.
+> 7. Test all three states, expiry, both roles, and a change from one device showing on another. Run the full test suite, build a new test APK, commit, and update docs/MIGRATION-LOG.md.
+> Do not deploy, and never send anything to the live site.
+
+### Produced
+- **One status instead of the switch.**
+  - `App\Shop\ShopStatus` is saved as the one shop setting `shop_status`: status, extra minutes, end time, and who changed it and when.
+  - `ShopSettings::receivingOrders()` now asks it (open or busy means yes), so every place that checked the switch follows the status.
+  - The `receiving_orders` setting is gone; there is no second switch.
+- **Migration** `2026_12_26_114719_create_shop_status_changes_table`:
+  - Carries the switch over: on becomes open, off becomes paused.
+  - Records that as the first history row.
+  - Its `down()` turns the status back into the switch.
+  - Local result: the switch was off, so the local shop is paused.
+- **Expiry without a job.** Busy keeps `ends_at`. Every read compares it with the clock, so busy reads as open from that moment on, on every screen and in the API.
+- **History.** Table `shop_status_changes` holds status, extra minutes, end time, user, source (`app`, `ops`, `admin`, `api` for the old switch, `migration`) and time. The web admin shows the latest five.
+- **Storefront:**
+  - On the menu and checkout (the cart) there is a bar: «المحل مشغول هلأ، طلبك رح يتأخر حوالي 20 دقيقة زيادة» / "We are busy right now: your order may take about 20 minutes longer".
+  - Checkout also has a note under the steps.
+  - The extra minutes are added to the item sheet's preparation time, the checkout estimate and the order's saved `prep_minutes`, which the tracking page shows.
+  - The home page and other pages stay clean.
+- **Server checks at checkout:**
+  - Livewire and `PlaceOrder` read the status again.
+  - Paused refuses the order.
+  - If the extra wait changed after the page was shown, the order is not saved; the customer sees the new time and confirms again.
+- **`/ops`:** the switch became a coloured status block, with the time left, who changed it last, and three buttons.
+  - «مشغول» opens a picker for the extra wait and the duration.
+  - «موقوف» asks first.
+  - It refreshes with the board's 5-second poll.
+- **Web admin:**
+  - A «حالة المحل» widget is at the top of the dashboard for the owner and staff, with the same buttons and picker and the recent changes.
+  - It refreshes every 10 s and loads at once (not lazily).
+- **API:**
+  - New `GET/PUT /settings/status`.
+  - `/live` adds `shop_status` and keeps `receiving`.
+  - The old `/settings/receiving` still works: off sets paused, on opens a paused shop, and a busy shop stays busy.
+  - `docs/API.md` has a new "Shop status" section.
+- **App:** `app/lib/widgets/shop_status_bar.dart` replaces the switch on the live screen.
+  - The bar is green, amber or red, with the extra wait and minutes left.
+  - «تغيير» opens a sheet with the three statuses. Busy reveals the extra wait and duration chips; paused asks first.
+  - It follows the 5-second live refresh.
+  - It still reads an older server that only sends `receiving`.
+- **Tests:** `site/tests/Feature/ShopStatusTest.php` (16 tests) and `app/test/shop_status_test.dart` (4). The two tests of the old switch now use the status.
+
+### Checks
+| Check | Result |
+|---|---|
+| Site test suite | 215 passed |
+| `flutter analyze` / `flutter test` | No issues / 20 passed |
+| Three states, expiry (time travel), both roles, old endpoint, history, server re-check at checkout | Covered by `ShopStatusTest` |
+| Local `/menu`, busy +20 | The busy bar shows under the table bar; espresso's sheet shows «مدة التحضير: 25 د» (5 + 20) |
+| Local `/checkout`, busy | The busy note shows |
+| `/ops` → emulator | Busy +30 for 2 hours set on `/ops`; the emulator showed it amber with «باقي 120 د» on its next refresh |
+| Emulator → `/ops` and web admin | Paused set in the app (with the confirm); `/ops` turned red on its own refresh; the admin widget and its history show it with the name, source and time |
+| Real phone | Not installed in this step; the LAN test APK is built |
+
+### Problems and fixes
+- Filament loads dashboard widgets lazily, so the status widget was missing from the first page load. Set `$isLazy = false` and added it to the custom dashboard's widget list.
+- In the app, «+30 د» showed as «30+ د» in Arabic, because Flutter moves the plus sign in right-to-left text. The Arabic texts now read «30 د زيادة» and, under «التأخير الزيادة», «30 د». The web keeps «+30 د», which renders correctly.
+- The status set with tinker for the browser check is recorded as source `admin`; it is local only.
+
+### Decisions (from / to / why)
+| From | To | Why |
+|---|---|---|
+| A receiving switch (on/off) | One status: open, busy, paused | The shop needs "still open, but slower"; paused is the old "off" |
+| — | The busy notice only on the menu and checkout (cart) pages | That is where a customer decides to order; the home page story stays clean |
+| — | The extra minutes are saved in the order's `prep_minutes` | The tracking page and the team then show the time the customer was told |
+| — | The old endpoint leaves a busy shop busy when an old build sends `receiving: true` | An older APK knows only on/off and must not end a busy period by accident |
+
+### For the next shop's migration
+- Build the shop status (open, busy, paused) from the start instead of an on/off switch, with its history table.
+- Work out time limits from a saved end time when the value is read, not with a scheduled job.
+- In Flutter, keep signs such as "+" out of Arabic strings; use a word ("زيادة") instead.

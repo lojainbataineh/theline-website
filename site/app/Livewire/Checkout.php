@@ -9,7 +9,7 @@ use App\Shop\CustomerSession;
 use App\Shop\DeliveryPricing;
 use App\Shop\Money;
 use App\Shop\PlaceOrder;
-use App\Shop\ShopSettings;
+use App\Shop\ShopStatus;
 use App\Shop\TableSession;
 use Illuminate\Contracts\View\View;
 use Illuminate\Validation\Rule;
@@ -34,6 +34,9 @@ class Checkout extends Component
     use WithFileUploads;
 
     public int $step = 1;
+
+    /** The busy extra minutes the customer last saw; a change before confirming is shown before the order is placed. */
+    public int $busySeen = 0;
 
     public string $method = 'pickup';
 
@@ -228,8 +231,18 @@ class Checkout extends Component
             return;
         }
 
-        if (! ShopSettings::receivingOrders()) {
+        $status = ShopStatus::current();
+
+        if (! $status->acceptsOrders()) {
             throw ValidationException::withMessages(['closed' => __('orders.closed')]);
+        }
+
+        if ($status->extraMinutes !== $this->busySeen) {
+            $this->busySeen = $status->extraMinutes;
+            unset($this->totals);
+            $minutes = $this->cart()->prepMinutes() + $status->extraMinutes;
+
+            throw ValidationException::withMessages(['closed' => __($status->extraMinutes > 0 ? 'status.busy_changed' : 'status.busy_ended', ['m' => $minutes])]);
         }
 
         $channel = $this->channel();
@@ -338,7 +351,7 @@ class Checkout extends Component
         $people = $channel === 'table' ? (int) $session?->peopleCount() : 0;
         $personFee = $channel === 'table' ? (float) $session?->personFee() : 0.0;
 
-        $prep = $cart->prepMinutes();
+        $prep = $cart->prepMinutes() + ShopStatus::current()->extraMinutes;
         $eta = $channel === 'delivery'
             ? ($this->savedAddress ? __('checkout.eta_drive', ['p' => $prep]) : __('checkout.eta_need_addr'))
             : $prep.' '.__('shop.min');
@@ -385,7 +398,8 @@ class Checkout extends Component
             'methods' => $this->methods(),
             'unit' => TableSession::current(),
             'pricing' => app(DeliveryPricing::class),
-            'receiving' => ShopSettings::receivingOrders(),
+            'receiving' => ($status = ShopStatus::current())->acceptsOrders(),
+            'busyExtra' => $this->busySeen = $status->extraMinutes,
         ])->extends('layouts.shop', ['title' => __('checkout.title'), 'page' => 'checkout'])->section('content');
     }
 

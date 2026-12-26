@@ -116,14 +116,14 @@ class BoardTest extends TestCase
         $this->assertSame('Out of milk', $order->fresh()->cancelReason());
     }
 
-    public function test_the_receiving_switch_closes_and_opens_ordering(): void
+    public function test_pausing_closes_ordering_and_opening_brings_it_back(): void
     {
         $this->actingAs(User::factory()->staff()->create());
 
-        Livewire::test(Board::class)->call('toggleReceiving')->assertSee(__('ops.receiving_off'));
+        Livewire::test(Board::class)->call('pause')->assertSeeHtml('is-paused');
         $this->assertFalse(ShopSettings::receivingOrders());
 
-        Livewire::test(Board::class)->call('toggleReceiving')->assertSee(__('ops.receiving_on'));
+        Livewire::test(Board::class)->call('setOpen')->assertSeeHtml('is-open');
         $this->assertTrue(ShopSettings::receivingOrders());
     }
 

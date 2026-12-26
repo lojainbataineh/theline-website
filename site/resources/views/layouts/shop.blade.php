@@ -13,10 +13,13 @@
     $askPeople = $unit && $unit->chargesPerPerson() && ! session('qr_popup_seen');
     if ($askPeople) { session(['qr_popup_seen' => true]); }
     $personFeeLabel = Money::format((float) config('shop.sales_units.per_person_fee'));
-    $receiving = \App\Shop\ShopSettings::receivingOrders();
+    $shopStatus = \App\Shop\ShopStatus::current();
+    $receiving = $shopStatus->acceptsOrders();
+    // The busy notice shows where ordering happens: the menu and the cart / checkout.
+    $busyExtra = in_array($page, ['menu', 'checkout'], true) ? $shopStatus->extraMinutes : 0;
 @endphp
 <!doctype html>
-<html lang="{{ app()->getLocale() }}" dir="{{ $isAr ? 'rtl' : 'ltr' }}" @class(['page-light' => $page !== 'home', 'has-table' => $unit, 'is-closed' => ! $receiving, 'has-cart' => $cart['count'] > 0 && $page !== 'checkout'])>
+<html lang="{{ app()->getLocale() }}" dir="{{ $isAr ? 'rtl' : 'ltr' }}" @class(['page-light' => $page !== 'home', 'has-table' => $unit, 'is-closed' => ! $receiving, 'is-busy' => $busyExtra > 0, 'has-cart' => $cart['count'] > 0 && $page !== 'checkout'])>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -44,6 +47,9 @@
 @unless ($receiving)
   <p class="closed-bar" role="status">{{ __('orders.closed_bar') }}</p>
 @endunless
+@if ($busyExtra > 0)
+  <p class="closed-bar busy-bar" role="status">⏱ {{ __('status.busy_bar', ['n' => $busyExtra]) }}</p>
+@endif
 
 @if ($unit)
   {{-- QR session bar: the sales unit, the 30-minute timer and call the waiter --}}
@@ -120,6 +126,8 @@
         'shop' => [
             'delivery' => (bool) config('shop.delivery.enabled'),
             'person_fee_label' => $personFeeLabel,
+            // Extra minutes a busy shop adds to every preparation time shown.
+            'busy_extra' => $shopStatus->extraMinutes,
         ],
         'catalog' => $catalog ?? null,
     ];

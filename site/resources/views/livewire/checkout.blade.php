@@ -15,6 +15,9 @@
     @unless ($receiving)
       <p class="closed-note" role="status">{{ __('orders.closed') }}</p>
     @endunless
+    @if ($receiving && $busyExtra > 0)
+      <p class="busy-note" role="status">{{ __('status.busy_note', ['n' => $busyExtra]) }}</p>
+    @endif
     @if ($cart->isEmpty())
       <div class="co-empty"><p>{{ __('checkout.cart_empty') }}</p><a class="btn primary" href="{{ route('menu') }}">{{ __('checkout.browse') }}</a></div>
     @else

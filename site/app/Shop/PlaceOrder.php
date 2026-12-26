@@ -90,7 +90,8 @@ class PlaceOrder
                 'payment_status' => $payment->initialPaymentStatus(),
                 'receipt_path' => $receiptPath,
                 'notes' => filled($notes) ? $notes : null,
-                'prep_minutes' => $this->cart->prepMinutes(),
+                // A busy shop adds its extra wait to the time the customer is told (read again here, at the server).
+                'prep_minutes' => $this->cart->prepMinutes() + ShopStatus::current()->extraMinutes,
                 'status' => OrderStatus::Pending,
                 'locale' => app()->getLocale(),
             ]);

@@ -464,7 +464,10 @@ a.c-row:hover{border-color:var(--red)}
 /* ===== Step 6: orders for the customer (closed notice, success, tracking, my orders) ===== */
 .btn.danger{background:var(--red-deep);color:var(--white)}
 .btn.danger:hover{background:#7E0A17}
-.is-closed{--bar:40px}
+.is-closed,.is-busy{--bar:40px}
+.is-busy.has-table{--bar:92px}
+.busy-bar{background:#8a5a00}
+.busy-note{background:var(--white);border:1.5px solid #c98a00;border-radius:var(--r);padding:12px 14px;font-weight:700;margin:0 0 16px;color:#6b4500}
 .is-closed.has-table{--bar:92px}
 .closed-bar{position:fixed;top:var(--hdr);inset-inline:0;z-index:29;height:40px;margin:0;padding:0 var(--gutter);display:grid;place-items:center;background:var(--ink);color:var(--white);text-align:center;font-weight:700;font-size:14px;line-height:1.2}
 .has-table .closed-bar{top:calc(var(--hdr) + 52px)}
@@ -524,12 +527,28 @@ body.ops{--o-bg:#141212;--o-card:#221E1E;--o-card2:#2E2929;--o-line:#3A3434;--o-
 .ops-link{color:var(--o-muted);text-decoration:underline;padding:8px}
 .ops-board{padding:16px var(--gutter) 60px}
 .ops-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:10px}
-.ops-switch{display:flex;align-items:center;gap:10px;padding:8px 14px 8px 10px;border-radius:999px;background:#4A0B13;color:var(--o-text);border:1.5px solid var(--red)}
-.ops-switch .knob{width:44px;height:26px;border-radius:999px;background:var(--o-card2);position:relative;flex:none}
-.ops-switch .knob::after{content:"";position:absolute;top:3px;inset-inline-end:3px;width:20px;height:20px;border-radius:50%;background:var(--o-muted);transition:inset .2s}
-.ops-switch.on{background:#0D3320;border-color:var(--green)}
-.ops-switch.on .knob{background:var(--green)}
-.ops-switch.on .knob::after{inset-inline-end:21px;background:var(--white)}
+.ops-status{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:8px 12px;border-radius:18px;border:1.5px solid var(--green);background:#0D3320}
+.ops-status.is-busy{border-color:var(--o-warn);background:#3D2A06}
+.ops-status.is-paused{border-color:var(--red);background:#4A0B13}
+.ops-status-now{display:flex;align-items:center;gap:8px;margin:0}
+.ops-status-now .dot{width:12px;height:12px;border-radius:50%;background:var(--green)}
+.is-busy .ops-status-now .dot{background:var(--o-warn)}
+.is-paused .ops-status-now .dot{background:var(--red)}
+.ops-status-now small,.ops-status-by{color:var(--o-muted)}
+.ops-status-by{flex-basis:100%;font-size:12px}
+.ops-status-btns{display:flex;gap:6px}
+.ops-st{padding:7px 14px;border-radius:999px;border:1.5px solid var(--o-line);background:var(--o-card);color:var(--o-text);font-weight:700}
+.ops-st[aria-pressed=true].open{background:var(--green);border-color:var(--green)}
+.ops-st[aria-pressed=true].busy{background:var(--o-warn);border-color:var(--o-warn);color:#141212}
+.ops-st[aria-pressed=true].paused{background:var(--red);border-color:var(--red)}
+.ops-busy fieldset{border:0;padding:0;margin:14px 0 0}
+.ops-busy legend{font-weight:700;margin-bottom:8px}
+.ops-chips{display:flex;flex-wrap:wrap;gap:8px}
+.ops-chip input{position:absolute;opacity:0}
+.ops-chip span{display:inline-block;padding:9px 14px;border-radius:999px;border:1.5px solid var(--o-line);background:var(--o-card2);cursor:pointer}
+.ops-chip input:checked+span{background:var(--o-warn);border-color:var(--o-warn);color:#141212;font-weight:700}
+.ops-chip input:focus-visible+span{outline:2px solid var(--o-text);outline-offset:2px}
+.ops-busy .ops-actions{display:flex;gap:8px;margin-top:18px}
 .ops-stats{display:flex;flex-wrap:wrap;gap:8px}
 .ops-stats span{background:var(--o-card);border:1px solid var(--o-line);border-radius:12px;padding:6px 12px;color:var(--o-muted)}
 .ops-stats b{color:var(--o-text);margin-inline-start:4px}
@@ -1276,3 +1295,4 @@ body:not(.ops) .dev-flag{background:rgba(16,12,9,.92);border-color:var(--oc-gold
 body:not(.ops) .stage{background:var(--oc-bg)}
 body:not(.ops) .scene.dark{color:var(--oc-text)}
 body:not(.ops) .static .scene{background:var(--oc-bg)}
+.ops-muted{color:var(--o-muted)}
