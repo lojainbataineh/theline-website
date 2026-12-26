@@ -3,6 +3,11 @@
 // Web admin (Filament): Arabic, the default language of the shop team.
 return [
     'brand' => 'ذا لاين — الإدارة',
+    // The web admin inside the dashboard app (App\Filament\Pages\Auth\Login).
+    'login' => [
+        'idle_title' => 'خلصت الجلسة',
+        'idle_body' => 'مرّت 15 دقيقة بدون استعمال، فسكّرنا الجلسة. سجّل دخول من جديد.',
+    ],
     'language' => 'English',
 
     'nav' => [

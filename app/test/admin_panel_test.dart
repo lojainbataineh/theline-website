@@ -21,8 +21,20 @@ void main() {
     expect(isAdminPanelUrl(null, site), isFalse);
   });
 
-  test('the login link never prints its token', () {
-    final link = AdminLink.fromJson({'url': 'http://x/admin/app-login', 'token': 'a' * 64});
-    expect(link.toString(), isNot(contains('a' * 64)));
+  test('the login page is recognised, only on our own site', () {
+    final site = Uri.parse('http://192.168.1.214:8001');
+    expect(isAdminLoginUrl(Uri.parse('http://192.168.1.214:8001/admin/login'), site), isTrue);
+    expect(isAdminLoginUrl(Uri.parse('http://192.168.1.214:8001/admin'), site), isFalse);
+    expect(isAdminLoginUrl(Uri.parse('http://evil.test:8001/admin/login'), site), isFalse);
+  });
+
+  test('15 minutes without use asks for the login again', () {
+    final start = DateTime(2026, 12, 26, 10);
+    expect(adminPanelIdle(start, start.add(const Duration(minutes: 14, seconds: 59))), isFalse);
+    expect(adminPanelIdle(start, start.add(const Duration(minutes: 15))), isTrue);
+  });
+
+  test('the WebView marks itself for the site', () {
+    expect(AdminPanelScreen.userAgentMark, 'TheLineDashboard');
   });
 }

@@ -1455,3 +1455,94 @@ It was Baianati's answer to "what do we work on next?" after a baseline check of
 - Build the admin tab around the menu lists from the start, with category membership (section plus links) in
   one class and the switch answering with fresh counts.
 - Encode non-Latin query strings in feature tests.
+
+## Dashboard app: the admin panel signs in with the login page
+
+### Prompt
+> Change how "لوحة الإدارة" in the app's three-dot menu signs in. Read
+> CLAUDE.md, docs/MIGRATION-LOG.md and docs/API.md first.
+> 1. Remove the automatic sign-in completely: the app code, the single-use
+> login link endpoint, its route, stored tokens and tests. Remove any
+> leftover table with a new migration.
+> 2. Every time the panel is opened, show the normal Filament login page
+> asking for email and password, even if the owner signed in a minute ago.
+> 3. End the panel session when it is closed with X or the back button, and
+> when the app is closed: log out on the server and clear the WebView
+> cookies, cache and storage. Also clear them before each opening, in case
+> the app was killed.
+> 4. Remove "remember me" inside the app, and do not save or autofill the
+> password. Keep it working in a normal computer browser.
+> 5. Choosing a photo, using the camera, printing or briefly switching apps
+> must not sign the user out or lose a half-filled form.
+> 6. After 15 minutes without use inside the app, ask for the login again.
+> 7. Limit wrong attempts, with a clear Arabic message that does not reveal
+> whether the email exists.
+> 8. The menu entry stays owner only. Signing in or out of the panel must
+> not sign the user out of the app itself or stop order notifications.
+> 9. The login page must look right on a phone in Arabic RTL, with a
+> show-password button and the keyboard not covering the fields.
+> 10. Test all of this, run the full test suite, build a new test APK, open
+> it on the emulator, commit, and update docs/API.md and
+> docs/MIGRATION-LOG.md.
+> Do not deploy, and never send anything to the live site.
+
+### What was produced
+- **Removed:** `AdminLinkController`, `AdminAppLoginController`, the `AdminLoginLink` model and factory, both
+  routes, the CSRF exception for `admin/app-login`, `AdminLinkTest`, and in the app `adminLoginLink()` and
+  `AdminLink`. A new migration drops `admin_login_links` with every stored link; the old create migration stays
+  so the history runs in order.
+- **Site:**
+  - `App\Filament\Pages\Auth\Login` (registered with `->login(Login::class)`): inside the app, no «تذكرني», no
+    autofill hints, a show-password button. The in-app flag is set on mount and locked. Wrong attempts: 5 per
+    email and IP in 15 minutes on top of Filament's 5 a minute, one message for a wrong password and an unknown
+    email.
+  - `App\Http\Middleware\AdminAppSession` (panel middleware and the `web` group, for Livewire requests): for the
+    app's WebView only, 15 minutes without use logs out and redirects to the login page, which says «خلصت الجلسة».
+    `wire:poll` refreshes are not use.
+  - The shop's Arabic and English login messages in `lang/vendor/filament-panels/*/auth/pages/login.php`.
+- **App** (`screens/admin_panel_screen.dart`, `MainActivity.kt`):
+  - Every opening clears cookies, web storage and the cache, turns autofill off, and loads `/admin/login`.
+  - X, back from the first page, and the app closing: Filament's logout from the page, then everything cleared
+    again and autofill back on. The app's token and push device are never touched.
+  - A 15-minute idle timer reset by touches, typing and page loads; a return from the camera, gallery, print or
+    another app checks it but does nothing else.
+  - The focused field scrolls to the middle when the keyboard opens.
+  - After sign-in the login page leaves the history, so back from the dashboard closes the panel.
+- **Tests:** `site/tests/Feature/Admin/AdminAppLoginTest.php` (12): the removed routes and table; the in-app login
+  page and its form; a computer browser keeps «تذكرني»; signing in from the app is never remembered; the locked
+  flag; the same message for both failures; the attempt limit and its Arabic notice; 15 minutes ends an in-app
+  session but not a browser's; polls are not use; logging out of the panel keeps the API token and the push
+  device. `app/test/admin_panel_test.dart` now checks the login address, the idle rule and the user-agent mark.
+
+### Checks
+| Check | Result |
+|---|---|
+| Site test suite | 257 passed |
+| `flutter analyze` / `flutter test` | No issues / 35 passed |
+| APKs | LAN `theline-dashboard-lan-debug.apk` (API 192.168.1.214:8001) and the emulator build, installed |
+| Emulator: opening | The login page in Arabic RTL with email, password, the show-password button and no «تذكرني»; the user agent ends with `TheLineDashboard` |
+| Emulator: keyboard | Both fields and the sign-in button stay above the keyboard; no autofill suggestions |
+| Emulator: wrong sign-in | A made-up email showed «البريد الإلكتروني أو كلمة المرور مش صحيحين.» |
+| Emulator: closing | X and Back both return to the orders with the app still signed in; reopening shows a clean, empty login page |
+| Not checked on the device | Signing in with the real owner account, uploads and the 15-minute limit while signed in: they need the owner's password, which is never typed by Baianati's tools. The site side is covered by the tests |
+
+### Problems and fixes
+- The keyboard first covered the sign-in button: the WebView shrank but the page did not scroll. A small page
+  script now scrolls the focused field to the middle on focus and on resize.
+- Filament's notifications are pulled after the page loads, so the «خلصت الجلسة» notice is tested on the login
+  component, not in the first HTML.
+- The user factory gives every user a remember token, so the "never remembered" test starts from none.
+
+### Decisions (from / to / why)
+| From | To | Why |
+|---|---|---|
+| A single-use link signs the owner in | Filament's login page every time | The prompt: the panel must ask for the password, even a minute later |
+| One idle rule for every browser | 15 minutes for the app's WebView only, marked by its user agent | The prompt keeps a computer browser as it is; the mark only makes rules stricter, so faking it gains nothing |
+| Polls count as use | A `wire:poll` refresh is not use | The orders table refreshes every 10 seconds and would keep the session alive forever |
+| Attempts limited per IP only | Also 5 wrong per email and IP in 15 minutes | Filament's 5 a minute alone allows 300 guesses an hour |
+
+### For the next shop's migration
+- Open the web admin in the app with its normal login page from the start; never build a sign-in link from the
+  API token.
+- Mark the WebView in its user agent and keep in-app rules on the site, so they hold even if the app is killed.
+- Do not count `wire:poll` requests as use in any idle limit.

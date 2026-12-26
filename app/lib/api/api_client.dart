@@ -56,10 +56,6 @@ class ApiClient {
 
   Future<void> logout() => _send(() => _dio.post('/auth/logout'));
 
-  /// Owner only: a single-use, 60-second secret for the web admin, with the address to post it to.
-  /// The secret goes in a POST body, never in a URL, and is never logged.
-  Future<AdminLink> adminLoginLink() async => AdminLink.fromJson(await _send(() => _dio.post('/admin/login-link')));
-
   Future<TeamUser> me() async => TeamUser.fromJson((await _send(() => _dio.get('/me')))['data']);
 
   Future<LiveData> live() async => LiveData.fromJson(await _send(() => _dio.get('/live')));

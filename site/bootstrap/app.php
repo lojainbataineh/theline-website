@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\AdminAppSession;
 use App\Http\Middleware\ApiLocale;
 use App\Http\Middleware\CaptureSalesUnit;
 use App\Http\Middleware\EnsureStaff;
@@ -27,8 +28,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'ops.arabic' => OpsArabic::class,
             'api.locale' => ApiLocale::class,
         ]);
-        // The dashboard app posts its single-use admin link here; the link itself is the proof, not a CSRF token.
-        $middleware->validateCsrfTokens(except: ['admin/app-login']);
+        // The web admin inside the dashboard app: 15 minutes without use ends the session (Livewire requests).
+        $middleware->appendToGroup('web', AdminAppSession::class);
         $middleware->redirectGuestsTo(fn (): string => route('ops.login'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {

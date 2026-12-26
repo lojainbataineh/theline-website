@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
 
@@ -7,42 +8,63 @@ import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../api/api_client.dart';
 import '../config.dart';
 import '../l10n.dart';
-import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 
 /// "لوحة الإدارة" (owner only): the site's own web admin (/admin) in a full-screen WebView.
 ///
-/// It signs in with a single-use link (POST /api/v1/admin/login-link), posted in the request body so the secret is
-/// never in a URL. Only the site's own host opens here; other links open in the phone's browser. Uploads use the
-/// WebView's chooser (camera or gallery), downloads are saved in Downloads, and print opens Android's print dialog.
-/// The panel opens only our own site (same scheme, host and port as the API); every other link goes to the phone's browser.
+/// Every opening starts clean (cookies, storage and cache cleared) on Filament's normal login page, where the owner
+/// types the email and password. Closing it (X, back, or the app closing) logs out on the server and clears
+/// everything again. 15 minutes without use asks for the login again; the site checks the same (AdminAppSession).
+/// The app's own sign-in (its API token) and order notifications are never touched.
+///
+/// Only the site's own host opens here; other links open in the phone's browser. Uploads use the WebView's chooser
+/// (camera or gallery), downloads are saved in Downloads, and print opens Android's print dialog. None of these,
+/// nor a short switch to another app, ends the session.
+
+/// The panel opens only our own site (same scheme, host and port as the API); every other link goes to the phone's
+/// browser.
 bool isAdminPanelUrl(Uri? uri, Uri site) =>
     uri != null && uri.scheme == site.scheme && uri.host == site.host && uri.port == site.port;
+
+/// Filament's login page.
+bool isAdminLoginUrl(Uri? uri, Uri site) => isAdminPanelUrl(uri, site) && uri!.path == '/admin/login';
+
+/// True once [idle] has passed since the last use.
+bool adminPanelIdle(DateTime lastUse, DateTime now, {Duration idle = AdminPanelScreen.idle}) => now.difference(lastUse) >= idle;
 
 class AdminPanelScreen extends StatefulWidget {
   const AdminPanelScreen({super.key});
 
-  /// Cleared when the team signs out of the app.
+  /// Added to the WebView's user agent: the site applies its in-app rules (no "remember me", no autofill, 15
+  /// minutes without use) to these requests only.
+  static const userAgentMark = 'TheLineDashboard';
+
+  static const idle = Duration(minutes: 15);
+
+  /// Everything the web admin left on the phone: cookies (the web session), web storage and the cache. Before each
+  /// opening (the app may have been killed with the panel open), after closing, and when the team signs out.
   static Future<void> clearWebSession() async {
     await CookieManager.instance().deleteAllCookies();
     await WebStorageManager.instance().deleteAllData();
+    await InAppWebViewController.clearAllCache();
   }
 
   @override
   State<AdminPanelScreen> createState() => _AdminPanelScreenState();
 }
 
-enum _Phase { signingIn, ready, offline, expired }
+enum _Phase { preparing, ready, offline }
 
-class _AdminPanelScreenState extends State<AdminPanelScreen> {
+class _AdminPanelScreenState extends State<AdminPanelScreen> with WidgetsBindingObserver {
   static const _downloads = MethodChannel('theline/downloads');
+  static const _autofill = MethodChannel('theline/autofill');
 
-  /// Runs in every admin page before its own scripts: print goes to Android's print dialog, and files the page
-  /// builds itself (Livewire's CSV export) are handed to the app, because Android's WebView cannot save them.
+  /// Runs in every admin page before its own scripts: print goes to Android's print dialog, files the page builds
+  /// itself (Livewire's CSV export) are handed to the app, because Android's WebView cannot save them, and typing
+  /// counts as use.
   static const _pageScript = r'''
 (function () {
   if (window.__thelineApp) return;
@@ -78,6 +100,22 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
     }
     return click.call(this);
   };
+  // Typing does not reach the app as touches: tell it the panel is in use (at most every 20 seconds).
+  var lastUse = 0;
+  var used = function () {
+    var now = Date.now();
+    if (now - lastUse > 20000) { lastUse = now; call('activity'); }
+  };
+  ['keydown', 'input', 'change'].forEach(function (type) { document.addEventListener(type, used, true); });
+  // The keyboard shrinks the page: keep the field being typed in (and the button under it) in sight.
+  var keepFieldInSight = function () {
+    var field = document.activeElement;
+    if (field && /^(INPUT|TEXTAREA|SELECT)$/.test(field.tagName)) {
+      setTimeout(function () { field.scrollIntoView({ block: 'center' }); }, 60);
+    }
+  };
+  window.addEventListener('resize', keepFieldInSight);
+  document.addEventListener('focusin', keepFieldInSight);
   window.__thelineFetch = function (url, name) {
     fetch(url, { credentials: 'same-origin' }).then(function (r) { return r.blob(); }).then(function (b) { send(b, name); });
   };
@@ -85,11 +123,21 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
 ''';
 
   InAppWebViewController? _web;
-  _Phase _phase = _Phase.signingIn;
+  _Phase _phase = _Phase.preparing;
   double _progress = 0;
   bool _loadedOnce = false;
+  bool _ended = false;
+  bool _closing = false;
+
+  /// Waiting for the WebView: the login page to load once it exists.
+  bool _loadWhenReady = false;
+
+  DateTime _lastUse = DateTime.now();
+  Timer? _idleTimer;
 
   Uri get _site => Uri.parse(AppConfig.apiBase);
+
+  Uri get _loginUrl => _site.replace(path: '/admin/login', query: null);
 
   /// Our own site: same scheme, host and port as the API the app talks to.
   bool _isOurs(Uri? uri) => isAdminPanelUrl(uri, _site);
@@ -97,56 +145,143 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     // Test builds only: lets Chrome's remote debugger inspect the pages; release builds keep it off.
     if (kDebugMode) InAppWebViewController.setWebContentsDebuggingEnabled(true);
-    // The texts and the API come from AppScope, which is ready after the first frame.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _signIn();
-    });
+    _open();
   }
 
-  Future<void> _signIn() async {
-    setState(() {
-      _phase = _Phase.signingIn;
-      _loadedOnce = false;
-    });
-    final api = AppScope.read(context).api;
-    final failed = tr(context, 'admin_panel_failed');
-    try {
-      final link = await api.adminLoginLink();
-      final target = Uri.tryParse(link.url);
-      if (!_isOurs(target) || link.token.length != 64) throw ApiException(500, failed);
-      final body = Uint8List.fromList(utf8.encode('token=${Uri.encodeQueryComponent(link.token)}'));
-      _pending = (WebUri(link.url), body);
-      if (_web != null) await _postPending();
-      if (mounted) setState(() => _phase = _Phase.ready);
-    } on ApiException catch (e) {
-      if (!mounted) return;
-      if (e.offline) {
-        setState(() => _phase = _Phase.offline);
-      } else {
-        toast(context, e.message);
-        Navigator.pop(context);
-      }
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _idleTimer?.cancel();
+    // Left some other way (the team signed out of the app): still end the web session.
+    if (!_ended) unawaited(_endSession());
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    switch (state) {
+      // The app is closing: end the web session while we still can. (If Android kills it outright, the next
+      // opening clears everything first, and the site ends the session after 15 minutes anyway.)
+      case AppLifecycleState.detached:
+        unawaited(_endSession());
+      // Back from the camera, the photo picker, print or another app: the session stays unless 15 minutes passed.
+      case AppLifecycleState.resumed:
+        _checkIdle();
+      default:
+        break;
     }
   }
 
-  (WebUri, Uint8List)? _pending;
+  /// A clean start on the login page.
+  Future<void> _open() async {
+    setState(() {
+      _phase = _Phase.preparing;
+      _loadedOnce = false;
+    });
+    await _setAutofill(false);
+    await AdminPanelScreen.clearWebSession();
+    if (!mounted) return;
+    setState(() => _phase = _Phase.ready);
+    _loadWhenReady = true;
+    await _loadLogin();
+  }
 
-  Future<void> _postPending() async {
-    final pending = _pending;
-    if (pending == null || _web == null) return;
-    _pending = null;
-    await _web!.postUrl(url: pending.$1, postData: pending.$2);
+  Future<void> _loadLogin() async {
+    final web = _web;
+    if (web == null || !_loadWhenReady) return;
+    _loadWhenReady = false;
+    await web.loadUrl(urlRequest: URLRequest(url: WebUri.uri(_loginUrl)));
+  }
+
+  Future<void> _setAutofill(bool enabled) async {
+    try {
+      await _autofill.invokeMethod<void>('set', {'enabled': enabled});
+    } on PlatformException {
+      // Older Android without autofill: nothing to switch.
+    } on MissingPluginException {
+      // Widget tests.
+    }
+  }
+
+  /// Logs out on the server (Filament's logout, with the page's CSRF token), then clears the phone's side.
+  /// Never touches the app's own token.
+  Future<void> _logoutOnServer() async {
+    final web = _web;
+    if (web == null) return;
+    try {
+      if (!_isOurs(await web.getUrl())) return;
+      await web
+          .callAsyncJavaScript(
+            functionBody: """
+              var meta = document.querySelector('meta[name="csrf-token"]');
+              if (!meta) return false;
+              await fetch('/admin/logout', {
+                method: 'POST',
+                credentials: 'same-origin',
+                redirect: 'manual',
+                headers: { 'X-CSRF-TOKEN': meta.content, 'Accept': 'text/html' }
+              });
+              return true;
+            """,
+          )
+          .timeout(const Duration(seconds: 4));
+    } catch (_) {
+      // Offline or the page is gone: the cleared cookies and the site's 15-minute rule still end it.
+    }
+  }
+
+  Future<void> _endSession() async {
+    if (_ended) return;
+    _ended = true;
+    _idleTimer?.cancel();
+    await _logoutOnServer();
+    try {
+      await _web?.clearFormData();
+    } catch (_) {}
+    await AdminPanelScreen.clearWebSession();
+    await _setAutofill(true);
+  }
+
+  Future<void> _close() async {
+    if (_closing) return;
+    setState(() => _closing = true);
+    await _endSession();
+    if (mounted) Navigator.pop(context);
+  }
+
+  /// A touch, a key or a page change: the panel is in use.
+  void _used() {
+    _lastUse = DateTime.now();
+    _idleTimer?.cancel();
+    _idleTimer = Timer(AdminPanelScreen.idle, _checkIdle);
+  }
+
+  Future<void> _checkIdle() async {
+    if (_ended || _closing || !adminPanelIdle(_lastUse, DateTime.now())) return;
+    final web = _web;
+    if (web == null || isAdminLoginUrl(await web.getUrl(), _site)) return;
+    if (!mounted) return;
+    final message = tr(context, 'admin_panel_idle');
+    await _logoutOnServer();
+    await AdminPanelScreen.clearWebSession();
+    if (!mounted) return;
+    toast(context, message);
+    _loadWhenReady = true;
+    await _loadLogin();
+    _used();
   }
 
   Future<void> _retry() async {
-    if (_phase == _Phase.offline && _loadedOnce) {
-      setState(() => _phase = _Phase.ready);
+    setState(() => _phase = _Phase.ready);
+    if (_loadedOnce) {
       await _web?.reload();
-      return;
+    } else {
+      _loadWhenReady = true;
+      await _loadLogin();
     }
-    await _signIn();
   }
 
   Future<void> _openOutside(Uri uri) async {
@@ -177,7 +312,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
       await web.goBack();
       return;
     }
-    if (mounted) Navigator.pop(context);
+    await _close();
   }
 
   @override
@@ -190,9 +325,9 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
       child: Scaffold(
         appBar: AppBar(
           title: Text(tr(context, 'admin_panel')),
-          leading: IconButton(icon: const Icon(Icons.close), tooltip: tr(context, 'close'), onPressed: () => Navigator.pop(context)),
+          leading: IconButton(icon: const Icon(Icons.close), tooltip: tr(context, 'close'), onPressed: _close),
           actions: [
-            if (_phase == _Phase.ready)
+            if (_phase == _Phase.ready && !_closing)
               IconButton(icon: const Icon(Icons.refresh), tooltip: tr(context, 'retry'), onPressed: () => _web?.reload()),
           ],
           bottom: _phase == _Phase.ready && _progress < 1
@@ -205,10 +340,10 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
         body: Stack(
           children: [
             Offstage(
-              offstage: _phase == _Phase.offline || _phase == _Phase.expired,
-              child: _webView(),
+              offstage: _phase == _Phase.offline,
+              child: Listener(onPointerDown: (_) => _used(), child: _webView()),
             ),
-            if (_phase == _Phase.signingIn || (_phase == _Phase.ready && !_loadedOnce))
+            if (_closing || _phase == _Phase.preparing || (_phase == _Phase.ready && !_loadedOnce))
               Container(
                 color: Brand.night,
                 alignment: Alignment.center,
@@ -217,14 +352,15 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                   children: [
                     const CircularProgressIndicator(),
                     const SizedBox(height: 16),
-                    Text(tr(context, 'admin_panel_loading'), style: const TextStyle(color: Brand.ash)),
+                    Text(
+                      tr(context, _closing ? 'admin_panel_closing' : 'admin_panel_loading'),
+                      style: const TextStyle(color: Brand.ash),
+                    ),
                   ],
                 ),
               ),
-            if (_phase == _Phase.offline)
+            if (_phase == _Phase.offline && !_closing)
               _Message(icon: Icons.wifi_off, title: tr(context, 'admin_panel_offline'), body: tr(context, 'admin_panel_offline_hint'), onRetry: _retry),
-            if (_phase == _Phase.expired)
-              _Message(icon: Icons.lock_clock, title: tr(context, 'admin_panel_expired'), body: tr(context, 'admin_panel_expired_hint'), onRetry: _signIn),
           ],
         ),
       ),
@@ -246,6 +382,10 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
         transparentBackground: true,
         mediaPlaybackRequiresUserGesture: true,
         thirdPartyCookiesEnabled: false,
+        applicationNameForUserAgent: AdminPanelScreen.userAgentMark,
+        // The WebView keeps no typed form data or passwords (the login fields also ask browsers not to).
+        // ignore: deprecated_member_use
+        saveFormData: false,
       ),
       initialUserScripts: UnmodifiableListView([
         UserScript(source: _pageScript, injectionTime: UserScriptInjectionTime.AT_DOCUMENT_START),
@@ -254,7 +394,8 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
         _web = controller;
         controller.addJavaScriptHandler(handlerName: 'print', callback: (_) => controller.printCurrentPage());
         controller.addJavaScriptHandler(handlerName: 'download', callback: _saveDownload);
-        _postPending();
+        controller.addJavaScriptHandler(handlerName: 'activity', callback: (_) => _used());
+        _loadLogin();
       },
       shouldOverrideUrlLoading: (controller, action) async {
         final uri = action.request.url;
@@ -288,14 +429,14 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
       onProgressChanged: (_, progress) {
         if (mounted) setState(() => _progress = progress / 100);
       },
-      onLoadStop: (controller, url) {
-        if (!mounted || _phase == _Phase.signingIn || url == null || url.scheme == 'about') return;
-        // A used or old link, or a web session that ended, lands on the admin sign-in page.
-        if (_isOurs(url) && url.path == '/admin/login') {
-          setState(() => _phase = _Phase.expired);
-          return;
+      onLoadStop: (controller, url) async {
+        if (!mounted || url == null || url.scheme == 'about') return;
+        _used();
+        // Signed in: forget the login page, so back from the dashboard closes the panel instead of showing it.
+        if (_isOurs(url) && !isAdminLoginUrl(url, _site) && !_loadedOnce) {
+          await controller.clearHistory();
         }
-        setState(() => _loadedOnce = true);
+        if (mounted) setState(() => _loadedOnce = true);
       },
       onReceivedError: (controller, request, error) {
         if (!mounted || request.isForMainFrame == false) return;

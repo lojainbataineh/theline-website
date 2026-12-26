@@ -2,6 +2,8 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Pages\Auth\Login;
+use App\Http\Middleware\AdminAppSession;
 use App\Http\Middleware\SetAdminLocale;
 use Filament\Actions\Action;
 use Filament\FontProviders\GoogleFontProvider;
@@ -34,7 +36,8 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
-            ->login()
+            // Filament's login page, stricter inside the dashboard app (App\Filament\Pages\Auth\Login).
+            ->login(Login::class)
             ->brandName(fn (): string => __('admin.brand'))
             ->brandLogo(fn (): string => asset('images/admin-logo-dark.png'))
             ->darkModeBrandLogo(fn (): string => asset('images/admin-logo-light.png'))
@@ -80,6 +83,8 @@ class AdminPanelProvider extends PanelProvider
                 ShareErrorsFromSession::class,
                 PreventRequestForgery::class,
                 AuthenticateSession::class,
+                // Inside the dashboard app: 15 minutes without use ends the session (page loads).
+                AdminAppSession::class,
                 SubstituteBindings::class,
                 DispatchServingFilamentEvent::class,
             ])

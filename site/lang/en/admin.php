@@ -3,6 +3,11 @@
 // Web admin (Filament): English.
 return [
     'brand' => 'The Line — Admin',
+    // The web admin inside the dashboard app (App\Filament\Pages\Auth\Login).
+    'login' => [
+        'idle_title' => 'Session ended',
+        'idle_body' => '15 minutes passed without use, so the session was closed. Sign in again.',
+    ],
     'language' => 'العربية',
 
     'nav' => [

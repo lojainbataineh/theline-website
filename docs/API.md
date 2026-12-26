@@ -593,35 +593,36 @@ first (640 px and 160 px wide, as the web admin does). `200`: `{ "data": Categor
 
 ## Admin panel (owner)
 
-The app opens the Filament web admin (`/admin`) full screen in a WebView, signed in as the same user. The API token
-never goes into a URL, a page or a log: the app asks for a single-use login link, then posts its secret to the web
-site, which starts a normal web session.
+The app opens the Filament web admin (`/admin`) full screen in a WebView. There is no API endpoint for it: the owner
+signs in on Filament's own login page with email and password **every time** the panel opens. The app's API token
+never reaches the web admin, and signing in or out of the panel does not touch the app's sign-in, its token or the
+push device (`POST /devices`).
 
-### POST /admin/login-link
-Owner only. Rate limited to 5 a minute per user. No body.
+The single-use login link (`POST /admin/login-link`, `POST /admin/app-login`) and its table `admin_login_links` were
+removed (migration `2026_12_26_135141_drop_admin_login_links_table`). Both addresses now answer `404`.
 
-Answer `201`:
-```json
-{"url": "https://example.test/admin/app-login", "token": "<64 random characters>", "expires_in": 60}
-```
-- The token works once, for 60 seconds. Only its SHA-256 hash is stored (table `admin_login_links`).
-- Staff: `403` («هاي الميزة للمالك بس.»), also when the endpoint is called directly. No token: `401`. Too many: `429`.
+### The app's WebView
+- Its user agent ends with `TheLineDashboard`. The site uses that mark only to switch on the stricter in-app rules
+  below; a computer browser keeps the normal Filament login.
+- Before each opening: cookies, web storage and the cache are cleared, then `/admin/login` loads.
+- On close (X, back from the first page) and when the app closes: a `POST /admin/logout` from the page with its
+  CSRF token (Filament's own logout), then cookies, web storage, the cache and form data are cleared. If Android
+  kills the app first, the next opening clears everything and the site's idle limit ends the session.
+- Android autofill is switched off while the panel is open (`theline/autofill` channel) and back on after;
+  the WebView saves no form data.
+- Choosing a photo, the camera, printing and switching apps do nothing to the session.
 
-### POST /admin/app-login (web, not under /api/v1)
-Form body `token=<token>` (`application/x-www-form-urlencoded`). The app posts it from the WebView. It is excluded
-from the CSRF check because the WebView has no session yet; the single-use token takes the CSRF token's place.
-Rate limited to 10 a minute per IP.
-- Valid, unused, not expired, and its user is still the owner: the link is marked used, the web session starts
-  for that user, and the answer redirects to `/admin`.
-- Otherwise (used, expired, unknown, missing, or the user is no longer the owner): any web session is ended and
-  the answer redirects to `/admin/login`, which the app shows as «انتهت الجلسة» with a retry button.
-- `GET` answers `405`.
-
-### Inside the app
-- The WebView opens only the API's own scheme, host and port. Other links open in the phone's browser.
-- Downloads (CSV export) are saved to the phone's Downloads folder. `window.print()` (the order receipt) opens
-  Android's print screen. Upload fields offer the camera and the gallery.
-- Signing out of the app deletes the WebView's cookies and web storage.
+### In-app rules on the site
+- **Login page** (`App\Filament\Pages\Auth\Login`): no «تذكرني»; `autocomplete="off"` on the email and
+  `new-password` on the password, so the browser neither offers nor saves it; a show-password button. A computer
+  browser keeps «تذكرني» and `current-password`.
+- **15 minutes without use** (`App\Http\Middleware\AdminAppSession`, on the panel and on Livewire requests): a page
+  load, a field change or an action is use; a `wire:poll` refresh (the orders table, the dashboard widgets) is not.
+  After 15 minutes the session is logged out and the page goes to `/admin/login`, which shows «خلصت الجلسة». The
+  app also counts touches and typing, and after 15 minutes loads the login page itself.
+- **Wrong attempts** (everywhere): Filament's limit of 5 a minute per IP, plus 5 wrong passwords per email and IP in
+  15 minutes. A wrong password and an unknown email get the same message («البريد الإلكتروني أو كلمة المرور مش
+  صحيحين.»); over the limit: «محاولات دخول كثير» — «استنّى :minutes دقيقة وجرّب كمان مرة.»
 
 ## Typical app flow
 
@@ -634,7 +635,8 @@ Rate limited to 10 a minute per IP.
 6. Admin tab: `GET /products/categories`; a list: `GET /products?category=<id or other>&page=1` and the next
    pages while scrolling; search all lists: `GET /products?search=…`. The switch: `PATCH /products/{id}`, then
    put `category_counts` on the list cards.
-7. Admin panel (owner): `POST /admin/login-link`, then post its `token` to `url` inside the WebView.
+7. Admin panel (owner): no API call. The WebView opens `/admin/login` clean, the owner signs in there, and closing
+   the panel logs out of the web admin only.
    Categories (owner): `GET /categories`; add with `POST /categories` (then `POST /categories/{id}/image` for each
    picture), edit with `PATCH`, the switch with `PUT /categories/{id}/visibility`, and `DELETE` (show the `422`
    message as it comes).

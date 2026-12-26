@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\Api\V1\AdminLinkController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\DeviceController;
@@ -23,8 +22,6 @@ Route::prefix('v1')->name('api.v1.')->middleware('api.locale')->group(function (
     Route::middleware(['auth:sanctum', 'staff', 'throttle:120,1,api'])->group(function (): void {
         Route::post('/auth/logout', [AuthController::class, 'logout'])->name('logout');
         Route::get('/me', [AuthController::class, 'me'])->name('me');
-        // Owner only: a single-use link that opens the web admin inside the app (docs/API.md)
-        Route::post('/admin/login-link', [AdminLinkController::class, 'store'])->middleware('throttle:5,1,admin-link')->name('admin.login-link');
 
         Route::get('/live', LiveController::class)->name('live');
 
