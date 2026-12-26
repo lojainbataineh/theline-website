@@ -10,6 +10,7 @@ import '../widgets/motion.dart';
 import '../widgets/order_card.dart';
 import '../widgets/order_list.dart';
 import 'order_screen.dart';
+import 'admin_tab.dart';
 import 'today_tab.dart';
 
 /// The live screen: new and in-progress orders, waiter calls and today's orders, with the receiving switch on top.
@@ -123,7 +124,10 @@ class _HomeScreenState extends State<HomeScreen> {
           else if (!state.push.permitted)
             _Banner(tr(context, 'notif_denied'), Brand.orangeDeep),
           Expanded(
-            child: IndexedStack(index: _tab, children: const [_LiveTab(), _CallsTab(), TodayTab()]),
+            child: IndexedStack(
+              index: _tab,
+              children: [const _LiveTab(), const _CallsTab(), const TodayTab(), AdminTab(active: _tab == 3)],
+            ),
           ),
         ],
       ),
@@ -144,6 +148,7 @@ class _HomeScreenState extends State<HomeScreen> {
             label: tr(context, 'tab_calls'),
           ),
           NavigationDestination(icon: const Icon(Icons.today), label: tr(context, 'tab_today')),
+          NavigationDestination(icon: const Icon(Icons.storefront), label: tr(context, 'tab_admin')),
         ],
       ),
     );

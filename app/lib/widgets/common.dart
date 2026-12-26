@@ -61,3 +61,32 @@ void toast(BuildContext context, String message) {
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(content: Text(message)));
 }
+
+/// A figure with its label in a card (Today and Admin tabs).
+class StatCard extends StatelessWidget {
+  const StatCard(this.label, this.value, {super.key, this.highlight = false});
+
+  final String label;
+  final String value;
+  final bool highlight;
+
+  @override
+  Widget build(BuildContext context) => Expanded(
+    child: Card(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, style: const TextStyle(color: Brand.ash)),
+            const SizedBox(height: 4),
+            Text(
+              value,
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: highlight ? Brand.orange : Brand.cream),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}

@@ -19,6 +19,9 @@ class TeamUser {
   final String role;
   final String roleLabel;
   final String locale;
+
+  /// The owner also sees the sales summary (same rule as the web admin).
+  bool get isOwner => role == 'owner';
 }
 
 class OrderOption {
@@ -194,4 +197,106 @@ List<Order> newestFirst(Iterable<Order> orders) {
 
     return b.id.compareTo(a.id);
   });
+}
+
+/// A menu item in the admin tab: its availability, and every field of the product form.
+class ProductItem {
+  ProductItem.fromJson(Map<String, dynamic> json)
+    : id = json['id'],
+      name = json['name'] ?? '',
+      nameAr = json['name_ar'] ?? json['name'] ?? '',
+      nameEn = json['name_en'] ?? '',
+      descriptionAr = json['description_ar'],
+      descriptionEn = json['description_en'],
+      categoryId = json['category_id'],
+      price = _num(json['price']),
+      salePrice = json['sale_price'] == null ? null : _num(json['sale_price']),
+      costPrice = json['cost_price'] == null ? null : _num(json['cost_price']),
+      prepMinutes = json['prep_time_min'],
+      imageUrl = json['image_url'],
+      hasImage = json['has_image'] == true,
+      available = json['available'] == true,
+      listedOnMenu = json['listed_on_menu'] != false,
+      stockQty = json['stock_qty'];
+
+  final int id;
+  final String name;
+  final String nameAr;
+  final String nameEn;
+  final String? descriptionAr;
+  final String? descriptionEn;
+  final int? categoryId;
+  final double price;
+  final double? salePrice;
+  final double? costPrice;
+  final int? prepMinutes;
+  final String? imageUrl;
+  final bool hasImage;
+  bool available;
+  final bool listedOnMenu;
+
+  /// Null means no stock limit.
+  int? stockQty;
+
+  /// The price a customer pays (the sale price when one is set).
+  double get unitPrice => salePrice ?? price;
+}
+
+class ProductGroup {
+  ProductGroup.fromJson(Map<String, dynamic> json)
+    : name = json['name'] ?? '',
+      products = ((json['products'] as List?) ?? []).map((p) => ProductItem.fromJson(p)).toList();
+
+  final String name;
+  final List<ProductItem> products;
+}
+
+class CategoryOption {
+  CategoryOption.fromJson(Map<String, dynamic> json) : id = json['id'], name = json['name'] ?? '';
+
+  final int id;
+  final String name;
+}
+
+/// GET /products: the products per category, and every category for the product form.
+class ProductCatalog {
+  ProductCatalog.fromJson(Map<String, dynamic> json)
+    : groups = ((json['data'] as List?) ?? []).map((g) => ProductGroup.fromJson(g)).toList(),
+      categories = ((json['categories'] as List?) ?? []).map((c) => CategoryOption.fromJson(c)).toList();
+
+  final List<ProductGroup> groups;
+  final List<CategoryOption> categories;
+}
+
+class SalesFigures {
+  SalesFigures.fromJson(Map<String, dynamic>? json)
+    : orders = json?['orders'] ?? 0,
+      sales = _num(json?['sales']),
+      average = _num(json?['average']),
+      cancelled = json?['cancelled'] ?? 0;
+
+  final int orders;
+  final double sales;
+  final double average;
+  final int cancelled;
+}
+
+class TopProduct {
+  TopProduct.fromJson(Map<String, dynamic> json) : name = json['name'] ?? '', qty = json['qty'] ?? 0, sales = _num(json['sales']);
+
+  final String name;
+  final int qty;
+  final double sales;
+}
+
+/// The owner's sales summary: today, the last 30 days and the best sellers.
+class SalesSummary {
+  SalesSummary.fromJson(Map<String, dynamic> json)
+    : today = SalesFigures.fromJson((json['today'] as Map?)?.cast<String, dynamic>()),
+      last30 = SalesFigures.fromJson((json['last_30_days'] as Map?)?.cast<String, dynamic>()),
+      topProducts = ((json['top_products'] as List?) ?? []).map((p) => TopProduct.fromJson(p)).toList();
+
+  final SalesFigures today;
+  final SalesFigures last30;
+  final List<TopProduct> topProducts;
 }

@@ -742,3 +742,105 @@ It was Baianati's answer to "what do we work on next?" after a baseline check of
 - In `build.gradle.kts`, import `java.util.Properties` at the top. Inside the script, `java.` refers to Gradle's `java` extension, so `java.util.Properties()` does not compile.
 - Pass keystore passwords to `keytool` with `-storepass:env` and `-keypass:env`, never on the command line.
 - Check that the secrets folder still holds the Firebase key before any push test. It was found empty a day after Step 9.
+
+## Dashboard app: order motion, newest-first lists and the admin tab (phase 1)
+
+### Prompts
+> موافق على تنفيذ ميزة Smooth Motion Animations للطلبات في The Line Dashboard. ابدأ بالتنفيذ وفق الخطة التي اقترحتها، مع الالتزام بالتالي: 1. أضف حركات Fade وSlide للطلبات الجديدة. 2. أضف Animated removal للطلبات المكتملة أو الملغاة. 3. أضف انتقالًا سلسًا عند تغيير حالة الطلب. 4. أضف Hero transition لرقم الطلب عند الانتقال إلى Order Details. 5. استخدم ملف motion.dart لتوحيد Animation Durations وCurves. 6. استخدم flutter_animate فقط عند الحاجة، واستفد من Flutter built-in animations لتجنب التعقيد غير الضروري. شروط مهمة: حافظ على منطق API وPolling كما هو تمامًا. استخدم reference لمقارنة الطلبات ومنع إعادة تحريك جميع الكروت عند كل تحديث. لا تغيّر تصميم الشاشات أو ألوانها أو أحجامها. لا تغيّر أي Backend code. تجنب تكرار الطلبات أو فقدان حالتها أثناء الحركة. تأكد من معالجة empty states بشكل صحيح. افحص الأداء وتجنب إعادة بناء القائمة بالكامل دون داعٍ. بعد التنفيذ: شغّل Flutter analyze. شغّل الاختبارات المتاحة. أصلح أي أخطاء ناتجة عن التعديلات. اعرض لي الملفات التي تم تعديلها وملخص التغييرات. لا تعمل commit أو push أو deploy. اعمل محليًا فقط.
+
+> بدي تعدّل ترتيب الطلبات في شاشة الطلبات (Orders Dashboard) بحيث يكون أحدث طلب هو أول طلب ظاهر بالأعلى، والطلبات الأقدم تظهر تحته بالتسلسل. المطلوب: 1. رتّب الطلبات تنازليًا حسب تاريخ ووقت إنشاء الطلب (Newest First). 2. طبّق الترتيب على جميع قوائم الطلبات، بما فيها الطلبات الجديدة والطلبات قيد التنفيذ والطلبات المكتملة، حسب طريقة عرضها الحالية. 3. تأكد أن الترتيب يتحدث تلقائيًا عند وصول طلب جديد من خلال آلية التحديث الحالية (Polling). 4. إذا كان تاريخ الطلب غير متوفر، تعامل معه بطريقة آمنة دون التسبب بأخطاء. 5. لا تغيّر تصميم الواجهة أو شكل كروت الطلبات أو ألوانها. 6. لا تعدّل Backend أو API أو Firebase أو FCM. 7. حافظ على جميع وظائف الطلبات الحالية دون أي تأثير. 8. افحص طريقة ترتيب البيانات الحالية وحدد المكان الصحيح للتعديل، وتجنب تكرار منطق الترتيب في أكثر من مكان إذا أمكن. بعد التنفيذ: شغّل `flutter analyze` وأصلح أي أخطاء ناتجة عن التعديل. اختبر أن أحدث طلب يظهر دائمًا بالأعلى، حتى بعد وصول طلب جديد. أخبرني بالملفات التي عدّلتها وكيف نفذت الترتيب. مهم: التعديلات Local فقط. لا تعمل Commit أو Push أو Deploy.
+
+> بدنا ياها تكون ابلكيشن مش داشبورد / مع ابلكيشن الطلبات / Approved, start phase 1
+
+### Produced
+- **Order motion** (committed in f8a656b; Flutter built-ins only, no new package):
+  - `app/lib/widgets/motion.dart` holds the shared durations and curves, the status and button swap, the order route and the order-number Hero.
+  - `app/lib/widgets/order_list.dart` diffs the lists by order reference, so only new orders animate in and only finished ones animate out.
+  - Reduced motion is honoured.
+- **Newest first** (f8a656b): `newestFirst()` in `app/lib/api/models.dart` sorts the live lists and today's list.
+  - Equal times fall back to the higher id.
+  - A missing or bad `created_at` no longer crashes the app; such an order goes last and shows `--:--`.
+- **Admin tab, phase 1:** a fourth tab «الإدارة» in the orders app. The web admin is unchanged.
+  - API, documented in `docs/API.md`:
+    - `GET /products`: every product once, under its category, in admin order.
+    - `PATCH /products/{id}`: only `available` and `stock_qty`; other fields are ignored.
+    - `GET /reports/summary`: owner only. Built on `App\Shop\SalesReport`, so the numbers equal the web dashboard's.
+  - App, `app/lib/screens/admin_tab.dart`:
+    - The owner's summary: today, last 30 days, average, cancelled, top 5.
+    - Product availability with search, one switch per item and a stock window (empty = no limit).
+    - Changes show at once and go back with the site's message if refused.
+    - The stat card moved to `widgets/common.dart` and is shared with the Today tab.
+  - Tests:
+    - `site/tests/Feature/Api/AdminApiTest.php` (6).
+    - `app/test/admin_models_test.dart` (3), `order_sort_test.dart` (4), `order_list_test.dart` (5).
+
+### Checks
+| Check | Result |
+|---|---|
+| Site test suite | 191 passed |
+| `flutter analyze` / `flutter test` | No issues / 14 passed |
+| Emulator, admin tab (owner) | Summary shows 18.50 JOD and 7 orders today, 50.00 JOD and 17 orders in 30 days, 2.94 average: the same as the web dashboard |
+| Emulator, availability | Macchiato switched off in the app: the database says unavailable and `/menu` drops its add button. Switched on again: restored |
+| Emulator, stock window | Opens with the current count; going back saves nothing |
+| Emulator, newest first | #1017 appeared above #1016 after the next poll, without reopening the app |
+| Real phone (ZTE, Wi-Fi debugging) | Motion and newest-first build installed and checked. The admin-tab build was not installed: the phone changed address and Wireless debugging turned off |
+
+### Decisions (from / to / why)
+| From | To | Why |
+|---|---|---|
+| Admin only on the web | Admin sections added inside the orders app as well, in phases | The shop asked for one app. The web admin stays as the full tool |
+| Both roles have the same API | `/reports/summary` is owner only | Same rule as the web admin, where reports are owner only |
+| — | The app changes availability and stock only, not prices or names | Phase 1 scope. Editing items comes in phase 3 |
+
+### For the next shop's migration
+- Plan the admin tab with the app from the start; build its API on the same report and model code as the web admin, so the numbers never differ.
+- A debug APK is about 200 MB; installing it over Wi-Fi debugging takes minutes. Install by cable, or use a release build, for quick phone checks.
+- Wireless debugging turns off when the phone's address changes. Find the new address with `adb mdns services` before connecting.
+
+## Dashboard app: add and edit products from the admin tab (phase 3, products)
+
+### Prompt
+> ضيف خيار اضافه منتج جديد والتعديل
+
+### Produced
+- **API** (both roles, as in the web admin; documented in `docs/API.md`):
+  - `POST /products` adds a product.
+    - Its link name (slug) is made from the English name and kept unique.
+    - It is linked to its category the same way the web form does.
+  - `PATCH /products/{id}` now changes any product form field that is sent; slug, sort and other fields are still ignored.
+  - `POST /products/{id}/image` stores the photo with the web admin's uploads (`site_images`, `images/uploads/products`, image, up to 4 MB).
+  - `GET /products` also lists every category, for the form. Each product now carries all its form fields.
+  - The fields and limits are the web admin's product form (names required, prices 0–999, the sale price below the price, prep time 0–240).
+  - Arabic validation messages and field names were added for these rules.
+- **App:**
+  - `app/lib/screens/product_form_screen.dart`: one screen to add and edit, opened from «إضافة منتج» or by tapping a product in the admin tab.
+    - The photo is picked from the gallery and resized to 640 px wide on the phone.
+    - The same limits are checked before sending, and the site's message is shown if it refuses.
+    - If the photo fails after a new product is saved, saving again edits that product instead of adding a second one.
+  - A tap on a product now opens the form; its stock is edited there (the separate stock window was removed).
+- **Tests:** `AdminApiTest` now has 11 tests (add, edit, category move, sale price rule, photo upload, bad file). Added one app model test.
+
+### Checks
+| Check | Result |
+|---|---|
+| Site test suite | 196 passed |
+| `flutter analyze` / `flutter test` | No issues / 15 passed |
+| Emulator, empty form | Both names show «هاد الحقل مطلوب»; nothing is sent |
+| Emulator, sale price 3.5 with price 3 | «لازم يكون أقل من السعر»; nothing is sent |
+| Emulator, add | A test product with a photo, «قهوة مختصة», price 3, sale price 2.5 was saved. The photo was 640 px wide, and the product showed on `/menu` and in the admin tab |
+| Emulator, edit | The form opened with the saved values and photo; the name, a price of 4 and a cleared sale price were saved |
+| Clean-up | The test product, its photo and the gallery test picture were removed from the local data |
+| Real phone | Not installed: Wireless debugging is off |
+
+### Decisions (from / to / why)
+| From | To | Why |
+|---|---|---|
+| Products edited only in the web admin | Added and edited in the app too; item options (sizes, add-ons) stay in the web admin | Options are a nested editor that is slow to use on a phone. The form says where to edit them |
+| Slug typed by hand in the web form | Made from the English name in the app | The team should not need to know about links; the web admin can still change it |
+| Several categories per product in the web form | The app sets the main category only; extra categories stay in the web admin | The menu sections use the main category |
+| No photo package in the app | `image_picker` (Flutter's official package) | Needed to pick a photo from the phone; it also resizes before upload |
+| Tap on a product opened a stock window | Tap opens the full edit form | One place to change an item, stock included |
+
+### For the next shop's migration
+- Add the product form API in the same step as the availability API, with the web form's rules in one place.
+- Resize photos on the phone before upload; the server then stores a small file, the same as the web admin's.

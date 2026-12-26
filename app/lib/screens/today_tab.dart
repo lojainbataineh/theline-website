@@ -61,17 +61,17 @@ class _TodayTabState extends State<TodayTab> {
         children: [
           Row(
             children: [
-              _Stat(tr(context, 'orders_count'), '${data.count}'),
+              StatCard(tr(context, 'orders_count'), '${data.count}'),
               const SizedBox(width: 10),
-              _Stat(tr(context, 'sales'), money(context, data.sales), highlight: true),
+              StatCard(tr(context, 'sales'), money(context, data.sales), highlight: true),
             ],
           ),
           const SizedBox(height: 10),
           Row(
             children: [
-              _Stat(tr(context, 'open_now'), '${data.open}'),
+              StatCard(tr(context, 'open_now'), '${data.open}'),
               const SizedBox(width: 10),
-              _Stat(tr(context, 'cancelled'), '${data.cancelled}'),
+              StatCard(tr(context, 'cancelled'), '${data.cancelled}'),
             ],
           ),
           const SizedBox(height: 16),
@@ -123,32 +123,4 @@ class _TodayTabState extends State<TodayTab> {
       ),
     );
   }
-}
-
-class _Stat extends StatelessWidget {
-  const _Stat(this.label, this.value, {this.highlight = false});
-
-  final String label;
-  final String value;
-  final bool highlight;
-
-  @override
-  Widget build(BuildContext context) => Expanded(
-    child: Card(
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(label, style: const TextStyle(color: Brand.ash)),
-            const SizedBox(height: 4),
-            Text(
-              value,
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: highlight ? Brand.orange : Brand.cream),
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
 }

@@ -75,6 +75,31 @@ class ApiClient {
   Future<bool> setReceiving(bool receiving) async =>
       (await _send(() => _dio.put('/settings/receiving', data: {'receiving': receiving})))['receiving'] == true;
 
+  Future<ProductCatalog> products() async => ProductCatalog.fromJson(await _send(() => _dio.get('/products')));
+
+  /// Changes only what is passed: the "available" switch and/or the stock counter ([clearStock] sets no limit).
+  Future<ProductItem> updateProduct(int id, {bool? available, int? stockQty, bool clearStock = false}) async {
+    final data = <String, dynamic>{'available': ?available, if (clearStock) 'stock_qty': null else 'stock_qty': ?stockQty};
+
+    return saveProduct(id, data);
+  }
+
+  /// Adds a product ([id] null) or changes the fields in [fields] (names as in docs/API.md).
+  Future<ProductItem> saveProduct(int? id, Map<String, dynamic> fields) async {
+    final data = await _send(() => id == null ? _dio.post('/products', data: fields) : _dio.patch('/products/$id', data: fields));
+
+    return ProductItem.fromJson(data['data']);
+  }
+
+  /// Uploads the product photo (already resized on the phone).
+  Future<ProductItem> uploadProductImage(int id, Uint8List bytes, String fileName) async {
+    final form = FormData.fromMap({'image': MultipartFile.fromBytes(bytes, filename: fileName)});
+
+    return ProductItem.fromJson((await _send(() => _dio.post('/products/$id/image', data: form)))['data']);
+  }
+
+  Future<SalesSummary> salesSummary() async => SalesSummary.fromJson(await _send(() => _dio.get('/reports/summary')));
+
   Future<void> handleCall(int id) => _send(() => _dio.post('/waiter-calls/$id/handle'));
 
   Future<void> saveDevice(String pushToken, String deviceName) => _send(

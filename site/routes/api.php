@@ -4,7 +4,9 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\DeviceController;
 use App\Http\Controllers\Api\V1\LiveController;
 use App\Http\Controllers\Api\V1\OrderController;
+use App\Http\Controllers\Api\V1\ProductController;
 use App\Http\Controllers\Api\V1\ReceivingController;
+use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\WaiterCallController;
 use Illuminate\Support\Facades\Route;
 
@@ -30,6 +32,13 @@ Route::prefix('v1')->name('api.v1.')->middleware('api.locale')->group(function (
 
         Route::get('/settings/receiving', [ReceivingController::class, 'show'])->name('receiving.show');
         Route::put('/settings/receiving', [ReceivingController::class, 'update'])->name('receiving.update');
+
+        Route::get('/products', [ProductController::class, 'index'])->name('products.index');
+        Route::post('/products', [ProductController::class, 'store'])->name('products.store');
+        Route::patch('/products/{product}', [ProductController::class, 'update'])->name('products.update');
+        Route::post('/products/{product}/image', [ProductController::class, 'image'])->name('products.image');
+
+        Route::get('/reports/summary', [ReportController::class, 'summary'])->name('reports.summary');
 
         Route::get('/waiter-calls', [WaiterCallController::class, 'index'])->name('waiter-calls.index');
         Route::post('/waiter-calls/{waiterCall}/handle', [WaiterCallController::class, 'handle'])->name('waiter-calls.handle');

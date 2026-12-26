@@ -15,10 +15,14 @@ return [
     ],
     'boolean' => 'قيمة :attribute غير صالحة.',
     'email' => 'يجب أن يكون :attribute بريداً إلكترونياً صحيحاً.',
+    'exists' => 'قيمة :attribute غير موجودة.',
     'file' => 'يجب أن يكون :attribute ملفاً.',
     'image' => 'يجب أن يكون :attribute صورة.',
     'in' => 'قيمة :attribute غير صالحة.',
     'integer' => 'يجب أن يكون :attribute رقماً صحيحاً.',
+    'lt' => [
+        'numeric' => 'يجب أن يكون :attribute أقل من :value.',
+    ],
     'max' => [
         'numeric' => 'يجب ألا يزيد :attribute عن :max.',
         'string' => 'يجب ألا يزيد طول :attribute عن :max حرفاً.',
@@ -43,5 +47,16 @@ return [
     'attributes' => [
         'email' => 'البريد الإلكتروني',
         'people' => 'عدد الأشخاص',
+        'name_ar' => 'الاسم بالعربي',
+        'name_en' => 'الاسم بالإنجليزي',
+        'description_ar' => 'الوصف بالعربي',
+        'description_en' => 'الوصف بالإنجليزي',
+        'category_id' => 'التصنيف',
+        'price' => 'السعر',
+        'sale_price' => 'سعر الخصم',
+        'cost_price' => 'سعر التكلفة',
+        'prep_time_min' => 'وقت التحضير',
+        'stock_qty' => 'المخزون',
+        'image' => 'الصورة',
     ],
 ];

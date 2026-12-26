@@ -9,7 +9,8 @@ same query (`App\Shop\LiveOrders`), so they always show the same orders.
 - Language: labels (`*_label`, item and option names, messages) are Arabic. Send `Accept-Language: en` for
   English. Any other value, or none, gives Arabic.
 - Auth: Laravel Sanctum bearer tokens, one token per device: `Authorization: Bearer <token>`.
-  Only team accounts (role `owner` or `staff`) can sign in, and both roles have the same API. Tokens do not
+  Only team accounts (role `owner` or `staff`) can sign in, and both roles have the same API, except the sales
+  summary (`/reports/summary`), which is for the owner only, as in the web admin. Tokens do not
   expire. They end on logout, or when the owner deletes the account in the web admin.
 - Rate limits:
   - Sign-in: 10 requests a minute per IP, and 5 wrong passwords a minute per email and IP (then `429`).
@@ -233,6 +234,99 @@ The CliQ receipt file (JPEG, PNG, WebP or PDF), sent with the bearer token. `404
 
 `false` closes ordering on the site: customers see the closed bar and checkout is refused. Both roles can use it,
 as on the web live screen. `200`: `{ "receiving": false }`.
+
+---
+
+## Admin tab: products and sales summary
+
+### GET /products
+
+Every product once, under its own category, in the admin's category and item order. Categories without products
+are left out of `data`. Products whose category no longer exists come last under "Other products". `categories`
+lists every category, for the product form. Both roles.
+
+```json
+{
+  "data": [
+    {
+      "id": 2,
+      "name": "قهوة كلاسيكية",
+      "products": [ {product} ]
+    }
+  ],
+  "categories": [ { "id": 2, "name": "قهوة كلاسيكية" } ]
+}
+```
+
+A product:
+
+```json
+{
+  "id": 7, "name": "إسبريسو", "name_ar": "إسبريسو", "name_en": "Espresso",
+  "description_ar": "شوت قهوة قوي ومركز", "description_en": "A strong, concentrated shot",
+  "category_id": 2, "price": 2.0, "sale_price": null, "cost_price": null, "prep_time_min": 5,
+  "image_url": "https://<shop domain>/images/products/espresso.webp", "has_image": true,
+  "available": true, "listed_on_menu": true, "stock_qty": null
+}
+```
+
+- `name`: in the request's language. `image_url` falls back to the shop logo; `has_image` says whether the item
+  has its own photo.
+- `available`: the web admin's "available" switch. `false` means customers see the item but cannot order it.
+- `listed_on_menu`: shown on `/menu`. Hidden but available items can still be ordered from their link.
+- `stock_qty`: the stock counter; `null` means no limit.
+
+The fields and limits below are the web admin's product form. Item options (sizes, add-ons) are edited in the web
+admin only. Both roles can add and edit, as in the web admin.
+
+| Field | Rule |
+|---|---|
+| `name_ar`, `name_en` | Text, up to 255 characters. Required to add |
+| `description_ar`, `description_en` | Text up to 2000 characters, or `null` |
+| `category_id` | An existing category id, or `null` (on no menu section) |
+| `price` | 0 to 999. Required to add |
+| `sale_price` | 0 to 999, lower than `price`, or `null` |
+| `cost_price` | 0 to 999, or `null`. For the reports' margin only |
+| `prep_time_min` | 0 to 240, or `null` |
+| `stock_qty` | 0 to 100000, or `null` for no limit |
+| `available`, `listed_on_menu` | Boolean. Both `true` by default when adding |
+
+### POST /products
+
+Adds a product with the fields above. Its link name (slug) is made from `name_en` and kept unique. The product is
+also linked to its category, as the web form does. `201`: `{ "data": {product} }`. `422` for a missing or bad field.
+
+### PATCH /products/{id}
+
+```json
+{ "available": false }
+{ "stock_qty": 5 }
+{ "price": 3.25, "sale_price": null, "category_id": 4 }
+```
+
+Changes only the fields sent. Any other field (slug, sort and so on) is ignored. `200`: `{ "data": {product} }`.
+`422` for a bad value.
+
+### POST /products/{id}/image
+
+`multipart/form-data` with `image`: a JPEG, PNG, WebP or GIF photo, up to 4 MB. The app resizes it to 640 px wide
+first, as the web admin does. It is stored with the web admin's uploads. `200`: `{ "data": {product} }`.
+
+### GET /reports/summary
+
+Owner only (`403` for staff). The same numbers as the web admin's dashboard and reports (`App\Shop\SalesReport`):
+cancelled orders are left out of sales.
+
+```json
+{
+  "today": { "orders": 7, "sales": 18.5, "average": 2.64, "cancelled": 0 },
+  "last_30_days": { "orders": 17, "sales": 50.0, "average": 2.94, "cancelled": 1 },
+  "daily": [ { "date": "2026-11-24", "sales": 0 }, "… 30 days, oldest first, today last" ],
+  "top_products": [ { "name": "إسبريسو", "qty": 6, "sales": 15.0 } ]
+}
+```
+
+`top_products` holds the 5 best sellers of the last 30 days by quantity.
 
 ---
 
