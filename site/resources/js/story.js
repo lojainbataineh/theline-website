@@ -6,6 +6,7 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { P, $, $$, fmt, t, tf, esc, money, session, TL, addLine, openItem, addDirect, openSheet, closeAll, toast, firstError } from "./shop";
+import { initReveal } from "./reveal";
 
 const CFG = window.TL_CONFIG || {};
 const clamp = v => Math.min(1, Math.max(0, v));
@@ -288,8 +289,13 @@ function render(b) {
 }
 
 function initStory() {
-  const cfg = window.TL_STORY;
-  if (!cfg || !Array.isArray(cfg.scenes) || !cfg.scenes.length) { $("#story").hidden = true; return; }
+  const all = window.TL_STORY;
+  if (!all || !Array.isArray(all.scenes) || !all.scenes.length) { $("#story").hidden = true; return; }
+  // The Option C stage (layout "reveal") is its own pinned section (reveal.js); any other scenes follow it here
+  const revealDef = all.scenes.find(s => s.layout === "reveal");
+  if (revealDef && $("#reveal")) initReveal(revealDef, $("#reveal"));
+  const cfg = { ...all, scenes: all.scenes.filter(s => s.layout !== "reveal") };
+  if (!cfg.scenes.length) { $("#story").hidden = true; return; }
   buildStage(cfg);
   const bdef = cfg.scenes.find(s => s.layout === "build");
   BUILD = bdef ? setupBuild(bdef) : null;

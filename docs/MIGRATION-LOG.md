@@ -844,3 +844,65 @@ It was Baianati's answer to "what do we work on next?" after a baseline check of
 ### For the next shop's migration
 - Add the product form API in the same step as the availability API, with the web form's rules in one place.
 - Resize photos on the phone before upload; the server then stores a small file, the same as the web admin's.
+
+## New UI: Option C home-page stage and storefront look
+
+### Prompt
+"افحص ملفات UI المرفقة وقارنها بالمشروع الحالي. أريد دمج تصميم الـ UI داخل مشروعي الحالي، مع الحفاظ على جميع الوظائف والبيانات والـ Backend الموجود. لا تنشئ مشروعاً جديداً ولا تحذف أي شيء من المشروع الحالي. ادمج التصميم بطريقة صحيحة، واجعل الواجهة تعمل بالكامل مع المشروع."
+
+### What the package is
+- `incoming-ui/TheLine-Option-C.zip` (extracted to `TheLine-Option-C/`, left untouched): a standalone React + Vite storefront demo with local-only ordering, sign-in and checkout simulations, its own catalog snapshot, image layers, 12 motion-study films and QA logs.
+- The design: a dark theme (`#100c09` page, `#382119` panel, cream text, gold `#c78746` rules, mint `#a8e4c3` buttons; Alexandria, IBM Plex Sans Arabic, Anton).
+- The home page is one pinned stage scrubbed over 4.2 viewport heights (2.4 on phones). A coffee bean splits along its crease, an iced latte rises on a stone, then four drink chapters with a selector rail.
+- The four chapters use real product ids (87, 84, 81, 85) whose names and prices match `data/menu.json`.
+
+### Produced
+- **Not taken from the package:** its React app, demo cart, demo OTP, demo checkout and catalog snapshot. Parity rules keep Baianati's ordering UX and our Laravel backend. Only the look and the home-page stage were merged.
+- **`data/scenes.json`:** a new `reveal` layout (the stage): scroll length, scrub, chapter stops, intro layers and texts, chapters (product id, ghost word, colour, layers) and the web films. The Step 4 sample scenes were moved, unchanged, to `data/scenes-step4-sample.json`.
+- **Media:**
+  - Image layers were copied to `prototype/img/scene/option-c/`, and `shop:sync-data` puts them in `public/story/img/scene/option-c/`.
+  - Web films are in `prototype/media/option-c/` and go to `public/story/media/option-c/`: H.264, 1280 px landscape and 720 px portrait, no audio, keyframe every 6 frames, faststart, and a JPEG poster from the first frame.
+  - The originals in the package are unchanged.
+- **`site/app/Shop/Story.php`:** resolves the stage's media to URLs. It drops a chapter (with its stop) whose item is missing or unavailable, so every chapter opens a real menu item.
+- **`site/resources/js/reveal.js`** (new): the stage, ported from `src/stage.tsx` to plain JS + GSAP ScrollTrigger.
+  - It renders from the scene only; names and prices come from the live menu.
+  - A chapter title opens the shared item sheet (`shop.js`). The rail seeks to a chapter, and the button opens `/menu`.
+  - With reduced motion or Save-Data, the stage is still and shows the first chapter.
+  - `story.js` mounts it and still runs any other scenes after it.
+- **`site/resources/css/app.css`:** the stage CSS (from `stage.module.css`, scoped to `.reveal`), plus an "Option C look" layer for the whole storefront.
+  - The layer re-points the storefront tokens to the dark palette and restyles surfaces, header, sheets, checkout, orders, footer, toast and cart bar.
+  - All markup and behaviour stay the same. The team screens (`body.ops`) and Filament are untouched.
+- **Header and footer:** the new `partials/brand.blade.php` lockup (the shop's own Arabic mark from its Baianati logo, inverted, beside "THE LINE / Coffee House Irbid"). The drawn `partials/logo` stays for QR cards and ops.
+- **Fonts:** Anton and IBM Plex Sans Arabic were added. The theme colour is now `#100c09`.
+- **Tests:** the home story test now checks the stage. A new test checks that an unavailable chapter item is dropped.
+- **Tools:** FFmpeg was installed with Homebrew (this computer is a Mac). `.claude/launch.json` gained `site-alt` (port 8010), because port 8000 was in use by another session.
+
+### Checks
+| Check | Result |
+|---|---|
+| Site test suite | 197 passed |
+| Desktop 1440 × 900, Arabic | Bean → split → iced latte on stone → chapters 01–04 with ghost word, colour, price and rail state; matches the package's own screenshots |
+| Scroll back | Chapters return in reverse order to the bean (BERRY → MANGO → THE LINE) |
+| Phone 375 × 812 | Heading top, rail under the drink, button at the bottom, no sideways overflow |
+| English 1280 × 800 | LTR copy, "Mango Smoothie 3.00 JOD", Explore menu |
+| Chapter title | Opens the real item sheet with the item's options and price |
+| Menu, checkout | New look; same tabs, rows, sheet and steps; no console errors |
+
+### Problems and fixes
+- A closed item sheet stayed visible below the footer (`.item-sheet{display:flex}` beat the browser's closed-dialog rule; this was there before). Fixed with `.item-sheet:not([open]){display:none}`.
+- The header lockup was clipped on phones. It is smaller under 560 px, and the words hide under 360 px.
+
+### Decisions (from / to / why)
+| From | To | Why |
+|---|---|---|
+| Step 4 sample scenes (photo posters) | Option C stage as the only home scene; samples kept in `scenes-step4-sample.json` | CLAUDE.md: the package defines the home-page story |
+| Package chapter title → product page | → the shared item sheet | Baianati UX parity: items open in the sheet |
+| Package release flies the drink into a menu card | The drink fades as the stage unpins | The home page has no product cards; this is the package's own fallback |
+| Light red/green storefront | Option C dark palette on every storefront page | The package's design; only the look changes |
+| Package films drive nothing | Web versions made and listed in `scenes.json` `films`, not played | The package says the stage is driven by image layers; the films are kept ready |
+| Package demo flows (OTP, checkout, failure simulation) | Not merged | Our real Livewire checkout, sign-in and orders stay |
+
+### For the next shop's migration
+- Check first whether a UI package is a whole app or only a home page. Merge only its look and story; keep the real flows.
+- Map package chapters to real product ids and read names and prices from the menu at run time, so a price change never needs a scene edit.
+- Re-point the storefront CSS tokens in one theme layer instead of rewriting each rule; then fix the few places that used text colour as a background.

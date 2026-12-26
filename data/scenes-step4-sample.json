@@ -1,0 +1,134 @@
+{
+  "_meta": {
+    "about": "Home-page scroll story for The Line Coffee House. The page renders the story from this file only; scenes are never hard-coded. Same format as JO LION's data/scenes.json. Prepared by Baianati.",
+    "status": "Sample scenes from the Step 4 prototype: poster images only, no video yet. Replace with the mapping of the external UI package from incoming-ui/ (see CLAUDE.md, External home-page UI).",
+    "paths": "Media paths are relative to the page that renders the story (prototype/index.html). The Laravel build maps them to its public media folder.",
+    "units": "1 beat = beat_vh % of the viewport height of scroll. A scene's scroll length is its 'beats'. Panel in/out are beats from the scene's start.",
+    "fields": {
+      "id": "Unique scene id; buttons and the header link to it.",
+      "beats": "Scroll length of the scene.",
+      "theme": "dark | studio (studio = light backdrop for the white studio product shots).",
+      "layout": "hero | caption | build | item | feature | channels.",
+      "media.poster": "Still image shown until the video loads, and in still mode.",
+      "media.video": "Desktop video file, or null. H.264 MP4, max 1280 px wide, no audio.",
+      "media.video_mobile": "Phone video file (720 px), or null to reuse media.video.",
+      "media.start / media.end": "Part of the video this scene scrubs through, in seconds. end null = to the end of the file.",
+      "media.fit": "cover | contain.",
+      "media.still_motion": "How the poster moves while there is no video: push | float | tilt.",
+      "panel": "When the text panel shows: in/out in beats from the scene start.",
+      "text": "title, title_accent, body, cue: each { ar, en }. Every text is optional.",
+      "buttons": "label { ar, en }, style primary | outline, action: channels | menu | item | scene | bag | add_item. 'menu' takes an optional category; 'item' and 'add_item' take a product id from data/menu.json; 'scene' takes a scene id and an optional at (0-1 of that scene).",
+      "build": "Layout build only: base product (its own option groups become the choices), optional meal product, and add-on products; all real ids from data/menu.json.",
+      "item": "Layout item only: product id; with from_build it shows the choice made in the build scene."
+    }
+  },
+  "beat_vh": 29,
+  "scroll_lerp": 0.38,
+  "fps": 24,
+  "scenes": [
+    {
+      "id": "welcome",
+      "beats": 7,
+      "theme": "dark",
+      "layout": "hero",
+      "media": { "poster": "img/scene/cafe.jpg", "video": null, "video_mobile": null, "start": 0, "end": null, "fit": "cover", "still_motion": "push" },
+      "panel": { "in": -1, "out": 4 },
+      "text": {
+        "title": { "ar": "منورنا", "en": "Welcome in." },
+        "title_accent": { "ar": "قهوة وأراجيل في إربد", "en": "Coffee & hookah in Irbid." },
+        "body": { "ar": "على شارع المدينة المنورة، من 9 الصبح لـ 2 بالليل. اطلب من طاولتك أو استلم من المحل.", "en": "On Al-Madina Al-Munawara St, 9 am to 2 am. Order from your table or pick up at the counter." },
+        "cue": { "ar": "↓ انزل وشوف", "en": "↓ Scroll down" }
+      },
+      "buttons": [
+        { "label": { "ar": "اطلب الآن", "en": "Order now" }, "style": "primary", "action": "channels" },
+        { "label": { "ar": "شوف المنيو", "en": "See the menu" }, "style": "outline", "action": "menu" }
+      ]
+    },
+    {
+      "id": "brew",
+      "beats": 6,
+      "theme": "studio",
+      "layout": "caption",
+      "media": { "poster": "img/scene/v60.jpg", "video": null, "video_mobile": null, "start": 0, "end": null, "fit": "contain", "still_motion": "float" },
+      "panel": { "in": 1, "out": 5 },
+      "text": {
+        "title": { "ar": "قهوة مختصة", "en": "Specialty coffee" },
+        "body": { "ar": "بنحضّرها على طلبك بالـV60 والفرنش برس والكيميكس والآيروبرس، بحوالي 5 دقائق.", "en": "V60, French Press, Chemex and AeroPress — brewed when you order, in about 5 minutes." }
+      },
+      "buttons": [
+        { "label": { "ar": "شوف القهوة المختصة", "en": "See specialty coffee" }, "style": "outline", "action": "menu", "category": 2 }
+      ]
+    },
+    {
+      "id": "build",
+      "beats": 9,
+      "theme": "studio",
+      "layout": "build",
+      "media": { "poster": "img/scene/spanish-latte.jpg", "video": null, "video_mobile": null, "start": 0, "end": null, "fit": "contain", "still_motion": "float" },
+      "panel": { "in": 0, "out": 8 },
+      "text": {
+        "title": { "ar": "ركّب لاتيهك", "en": "Build your latte" }
+      },
+      "build": { "base": 7, "meal": null, "addons": [54, 25] },
+      "buttons": [
+        { "label": { "ar": "كمّل ↓", "en": "Continue ↓" }, "style": "primary", "action": "scene", "scene": "latte", "at": 0.2 }
+      ]
+    },
+    {
+      "id": "latte",
+      "beats": 7,
+      "theme": "studio",
+      "layout": "item",
+      "media": { "poster": "img/scene/spanish-latte.jpg", "video": null, "video_mobile": null, "start": 0, "end": null, "fit": "contain", "still_motion": "tilt" },
+      "panel": { "in": 1, "out": 6.5 },
+      "text": {},
+      "item": { "product": 7, "from_build": "build" },
+      "buttons": [
+        { "label": { "ar": "عدّل", "en": "Customize" }, "style": "outline", "action": "scene", "scene": "build", "at": 0.12 }
+      ]
+    },
+    {
+      "id": "mojito",
+      "beats": 6,
+      "theme": "studio",
+      "layout": "feature",
+      "media": { "poster": "img/scene/mojito.jpg", "video": null, "video_mobile": null, "start": 0, "end": null, "fit": "contain", "still_motion": "float" },
+      "panel": { "in": 1, "out": 5.5 },
+      "text": {
+        "title": { "ar": "موهيتو ذا لاين", "en": "The Line Mojito" },
+        "body": { "ar": "ليمون طازج ونعناع وصودا وشراب الموهيتو. وبدك طاقة؟ زيده مع ريد بول أو مع جي.", "en": "Fresh lime, mint, soda and mojito syrup. Need a boost? Add Red Bull or G." }
+      },
+      "buttons": [
+        { "label": { "ar": "أضف موهيتو ذا لاين", "en": "Add The Line Mojito" }, "style": "primary", "action": "item", "product": 71 },
+        { "label": { "ar": "كل الموهيتو والسموذي", "en": "All mojitos & smoothies" }, "style": "outline", "action": "menu", "category": 5 }
+      ]
+    },
+    {
+      "id": "hookah",
+      "beats": 6,
+      "theme": "studio",
+      "layout": "feature",
+      "media": { "poster": "img/scene/hookah.jpg", "video": null, "video_mobile": null, "start": 0, "end": null, "fit": "contain", "still_motion": "tilt" },
+      "panel": { "in": 1, "out": 5.5 },
+      "text": {
+        "title": { "ar": "أرجيلتك جاهزة", "en": "Your hookah's ready" },
+        "body": { "ar": "تفاحتين نخلة ومزايا، علكة بالقرفة، ليمون ونعنع، مستكة، روبي كراش ولوف — وإذا خلص الراس، اطلب راس جديد.", "en": "Two Apples Nakhla and Mazaya, Gum with Cinnamon, Lemon with Mint, Mastic, Ruby Crush and Love — and when the head is done, order a new one." }
+      },
+      "buttons": [
+        { "label": { "ar": "شوف نكهات الأرجيلة", "en": "See hookah flavours" }, "style": "primary", "action": "menu", "category": 9 }
+      ]
+    },
+    {
+      "id": "your-way",
+      "beats": 6,
+      "theme": "dark",
+      "layout": "channels",
+      "media": { "poster": "img/scene/cafe.jpg", "video": null, "video_mobile": null, "start": 0, "end": null, "fit": "cover", "still_motion": "push" },
+      "panel": { "in": 1, "out": 99 },
+      "text": {
+        "title": { "ar": "على طاولتك أو من المحل", "en": "At your table, or to go" }
+      },
+      "buttons": []
+    }
+  ]
+}

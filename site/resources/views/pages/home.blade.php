@@ -7,7 +7,14 @@
 @section('content')
 <main id="top">
   {{-- Scroll story: scenes are rendered by resources/js/story.js from data/scenes.json. Never hard-code them here. --}}
-  <section class="story" id="story" aria-label="The Line" @if(! $story) hidden @endif>
+  @php
+      $scenes = collect($story['scenes'] ?? []);
+      $hasReveal = $scenes->contains('layout', 'reveal');
+      $hasScenes = $scenes->contains(fn ($s) => ($s['layout'] ?? null) !== 'reveal');
+  @endphp
+  {{-- Option C stage (layout "reveal" in data/scenes.json): rendered by resources/js/reveal.js --}}
+  <section class="reveal" id="reveal" aria-label="{{ __('shop.brand') }}" @unless($hasReveal) hidden @endunless></section>
+  <section class="story" id="story" aria-label="The Line" @unless($hasScenes) hidden @endunless>
     <div class="stage" id="stage"></div>
   </section>
 

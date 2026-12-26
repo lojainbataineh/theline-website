@@ -33,6 +33,20 @@
       ],
       "port": 8001,
       "autoPort": false
+    },
+    {
+      "name": "site-alt",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "PHP_CLI_SERVER_WORKERS=4",
+        "php",
+        "site/artisan",
+        "serve",
+        "--host=127.0.0.1",
+        "--port=8010"
+      ],
+      "port": 8010,
+      "autoPort": false
     }
   ]
 }

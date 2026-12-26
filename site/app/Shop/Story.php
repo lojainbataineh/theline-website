@@ -56,6 +56,10 @@ class Story
             array_map(fn (array $button): ?array => $this->resolveButton($scene['id'], $button), $scene['buttons'] ?? [])
         ));
 
+        if (isset($scene['reveal'])) {
+            $scene['reveal'] = $this->resolveReveal($scene['id'], $scene['reveal']);
+        }
+
         if (isset($scene['build'])) {
             $build = $scene['build'];
             $build['addons'] = array_values(array_filter($build['addons'] ?? [], fn ($id): bool => $this->orderable((int) $id, $scene['id'])));
@@ -66,6 +70,50 @@ class Story
         }
 
         return $scene;
+    }
+
+    /**
+     * The Option C stage: media paths become URLs, and a chapter whose product is missing or unavailable is dropped
+     * (with its chapter stop), so every chapter opens a real menu item.
+     *
+     * @param  array<string, mixed>  $reveal
+     * @return array<string, mixed>
+     */
+    private function resolveReveal(string $sceneId, array $reveal): array
+    {
+        foreach ($reveal['intro'] ?? [] as $key => $value) {
+            if (is_string($value) && preg_match('/\.(webp|png|jpe?g|mp4)$/i', $value)) {
+                $reveal['intro'][$key] = $this->mediaUrl($value);
+            }
+        }
+
+        $stops = $reveal['stops'] ?? [];
+        $chapters = [];
+        $kept = [];
+        foreach ($reveal['chapters'] ?? [] as $i => $chapter) {
+            if (! $this->orderable((int) ($chapter['product'] ?? 0), $sceneId)) {
+                continue;
+            }
+            foreach (['drink', 'ingredient'] as $field) {
+                if (! empty($chapter[$field])) {
+                    $chapter[$field] = $this->mediaUrl($chapter[$field]);
+                }
+            }
+            $chapters[] = $chapter;
+            $kept[] = $stops[$i] ?? null;
+        }
+        $reveal['chapters'] = $chapters;
+        $reveal['stops'] = array_values(array_filter($kept, fn ($s): bool => $s !== null));
+
+        foreach ($reveal['films'] ?? [] as $name => $film) {
+            foreach (['video', 'video_mobile', 'poster'] as $field) {
+                if (! empty($film[$field])) {
+                    $reveal['films'][$name][$field] = $this->mediaUrl($film[$field]);
+                }
+            }
+        }
+
+        return $reveal;
     }
 
     /**

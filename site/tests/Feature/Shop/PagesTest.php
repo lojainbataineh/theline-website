@@ -65,7 +65,22 @@ class PagesTest extends TestCase
         }
         $story = app(Story::class)->config();
         $this->assertCount(count($scenes), $story['scenes']);
-        $this->assertStringEndsWith('/story/img/scene/cafe.jpg', $story['scenes'][0]['media']['poster']);
+        $reveal = $story['scenes'][0]['reveal'];
+        $this->assertSame('reveal', $story['scenes'][0]['layout']);
+        $this->assertStringEndsWith('/story/img/scene/option-c/roast.webp', $reveal['intro']['roast']);
+        $this->assertSame([87, 84, 81, 85], array_column($reveal['chapters'], 'product'));
+        $this->assertCount(count($reveal['chapters']), $reveal['stops']);
+        $this->assertStringEndsWith('/story/img/scene/option-c/drink0.webp', $reveal['chapters'][0]['drink']);
+    }
+
+    public function test_the_stage_drops_a_chapter_whose_item_is_unavailable(): void
+    {
+        Product::query()->whereKey(84)->update(['available' => false]);
+
+        $reveal = app(Story::class)->config()['scenes'][0]['reveal'];
+
+        $this->assertSame([87, 81, 85], array_column($reveal['chapters'], 'product'));
+        $this->assertSame([0.37, 0.69, 0.85], $reveal['stops']);
     }
 
     /**

@@ -1,6 +1,6 @@
 @php($isAr = app()->getLocale() === 'ar')
 <header class="hdr" id="hdr" x-data="{ open: false }">
-  <a class="hdr-logo" href="{{ route('home') }}" aria-label="{{ __('shop.brand') }}">@include('partials.logo')</a>
+  <a class="hdr-logo" href="{{ route('home') }}" aria-label="{{ __('shop.brand') }}">@include('partials.brand')</a>
   <nav class="hdr-nav" aria-label="Main">
     <a href="{{ route('home') }}" @if($page === 'home') aria-current="page" @endif>{{ __('shop.nav_home') }}</a>
     @if ($page === 'home')

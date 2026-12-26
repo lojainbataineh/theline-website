@@ -1,7 +1,7 @@
 @php($locale = app()->getLocale())
 <footer class="foot">
   <div class="wrap foot-in">
-    <span class="foot-logo">@include('partials.logo')</span>
+    <span class="foot-logo">@include('partials.brand')</span>
     <div>
       <p class="d-m foot-line">{{ __('shop.foot_line') }}</p>
       <p class="muted">{{ config('shop.contact.address.'.$locale) }} · {{ config('shop.contact.hours.'.$locale) }}</p>
