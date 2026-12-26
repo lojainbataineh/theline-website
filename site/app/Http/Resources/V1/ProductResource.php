@@ -5,6 +5,7 @@ namespace App\Http\Resources\V1;
 use App\Models\OptionGroup;
 use App\Models\OptionValue;
 use App\Models\Product;
+use App\Shop\ProductCategories;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -37,6 +38,8 @@ class ProductResource extends JsonResource
             'available' => (bool) $this->available,
             'listed_on_menu' => (bool) $this->listed_on_menu,
             'stock_qty' => $this->stock_qty,
+            // Every category the product is in (its own section first), when the list was asked by category or search.
+            'category_ids' => $this->whenLoaded('categories', fn (): array => ProductCategories::of($this->resource)),
             'option_groups' => $this->whenLoaded('optionGroups', fn () => $this->optionGroups->map(fn (OptionGroup $group): array => [
                 'id' => $group->id,
                 'name_ar' => $group->name_ar,

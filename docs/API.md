@@ -290,7 +290,59 @@ Kept so installed APKs from before the shop status keep working.
 
 ## Admin tab: products and sales summary
 
-### GET /products
+The tab opens on the menu lists (categories); a list opens its own products. A product is in its own menu section
+(`category_id`) and in every category it is linked to, as the platform allows: #87 Cheesecake Frappe is in Frappe
+and in the hidden "offers", so it is listed (and counted) in both. Both roles, unless noted; names follow
+`Accept-Language`.
+
+### GET /products/categories
+
+The lists in the storefront menu's order (`sort`, then id; categories without an order last). Staff get the
+menu's categories; the owner also gets hidden ones, with `visible: false`. Products in no category at all come
+last as "Other products" (`id: null`) while there are any. `categories` is every category, for the product form.
+
+```json
+{
+  "data": [
+    {
+      "id": 3, "name": "فرابيه", "name_ar": "فرابيه", "name_en": "Frappe", "visible": true,
+      "image_url": "https://<shop domain>/images/categories/frappe.jpg",
+      "products_count": 6, "available_count": 6, "hidden_count": 0
+    },
+    { "id": null, "name": "منتجات أخرى", "name_ar": "منتجات أخرى", "name_en": "Other products", "visible": true,
+      "image_url": null, "products_count": 1, "available_count": 1, "hidden_count": 1 }
+  ],
+  "categories": [ { "id": 3, "name": "فرابيه" } ]
+}
+```
+
+- `image_url`: the category's banner (menu section picture), or `null`.
+- `available_count`: products with the "available" switch on. `hidden_count`: products off the menu
+  (`listed_on_menu: false`).
+
+### GET /products?category=…&search=…&page=…&per_page=…
+
+With any of these, one page of products in item order (`sort`, then id), each in the product shape below plus
+`category_ids` (every category it is in, its own section first; `[]` in none):
+
+| Parameter | Meaning |
+|---|---|
+| `category` | A category id (hidden ones too), or `other` for the products in no category. Leave out for all |
+| `search` | Part of the Arabic or English name, up to 100 characters |
+| `page`, `per_page` | Page from 1; 1 to 100 a page, 30 by default |
+
+```json
+{
+  "data": [ {product, "category_ids": [3, 129]} ],
+  "links": { "first": "…", "last": "…", "prev": null, "next": "…" },
+  "meta": { "current_page": 1, "last_page": 2, "per_page": 30, "total": 41 }
+}
+```
+
+`422` for an unknown category or a bad page size. Without any of these parameters the answer is the full list
+below, unchanged.
+
+### GET /products (no parameters)
 
 Every product once, under its own category, in the admin's category and item order. Categories without products
 are left out of `data`. Products whose category no longer exists come last under "Other products". `categories`
@@ -360,8 +412,20 @@ also linked to its category, as the web form does. `201`: `{ "data": {product} }
 { "price": 3.25, "sale_price": null, "category_id": 4 }
 ```
 
-Changes only the fields sent. Any other field (slug, sort and so on) is ignored. `200`: `{ "data": {product} }`.
-`422` for a bad value.
+Changes only the fields sent. Any other field (slug, sort and so on) is ignored. `422` for a bad value. `200`:
+
+```json
+{
+  "data": {product, "category_ids": [3, 129]},
+  "category_counts": [
+    { "id": 3, "products_count": 6, "available_count": 5, "hidden_count": 0 },
+    { "id": 129, "products_count": 1, "available_count": 0, "hidden_count": 0 }
+  ]
+}
+```
+
+`category_counts` holds the fresh counts of every list the product was or is in (`id: null` for "Other
+products"), so the app updates its lists without reloading them.
 
 ### PUT /products/{id}/options
 
@@ -567,8 +631,11 @@ Rate limited to 10 a minute per IP.
    the order in the answer.
 4. Waiter call: `POST /waiter-calls/{id}/handle`.
 5. Shop status: `PUT /settings/status` (open, busy with extra minutes and duration, or paused).
-6. Admin panel (owner): `POST /admin/login-link`, then post its `token` to `url` inside the WebView.
+6. Admin tab: `GET /products/categories`; a list: `GET /products?category=<id or other>&page=1` and the next
+   pages while scrolling; search all lists: `GET /products?search=…`. The switch: `PATCH /products/{id}`, then
+   put `category_counts` on the list cards.
+7. Admin panel (owner): `POST /admin/login-link`, then post its `token` to `url` inside the WebView.
    Categories (owner): `GET /categories`; add with `POST /categories` (then `POST /categories/{id}/image` for each
    picture), edit with `PATCH`, the switch with `PUT /categories/{id}/visibility`, and `DELETE` (show the `422`
    message as it comes).
-7. Sign out: `DELETE /devices`, then `POST /auth/logout`, then clear the WebView cookies.
+8. Sign out: `DELETE /devices`, then `POST /auth/logout`, then clear the WebView cookies.

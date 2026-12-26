@@ -6,11 +6,15 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\V1\ProductResource;
 use App\Models\Category;
 use App\Models\Product;
+use App\Shop\ProductCategories;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -20,11 +24,58 @@ use Illuminate\Validation\ValidationException;
 class ProductController extends Controller
 {
     /**
-     * Every product once, under its own category, in the admin's category and item order, plus every category for
-     * the product form.
+     * The admin tab's first screen: categories in the storefront menu's order with their product counts. Staff get
+     * the menu's categories; the owner also gets the hidden ones (visible false). Products in no category come last
+     * as "other products" (id null). `categories` is every category, for the product form, as in index().
      */
-    public function index(): JsonResponse
+    public function categories(Request $request): JsonResponse
     {
+        $all = Category::query()->orderByRaw('sort is null')->orderBy('sort')->orderBy('id')->get();
+        $shown = $request->user()->isOwner() ? $all : $all->where('visible', true);
+        $counts = ProductCategories::counts();
+        $empty = ['products_count' => 0, 'available_count' => 0, 'hidden_count' => 0];
+
+        $data = $shown->map(fn (Category $category): array => [
+            'id' => $category->id,
+            'name' => $category->tr('name'),
+            'name_ar' => $category->name_ar,
+            'name_en' => $category->name_en,
+            'visible' => (bool) $category->visible,
+            'image_url' => $category->image ? asset($category->image) : null,
+            ...($counts[$category->id] ?? $empty),
+        ])->values();
+
+        $other = ProductCategories::otherCounts();
+
+        if ($other['products_count'] > 0) {
+            $data->push([
+                'id' => null,
+                'name' => __('ops.other_products'),
+                'name_ar' => __('ops.other_products', [], 'ar'),
+                'name_en' => __('ops.other_products', [], 'en'),
+                'visible' => true,
+                'image_url' => null,
+                ...$other,
+            ]);
+        }
+
+        return response()->json([
+            'data' => $data,
+            'categories' => $all->map(fn (Category $category): array => ['id' => $category->id, 'name' => $category->tr('name')])->values(),
+        ]);
+    }
+
+    /**
+     * Without filters: every product once, under its own category, in the admin's category and item order, plus
+     * every category for the product form. With `category` (an id, or `other`), `search` or `page`: one page of
+     * products in item order, each listed in every category it is in.
+     */
+    public function index(Request $request): JsonResponse|AnonymousResourceCollection
+    {
+        if ($request->hasAny(['category', 'search', 'page', 'per_page'])) {
+            return $this->page($request);
+        }
+
         $products = Product::query()->with('optionGroups.values')->orderBy('sort')->orderBy('id')->get()->groupBy('category_id');
         $categories = Category::query()->orderBy('sort')->orderBy('id')->get();
 
@@ -47,6 +98,31 @@ class ProductController extends Controller
             'data' => $groups,
             'categories' => $categories->map(fn (Category $category): array => ['id' => $category->id, 'name' => $category->tr('name')])->values(),
         ]);
+    }
+
+    private function page(Request $request): AnonymousResourceCollection
+    {
+        $filters = $request->validate([
+            'category' => ['sometimes', Rule::when($request->input('category') !== 'other', ['integer', 'exists:categories,id'])],
+            'search' => ['sometimes', 'nullable', 'string', 'max:100'],
+            'page' => ['sometimes', 'integer', 'min:1'],
+            'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
+        ]);
+
+        $category = $filters['category'] ?? null;
+        $search = trim((string) ($filters['search'] ?? ''));
+
+        $products = Product::query()
+            ->with(['optionGroups.values', 'categories:id'])
+            ->when($category !== null, fn (Builder $query) => ProductCategories::inCategory($query, $category === 'other' ? null : (int) $category))
+            ->when($search !== '', function (Builder $query) use ($search): void {
+                $like = '%'.addcslashes($search, '%_\\').'%';
+                $query->where(fn (Builder $name) => $name->where('name_ar', 'like', $like)->orWhere('name_en', 'like', $like));
+            })
+            ->orderBy('sort')->orderBy('id')
+            ->paginate($filters['per_page'] ?? 30);
+
+        return ProductResource::collection($products);
     }
 
     /**
@@ -78,6 +154,7 @@ class ProductController extends Controller
     {
         $data = $request->validate($this->rules(creating: false));
         $this->checkSalePrice($data, $product);
+        $before = ProductCategories::of($product);
 
         $product->update($data);
 
@@ -85,7 +162,33 @@ class ProductController extends Controller
             $product->categories()->syncWithoutDetaching([$product->category_id => ['sort' => 999]]);
         }
 
-        return new ProductResource($product->fresh('optionGroups.values'));
+        $product = $product->fresh(['optionGroups.values', 'categories:id']);
+
+        return (new ProductResource($product))->additional([
+            'category_counts' => $this->countsFor([...$before, ...ProductCategories::of($product)], $before === [] || ProductCategories::of($product) === []),
+        ]);
+    }
+
+    /**
+     * Fresh counts of the categories a change touched, so the app updates them without reloading the list.
+     *
+     * @param  list<int>  $categoryIds
+     * @return list<array{id: int|null, products_count: int, available_count: int, hidden_count: int}>
+     */
+    private function countsFor(array $categoryIds, bool $withOther): array
+    {
+        $categoryIds = array_values(array_unique($categoryIds));
+        $counts = ProductCategories::counts($categoryIds);
+        $rows = array_map(fn (int $id): array => [
+            'id' => $id,
+            ...($counts[$id] ?? ['products_count' => 0, 'available_count' => 0, 'hidden_count' => 0]),
+        ], $categoryIds);
+
+        if ($withOther) {
+            $rows[] = ['id' => null, ...ProductCategories::otherCounts()];
+        }
+
+        return $rows;
     }
 
     /**

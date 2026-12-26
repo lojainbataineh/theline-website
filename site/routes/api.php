@@ -40,6 +40,7 @@ Route::prefix('v1')->name('api.v1.')->middleware('api.locale')->group(function (
         Route::get('/settings/status', [ShopStatusController::class, 'show'])->name('status.show');
         Route::put('/settings/status', [ShopStatusController::class, 'update'])->name('status.update');
 
+        Route::get('/products/categories', [ProductController::class, 'categories'])->name('products.categories');
         Route::get('/products', [ProductController::class, 'index'])->name('products.index');
         Route::post('/products', [ProductController::class, 'store'])->name('products.store');
         Route::patch('/products/{product}', [ProductController::class, 'update'])->name('products.update');

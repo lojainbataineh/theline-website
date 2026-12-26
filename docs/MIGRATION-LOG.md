@@ -1359,3 +1359,99 @@ It was Baianati's answer to "what do we work on next?" after a baseline check of
 ### For the next shop's migration
 - Lay out the admin tab's section headers as a title line plus a row of equal `Expanded` buttons from the
   start, and test them at 320 px with system font ×2.
+
+## Dashboard app: the admin tab by menu list
+
+### Prompt
+> Change request: group the products in the dashboard app's "Management" (الإدارة) tab by category. Read CLAUDE.md, docs/MIGRATION-LOG.md, docs/BRIEF.md, docs/API.md and the code of the Flutter app's Management tab (today it shows one flat list of all products with an availability switch, a "not available" label and a "hidden from the menu" label), the category and product models, the existing category endpoints (if category management in the app was already built, reuse it), and the product endpoints first. Explain in simple Arabic what you do.
+>
+> Goal: the Management tab opens on a list of categories (the menu's lists). Tapping a category opens a screen with only the products of that category.
+>
+> Backend (Sanctum API, documented in docs/API.md):
+> 1. An endpoint that returns the categories in the same order as the storefront menu, with Arabic and English names, the banner thumbnail if the category has one, the number of products, the number of available products and the number of hidden products. Include hidden categories for the owner, marked as hidden.
+> 2. Products by category: the existing product endpoint takes a category filter and pagination, plus a search term. A product that belongs to several categories (the platform allows this) must appear in each of them. Keep every existing endpoint and response field working, with Accept-Language.
+> 3. The availability switch keeps using the existing endpoint, and the response returns the fresh product and the fresh category counts, so the screen updates without a full reload. Keep the access rules exactly as they are now (do not widen what staff can do; test it).
+>
+> Flutter app (Arabic RTL, same look and colours as the rest of the app, docs/DESIGN.md):
+> 4. Categories screen: a clear card per category with its banner thumbnail or an icon, its name, and a short line such as "12 منتج · 10 متوفر". A hidden category is marked. Pull to refresh, a loading skeleton, an empty state and an error state with a retry button. Keep the "receiving orders" switch at the top of the screen as it is today.
+> 5. Category products screen: the category name as the title, a back button (the system back button works too), the products of that category with the same cards as today (name, price, availability switch, status labels), a search box that filters inside the category, and pull to refresh. Load products in pages so a long category stays fast. After a switch is toggled, the card and the counts on the categories screen update right away, and a failed change rolls back with a clear message.
+> 6. A search field on the categories screen that finds a product across all categories and opens it in the right list. Remember the last opened category only for the current session.
+> 7. Keep the push and sound code, the orders tab and the Today tab untouched. Build a new debug APK against the local site and test it on the emulator: open the Management tab, open a category, toggle a product and see the counts change, use back, use search, and check a product that lives in two categories.
+>
+> Tests and finish:
+> 8. Feature tests for the categories endpoint with counts and order, the category filter and pagination, the multi-category product, the roles, and the switch response. Run flutter analyze and the app tests.
+> 9. Add the change to docs/MIGRATION-LOG.md and docs/BRIEF.md (from / to / why), then commit.
+>
+> Do not deploy anything, and never send anything to the live site.
+
+### What was produced
+- **Membership in one place:** `site/app/Shop/ProductCategories.php`.
+  - A product is in its section (`products.category_id`) and in every category linked in `category_product`.
+  - It gives each category's counts (products, available, hidden from the menu) in one grouped query, the
+    products in a category (or in none), and a product's category ids.
+- **API:**
+  - `GET /products/categories` (both roles): lists in menu order with counts and the banner thumbnail. The owner
+    also gets hidden categories with `visible: false`. «منتجات أخرى» (`id: null`) comes last for products in no
+    category.
+  - `GET /products` takes optional `category` (an id or `other`), `search`, `page` and `per_page`, and then answers
+    with a page (`data`, `links`, `meta`) whose products carry `category_ids`. Without them the answer is the old
+    grouped list, unchanged.
+  - `PATCH /products/{id}` keeps `data` and adds `category_counts` for every list the product was or is in.
+  - Access is unchanged: staff keep the list and the switch, and `/categories` stays owner only.
+- **App:**
+  - The tab:
+    - The sales summary, the «التصنيفات» entry and the «إضافة منتج» / «إضافة تصنيف» header stay. The
+      receiving-orders bar above the tab is untouched.
+    - Under them: a search across all lists, then one card per list with the banner or an icon, the name, and
+      «12 منتج · 10 متوفر» (plus «· 1 مخفي»).
+    - Marks for «مخفية عن المنيو» and «آخر قائمة فتحتها». The last-opened mark is a static field: it lasts while
+      the app runs only.
+    - Loading skeleton, empty and error states with a retry button, and pull to refresh.
+  - `screens/category_products_screen.dart`:
+    - The list's name as the title, with the app bar's and the system back.
+    - Search inside the list, pages of 30 loaded while scrolling, and pull to refresh.
+    - The same product cards (`widgets/product_row.dart`, moved out of the tab).
+    - A switch moves at once and hands the answer's counts to the lists. A failed change goes back with «ما انحفظ
+      التغيير على «…»، رجعناه زي ما كان.» and the server's reason.
+  - A search result opens the product's own list (its section first, «منتجات أخرى» when in none), filtered to
+    its name.
+  - The orders tab, Today tab, push and sound code are unchanged.
+- **Tests:**
+  - `site/tests/Feature/Api/ProductCategoriesApiTest.php` (9):
+    - order and counts, hidden lists for the owner only, names by language;
+    - pages and bad filters, the two-category product, search inside a list and across all;
+    - the unfiltered list unchanged;
+    - the switch's counts, a product moving between categories;
+    - guest, customer and staff access.
+  - `app/test/product_lists_test.dart` (3).
+
+### Checks
+| Check | Result |
+|---|---|
+| Site test suite | 253 passed |
+| `flutter analyze` / `flutter test` | No issues / 33 passed |
+| APKs | LAN `theline-dashboard-lan-debug.apk` (API 192.168.1.214:8001) and the emulator build, installed |
+| Emulator: the lists | 12 lists in menu order with banners and counts. «كرواسون» and «العروض» marked hidden; «منتجات أخرى» last with «لاتيه» marked «مخفي من المنيو» |
+| Emulator: the switch | «فرابيه» opened with its 6 products. Turning off «فرابيه تشيزكيك» changed «فرابيه» to «6 منتجات · 5 متوفر» and «العروض» to «0 متوفر» with no reload. The same product was in «العروض» and was turned back on there; both counts came back |
+| Emulator: back and search | The system back and the app bar's back both return to the lists, with the last list marked; the mark was gone after an app restart. Searching "cheese" found «فرابيه تشيزكيك» in «فرابيه، العروض» and opened it in «فرابيه», filtered |
+| Not checked on the device | A failed switch (the local server was not stopped, since another session runs it), and a second page: every list has under 30 products. Both are covered by code paths and the API tests |
+| Data | #87 is available again; nothing else changed |
+
+### Problems and fixes
+- A test sent an Arabic search word in the URL unencoded and matched nothing. The app encodes it (Dio
+  `queryParameters`), and the test now uses `http_build_query`.
+- On the emulator, a Back press with the keyboard already closed left the app (the tab's existing behaviour).
+  That broke one round of the manual check; it was repeated from a clean start.
+
+### Decisions (from / to / why)
+| From | To | Why |
+|---|---|---|
+| A new endpoint for a category's products | Filters on the existing `GET /products`, switched on only by the new parameters | The prompt; old app builds keep the grouped answer |
+| Staff see every category | Staff see the menu's categories; hidden ones for the owner only | As asked; staff can still filter a hidden category by id, which shows nothing they could not already switch |
+| A product in two lists searched from the lists screen | Opens in its own section first | That is where customers see it |
+| "Last opened" restored as a screen | A mark on the card | Reopening a screen by itself would surprise the team; the mark is enough to find it |
+
+### For the next shop's migration
+- Build the admin tab around the menu lists from the start, with category membership (section plus links) in
+  one class and the switch answering with fresh counts.
+- Encode non-Latin query strings in feature tests.

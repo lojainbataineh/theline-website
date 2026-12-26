@@ -270,6 +270,7 @@ class ProductItem {
       available = json['available'] == true,
       listedOnMenu = json['listed_on_menu'] != false,
       stockQty = json['stock_qty'],
+      categoryIds = ((json['category_ids'] as List?) ?? []).whereType<int>().toList(),
       optionGroups = ((json['option_groups'] as List?) ?? []).map((g) => OptionGroupDraft.fromJson(g)).toList();
 
   final int id;
@@ -293,6 +294,10 @@ class ProductItem {
 
   /// The item's options (sugar level, size, add-ons), in menu order.
   final List<OptionGroupDraft> optionGroups;
+
+  /// Every category the product is in, its own section first (empty in no category). Sent with lists asked by
+  /// category or search.
+  final List<int> categoryIds;
 
   /// The price a customer pays (the sale price when one is set).
   double get unitPrice => salePrice ?? price;
@@ -466,3 +471,87 @@ class CategoryList {
 /// A link name like the site's: lower case, dashes between words (Str::slug).
 String slugify(String text) =>
     text.toLowerCase().replaceAll(RegExp(r"['’]"), '').replaceAll(RegExp(r'[^a-z0-9]+'), '-').replaceAll(RegExp(r'^-+|-+$'), '');
+
+/// How many products a category holds, how many are available and how many are hidden from the menu.
+class CategoryCounts {
+  CategoryCounts.fromJson(Map<String, dynamic> json)
+    : products = json['products_count'] ?? 0,
+      available = json['available_count'] ?? 0,
+      hidden = json['hidden_count'] ?? 0;
+
+  final int products;
+  final int available;
+  final int hidden;
+}
+
+/// A menu list on the admin tab's first screen (GET /products/categories). [id] null is "other products": those
+/// in no category.
+class ProductCategory {
+  ProductCategory.fromJson(Map<String, dynamic> json)
+    : id = json['id'],
+      name = json['name'] ?? '',
+      visible = json['visible'] != false,
+      imageUrl = json['image_url'],
+      counts = CategoryCounts.fromJson(json);
+
+  final int? id;
+  final String name;
+  final bool visible;
+  final String? imageUrl;
+  CategoryCounts counts;
+
+  /// The `category` filter of GET /products.
+  String get filter => id?.toString() ?? 'other';
+}
+
+/// GET /products/categories: the lists in menu order, and every category for the product form.
+class ProductCategoryList {
+  ProductCategoryList.fromJson(Map<String, dynamic> json)
+    : items = ((json['data'] as List?) ?? []).map((c) => ProductCategory.fromJson(c)).toList(),
+      categories = ((json['categories'] as List?) ?? []).map((c) => CategoryOption.fromJson(c)).toList();
+
+  final List<ProductCategory> items;
+  final List<CategoryOption> categories;
+
+  /// Puts fresh counts in place (from a switch's answer); true when any list changed.
+  bool apply(Map<int?, CategoryCounts> fresh) {
+    var changed = false;
+    for (final item in items) {
+      final counts = fresh[item.id];
+      if (counts != null) {
+        item.counts = counts;
+        changed = true;
+      }
+    }
+
+    return changed;
+  }
+}
+
+/// One page of GET /products?category=…&search=…&page=….
+class ProductPage {
+  ProductPage.fromJson(Map<String, dynamic> json)
+    : items = ((json['data'] as List?) ?? []).map((p) => ProductItem.fromJson(p)).toList(),
+      page = json['meta']?['current_page'] ?? 1,
+      lastPage = json['meta']?['last_page'] ?? 1,
+      total = json['meta']?['total'] ?? 0;
+
+  final List<ProductItem> items;
+  final int page;
+  final int lastPage;
+  final int total;
+
+  bool get hasMore => page < lastPage;
+}
+
+/// PATCH /products/{id}: the saved product and the fresh counts of the categories it touched.
+class ProductSaved {
+  ProductSaved.fromJson(Map<String, dynamic> json)
+    : product = ProductItem.fromJson(json['data']),
+      counts = {
+        for (final row in (json['category_counts'] as List?) ?? []) (row['id'] as int?): CategoryCounts.fromJson(row),
+      };
+
+  final ProductItem product;
+  final Map<int?, CategoryCounts> counts;
+}

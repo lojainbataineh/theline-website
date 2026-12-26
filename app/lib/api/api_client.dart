@@ -93,11 +93,28 @@ class ApiClient {
 
   Future<ProductCatalog> products() async => ProductCatalog.fromJson(await _send(() => _dio.get('/products')));
 
+  /// The admin tab's lists: categories in menu order with their counts (docs/API.md).
+  Future<ProductCategoryList> productCategories() async =>
+      ProductCategoryList.fromJson(await _send(() => _dio.get('/products/categories')));
+
+  /// One page of products: in a category ([category] an id or `other`), matching [search], or both.
+  Future<ProductPage> productPage({String? category, String search = '', int page = 1, int perPage = 30}) async {
+    final query = <String, dynamic>{
+      'category': ?category,
+      if (search.trim().isNotEmpty) 'search': search.trim(),
+      'page': page,
+      'per_page': perPage,
+    };
+
+    return ProductPage.fromJson(await _send(() => _dio.get('/products', queryParameters: query)));
+  }
+
   /// Changes only what is passed: the "available" switch and/or the stock counter ([clearStock] sets no limit).
-  Future<ProductItem> updateProduct(int id, {bool? available, int? stockQty, bool clearStock = false}) async {
+  /// Answers with the saved product and the fresh counts of its categories.
+  Future<ProductSaved> updateProduct(int id, {bool? available, int? stockQty, bool clearStock = false}) async {
     final data = <String, dynamic>{'available': ?available, if (clearStock) 'stock_qty': null else 'stock_qty': ?stockQty};
 
-    return saveProduct(id, data);
+    return ProductSaved.fromJson(await _send(() => _dio.patch('/products/$id', data: data)));
   }
 
   /// Adds a product ([id] null) or changes the fields in [fields] (names as in docs/API.md).

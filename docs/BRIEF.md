@@ -365,3 +365,16 @@ The few differences:
 | Order moves | Checked on the loaded order | The row is locked and re-read inside the transaction | Two devices tapping at the same moment can never move one order twice |
 | Admin brand | JO LION orange and IBM Plex | Red #CE1126, green #007A3D, Alexandria, the «ذا لاين» wordmark (dark and light versions) | DESIGN.md tokens |
 | Platform import, manual orders, product CSV import / export, coupons, banners, reviews | Platform modules | Not built | Unused in admin-audit.md |
+
+### 8.9 Dashboard app: the admin tab by menu list (from / to / why)
+
+| Area | From | To | Why |
+|---|---|---|---|
+| Admin tab products | One long list of every product, under section headings | The menu lists (categories) first; a list opens its own products, a page at a time, with a search inside it | Easier to find an item on a phone, and a long list stays fast |
+| A product in two categories (#87 in Frappe and "offers") | Shown once, under its own section | Listed and counted in every category it is in | The platform allows it, and the owner looks for the item in either list |
+| Products in no category (#1 Latte) | Under "Other products" at the end | An "Other products" list at the end | Still reachable to switch on and off |
+| Hidden categories in the tab | Not shown | Shown to the owner, marked hidden; staff see the menu's categories only | The owner manages "offers" and Croissant; staff need what customers see |
+| Search | Filtered the loaded list | Searches every list on the server and opens the product in its own list | Works with paged lists |
+| Last opened list | Nothing | Marked on its card while the app runs, never saved | Faster to return to; nothing lasts past the session |
+| Access | Staff: product list and switch; owner: categories | Unchanged | The prompt: do not widen what staff can do |
+

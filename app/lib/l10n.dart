@@ -186,6 +186,20 @@ const _strings = <String, Map<String, String>>{
   'channel_name': {'ar': 'طلبات ذا لاين', 'en': 'The Line orders'},
   'channel_desc': {'ar': 'طلبات جديدة ونداءات النادل، بصوت عالي', 'en': 'New orders and waiter calls, loud'},
   'error': {'ar': 'صار خطأ', 'en': 'Something went wrong'},
+  'menu_lists': {'ar': 'قوائم المنيو', 'en': 'Menu lists'},
+  'search_all_products': {'ar': 'ابحث عن منتج بكل القوائم', 'en': 'Search products in every list'},
+  'search_in_list': {'ar': 'ابحث بهالقائمة', 'en': 'Search this list'},
+  'no_lists': {'ar': 'ما في قوائم لسا', 'en': 'No lists yet'},
+  'no_lists_hint': {'ar': 'ضيف تصنيف عشان تبلّش', 'en': 'Add a category to start'},
+  'no_products_here': {'ar': 'ما في منتجات بهالقائمة', 'en': 'No products in this list'},
+  'no_matches': {'ar': 'ما لقينا منتج بهالاسم', 'en': 'No product with that name'},
+  'available_n': {'ar': '{n} متوفر', 'en': '{n} available'},
+  'hidden_n': {'ar': '{n} مخفي', 'en': '{n} hidden'},
+  'hidden_list': {'ar': 'مخفية عن المنيو', 'en': 'Hidden from the menu'},
+  'last_opened': {'ar': 'آخر قائمة فتحتها', 'en': 'Last opened'},
+  'in_no_list': {'ar': 'مش بأي قائمة', 'en': 'In no list'},
+  'load_failed': {'ar': 'ما قدرنا نحمّل. تأكد من الاتصال وجرّب كمان مرة.', 'en': 'Could not load. Check the connection and try again.'},
+  'switch_failed': {'ar': 'ما انحفظ التغيير على «{name}»، رجعناه زي ما كان.', 'en': 'The change to "{name}" was not saved; it is back as it was.'},
   'categories': {'ar': 'التصنيفات', 'en': 'Categories'},
   'categories_hint': {'ar': 'الأسماء والترتيب والصور واللي ظاهر بالمنيو', 'en': 'Names, order, pictures and what shows on the menu'},
   'add_category': {'ar': 'إضافة تصنيف', 'en': 'Add category'},
@@ -238,3 +252,10 @@ String productsCount(BuildContext context, int count) {
     _ => '$count منتج',
   };
 }
+
+/// "12 منتج · 10 متوفر" (and "· 1 مخفي" when some are hidden from the menu).
+String countsLine(BuildContext context, int products, int available, int hidden) => [
+  productsCount(context, products),
+  if (products > 0) tr(context, 'available_n').replaceAll('{n}', '$available'),
+  if (hidden > 0) tr(context, 'hidden_n').replaceAll('{n}', '$hidden'),
+].join(' · ');
