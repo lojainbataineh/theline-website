@@ -75,6 +75,49 @@ void main() {
     expect(product.hasImage, isTrue);
   });
 
+  test('options are read with the product and sent back with their ids, new ones without', () {
+    final product = ProductItem.fromJson({
+      'id': 20,
+      'name': 'قهوة تركية',
+      'price': 2,
+      'option_groups': [
+        {
+          'id': 4,
+          'name_ar': 'السكر',
+          'name_en': 'Sugar',
+          'type': 'radio',
+          'required': true,
+          'values': [
+            {'id': 11, 'name_ar': 'سادة', 'name_en': 'Plain', 'price': '0.00'},
+            {'id': 12, 'name_ar': 'وسط', 'name_en': 'Medium', 'price': 0},
+          ],
+        },
+      ],
+    });
+
+    final sugar = product.optionGroups.single;
+    expect(sugar.required, isTrue);
+    expect(sugar.multiple, isFalse);
+
+    final edited = sugar.copy()..values.add(OptionValueDraft(nameAr: ' هيل ', nameEn: 'Cardamom', price: 0.25));
+    edited.values.first.nameAr = 'بدون سكر';
+    expect(sugar.values.first.nameAr, 'سادة', reason: 'editing a copy leaves the original as it was');
+
+    expect(edited.toJson(), {
+      'id': 4,
+      'name_ar': 'السكر',
+      'name_en': 'Sugar',
+      'type': 'radio',
+      'required': true,
+      'values': [
+        {'id': 11, 'name_ar': 'بدون سكر', 'name_en': 'Plain', 'price': 0.0},
+        {'id': 12, 'name_ar': 'وسط', 'name_en': 'Medium', 'price': 0.0},
+        {'name_ar': 'هيل', 'name_en': 'Cardamom', 'price': 0.25},
+      ],
+    });
+    expect(OptionGroupDraft(nameAr: 'حجم', nameEn: 'Size', type: 'checkbox').toJson().containsKey('id'), isFalse);
+  });
+
   test('the sales summary is read, and missing parts are zero, not errors', () {
     final summary = SalesSummary.fromJson({
       'today': {'orders': 2, 'sales': 8, 'average': 4, 'cancelled': 1},

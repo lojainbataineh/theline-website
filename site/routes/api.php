@@ -36,6 +36,7 @@ Route::prefix('v1')->name('api.v1.')->middleware('api.locale')->group(function (
         Route::get('/products', [ProductController::class, 'index'])->name('products.index');
         Route::post('/products', [ProductController::class, 'store'])->name('products.store');
         Route::patch('/products/{product}', [ProductController::class, 'update'])->name('products.update');
+        Route::put('/products/{product}/options', [ProductController::class, 'options'])->name('products.options');
         Route::post('/products/{product}/image', [ProductController::class, 'image'])->name('products.image');
 
         Route::get('/reports/summary', [ReportController::class, 'summary'])->name('reports.summary');

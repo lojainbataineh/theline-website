@@ -4,6 +4,8 @@ namespace Tests\Feature\Api;
 
 use App\Enums\OrderStatus;
 use App\Models\Category;
+use App\Models\OptionGroup;
+use App\Models\OptionValue;
 use App\Models\Order;
 use App\Models\OrderLine;
 use App\Models\Product;
@@ -181,6 +183,79 @@ class AdminApiTest extends TestCase
             ->assertUnprocessable();
     }
 
+    public function test_the_team_changes_the_sugar_options_of_turkish_coffee(): void
+    {
+        Sanctum::actingAs(User::factory()->staff()->create(), ['ops']);
+        $coffee = Product::factory()->create(['name_ar' => 'قهوة تركية']);
+        $sugar = OptionGroup::factory()->for($coffee)->required()->create(['name_ar' => 'السكر', 'name_en' => 'Sugar']);
+        $plain = OptionValue::factory()->for($sugar, 'group')->create(['name_ar' => 'سادة', 'name_en' => 'Plain', 'sort' => 0]);
+        $medium = OptionValue::factory()->for($sugar, 'group')->create(['name_ar' => 'وسط', 'name_en' => 'Medium', 'sort' => 1]);
+        $sweet = OptionValue::factory()->for($sugar, 'group')->create(['name_ar' => 'حلوة', 'name_en' => 'Sweet', 'sort' => 2]);
+        $line = OrderLine::factory()->create(['product_id' => $coffee->id, 'options' => [['group' => 'السكر', 'value' => 'حلوة']]]);
+
+        $this->putJson("/api/v1/products/{$coffee->id}/options", ['groups' => [
+            [
+                'id' => $sugar->id, 'name_ar' => 'درجة السكر', 'name_en' => 'Sugar level', 'type' => 'radio', 'required' => true,
+                'values' => [
+                    ['id' => $medium->id, 'name_ar' => 'وسط', 'name_en' => 'Medium', 'price' => 0],
+                    ['id' => $plain->id, 'name_ar' => 'سادة', 'name_en' => 'Plain', 'price' => 0],
+                    ['name_ar' => 'على الريحة', 'name_en' => 'Light', 'price' => 0],
+                ],
+            ],
+            [
+                'name_ar' => 'إضافات', 'name_en' => 'Extras', 'type' => 'checkbox',
+                'values' => [['name_ar' => 'هيل زيادة', 'name_en' => 'Extra cardamom', 'price' => 0.25]],
+            ],
+        ]])
+            ->assertOk()
+            ->assertJsonPath('data.option_groups.0.id', $sugar->id)
+            ->assertJsonPath('data.option_groups.0.name_ar', 'درجة السكر')
+            ->assertJsonPath('data.option_groups.0.values.0.id', $medium->id)
+            ->assertJsonPath('data.option_groups.0.values.1.id', $plain->id)
+            ->assertJsonPath('data.option_groups.0.values.2.name_ar', 'على الريحة')
+            ->assertJsonPath('data.option_groups.1.type', 'checkbox')
+            ->assertJsonPath('data.option_groups.1.required', false)
+            ->assertJsonPath('data.option_groups.1.values.0.price', 0.25);
+
+        $this->assertModelMissing($sweet);
+        $this->assertSame(['وسط', 'سادة', 'على الريحة'], $sugar->values()->pluck('name_ar')->all());
+        $this->assertSame([['group' => 'السكر', 'value' => 'حلوة']], $line->fresh()->options);
+
+        $this->getJson('/api/v1/products')->assertJsonPath('data.0.products.0.option_groups.0.name_ar', 'درجة السكر');
+
+        $this->putJson("/api/v1/products/{$coffee->id}/options", ['groups' => []])->assertOk()->assertJsonCount(0, 'data.option_groups');
+        $this->assertSame(0, OptionGroup::count());
+        $this->assertSame(0, OptionValue::count());
+    }
+
+    public function test_options_follow_the_web_admin_rules_and_stay_on_their_own_product(): void
+    {
+        Sanctum::actingAs(User::factory()->staff()->create(), ['ops']);
+        $coffee = Product::factory()->create();
+        $tea = Product::factory()->create();
+        $teaGroup = OptionGroup::factory()->for($tea)->create();
+        $teaValue = OptionValue::factory()->for($teaGroup, 'group')->create();
+
+        $this->putJson("/api/v1/products/{$coffee->id}/options", ['groups' => [
+            ['name_ar' => 'السكر', 'name_en' => 'Sugar', 'type' => 'dropdown', 'values' => []],
+        ]])->assertUnprocessable()->assertJsonValidationErrors(['groups.0.type', 'groups.0.values']);
+        $this->putJson("/api/v1/products/{$coffee->id}/options", ['groups' => [
+            ['name_ar' => 'السكر', 'name_en' => '', 'type' => 'radio', 'values' => [['name_ar' => 'وسط', 'name_en' => 'Medium', 'price' => -1]]],
+        ]])->assertUnprocessable()->assertJsonValidationErrors(['groups.0.name_en', 'groups.0.values.0.price']);
+        $this->putJson("/api/v1/products/{$coffee->id}/options", [])->assertUnprocessable();
+
+        $this->putJson("/api/v1/products/{$coffee->id}/options", ['groups' => [
+            ['id' => $teaGroup->id, 'name_ar' => 'السكر', 'name_en' => 'Sugar', 'type' => 'select', 'values' => [
+                ['id' => $teaValue->id, 'name_ar' => 'وسط', 'name_en' => 'Medium', 'price' => 0],
+            ]],
+        ]])->assertOk();
+
+        $this->assertSame($tea->id, $teaGroup->fresh()->product_id);
+        $this->assertSame($teaGroup->id, $teaValue->fresh()->option_group_id);
+        $this->assertSame(1, $coffee->optionGroups()->count());
+        $this->assertNotSame($teaGroup->id, $coffee->optionGroups()->value('id'));
+    }
+
     public function test_the_owner_sees_the_same_sales_numbers_as_the_web_admin(): void
     {
         Sanctum::actingAs(User::factory()->owner()->create(), ['ops']);
@@ -220,6 +295,7 @@ class AdminApiTest extends TestCase
 
         $this->getJson('/api/v1/products')->assertUnauthorized();
         $this->postJson('/api/v1/products', ['name_ar' => 'x', 'name_en' => 'x', 'price' => 1])->assertUnauthorized();
+        $this->putJson('/api/v1/products/1/options', ['groups' => []])->assertUnauthorized();
         $this->patchJson("/api/v1/products/{$product->id}", ['available' => false])->assertUnauthorized();
         $this->getJson('/api/v1/reports/summary')->assertUnauthorized();
 

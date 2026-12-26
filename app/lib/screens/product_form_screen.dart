@@ -8,9 +8,10 @@ import '../api/models.dart';
 import '../l10n.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
+import 'option_group_screen.dart';
 
-/// Add a product ([product] null) or edit one, with the web admin's product form fields and limits.
-/// Item options (sizes, add-ons) stay in the web admin. Pops `true` after a save.
+/// Add a product ([product] null) or edit one, with the web admin's product form fields and limits, including its
+/// options (sugar level, size, add-ons). Pops `true` after a save.
 class ProductFormScreen extends StatefulWidget {
   const ProductFormScreen({super.key, this.product, required this.categories});
 
@@ -39,6 +40,9 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
   /// Set once the product exists on the site (an edit, or a new product saved before its photo failed),
   /// so saving again never adds it twice.
   late int? _savedId = widget.product?.id;
+  /// The options as edited here; sent with the product only when they changed.
+  late List<OptionGroupDraft> _options = [for (final group in widget.product?.optionGroups ?? <OptionGroupDraft>[]) group.copy()];
+  bool _optionsChanged = false;
   Uint8List? _photo;
   String _photoName = 'photo.jpg';
   bool _saving = false;
@@ -97,6 +101,11 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
     try {
       final saved = await api.saveProduct(_savedId, _fields());
       _savedId = saved.id;
+      if (_optionsChanged) {
+        // Keep the ids the site gave, so saving again after a failed photo never adds the options twice.
+        _options = (await api.saveProductOptions(saved.id, _options)).optionGroups;
+        _optionsChanged = false;
+      }
       if (_photo != null) {
         await api.uploadProductImage(saved.id, _photo!, _photoName);
       }
@@ -109,6 +118,33 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
       if (mounted) setState(() => _saving = false);
     }
   }
+
+  Future<void> _editOption([int? index]) async {
+    final result = await Navigator.push<OptionGroupResult>(
+      context,
+      MaterialPageRoute(builder: (_) => OptionGroupScreen(group: index == null ? null : _options[index])),
+    );
+    if (result == null || !mounted) return;
+    setState(() {
+      if (result.removed) {
+        _options.removeAt(index!);
+      } else if (index == null) {
+        _options.add(result.group!);
+      } else {
+        _options[index] = result.group!;
+      }
+      _optionsChanged = true;
+    });
+  }
+
+  void _moveOption(int from, int to) => setState(() {
+    _options.insert(to, _options.removeAt(from));
+    _optionsChanged = true;
+  });
+
+  String _optionSummary(OptionGroupDraft group) => group.values
+      .map((v) => v.price > 0 ? '${v.nameAr} (+${v.price.toStringAsFixed(2)})' : v.nameAr)
+      .join(' · ');
 
   String? _required(String? value) => (value ?? '').trim().isEmpty ? tr(context, 'required_field') : null;
 
@@ -233,8 +269,44 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
               title: Text(tr(context, 'listed_on_menu')),
               subtitle: Text(tr(context, 'listed_help'), style: const TextStyle(color: Brand.ash)),
             ),
-            const SizedBox(height: 8),
-            Text(tr(context, 'options_on_web'), style: const TextStyle(color: Brand.ash, fontSize: 13)),
+            const SizedBox(height: 16),
+            Text(tr(context, 'item_options'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 4),
+            Text(tr(context, 'item_options_hint'), style: const TextStyle(color: Brand.ash, fontSize: 13)),
+            const SizedBox(height: 10),
+            for (final (index, group) in _options.indexed)
+              Card(
+                margin: const EdgeInsets.only(bottom: 10),
+                child: ListTile(
+                  enabled: !_saving,
+                  onTap: () => _editOption(index),
+                  title: Text(
+                    [group.nameAr, tr(context, group.multiple ? 'many_choices' : 'one_choice'), if (group.required) tr(context, 'option_required_short')].join(' · '),
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(_optionSummary(group), style: const TextStyle(color: Brand.ash)),
+                  ),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (_options.length > 1)
+                        IconButton(
+                          tooltip: tr(context, 'move_up'),
+                          onPressed: _saving || index == 0 ? null : () => _moveOption(index, index - 1),
+                          icon: const Icon(Icons.arrow_upward),
+                        ),
+                      const Icon(Icons.edit_outlined, color: Brand.ash),
+                    ],
+                  ),
+                ),
+              ),
+            OutlinedButton.icon(
+              onPressed: _saving ? null : () => _editOption(),
+              icon: const Icon(Icons.add),
+              label: Text(tr(context, 'add_option_group')),
+            ),
           ],
         ),
       ),

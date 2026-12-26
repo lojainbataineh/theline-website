@@ -91,6 +91,13 @@ class ApiClient {
     return ProductItem.fromJson(data['data']);
   }
 
+  /// Replaces the product's options with [groups], in this order (names as in docs/API.md).
+  Future<ProductItem> saveProductOptions(int id, List<OptionGroupDraft> groups) async {
+    final data = await _send(() => _dio.put('/products/$id/options', data: {'groups': groups.map((g) => g.toJson()).toList()}));
+
+    return ProductItem.fromJson(data['data']);
+  }
+
   /// Uploads the product photo (already resized on the phone).
   Future<ProductItem> uploadProductImage(int id, Uint8List bytes, String fileName) async {
     final form = FormData.fromMap({'image': MultipartFile.fromBytes(bytes, filename: fileName)});

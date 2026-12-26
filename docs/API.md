@@ -266,7 +266,13 @@ A product:
   "description_ar": "شوت قهوة قوي ومركز", "description_en": "A strong, concentrated shot",
   "category_id": 2, "price": 2.0, "sale_price": null, "cost_price": null, "prep_time_min": 5,
   "image_url": "https://<shop domain>/images/products/espresso.webp", "has_image": true,
-  "available": true, "listed_on_menu": true, "stock_qty": null
+  "available": true, "listed_on_menu": true, "stock_qty": null,
+  "option_groups": [
+    {
+      "id": 4, "name_ar": "السكر", "name_en": "Sugar", "type": "radio", "required": true,
+      "values": [ { "id": 11, "name_ar": "بدون سكر (سادة)", "name_en": "No sugar", "price": 0.0 } ]
+    }
+  ]
 }
 ```
 
@@ -276,8 +282,7 @@ A product:
 - `listed_on_menu`: shown on `/menu`. Hidden but available items can still be ordered from their link.
 - `stock_qty`: the stock counter; `null` means no limit.
 
-The fields and limits below are the web admin's product form. Item options (sizes, add-ons) are edited in the web
-admin only. Both roles can add and edit, as in the web admin.
+The fields and limits below are the web admin's product form. Options have their own endpoint, below.
 
 | Field | Rule |
 |---|---|
@@ -306,6 +311,38 @@ also linked to its category, as the web form does. `201`: `{ "data": {product} }
 
 Changes only the fields sent. Any other field (slug, sort and so on) is ignored. `200`: `{ "data": {product} }`.
 `422` for a bad value.
+
+### PUT /products/{id}/options
+
+The item's options (sugar level, size, add-ons), with the web admin's options editor rules. The list sent replaces
+the current one, in the order sent. A group or value sent with its `id` is changed in place; one without an `id` is
+added; any current one left out is removed. Ids of another product are treated as new. Orders keep their own copy of
+the chosen options, so past orders never change.
+
+```json
+{
+  "groups": [
+    {
+      "id": 4, "name_ar": "السكر", "name_en": "Sugar", "type": "radio", "required": true,
+      "values": [
+        { "id": 11, "name_ar": "بدون سكر (سادة)", "name_en": "No sugar", "price": 0 },
+        { "name_ar": "على الريحة", "name_en": "Light", "price": 0 }
+      ]
+    }
+  ]
+}
+```
+
+| Field | Rule |
+|---|---|
+| `groups` | Required, may be empty (no options). Up to 30 |
+| `name_ar`, `name_en` | Required, up to 255 characters (group and value) |
+| `type` | `radio` or `select` (one choice, circles or a list), `checkbox` (several) |
+| `required` | Boolean, `false` when left out |
+| `values` | At least 1, up to 50 per group |
+| `price` | The value's extra price, 0 to 999 |
+
+`200`: `{ "data": {product} }` with the saved `option_groups`. `422` for a bad field; nothing changes then.
 
 ### POST /products/{id}/image
 

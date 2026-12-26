@@ -8,6 +8,7 @@ use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -24,7 +25,7 @@ class ProductController extends Controller
      */
     public function index(): JsonResponse
     {
-        $products = Product::query()->orderBy('sort')->orderBy('id')->get()->groupBy('category_id');
+        $products = Product::query()->with('optionGroups.values')->orderBy('sort')->orderBy('id')->get()->groupBy('category_id');
         $categories = Category::query()->orderBy('sort')->orderBy('id')->get();
 
         $groups = $categories
@@ -67,7 +68,7 @@ class ProductController extends Controller
             $product->categories()->syncWithoutDetaching([$product->category_id => ['sort' => 999]]);
         }
 
-        return (new ProductResource($product->fresh()))->response()->setStatusCode(201);
+        return (new ProductResource($product->fresh('optionGroups.values')))->response()->setStatusCode(201);
     }
 
     /**
@@ -84,7 +85,68 @@ class ProductController extends Controller
             $product->categories()->syncWithoutDetaching([$product->category_id => ['sort' => 999]]);
         }
 
-        return new ProductResource($product->fresh());
+        return new ProductResource($product->fresh('optionGroups.values'));
+    }
+
+    /**
+     * The item's options (sugar level, size, add-ons), as the web admin's options editor: the list sent replaces the
+     * current one in its order. Groups and values that keep their id are changed in place; the rest are added or
+     * removed. Orders keep their own copy of the chosen options, so past orders do not change.
+     */
+    public function options(Request $request, Product $product): ProductResource
+    {
+        $data = $request->validate([
+            'groups' => ['present', 'array', 'max:30'],
+            'groups.*.id' => ['nullable', 'integer'],
+            'groups.*.name_ar' => ['required', 'string', 'max:255'],
+            'groups.*.name_en' => ['required', 'string', 'max:255'],
+            'groups.*.type' => ['required', 'in:radio,select,checkbox'],
+            'groups.*.required' => ['sometimes', 'boolean'],
+            'groups.*.values' => ['required', 'array', 'min:1', 'max:50'],
+            'groups.*.values.*.id' => ['nullable', 'integer'],
+            'groups.*.values.*.name_ar' => ['required', 'string', 'max:255'],
+            'groups.*.values.*.name_en' => ['required', 'string', 'max:255'],
+            'groups.*.values.*.price' => ['required', 'numeric', 'min:0', 'max:999'],
+        ]);
+
+        DB::transaction(function () use ($product, $data): void {
+            $groups = $product->optionGroups()->with('values')->get()->keyBy('id');
+            $keptGroups = [];
+
+            foreach ($data['groups'] as $groupSort => $groupData) {
+                $fields = [
+                    'name_ar' => $groupData['name_ar'],
+                    'name_en' => $groupData['name_en'],
+                    'type' => $groupData['type'],
+                    'required' => $groupData['required'] ?? false,
+                    'sort' => $groupSort,
+                ];
+                $group = $groups->get($groupData['id'] ?? 0);
+                $group ? $group->update($fields) : $group = $product->optionGroups()->create($fields);
+                $keptGroups[] = $group->id;
+
+                $values = $group->relationLoaded('values') ? $group->values->keyBy('id') : collect();
+                $keptValues = [];
+
+                foreach ($groupData['values'] as $valueSort => $valueData) {
+                    $valueFields = [
+                        'name_ar' => $valueData['name_ar'],
+                        'name_en' => $valueData['name_en'],
+                        'price' => $valueData['price'],
+                        'sort' => $valueSort,
+                    ];
+                    $value = $values->get($valueData['id'] ?? 0);
+                    $value ? $value->update($valueFields) : $value = $group->values()->create($valueFields);
+                    $keptValues[] = $value->id;
+                }
+
+                $group->values()->whereNotIn('id', $keptValues)->delete();
+            }
+
+            $product->optionGroups()->whereNotIn('id', $keptGroups)->delete();
+        });
+
+        return new ProductResource($product->fresh('optionGroups.values'));
     }
 
     /**
@@ -96,7 +158,7 @@ class ProductController extends Controller
 
         $product->update(['image' => Storage::disk('site_images')->putFile('images/uploads/products', $request->file('image'))]);
 
-        return new ProductResource($product->fresh());
+        return new ProductResource($product->fresh('optionGroups.values'));
     }
 
     /**

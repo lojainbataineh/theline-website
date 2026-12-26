@@ -803,7 +803,7 @@ It was Baianati's answer to "what do we work on next?" after a baseline check of
 > ضيف خيار اضافه منتج جديد والتعديل
 
 ### Produced
-- **API** (both roles, as in the web admin; documented in `docs/API.md`):
+- **API** (both roles; the web admin lets only the owner edit products, see the decisions below; documented in `docs/API.md`):
   - `POST /products` adds a product.
     - Its link name (slug) is made from the English name and kept unique.
     - It is linked to its category the same way the web form does.
@@ -906,3 +906,44 @@ It was Baianati's answer to "what do we work on next?" after a baseline check of
 - Check first whether a UI package is a whole app or only a home page. Merge only its look and story; keep the real flows.
 - Map package chapters to real product ids and read names and prices from the menu at run time, so a price change never needs a scene edit.
 - Re-point the storefront CSS tokens in one theme layer instead of rewriting each rule; then fix the few places that used text colour as a background.
+
+## Dashboard app: item options in the product form
+
+### Prompt
+> على ابلكيشن الadmin ضيفل خيارات المنتج يعني مثلا اقدر احدد تصنيف منتج القهوه التركية اذا ساده او وسط من ااتطبيق نفسه مش من الداش بورد
+
+### Produced
+- **API:**
+  - `PUT /products/{id}/options` replaces a product's option groups and values in the order sent, with the web admin's options editor rules:
+    - both names required, type `radio` / `select` / `checkbox`, required or not
+    - at least one value per group, each value's extra price 0–999
+  - Groups and values sent with their id are changed in place; new ones are added and left-out ones removed.
+  - Ids of another product are treated as new.
+  - Every product in the API now carries its `option_groups`.
+  - Orders keep their own copy of the chosen options (`order_lines.options`), so past orders never change.
+- **App:**
+  - A «خيارات الصنف» section in the product form, with each group, its values and their extra prices.
+  - «إضافة خيار» opens `app/lib/screens/option_group_screen.dart`. It has the names, «اختيار واحد / أكثر من اختيار», «إجباري», and the values with add, remove and reorder; deleting a group asks first.
+  - The options are saved with the product, and only when they changed.
+  - After the first save the app keeps the ids the site returned, so a retry never adds them twice.
+- **Tests:** 2 new site tests and 1 new app test.
+
+### Checks
+| Check | Result |
+|---|---|
+| Site test suite | 199 passed |
+| `flutter analyze` / `flutter test` | No issues / 16 passed |
+| Emulator, Turkish coffee | The form shows «السكر · اختيار واحد · إجباري» with its three values. A test value (+0.25) added in the app was saved: the old values kept their ids and the new value appeared in the menu data on `/menu` |
+| Emulator, removing it | Deleted in the app and saved. The data is identical to the copy taken before the test (sort numbers set back by hand; the app numbers them from 0, which changes nothing on the menu) |
+| Real phone | Not installed: not connected |
+
+### Decisions (from / to / why)
+| From | To | Why |
+|---|---|---|
+| Item options only in the web admin | Edited in the app too | The shop asked to change options such as Turkish coffee's sugar level from the app |
+| The web admin's three types | The app shows «اختيار واحد» (radio, or select when it already was) and «أكثر من اختيار» (checkbox) | Circles and a list behave the same for the customer; the web admin can still pick the list look |
+| — | The app numbers groups and values from 0 when it saves | Only the order matters on the menu |
+
+### For the next shop's migration
+- Build the options endpoint with the product form: a shop edits options as often as prices.
+- Keep option edits as one replace-the-list call with ids, so the app never has to track adds and deletes one by one.

@@ -2,6 +2,8 @@
 
 namespace App\Http\Resources\V1;
 
+use App\Models\OptionGroup;
+use App\Models\OptionValue;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -35,6 +37,19 @@ class ProductResource extends JsonResource
             'available' => (bool) $this->available,
             'listed_on_menu' => (bool) $this->listed_on_menu,
             'stock_qty' => $this->stock_qty,
+            'option_groups' => $this->whenLoaded('optionGroups', fn () => $this->optionGroups->map(fn (OptionGroup $group): array => [
+                'id' => $group->id,
+                'name_ar' => $group->name_ar,
+                'name_en' => $group->name_en,
+                'type' => $group->type,
+                'required' => (bool) $group->required,
+                'values' => $group->values->map(fn (OptionValue $value): array => [
+                    'id' => $value->id,
+                    'name_ar' => $value->name_ar,
+                    'name_en' => $value->name_en,
+                    'price' => (float) $value->price,
+                ])->values(),
+            ])->values()),
         ];
     }
 }

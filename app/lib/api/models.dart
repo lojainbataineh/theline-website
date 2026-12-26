@@ -217,7 +217,8 @@ class ProductItem {
       hasImage = json['has_image'] == true,
       available = json['available'] == true,
       listedOnMenu = json['listed_on_menu'] != false,
-      stockQty = json['stock_qty'];
+      stockQty = json['stock_qty'],
+      optionGroups = ((json['option_groups'] as List?) ?? []).map((g) => OptionGroupDraft.fromJson(g)).toList();
 
   final int id;
   final String name;
@@ -238,8 +239,74 @@ class ProductItem {
   /// Null means no stock limit.
   int? stockQty;
 
+  /// The item's options (sugar level, size, add-ons), in menu order.
+  final List<OptionGroupDraft> optionGroups;
+
   /// The price a customer pays (the sale price when one is set).
   double get unitPrice => salePrice ?? price;
+}
+
+/// One option group of a product (e.g. «السكر»), as the product form edits it.
+/// [id] is null for a group not saved yet.
+class OptionGroupDraft {
+  OptionGroupDraft({this.id, this.nameAr = '', this.nameEn = '', this.type = 'radio', this.required = false, List<OptionValueDraft>? values})
+    : values = values ?? [OptionValueDraft()];
+
+  OptionGroupDraft.fromJson(Map<String, dynamic> json)
+    : id = json['id'],
+      nameAr = json['name_ar'] ?? '',
+      nameEn = json['name_en'] ?? '',
+      type = json['type'] ?? 'radio',
+      required = json['required'] == true,
+      values = ((json['values'] as List?) ?? []).map((v) => OptionValueDraft.fromJson(v)).toList();
+
+  final int? id;
+  String nameAr;
+  String nameEn;
+
+  /// radio or select: one choice. checkbox: several.
+  String type;
+  bool required;
+  List<OptionValueDraft> values;
+
+  bool get multiple => type == 'checkbox';
+
+  OptionGroupDraft copy() => OptionGroupDraft(
+    id: id,
+    nameAr: nameAr,
+    nameEn: nameEn,
+    type: type,
+    required: required,
+    values: values.map((v) => v.copy()).toList(),
+  );
+
+  Map<String, dynamic> toJson() => {
+    'id': ?id,
+    'name_ar': nameAr.trim(),
+    'name_en': nameEn.trim(),
+    'type': type,
+    'required': required,
+    'values': values.map((v) => v.toJson()).toList(),
+  };
+}
+
+class OptionValueDraft {
+  OptionValueDraft({this.id, this.nameAr = '', this.nameEn = '', this.price = 0});
+
+  OptionValueDraft.fromJson(Map<String, dynamic> json)
+    : id = json['id'],
+      nameAr = json['name_ar'] ?? '',
+      nameEn = json['name_en'] ?? '',
+      price = _num(json['price']);
+
+  final int? id;
+  String nameAr;
+  String nameEn;
+  double price;
+
+  OptionValueDraft copy() => OptionValueDraft(id: id, nameAr: nameAr, nameEn: nameEn, price: price);
+
+  Map<String, dynamic> toJson() => {'id': ?id, 'name_ar': nameAr.trim(), 'name_en': nameEn.trim(), 'price': price};
 }
 
 class ProductGroup {
