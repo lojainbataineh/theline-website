@@ -1304,3 +1304,58 @@ It was Baianati's answer to "what do we work on next?" after a baseline check of
   `Response` with the reason, so the API and Filament agree.
 - Sort nullable `sort` columns with `orderByRaw('sort is null')` first.
 - Run `dart format` only on the files you changed.
+
+## Dashboard app: "Add category" beside "Add product" in the admin tab
+
+### Prompt
+> In the الإدارة tab of the Flutter app, add a "+ إضافة تصنيف" button beside
+> the existing "+ إضافة منتج" button in the "توفّر المنتجات" header.
+> 1. It opens the existing add-category form directly. Reuse that form, do
+> not build a new one.
+> 2. "إضافة منتج" stays the main filled red button. "إضافة تصنيف" is the
+> same size and shape, but outlined.
+> 3. The title and two buttons will not fit on one line on a phone, so put
+> the title on its own line and the two buttons under it, side by side with
+> equal width. No cut-off or wrapped text on small screens or with large
+> system font.
+> 4. After saving, return to the same tab, show a success message, and
+> refresh the categories so the new one can be chosen in "إضافة منتج"
+> without restarting the app.
+> 5. Owner only, like the التصنيفات entry.
+> 6. Test it, build a new test APK, open it on the emulator, commit, and
+> update docs/MIGRATION-LOG.md.
+> Do not deploy, and never send anything to the live site.
+
+### What was produced
+- `app/lib/widgets/products_header.dart`: the «توفّر المنتجات» header. The title is on its own line, with the two
+  buttons under it, each `Expanded` to the same width and 52 px tall with the same rounded shape. «إضافة منتج» is
+  filled; «إضافة تصنيف» is outlined in the brand red. Each label is one line in a `FittedBox(scaleDown)`, so it
+  shrinks instead of wrapping or cutting off.
+- `admin_tab.dart`: the header is used there. «إضافة تصنيف» is shown to the owner only and opens the existing
+  `CategoryFormScreen`. After a save, it returns to the tab, shows «انضاف التصنيف «…»» and reloads the
+  products and categories.
+- `CategoryFormScreen`: when it is opened without the next order (from this button or from the product form's
+  «+ فئة جديدة»), it fetches that order from `GET /categories`, so the field shows "last" here as well.
+- `app/test/products_header_test.dart` (5 tests):
+  - at 320 px with system font ×1 and ×2, and in English at ×1.3 and ×2, the buttons have equal width and
+    height, sit under the title, and each label is on one line inside its button;
+  - staff see only «إضافة منتج».
+
+### Checks
+| Check | Result |
+|---|---|
+| `flutter analyze` / `flutter test` | No issues / 30 passed |
+| APKs | LAN `theline-dashboard-lan-debug.apk` and the emulator build, installed |
+| Emulator, owner | Title on its own line, two equal buttons (filled and outlined). «إضافة تصنيف» opened the form with order 11. Saved «QAheader», came back to the tab with «انضاف التصنيف»; «إضافة منتج» listed «QAheader» at once |
+| Emulator, system font ×2 | Both labels on one line, nothing cut off; the font was set back to ×1 |
+| Data | The test category was deleted; 12 categories, as before |
+
+### Decisions (from / to / why)
+| From | To | Why |
+|---|---|---|
+| Title and «إضافة منتج» on one row | Title above, the two buttons in a row under it | As asked; two buttons do not fit beside the title on a phone |
+| The form's own «انحفظ» on return | Replaced by «انضاف التصنيف «…»» | One clear message naming the new category |
+
+### For the next shop's migration
+- Lay out the admin tab's section headers as a title line plus a row of equal `Expanded` buttons from the
+  start, and test them at 320 px with system font ×2.

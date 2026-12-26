@@ -6,7 +6,9 @@ import '../l10n.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/products_header.dart';
 import 'categories_screen.dart';
+import 'category_form_screen.dart';
 import 'product_form_screen.dart';
 
 /// The shop admin inside the orders app: the owner's sales summary, and for the whole team the product list with
@@ -93,6 +95,17 @@ class _AdminTabState extends State<AdminTab> {
     if (saved == true) await _load();
   }
 
+  /// The add-category form straight from the tab. After a save: back here, a message, and the categories
+  /// reloaded so "Add product" can choose the new one at once.
+  Future<void> _addCategory() async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final created = await Navigator.push<CategoryItem>(context, MaterialPageRoute(builder: (_) => const CategoryFormScreen()));
+    if (created == null || !mounted) return;
+    final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
+    messenger.showSnackBar(SnackBar(content: Text(tr(context, 'category_added').replaceAll('{name}', created.name))));
+    await _load();
+  }
+
   /// The owner's categories screen; the product list and the product form's categories reload after it.
   Future<void> _openCategories() async {
     await Navigator.push<void>(context, MaterialPageRoute(builder: (_) => const CategoriesScreen()));
@@ -102,6 +115,7 @@ class _AdminTabState extends State<AdminTab> {
   @override
   Widget build(BuildContext context) {
     final groups = _groups;
+    final owner = AppScope.of(context).user?.isOwner ?? false;
     if (groups == null) {
       return Center(child: _error != null ? Text(_error!) : const CircularProgressIndicator());
     }
@@ -122,7 +136,7 @@ class _AdminTabState extends State<AdminTab> {
             _SummaryView(_summary!),
             const SizedBox(height: 18),
           ],
-          if (AppScope.of(context).user?.isOwner ?? false) ...[
+          if (owner) ...[
             Card(
               child: ListTile(
                 leading: const Icon(Icons.category_outlined, color: Brand.orange),
@@ -134,18 +148,13 @@ class _AdminTabState extends State<AdminTab> {
             ),
             const SizedBox(height: 18),
           ],
-          Row(
-            children: [
-              Expanded(child: _Heading(tr(context, 'availability'))),
-              Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: FilledButton.icon(
-                  onPressed: () => _openForm(),
-                  icon: const Icon(Icons.add),
-                  label: Text(tr(context, 'add_product')),
-                ),
-              ),
-            ],
+          ProductsHeader(
+            title: tr(context, 'availability'),
+            addProductLabel: tr(context, 'add_product'),
+            onAddProduct: () => _openForm(),
+            // Owner only, like the categories entry (CategoryPolicy on the site).
+            addCategoryLabel: owner ? tr(context, 'add_category') : null,
+            onAddCategory: owner ? _addCategory : null,
           ),
           TextField(
             onChanged: (value) => setState(() => _query = value),

@@ -189,6 +189,7 @@ const _strings = <String, Map<String, String>>{
   'categories': {'ar': 'التصنيفات', 'en': 'Categories'},
   'categories_hint': {'ar': 'الأسماء والترتيب والصور واللي ظاهر بالمنيو', 'en': 'Names, order, pictures and what shows on the menu'},
   'add_category': {'ar': 'إضافة تصنيف', 'en': 'Add category'},
+  'category_added': {'ar': 'انضاف التصنيف «{name}»', 'en': 'Category "{name}" added'},
   'edit_category': {'ar': 'تعديل التصنيف', 'en': 'Edit category'},
   'new_category': {'ar': '+ فئة جديدة', 'en': '+ New category'},
   'search_categories': {'ar': 'ابحث عن تصنيف', 'en': 'Search categories'},

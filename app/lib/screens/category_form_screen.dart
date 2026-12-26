@@ -50,6 +50,20 @@ class _CategoryFormScreenState extends State<CategoryFormScreen> {
     _nameEn.addListener(() {
       if (!_slugTyped) _slug.text = slugify(_nameEn.text);
     });
+    if (widget.category == null && widget.nextSort == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _fillNextSort());
+    }
+  }
+
+  /// Opened without the next order (from the tab's button or the product form): ask the site, so the field
+  /// shows "last" as on the categories screen. Left empty if that fails; the site then puts it last anyway.
+  Future<void> _fillNextSort() async {
+    try {
+      final next = (await AppScope.read(context).api.categories()).nextSort;
+      if (mounted && _sort.text.isEmpty) _sort.text = '$next';
+    } on ApiException {
+      // Not needed to save.
+    }
   }
 
   @override
