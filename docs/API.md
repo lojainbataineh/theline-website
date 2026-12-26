@@ -479,6 +479,38 @@ the team (`owner` or `staff`). It sends them after the customer's response, so t
 
 ---
 
+## Admin panel (owner)
+
+The app opens the Filament web admin (`/admin`) full screen in a WebView, signed in as the same user. The API token
+never goes into a URL, a page or a log: the app asks for a single-use login link, then posts its secret to the web
+site, which starts a normal web session.
+
+### POST /admin/login-link
+Owner only. Rate limited to 5 a minute per user. No body.
+
+Answer `201`:
+```json
+{"url": "https://example.test/admin/app-login", "token": "<64 random characters>", "expires_in": 60}
+```
+- The token works once, for 60 seconds. Only its SHA-256 hash is stored (table `admin_login_links`).
+- Staff: `403` («هاي الميزة للمالك بس.»), also when the endpoint is called directly. No token: `401`. Too many: `429`.
+
+### POST /admin/app-login (web, not under /api/v1)
+Form body `token=<token>` (`application/x-www-form-urlencoded`). The app posts it from the WebView. It is excluded
+from the CSRF check because the WebView has no session yet; the single-use token takes the CSRF token's place.
+Rate limited to 10 a minute per IP.
+- Valid, unused, not expired, and its user is still the owner: the link is marked used, the web session starts
+  for that user, and the answer redirects to `/admin`.
+- Otherwise (used, expired, unknown, missing, or the user is no longer the owner): any web session is ended and
+  the answer redirects to `/admin/login`, which the app shows as «انتهت الجلسة» with a retry button.
+- `GET` answers `405`.
+
+### Inside the app
+- The WebView opens only the API's own scheme, host and port. Other links open in the phone's browser.
+- Downloads (CSV export) are saved to the phone's Downloads folder. `window.print()` (the order receipt) opens
+  Android's print screen. Upload fields offer the camera and the gallery.
+- Signing out of the app deletes the WebView's cookies and web storage.
+
 ## Typical app flow
 
 1. Sign in: `POST /auth/login`, keep the token in secure storage, then `POST /devices`.
@@ -487,4 +519,5 @@ the team (`owner` or `staff`). It sends them after the customer's response, so t
    the order in the answer.
 4. Waiter call: `POST /waiter-calls/{id}/handle`.
 5. Shop status: `PUT /settings/status` (open, busy with extra minutes and duration, or paused).
-6. Sign out: `DELETE /devices`, then `POST /auth/logout`.
+6. Admin panel (owner): `POST /admin/login-link`, then post its `token` to `url` inside the WebView.
+7. Sign out: `DELETE /devices`, then `POST /auth/logout`, then clear the WebView cookies.

@@ -153,6 +153,17 @@ class WaiterCall {
   final DateTime createdAt;
 }
 
+/// A single-use link into the web admin (POST /admin/login-link).
+class AdminLink {
+  AdminLink.fromJson(Map<String, dynamic> json) : url = json['url'] ?? '', token = json['token'] ?? '';
+
+  final String url;
+  final String token;
+
+  @override
+  String toString() => 'AdminLink($url)';
+}
+
 /// The shop's ordering status: open, busy (orders still come in, with [extraMinutes] more wait) or paused.
 class ShopStatus {
   const ShopStatus({required this.status, this.extraMinutes = 0, this.endsAt, this.changedBy});

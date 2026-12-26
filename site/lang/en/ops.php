@@ -6,4 +6,5 @@ return [
     'other_products' => 'Other products',
     'login_failed' => 'Wrong email or password.',
     'login_throttled' => 'Too many tries. Try again in :s seconds.',
+    'owner_only' => 'Only the owner can use this.',
 ];

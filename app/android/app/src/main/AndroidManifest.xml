@@ -19,6 +19,16 @@
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_color"
             android:resource="@color/theline_red" />
+        <!-- The web admin's upload fields: the camera app writes the photo through this provider -->
+        <provider
+            android:name="com.pichillilorenzo.flutter_inappwebview_android.InAppWebViewFileProvider"
+            android:authorities="${applicationId}.flutter_inappwebview_android.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/webview_capture_paths" />
+        </provider>
         <activity
             android:name=".MainActivity"
             android:exported="true"

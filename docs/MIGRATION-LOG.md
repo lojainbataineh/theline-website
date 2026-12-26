@@ -1030,3 +1030,80 @@ It was Baianati's answer to "what do we work on next?" after a baseline check of
 - Build the shop status (open, busy, paused) from the start instead of an on/off switch, with its history table.
 - Work out time limits from a saved end time when the value is read, not with a scheduled job.
 - In Flutter, keep signs such as "+" out of Arabic strings; use a word ("زيادة") instead.
+
+## Dashboard app: admin panel inside the app
+
+### Prompt
+> Add an admin panel entry to the Flutter dashboard app. Read CLAUDE.md, docs/MIGRATION-LOG.md and docs/API.md first.
+> 1. In the three-dot menu at the top of the app, add "لوحة الإدارة" (English: "Admin panel"). Show it to the owner role only.
+> 2. It opens the existing Filament admin (/admin) in a full-screen WebView inside the app. Do not rebuild admin pages in Flutter.
+> 3. Automatic sign-in: the app calls a new Sanctum endpoint that returns a single-use login link, valid for 60 seconds, stored hashed, owner only and rate limited. Opening it starts a normal web session for that same user and redirects to /admin. Never put the API token in a URL or a log.
+> 4. The WebView may open only our own site's host. Other links open in the phone's browser. Logging out of the app also clears the WebView cookies.
+> 5. Everything must work from the phone: editing prices and products, uploading images from camera and gallery, saving forms, CSV export downloads, and order printing through Android print. Android's back button goes back inside the panel first, then returns to the app. Add loading, no-internet and expired-session screens with a retry button.
+> 6. Check every admin page at phone width, in Arabic RTL, and fix tables, forms or buttons that are cut off.
+> 7. Test: owner gets in; staff gets 403 from the endpoint even when calling it directly; a used or expired link fails. Run the full test suite, build a new test APK, commit, and update docs/API.md and docs/MIGRATION-LOG.md.
+> Do not deploy, and never send anything to the live site.
+
+### Produced
+- **Single-use login link (site):**
+  - Table `admin_login_links` (user, `token_hash` SHA-256, `expires_at`, `used_at`) and model `AdminLoginLink`.
+    - `issue()` makes a 64-character secret and stores only its hash.
+    - `redeem()` marks it used in one atomic update and accepts it only while unused, within 60 s, and while the user is still the owner.
+    - Links that expired more than a day ago are pruned when a new one is issued.
+  - `POST /api/v1/admin/login-link`: owner only (`403` for staff), 5 a minute per user. Answers `{url, token, expires_in}`.
+  - `POST /admin/app-login` (web): takes `token` from the form body, starts the web session and redirects to `/admin`. A bad link ends any session and redirects to `/admin/login`. 10 a minute per IP. Left out of the CSRF check, since the single-use token takes the CSRF token's place.
+- **App:** «لوحة الإدارة» in the three-dot menu, for the owner only. It opens `AdminPanelScreen` (`flutter_inappwebview`):
+  - It asks for the link, then posts the token as the request body. The token is never in a URL, and `AdminLink.toString()` hides it.
+  - Only the API's scheme, host and port open inside; other links and new windows outside go to the phone's browser. New windows from our site (the receipt) open in place.
+  - Close and refresh buttons, a progress bar, and three screens: loading, «ما في إنترنت» and «انتهت الجلسة», each with «جرّب كمان مرة». Retry gets a fresh link.
+  - Back goes back inside the panel first, then closes it.
+  - Downloads: a page script catches Livewire's blob download (and plain downloads from our host), and a `theline/downloads` channel in `MainActivity` saves the file to Downloads (MediaStore on Android 10+), then shows a toast.
+  - Print: `window.print()` calls Android's print screen.
+  - Upload fields offer camera and gallery. A `FileProvider` with `res/xml/webview_capture_paths.xml` covers only the app's own files folder for the camera photo.
+  - Sign-out deletes the WebView cookies and web storage.
+- **Phone width (Filament, Arabic RTL):**
+  - Pages: dashboard, orders, order view, customers, customer view, products, product create and edit, categories, sales units, users, contact messages, reports, the three settings pages, and the receipt.
+  - No page was wider than the screen, but most tables scrolled sideways and hid the status, total, the «متوفر» switch and the row actions.
+  - Secondary columns now show from `md` up: date, customer, channel, place and payment; image, options and «ظاهر بالمنيو»; email and language.
+  - Categories and users put edit and delete in one «⋮» menu.
+  - Every table now fits 411 px with its key columns and actions.
+- **Tests:**
+  - `site/tests/Feature/Api/AdminLinkTest.php` (8): owner gets in; staff `403` directly; guest `401`; customer `403`; used and expired links fail; unknown, missing and GET fail; a demoted owner's link fails; `429` on the 6th call.
+  - `app/test/admin_panel_test.dart` (3): who sees the entry, the host rule, and the token kept out of `toString`.
+
+### Checks
+| Check | Result |
+|---|---|
+| Site test suite | 223 passed |
+| `flutter analyze` / `flutter test` | No issues / 23 passed |
+| Emulator: menu → panel | Owner opens the dashboard already signed in |
+| Back button | Products → back → dashboard → back → app home |
+| Camera upload + save new product | Photo from the camera uploaded; product saved with its image (temporary item, then deleted) |
+| Gallery upload + price edit | Photo from the Android photo picker; price 1.75 → 2.25; «تم الحفظ» |
+| CSV export (Orders) | `theline-orders-….csv` in Downloads, Arabic with BOM; toast shown |
+| Print (order #1019) | Android print screen with the receipt (cancelled, nothing printed) |
+| Outside link | Opened in Chrome; back returned to the panel unchanged |
+| Expired session (cookies cleared) | «انتهت الجلسة»; retry signed in again |
+| No internet (Wi-Fi and data off) | «ما في إنترنت»; retry after reconnecting loaded the dashboard |
+| App sign-out | WebView cookies: 2 → 0 |
+| Real phone | Not installed in this step; the LAN test APK is built |
+
+### Problems and fixes
+- `flutter_inappwebview` 6.1.5 does not build with this Android Gradle Plugin (`getDefaultProguardFile('proguard-android.txt')` is no longer supported). Pinned `6.2.0-beta.3`, whose Android part fixes it.
+- The panel stayed on the loading screen: `_signIn` read `AppScope` from `initState`. It now runs after the first frame.
+- The camera photo never reached the page: the plugin needs a `FileProvider` the app must declare (logcat: "Couldn't find meta-data for provider"). Added it, limited to the app's own files folder.
+- The `/admin/orders/19` address used in the first width check was a 404: orders use their reference in admin URLs. Rechecked with the real one.
+
+### Decisions (from / to / why)
+| From | To | Why |
+|---|---|---|
+| — | WebView of the existing Filament admin | As asked; one admin to maintain |
+| Token in a link URL | Token in a POST body to `/admin/app-login` | URLs end up in history and server logs |
+| `flutter_inappwebview` 6.1.5 (stable) | 6.2.0-beta.3 | The stable one does not build with the current Android Gradle Plugin |
+| — | WebView remote debugging only in debug builds | Needed for testing; release builds keep it off |
+| All columns on phones | Secondary columns from `md` up; row actions in one menu | Status, total, switches and actions must be visible without sideways scrolling |
+
+### For the next shop's migration
+- Add the admin panel entry with the dashboard app from the start, and design the Filament tables for 400 px: pick each table's phone columns and use `visibleFrom('md')` for the rest.
+- Declare the `flutter_inappwebview` `FileProvider` in the app manifest at once, or camera uploads silently fail.
+- Filament record URLs may use a route key (here the order reference), not the id: take sample URLs from the list pages.

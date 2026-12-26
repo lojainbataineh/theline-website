@@ -34,9 +34,9 @@ class OrdersRelationManager extends RelationManager
             ->recordUrl(fn (Order $record): string => OrderResource::getUrl('view', ['record' => $record]))
             ->columns([
                 TextColumn::make('number')->label(__('admin.order.number'))->formatStateUsing(fn (int $state): string => '#'.$state)->weight('bold'),
-                TextColumn::make('created_at')->label(__('admin.common.created_at'))->dateTime('Y-m-d H:i'),
-                TextColumn::make('channel')->label(__('admin.order.channel'))->badge()->color('gray'),
-                TextColumn::make('payment_method')->label(__('admin.order.payment')),
+                TextColumn::make('created_at')->label(__('admin.common.created_at'))->dateTime('Y-m-d H:i')->visibleFrom('md'),
+                TextColumn::make('channel')->label(__('admin.order.channel'))->badge()->color('gray')->visibleFrom('md'),
+                TextColumn::make('payment_method')->label(__('admin.order.payment'))->visibleFrom('md'),
                 TextColumn::make('total')->label(__('admin.order.total'))->formatStateUsing(fn ($state): string => Money::format((float) $state)),
                 TextColumn::make('status')->label(__('admin.order.status'))->badge(),
             ]);

@@ -27,6 +27,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'ops.arabic' => OpsArabic::class,
             'api.locale' => ApiLocale::class,
         ]);
+        // The dashboard app posts its single-use admin link here; the link itself is the proof, not a CSRF token.
+        $middleware->validateCsrfTokens(except: ['admin/app-login']);
         $middleware->redirectGuestsTo(fn (): string => route('ops.login'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {

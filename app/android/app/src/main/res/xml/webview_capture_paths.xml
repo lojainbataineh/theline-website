@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Camera photos taken for an upload in the web admin (lib/screens/admin_panel_screen.dart): only the app's own
+     external files folder is shared with the camera app. -->
+<paths>
+    <external-files-path name="webview_captures" path="." />
+</paths>

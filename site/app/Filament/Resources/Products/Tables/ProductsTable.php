@@ -20,7 +20,7 @@ class ProductsTable
         return $table
             ->defaultSort('id')
             ->columns([
-                ImageColumn::make('image')->label('')->disk('site_images')->imageSize(48),
+                ImageColumn::make('image')->label('')->disk('site_images')->imageSize(48)->visibleFrom('md'),
                 TextColumn::make('name')->label(__('admin.customer.name'))
                     ->state(fn (Product $record): string => $record->tr('name'))
                     ->description(fn (Product $record): string => '#'.$record->id.' · '.$record->category?->tr('name'))
@@ -30,9 +30,9 @@ class ProductsTable
                     ->formatStateUsing(fn ($state): string => Money::format((float) $state))
                     ->description(fn (Product $record): ?string => $record->sale_price !== null ? __('admin.product.sale_price').': '.Money::format((float) $record->sale_price) : null)
                     ->sortable(),
-                TextColumn::make('option_groups_count')->label(__('admin.product.options'))->counts('optionGroups')->toggleable(),
+                TextColumn::make('option_groups_count')->label(__('admin.product.options'))->counts('optionGroups')->toggleable()->visibleFrom('md'),
                 ToggleColumn::make('available')->label(__('admin.product.available')),
-                ToggleColumn::make('listed_on_menu')->label(__('admin.product.listed')),
+                ToggleColumn::make('listed_on_menu')->label(__('admin.product.listed'))->visibleFrom('md'),
             ])
             ->filters([
                 SelectFilter::make('category_id')->label(__('admin.product.category'))

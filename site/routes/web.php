@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\LanguageController;
+use App\Http\Controllers\AdminAppLoginController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\LegacyRedirectController;
 use App\Http\Controllers\LocaleController;
@@ -92,6 +93,9 @@ Route::prefix('ops')->name('ops.')->middleware('ops.arabic')->group(function ():
         Route::get('/orders/{order}/print', PrintOrderController::class)->name('print');
     });
 });
+
+// Web admin inside the dashboard app: a single-use link (POST /api/v1/admin/login-link) starts the owner's web session
+Route::post('/admin/app-login', AdminAppLoginController::class)->middleware('throttle:10,1')->name('admin.app-login');
 
 // Web admin (Filament, /admin): Arabic / English switch from the user menu
 Route::get('/admin-language', LanguageController::class)->middleware(['auth', 'staff'])->name('admin.language');

@@ -40,23 +40,23 @@ class OrdersTable
                     ->label(__('admin.common.created_at'))
                     ->since()
                     ->dateTimeTooltip('Y-m-d H:i')
-                    ->sortable(),
+                    ->sortable()->visibleFrom('md'),
                 TextColumn::make('customer_name')
                     ->label(__('admin.order.customer'))
                     ->description(fn (Order $record): string => $record->customer_phone)
-                    ->searchable(['customer_name', 'customer_phone']),
+                    ->searchable(['customer_name', 'customer_phone'])->visibleFrom('md'),
                 TextColumn::make('channel')
                     ->label(__('admin.order.channel'))
                     ->badge()
-                    ->color('gray'),
+                    ->color('gray')->visibleFrom('md'),
                 TextColumn::make('place')
                     ->label(__('admin.order.place'))
                     ->state(fn (Order $record): string => $record->channel === OrderChannel::Pickup ? '—' : $record->placeLabel())
                     ->limit(32)
-                    ->toggleable(),
+                    ->toggleable()->visibleFrom('md'),
                 TextColumn::make('payment_method')
                     ->label(__('admin.order.payment'))
-                    ->description(fn (Order $record): ?string => $record->payment_status === PaymentStatus::Unpaid ? null : $record->payment_status->label()),
+                    ->description(fn (Order $record): ?string => $record->payment_status === PaymentStatus::Unpaid ? null : $record->payment_status->label())->visibleFrom('md'),
                 TextColumn::make('total')
                     ->label(__('admin.order.total'))
                     ->formatStateUsing(fn ($state): string => Money::format((float) $state))

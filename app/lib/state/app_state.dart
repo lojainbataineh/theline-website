@@ -4,6 +4,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../screens/admin_panel_screen.dart';
 import '../api/api_client.dart';
 import '../api/models.dart';
 import '../services/alarm.dart';
@@ -121,6 +122,12 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     api.token = null;
     user = null;
     live = null;
+    // The web admin's session (cookies) goes with the app's.
+    try {
+      await AdminPanelScreen.clearWebSession();
+    } catch (_) {
+      // No WebView data yet.
+    }
     notifyListeners();
   }
 

@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Categories;
 use App\Filament\Resources\Categories\Pages\ManageCategories;
 use App\Models\Category;
 use BackedEnum;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\FileUpload;
@@ -68,21 +69,24 @@ class CategoryResource extends Resource
         return $table
             ->defaultSort('sort')
             ->columns([
-                ImageColumn::make('image_tab')->label('')->disk('site_images')->circular()->imageSize(36),
+                ImageColumn::make('image_tab')->label('')->disk('site_images')->circular()->imageSize(36)->visibleFrom('md'),
                 TextColumn::make('name')->label(__('admin.customer.name'))
                     ->state(fn (Category $record): string => $record->tr('name'))
                     ->description(fn (Category $record): string => app()->getLocale() === 'en' ? $record->name_ar : $record->name_en)
                     ->searchable(['name_ar', 'name_en']),
-                TextColumn::make('section_products_count')->label(__('admin.category.products_count'))->counts('sectionProducts')->sortable(),
-                TextColumn::make('sort')->label(__('admin.common.sort'))->sortable(),
+                TextColumn::make('section_products_count')->label(__('admin.category.products_count'))->counts('sectionProducts')->sortable()->visibleFrom('md'),
+                TextColumn::make('sort')->label(__('admin.common.sort'))->sortable()->visibleFrom('md'),
                 ToggleColumn::make('visible')->label(__('admin.category.visible')),
             ])
             ->filters([
                 TernaryFilter::make('visible')->label(__('admin.category.visible')),
             ])
             ->recordActions([
-                EditAction::make(),
-                DeleteAction::make(),
+                // One "⋮" button: the row still fits a phone (the web admin in the dashboard app).
+                ActionGroup::make([
+                    EditAction::make(),
+                    DeleteAction::make(),
+                ]),
             ]);
     }
 

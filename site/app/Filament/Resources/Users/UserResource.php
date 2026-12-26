@@ -6,6 +6,7 @@ use App\Enums\UserRole;
 use App\Filament\Resources\Users\Pages\ManageUsers;
 use App\Models\User;
 use BackedEnum;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
@@ -72,14 +73,17 @@ class UserResource extends Resource
         return $table
             ->columns([
                 TextColumn::make('name')->label(__('admin.user.name'))->searchable()->weight('bold'),
-                TextColumn::make('email')->label(__('admin.user.email'))->searchable(),
+                TextColumn::make('email')->label(__('admin.user.email'))->searchable()->visibleFrom('md'),
                 TextColumn::make('role')->label(__('admin.user.role'))->badge(),
-                TextColumn::make('locale')->label(__('admin.user.locale'))->formatStateUsing(fn (string $state): string => $state === 'en' ? 'English' : 'العربية'),
+                TextColumn::make('locale')->label(__('admin.user.locale'))->formatStateUsing(fn (string $state): string => $state === 'en' ? 'English' : 'العربية')->visibleFrom('md'),
                 TextColumn::make('created_at')->label(__('admin.common.created_at'))->date('Y-m-d')->toggleable(isToggledHiddenByDefault: true),
             ])
             ->recordActions([
-                EditAction::make(),
-                DeleteAction::make(),
+                // One "⋮" button: the row still fits a phone (the web admin in the dashboard app).
+                ActionGroup::make([
+                    EditAction::make(),
+                    DeleteAction::make(),
+                ]),
             ]);
     }
 

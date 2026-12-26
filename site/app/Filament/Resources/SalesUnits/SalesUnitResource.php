@@ -82,11 +82,11 @@ class SalesUnitResource extends Resource
                     ->description(fn (SalesUnit $record): ?string => $record->name === $record->label() ? null : $record->name)
                     ->weight('bold'),
                 TextColumn::make('kind')->label(__('admin.sales_unit.kind'))->badge()->color('gray'),
-                TextColumn::make('code')->label(__('admin.sales_unit.code'))->fontFamily('mono')->searchable(),
+                TextColumn::make('code')->label(__('admin.sales_unit.code'))->fontFamily('mono')->searchable()->visibleFrom('md'),
                 TextColumn::make('link')->label(__('admin.sales_unit.link'))
                     ->state(fn (SalesUnit $record): string => $record->qrUrl())
                     ->copyable()->fontFamily('mono')->size('xs')->limit(40)->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('orders_count')->label(__('admin.sales_unit.orders_count'))->counts('orders')->sortable(),
+                TextColumn::make('orders_count')->label(__('admin.sales_unit.orders_count'))->counts('orders')->sortable()->visibleFrom('md'),
                 ToggleColumn::make('active')->label(__('admin.common.active')),
             ])
             ->filters([

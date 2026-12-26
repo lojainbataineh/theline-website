@@ -16,11 +16,11 @@ class CustomersTable
             ->columns([
                 TextColumn::make('name')->label(__('admin.customer.name'))->searchable()->weight('bold'),
                 TextColumn::make('phone')->label(__('admin.customer.phone'))->searchable()->copyable(),
-                TextColumn::make('orders_count')->label(__('admin.customer.orders_count'))->counts('orders')->sortable(),
+                TextColumn::make('orders_count')->label(__('admin.customer.orders_count'))->counts('orders')->sortable()->visibleFrom('md'),
                 TextColumn::make('orders_sum_total')->label(__('admin.customer.orders_total'))->sum('orders', 'total')
-                    ->formatStateUsing(fn ($state): string => Money::format((float) $state))->sortable(),
+                    ->formatStateUsing(fn ($state): string => Money::format((float) $state))->sortable()->visibleFrom('md'),
                 TextColumn::make('orders_max_created_at')->label(__('admin.customer.last_order'))->max('orders', 'created_at')
-                    ->since()->sortable(),
+                    ->since()->sortable()->visibleFrom('md'),
                 TextColumn::make('created_at')->label(__('admin.customer.since'))->date('Y-m-d')->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
