@@ -2,7 +2,9 @@
 
 namespace App\Filament\Resources\Products\Schemas;
 
+use App\Filament\Resources\Categories\CategoryResource;
 use App\Models\Category;
+use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
@@ -12,6 +14,7 @@ use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * The platform's product form: EN and AR name and description, prep time, several categories, image, price,
@@ -34,7 +37,18 @@ class ProductForm
                         ->relationship('category', 'name_ar')
                         ->getOptionLabelFromRecordUsing($categoryName)
                         ->helperText(__('admin.product.category_help'))
-                        ->preload()->searchable(),
+                        ->preload()->searchable()
+                        // "New category" opens the categories page's own form; the new one is chosen at once and
+                        // the rest of the product form stays as typed. Only who may create a category sees it.
+                        ->createOptionForm(fn (Schema $schema): Schema => CategoryResource::form($schema))
+                        ->createOptionModalHeading(__('admin.category.new'))
+                        ->createOptionAction(fn (Action $action): Action => $action
+                            // A closure: given a string ability, Filament would check it against the page's model (Product).
+                            ->authorize(fn (): bool => Gate::allows('create', Category::class))
+                            ->label(__('admin.category.new'))
+                            ->link()
+                            ->color('primary')
+                            ->modalWidth('lg')),
                     Select::make('categories')->label(__('admin.product.categories'))
                         ->relationship('categories', 'name_ar')
                         ->getOptionLabelFromRecordUsing($categoryName)

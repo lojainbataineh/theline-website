@@ -1107,3 +1107,104 @@ It was Baianati's answer to "what do we work on next?" after a baseline check of
 - Add the admin panel entry with the dashboard app from the start, and design the Filament tables for 400 px: pick each table's phone columns and use `visibleFrom('md')` for the rest.
 - Declare the `flutter_inappwebview` `FileProvider` in the app manifest at once, or camera uploads silently fail.
 - Filament record URLs may use a route key (here the order reference), not the id: take sample URLs from the list pages.
+
+## Admin: products by category, and a new category from the product form
+
+### Prompt
+> Two changes to products in the Filament admin. Read CLAUDE.md and
+> docs/MIGRATION-LOG.md first, then look at how the product list, product
+> form and category resource work now. If any part already exists, keep it
+> and do only what is missing.
+>
+> A. Products list grouped by category
+> 1. Replace the one long list with one section per category, in the same
+> order as the storefront menu. Each header shows the category name and its
+> number of products.
+> 2. Sections start collapsed and open with a tap. Pagination must never
+> split a category or hide products.
+> 3. Search covers all categories and opens the ones with matches. Add a
+> category filter.
+> 4. Keep every current action (edit, price, availability, image). Each
+> section gets "+ منتج جديد", which opens the form with that category
+> already selected.
+> 5. Products without a category go in a last section, "بدون فئة". Do not
+> move or change any existing product.
+>
+> B. New category from the product form
+> 1. In product create and edit, add "+ فئة جديدة" to the category field
+> with Filament's create-option form, reusing the existing category form
+> and validation.
+> 2. After saving, select the new category automatically and keep
+> everything already typed in the product form.
+> 3. Reject a duplicate Arabic or English name with a clear Arabic message.
+> 4. Owner only, enforced by the category policy.
+> 5. The category shows on the storefront once it has an available product.
+> Clear any menu cache. Empty categories stay hidden from customers.
+>
+> Both must work well at phone width in Arabic RTL, including inside the
+> app's admin panel WebView. Avoid one query per product or category. Test
+> both parts, including that the product total is the same before and after
+> and that staff are refused. Run the full test suite, commit, and update
+> docs/MIGRATION-LOG.md.
+> Do not deploy, and never send anything to the live site.
+
+### Already there (kept)
+- The category filter on the products list.
+- The image, price, «متوفر» and «ظاهر بالمنيو» columns and the edit action.
+- Products owner-only (`ProductPolicy`), and the storefront hiding empty categories (`Catalog::sections()` drops a category with no menu items).
+- There is no menu cache to clear: the menu is read fresh on every request. Only shop settings are cached.
+
+### Produced
+- **A. Products list (`ProductsTable`, `ListProducts`):**
+  - One section per menu section (`category_id`) in the menu's order (category `sort`, then id), with «بدون فئة» last.
+  - Each header shows the name, the count in Arabic plural forms («منتج واحد», «7 منتجات», «16 منتج»), and «+ منتج جديد».
+  - The list is not paginated, so all 90 products are on one page and no section is split.
+  - Sections start closed and open with a tap. When a search or filter is set, the page opens every section left (the ones with matches); clearing them closes the sections again. A tap or a switch change in between is left alone.
+  - «+ منتج جديد» opens `/admin/products/create?category_id=…`. `CreateProduct` checks the category exists and fills it in.
+  - Queries: product counts per category come from one grouped query; categories are eager-loaded. The page runs under 20 queries in all.
+- **B. New category (`ProductForm`, `CategoryResource::form`):**
+  - «+ فئة جديدة» next to the «التصنيف الرئيسي» field on create and edit. It opens `CategoryResource::form()` itself (same fields, validation, image uploads), in one column on phones.
+  - After saving, Filament selects the new category and leaves the rest of the product form as typed.
+  - The shared category form gained:
+    - unique Arabic and English names, with «في فئة اسمها بالعربي «…». اختار اسم ثاني.» (MySQL compares names without letter case);
+    - a default order of last + 1;
+    - for a new category only, the link (slug) is filled in from the English name.
+  - Owner only: the action asks `Gate::allows('create', Category::class)` (`CategoryPolicy`).
+- **Arabic validation:** `unique` and `alpha_dash` were missing from `lang/ar/validation.php` and showed as `validation.unique`. Added; the product form's link field benefits too.
+- **Tests:** `tests/Feature/Admin/ProductSectionsAdminTest.php` (11):
+  - sections in menu order with «بدون فئة» last, all products listed and none moved;
+  - query count;
+  - search and filter;
+  - «+ منتج جديد» filling the category;
+  - a category made from the create and edit forms, chosen, last in order, with the product count unchanged; hidden from the menu while empty and shown with an available product;
+  - duplicate names refused with the Arabic message;
+  - editing a category keeps its own name;
+  - staff refused, and the button hidden when only the category policy says no.
+
+### Checks
+| Check | Result |
+|---|---|
+| Site test suite | 234 passed |
+| Browser, desktop and 375 px | 11 sections in menu order, counts add up to 90; search «لاتيه» opened 2 sections with 8 products, keeping focus in the search box; the category filter opened one section; clearing closed them all |
+| New category in the browser | Duplicate «فرابيه» / «frappe» refused in Arabic; «فئة تجربة» saved with sort 11, chosen, typed product names kept; not on `/menu` while empty; the edit page's window works too |
+| App WebView (emulator, 411 px) | Sections fit with no sideways scroll; a tapped section shows price, «متوفر» and «تعديل»; «+ منتج جديد» opened the form with «فرابيه»; the «فئة جديدة» window fits; image from the camera and tab icon from the gallery uploaded; saved and chosen |
+| Data | Test categories and their images deleted; 12 categories and 90 products, as before |
+
+### Problems and fixes
+- Filament decides closed sections once, when the table loads, so a search could not open them. `ListProducts` now compares the search and filters on each render and, when they change, opens or closes the sections in the page. This has to run in Livewire's `rendering` hook: a `js()` call made in `dehydrate` is never sent.
+- Filament filters apply with a button, so `updatedTableFilters` would not see them. The render-time comparison covers both.
+- `->authorize('create', Category::class)` on the create-option action checked the **product** policy, because Filament puts the page's model first in the arguments. Replaced with a closure that asks the category policy. The policy test caught it.
+
+### Decisions (from / to / why)
+| From | To | Why |
+|---|---|---|
+| A paginated list sorted by id | Sections by menu category, no pagination | As asked; 90 products load fine, and a page break would split a section |
+| «تصنيف» everywhere in the admin | The new buttons and section say «فئة» («+ فئة جديدة», «بدون فئة») | The prompt's wording; the field labels keep «التصنيف» |
+| The slug typed by hand | Filled in from the English name for a new category | The small window stays quick on a phone; an existing slug is never changed |
+| A new category's order empty | Last + 1 | A new category goes last on the menu unless the owner picks another place |
+| A category of only unavailable items | Still shows its items as unavailable | Platform parity (unchanged); only a category with no menu items is hidden |
+
+### For the next shop's migration
+- Group the admin products list by menu section from the start, unpaginated, with counts from one grouped query.
+- In Filament, use a closure for `authorize()` on an action that checks a different model than its page.
+- Ship `unique` and `alpha_dash` in the Arabic validation file.

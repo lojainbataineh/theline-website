@@ -6,6 +6,7 @@
 
 return [
     'accepted' => 'يجب قبول :attribute.',
+    'alpha_dash' => 'يجب أن يحتوي :attribute على حروف وأرقام وشرطات فقط.',
     'array' => 'يجب أن يكون :attribute قائمة.',
     'between' => [
         'numeric' => 'يجب أن يكون :attribute بين :min و :max.',
@@ -41,12 +42,14 @@ return [
     'required' => 'حقل :attribute مطلوب.',
     'required_if' => 'حقل :attribute مطلوب.',
     'string' => 'يجب أن يكون :attribute نصاً.',
+    'unique' => 'قيمة :attribute مستخدمة من قبل.',
     'uploaded' => 'تعذر رفع :attribute.',
     'throttle' => 'محاولات كثيرة. جرّب بعد شوي.',
 
     'attributes' => [
         'email' => 'البريد الإلكتروني',
         'people' => 'عدد الأشخاص',
+        'slug' => 'الرابط',
         'name_ar' => 'الاسم بالعربي',
         'name_en' => 'الاسم بالإنجليزي',
         'description_ar' => 'الوصف بالعربي',

@@ -141,9 +141,15 @@ return [
         'image_tab' => 'Tab icon',
         'products_count' => 'Products',
         'has_products' => 'A category with products cannot be deleted. Move its products or hide it.',
+        'new' => 'New category',
+        'none' => 'No category',
+        'count' => '{0} No products|{1} 1 product|[2,*] :count products',
+        'name_ar_taken' => 'A category already has the Arabic name ":input". Choose another name.',
+        'name_en_taken' => 'A category already has the English name ":input". Choose another name.',
     ],
 
     'product' => [
+        'new_in_category' => '+ New product',
         'model' => 'product',
         'plural' => 'Products',
         'main' => 'Product',
