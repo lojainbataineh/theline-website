@@ -32,7 +32,7 @@ class PaymentSettings extends SettingsPage
         return __('admin.settings.payments');
     }
 
-    protected static function keys(): array
+    public static function keys(): array
     {
         return [
             'payments.cash.enabled',
@@ -61,7 +61,7 @@ class PaymentSettings extends SettingsPage
         ]);
     }
 
-    protected function check(array $values): array
+    public static function checkValues(array $values): array
     {
         $anyOn = $values['payments.cash.enabled'] || $values['payments.visa_on_delivery.enabled'] || $values['payments.cliq.enabled'];
 

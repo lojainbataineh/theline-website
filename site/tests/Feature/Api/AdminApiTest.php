@@ -17,7 +17,7 @@ use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 /**
- * The admin tab of the dashboard app: product availability for the team, the sales summary for the owner.
+ * The admin tab of the dashboard app (owner only, like the web admin): products, availability and the sales summary.
  */
 class AdminApiTest extends TestCase
 {
@@ -32,7 +32,7 @@ class AdminApiTest extends TestCase
 
     public function test_products_are_listed_once_under_their_category_in_admin_order(): void
     {
-        Sanctum::actingAs(User::factory()->staff()->create(), ['ops']);
+        Sanctum::actingAs(User::factory()->owner()->create(), ['ops']);
 
         $drinks = Category::factory()->create(['name_ar' => 'مشروبات', 'sort' => 2]);
         $coffee = Category::factory()->create(['name_ar' => 'قهوة', 'sort' => 1]);
@@ -55,7 +55,7 @@ class AdminApiTest extends TestCase
 
     public function test_the_team_turns_an_item_off_and_sets_its_stock(): void
     {
-        Sanctum::actingAs(User::factory()->staff()->create(), ['ops']);
+        Sanctum::actingAs(User::factory()->owner()->create(), ['ops']);
         $product = Product::factory()->create(['price' => 2.5]);
 
         $this->patchJson("/api/v1/products/{$product->id}", ['available' => false])
@@ -71,7 +71,7 @@ class AdminApiTest extends TestCase
 
     public function test_availability_rejects_bad_values(): void
     {
-        Sanctum::actingAs(User::factory()->staff()->create(), ['ops']);
+        Sanctum::actingAs(User::factory()->owner()->create(), ['ops']);
         $product = Product::factory()->create(['price' => 2.5]);
 
         $this->patchJson("/api/v1/products/{$product->id}", ['available' => 'maybe'])->assertUnprocessable();
@@ -84,7 +84,7 @@ class AdminApiTest extends TestCase
 
     public function test_the_list_carries_every_category_for_the_product_form(): void
     {
-        Sanctum::actingAs(User::factory()->staff()->create(), ['ops']);
+        Sanctum::actingAs(User::factory()->owner()->create(), ['ops']);
         Category::factory()->create(['name_ar' => 'قهوة', 'sort' => 1]);
         Category::factory()->create(['name_ar' => 'فاضي', 'sort' => 2]);
 
@@ -96,7 +96,7 @@ class AdminApiTest extends TestCase
 
     public function test_the_team_adds_a_product_that_shows_in_its_menu_section(): void
     {
-        Sanctum::actingAs(User::factory()->staff()->create(), ['ops']);
+        Sanctum::actingAs(User::factory()->owner()->create(), ['ops']);
         $coffee = Category::factory()->create(['name_ar' => 'قهوة', 'visible' => true]);
         Product::factory()->create(['slug' => 'iced-latte']);
 
@@ -124,7 +124,7 @@ class AdminApiTest extends TestCase
 
     public function test_a_new_product_needs_both_names_and_a_price_and_a_lower_sale_price(): void
     {
-        Sanctum::actingAs(User::factory()->staff()->create(), ['ops']);
+        Sanctum::actingAs(User::factory()->owner()->create(), ['ops']);
 
         $this->postJson('/api/v1/products', ['name_ar' => 'شاي'])
             ->assertUnprocessable()
@@ -141,7 +141,7 @@ class AdminApiTest extends TestCase
 
     public function test_the_team_edits_a_product_and_moves_it_to_another_category(): void
     {
-        Sanctum::actingAs(User::factory()->staff()->create(), ['ops']);
+        Sanctum::actingAs(User::factory()->owner()->create(), ['ops']);
         $product = Product::factory()->create(['price' => 3, 'sale_price' => 2.5]);
         $tea = Category::factory()->create();
 
@@ -168,7 +168,7 @@ class AdminApiTest extends TestCase
     public function test_the_product_photo_is_stored_with_the_web_admin_uploads(): void
     {
         Storage::fake('site_images');
-        Sanctum::actingAs(User::factory()->staff()->create(), ['ops']);
+        Sanctum::actingAs(User::factory()->owner()->create(), ['ops']);
         $product = Product::factory()->create();
 
         $this->post("/api/v1/products/{$product->id}/image", ['image' => UploadedFile::fake()->image('latte.jpg', 640, 700)], ['Accept' => 'application/json'])
@@ -185,7 +185,7 @@ class AdminApiTest extends TestCase
 
     public function test_the_team_changes_the_sugar_options_of_turkish_coffee(): void
     {
-        Sanctum::actingAs(User::factory()->staff()->create(), ['ops']);
+        Sanctum::actingAs(User::factory()->owner()->create(), ['ops']);
         $coffee = Product::factory()->create(['name_ar' => 'قهوة تركية']);
         $sugar = OptionGroup::factory()->for($coffee)->required()->create(['name_ar' => 'السكر', 'name_en' => 'Sugar']);
         $plain = OptionValue::factory()->for($sugar, 'group')->create(['name_ar' => 'سادة', 'name_en' => 'Plain', 'sort' => 0]);
@@ -230,7 +230,7 @@ class AdminApiTest extends TestCase
 
     public function test_options_follow_the_web_admin_rules_and_stay_on_their_own_product(): void
     {
-        Sanctum::actingAs(User::factory()->staff()->create(), ['ops']);
+        Sanctum::actingAs(User::factory()->owner()->create(), ['ops']);
         $coffee = Product::factory()->create();
         $tea = Product::factory()->create();
         $teaGroup = OptionGroup::factory()->for($tea)->create();

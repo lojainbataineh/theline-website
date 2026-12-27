@@ -1546,3 +1546,75 @@ It was Baianati's answer to "what do we work on next?" after a baseline check of
   API token.
 - Mark the WebView in its user agent and keep in-app rules on the site, so they hold even if the app is killed.
 - Do not count `wire:poll` requests as use in any idle limit.
+
+## Dashboard app: the side menu with every web admin section
+
+### Prompt
+> بدي أعدّل تطبيق الداشبورد (app/):
+> 1. ضيف زر ☰ (ثلاث خطوط) فوق بالجنب، بيفتح قائمة جانبية (Drawer) من اليمين لأنه التطبيق عربي.
+> 2. القائمة فيها كل أقسام لوحة الأدمن على الموقع (/admin): الطلبات الحية، طلبات اليوم، كل الطلبات، المنيو (الكاتيجوري والأصناف والخيارات والتوفر)، الطاولات وكروت QR، إعدادات الدفع، إعدادات المتجر، الزباين، رسائل التواصل، التقارير، ومفتاح استقبال الطلبات، وتسجيل الخروج تحت.
+> 3. الصلاحيات نفس الموقع بالزبط: المالك (owner) بيشوف كل الأقسام، والموظف (staff) بيشوف الطلبات وشاشة الطلبات الحية بس. والسيرفر لازم يرفض أي طلب من staff لقسم مش إله، مش بس يخفيه من القائمة.
+> 4. إذا في قسم مش موجود بالـ API، ضيفه للـ API بنفس صلاحيات الأدمن، واكتب الاختبارات، وحدّث docs/API.md.
+> 5. ورجيني أول شكل القائمة على المحاكي قبل ما تكمّل كل الأقسام.
+> 6. سجّل التعديل بـ docs/MIGRATION-LOG.md وبـ docs/BRIEF.md (من / إلى / ليش). ما تغيّر أي سعر، وما تبعت إشي للموقع الحقيقي.
+
+The drawer was shown on the emulator first; Baianati approved it ("Approved, continue") before the sections
+were built.
+
+### What was produced
+- **App drawer** (`widgets/app_drawer.dart`): a ☰ button at the start of the app bar (right in Arabic) opens a
+  drawer from the right. Header with the account and role; the order-receiving switch (on = open, off = paused
+  after a confirmation, busy shown as such); groups Orders (live, waiter calls, today, all orders), Shop (menu,
+  tables and QR, customers, contact messages, reports), Settings (payments, store), the web admin (owner), then
+  the language and sign-out at the bottom. The old three-dot menu moved into it. `AdminSection.visibleTo()` gives
+  staff the Orders group only, and the «الإدارة» tab is hidden for staff.
+- **Section screens** (`screens/sections/`): all orders (search, status filter, 30 a page, opens the order),
+  tables and QR cards (add, edit, switch on/off, delete without orders, the QR code drawn from the site's own
+  modules, copy and open the link), customers (search, figures, last 20 orders, tap to call), contact messages
+  (unread filter and count, opening marks read, reply by phone, WhatsApp or email, delete after a confirmation),
+  reports (the sales summary plus sales day by day), payment and store settings (the web pages' fields; the whole
+  page is sent back, so untouched values stay; leaving with unsaved edits asks first).
+- **Site:**
+  - `EnsureOwner` middleware (`owner` alias) on one route group: products, categories, reports, sales units,
+    customers, contact messages and settings answer staff with `403` «هاي الميزة للمالك بس». Staff keep live,
+    orders, shop status, waiter calls, devices and `/me`.
+  - New endpoints: `GET /orders` (the web orders list's filters and search), `/sales-units` (CRUD, `409` when a
+    unit with orders is deleted, `/qr` as SVG or `?format=rows`), `/customers` and `/customers/{id}`,
+    `/contact-messages` (list, read, delete), `GET|PUT /settings/{payments|storefront|delivery}`.
+  - The Filament settings pages' `keys()`, `prepareValues()` and `checkValues()` are now public static, so the
+    API saves with exactly the web page's tidying and cross-field checks. `QrCode::rows()` gives the modules.
+- **Tests:** `AdminSectionsApiTest` (32, with a data set of 23 owner endpoints refused to staff, nothing changed
+  by a refused call); `AdminApiTest` and `ProductCategoriesApiTest` now act as the owner, and staff are refused on
+  the menu. App: `drawer_sections_test.dart` (3) and `settings_paths_test.dart` (2).
+- **Docs:** `docs/API.md` (roles, `GET /orders`, "Admin sections (owner)").
+
+### Checks
+| Check | Result |
+|---|---|
+| Site test suite | 289 passed (one earlier run stopped with "Premature end of PHP process" in an unrelated board test; the rerun passed whole) |
+| `flutter analyze` / `flutter test` | No issues / 40 passed |
+| APKs | LAN `theline-dashboard-lan-debug.apk` (API 192.168.1.108:8001) and the emulator build, installed on emulator-5554 |
+| Emulator (owner) | Drawer, all orders, tables, a QR card (scannable shape, finder patterns not mirrored in RTL), customers, messages (empty state), reports with the daily bars, payment and store settings with the saved values |
+| Not checked on the device | The staff view (needs a staff password, which Baianati's tools never type; covered by the unit and API tests), and saving settings from the app (covered by the API tests; nothing was saved, so no setting or price changed) |
+
+### Problems and fixes
+- The API let staff add and edit products and categories through the product routes, although the web admin is
+  owner only there. Fixed by the owner route group; the old staff tests were moved to the owner.
+- The app has no SVG library, and adding one needs approval: the QR card is drawn from `?format=rows` instead.
+- Two emulator taps landed on the Android home screen and opened a Google sign-in screen; it was closed with Back
+  and nothing was typed.
+
+### Decisions (from / to / why)
+| From | To | Why |
+|---|---|---|
+| Staff could use product and category API routes | Owner only on the server | The prompt: the same roles as the web admin, refused on the server |
+| Three-dot menu (admin panel, language, sign out) | The drawer | One place for every section |
+| «الإدارة» tab for everyone | Owner only | Staff see orders and the live screen only |
+| Delivery settings in the app | API only (`/settings/delivery`); the app edits them in the web admin from the drawer | Not in the prompt's list, and distance bands need the web's table editor |
+| Printing QR cards in the app | Show, copy and open the link; print from the web admin | The web admin already prints the card at size |
+
+### For the next shop's migration
+- Put every owner-only API route in one `owner` middleware group from the start, and test a data set of every
+  owner endpoint as staff.
+- Make settings page rules static and shared, so the API and Filament can never drift apart.
+- Send QR codes to the app as module rows; no image library is needed on either side.

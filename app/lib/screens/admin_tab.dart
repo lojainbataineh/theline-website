@@ -202,7 +202,7 @@ class _AdminTabState extends State<AdminTab> {
         children: [
           if (_summary != null) ...[
             _Heading(tr(context, 'sales_summary')),
-            _SummaryView(_summary!),
+            SummaryView(_summary!),
             const SizedBox(height: 18),
           ],
           if (owner) ...[
@@ -425,8 +425,9 @@ class _Heading extends StatelessWidget {
   );
 }
 
-class _SummaryView extends StatelessWidget {
-  const _SummaryView(this.summary);
+/// The owner's sales figures: the admin tab and the Reports section.
+class SummaryView extends StatelessWidget {
+  const SummaryView(this.summary, {super.key});
 
   final SalesSummary summary;
 

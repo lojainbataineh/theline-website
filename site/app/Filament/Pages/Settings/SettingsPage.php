@@ -30,7 +30,7 @@ abstract class SettingsPage extends Page
      *
      * @return list<string>
      */
-    abstract protected static function keys(): array;
+    abstract public static function keys(): array;
 
     /**
      * Tidy the values before they are checked and saved.
@@ -38,7 +38,7 @@ abstract class SettingsPage extends Page
      * @param  array<string, mixed>  $values
      * @return array<string, mixed>
      */
-    protected function prepare(array $values): array
+    public static function prepareValues(array $values): array
     {
         return $values;
     }
@@ -49,7 +49,7 @@ abstract class SettingsPage extends Page
      * @param  array<string, mixed>  $values
      * @return array<string, string>
      */
-    protected function check(array $values): array
+    public static function checkValues(array $values): array
     {
         return [];
     }
@@ -88,9 +88,9 @@ abstract class SettingsPage extends Page
         abort_unless(static::canAccess(), 403);
 
         $state = $this->form->getState();
-        $values = $this->prepare(collect(static::keys())->mapWithKeys(fn (string $key): array => [$key => Arr::get($state, $key)])->all());
+        $values = static::prepareValues(collect(static::keys())->mapWithKeys(fn (string $key): array => [$key => Arr::get($state, $key)])->all());
 
-        if ($errors = $this->check($values)) {
+        if ($errors = static::checkValues($values)) {
             foreach ($errors as $field => $message) {
                 $this->addError($field, $message);
             }

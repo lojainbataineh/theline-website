@@ -378,3 +378,14 @@ The few differences:
 | Last opened list | Nothing | Marked on its card while the app runs, never saved | Faster to return to; nothing lasts past the session |
 | Access | Staff: product list and switch; owner: categories | Unchanged | The prompt: do not widen what staff can do |
 
+### 8.10 Dashboard app: the side menu with every web admin section (from / to / why)
+
+| Area | From | To | Why |
+|---|---|---|---|
+| App navigation | Bottom tabs and a three-dot menu (admin panel, language, sign out) | A ☰ drawer from the right with every web admin section, the receiving switch, language and sign-out at the bottom; the bottom tabs stay | The owner reaches every admin section from the phone |
+| Staff in the API | Same API as the owner except reports: they could list, add and edit products and categories | Live, orders, shop status, waiter calls and devices only; every other section answers `403` on the server | The prompt: the same roles as the web admin, enforced by the server, not just hidden |
+| «الإدارة» tab | Shown to staff (product availability) | Owner only | The web admin gives staff orders and the live screen only |
+| Sections in the app | Live, waiter calls, today, menu, reports summary | Plus all orders, tables and QR cards, customers, contact messages, fuller reports, payment and store settings | The prompt's list; each uses the web admin's rules through new API endpoints |
+| Delivery settings | Web admin only | Also in the API; edited in the web admin from the drawer | Not in the prompt's list; the band editor stays on the web |
+| Prices and settings values | — | Unchanged | Nothing was saved during the checks |
+

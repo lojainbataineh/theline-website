@@ -5,6 +5,7 @@ import '../api/models.dart';
 import '../l10n.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
+import '../widgets/app_drawer.dart';
 import '../widgets/common.dart';
 import '../widgets/motion.dart';
 import '../widgets/order_card.dart';
@@ -13,6 +14,12 @@ import '../widgets/shop_status_bar.dart';
 import 'order_screen.dart';
 import 'admin_panel_screen.dart';
 import 'admin_tab.dart';
+import 'sections/customers_screen.dart';
+import 'sections/messages_screen.dart';
+import 'sections/orders_screen.dart';
+import 'sections/reports_screen.dart';
+import 'sections/settings_screen.dart';
+import 'sections/tables_screen.dart';
 import 'today_tab.dart';
 
 /// The live screen: new and in-progress orders, waiter calls and today's orders, with the shop status (open, busy, paused) on top.
@@ -52,12 +59,60 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  /// The drawer section that matches the open tab.
+  AdminSection get _currentSection => switch (_tab) {
+    1 => AdminSection.calls,
+    2 => AdminSection.today,
+    3 => AdminSection.menu,
+    _ => AdminSection.live,
+  };
+
+  /// A drawer choice: the four existing tabs switch in place; every other section opens its own screen.
+  void _open(AdminSection section) {
+    final tab = switch (section) {
+      AdminSection.live => 0,
+      AdminSection.calls => 1,
+      AdminSection.today => 2,
+      AdminSection.menu => 3,
+      _ => null,
+    };
+    if (tab != null) {
+      setState(() => _tab = tab);
+    } else {
+      final Widget screen = switch (section) {
+        AdminSection.allOrders => const AllOrdersScreen(),
+        AdminSection.tables => const TablesScreen(),
+        AdminSection.customers => const CustomersScreen(),
+        AdminSection.messages => const MessagesScreen(),
+        AdminSection.reports => const ReportsScreen(),
+        AdminSection.payment => SettingsScreen(group: 'payments', title: tr(context, 'sec_payment'), fields: paymentFields),
+        _ => SettingsScreen(group: 'storefront', title: tr(context, 'sec_store'), fields: storefrontFields),
+      };
+      Navigator.push(context, MaterialPageRoute<void>(builder: (_) => screen));
+    }
+  }
+
+  void _openAdminPanel() => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const AdminPanelScreen()));
+
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
 
+    final isOwner = state.user?.isOwner ?? false;
+    // Staff never get the owner's admin tab (the site shows them orders and the live screen only).
+    if (!isOwner && _tab == 3) _tab = 0;
+
     return Scaffold(
+      drawer: AppDrawer(current: _currentSection, onOpen: _open, onAdminPanel: _openAdminPanel),
       appBar: AppBar(
+        leading: Builder(
+          builder: (context) => IconButton(
+            icon: const Icon(Icons.menu),
+            tooltip: tr(context, 'menu_open'),
+            onPressed: () => Scaffold.of(context).openDrawer(),
+          ),
+        ),
+        titleSpacing: 0,
         title: Row(
           children: [
             Image.asset('assets/images/logo.png', height: 34),
@@ -71,21 +126,6 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ],
         ),
-        actions: [
-          PopupMenuButton<String>(
-            color: Brand.char2,
-            onSelected: (value) => switch (value) {
-              'admin' => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const AdminPanelScreen())),
-              'lang' => state.setLocale(state.locale == 'ar' ? 'en' : 'ar'),
-              _ => state.signOut(),
-            },
-            itemBuilder: (context) => [
-              if (state.user?.isOwner ?? false) PopupMenuItem(value: 'admin', child: Text(tr(context, 'admin_panel'))),
-              PopupMenuItem(value: 'lang', child: Text(tr(context, 'language'))),
-              PopupMenuItem(value: 'out', child: Text(tr(context, 'sign_out'))),
-            ],
-          ),
-        ],
       ),
       body: Column(
         children: [
@@ -98,7 +138,12 @@ class _HomeScreenState extends State<HomeScreen> {
           Expanded(
             child: IndexedStack(
               index: _tab,
-              children: [const _LiveTab(), const _CallsTab(), const TodayTab(), AdminTab(active: _tab == 3)],
+              children: [
+                const _LiveTab(),
+                const _CallsTab(),
+                const TodayTab(),
+                AdminTab(active: _tab == 3),
+              ],
             ),
           ),
         ],
@@ -120,7 +165,7 @@ class _HomeScreenState extends State<HomeScreen> {
             label: tr(context, 'tab_calls'),
           ),
           NavigationDestination(icon: const Icon(Icons.today), label: tr(context, 'tab_today')),
-          NavigationDestination(icon: const Icon(Icons.storefront), label: tr(context, 'tab_admin')),
+          if (isOwner) NavigationDestination(icon: const Icon(Icons.storefront), label: tr(context, 'tab_admin')),
         ],
       ),
     );
@@ -187,8 +232,7 @@ class _LiveTab extends StatelessWidget {
     );
   }
 
-  static Widget _card(BuildContext context, Order order) =>
-      Padding(padding: const EdgeInsets.only(bottom: 12), child: OrderCard(order));
+  static Widget _card(BuildContext context, Order order) => Padding(padding: const EdgeInsets.only(bottom: 12), child: OrderCard(order));
 }
 
 /// "No orders" fades in once the last card has gone, not on top of it.

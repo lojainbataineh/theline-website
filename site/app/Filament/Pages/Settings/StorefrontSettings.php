@@ -33,7 +33,7 @@ class StorefrontSettings extends SettingsPage
         return __('admin.settings.storefront');
     }
 
-    protected static function keys(): array
+    public static function keys(): array
     {
         return [
             'sales_units.call_waiter',
@@ -92,7 +92,7 @@ class StorefrontSettings extends SettingsPage
     /**
      * Empty texts are kept as empty strings, so the site falls back to its own wording; the fee is kept as a number.
      */
-    protected function prepare(array $values): array
+    public static function prepareValues(array $values): array
     {
         foreach ($values as $key => $value) {
             if ($value === null && str_starts_with($key, 'sales_units.') && $key !== 'sales_units.call_waiter') {

@@ -33,7 +33,7 @@ class DeliverySettings extends SettingsPage
         return __('admin.settings.delivery');
     }
 
-    protected static function keys(): array
+    public static function keys(): array
     {
         return [
             'delivery.enabled',
@@ -73,7 +73,7 @@ class DeliverySettings extends SettingsPage
         ]);
     }
 
-    protected function check(array $values): array
+    public static function checkValues(array $values): array
     {
         if ($values['delivery.enabled'] && empty($values['delivery.bands'])) {
             return ['data.delivery.enabled' => __('admin.settings.bands_needed')];
@@ -98,7 +98,7 @@ class DeliverySettings extends SettingsPage
     /**
      * Bands are kept as numbers, in order of distance.
      */
-    protected function prepare(array $values): array
+    public static function prepareValues(array $values): array
     {
         $values['delivery.bands'] = collect($values['delivery.bands'] ?? [])
             ->map(fn (array $band): array => ['from' => (float) $band['from'], 'to' => (float) $band['to'], 'fee' => round((float) $band['fee'], 2)])

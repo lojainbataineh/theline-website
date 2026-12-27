@@ -2,12 +2,16 @@
 
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CategoryController;
+use App\Http\Controllers\Api\V1\ContactMessageController;
+use App\Http\Controllers\Api\V1\CustomerController;
 use App\Http\Controllers\Api\V1\DeviceController;
 use App\Http\Controllers\Api\V1\LiveController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\ProductController;
 use App\Http\Controllers\Api\V1\ReceivingController;
 use App\Http\Controllers\Api\V1\ReportController;
+use App\Http\Controllers\Api\V1\SalesUnitController;
+use App\Http\Controllers\Api\V1\SettingsController;
 use App\Http\Controllers\Api\V1\ShopStatusController;
 use App\Http\Controllers\Api\V1\WaiterCallController;
 use Illuminate\Support\Facades\Route;
@@ -25,6 +29,7 @@ Route::prefix('v1')->name('api.v1.')->middleware('api.locale')->group(function (
 
         Route::get('/live', LiveController::class)->name('live');
 
+        Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
         Route::get('/orders/today', [OrderController::class, 'today'])->name('orders.today');
         Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
         Route::post('/orders/{order}/accept', [OrderController::class, 'accept'])->name('orders.accept');
@@ -37,21 +42,40 @@ Route::prefix('v1')->name('api.v1.')->middleware('api.locale')->group(function (
         Route::get('/settings/status', [ShopStatusController::class, 'show'])->name('status.show');
         Route::put('/settings/status', [ShopStatusController::class, 'update'])->name('status.update');
 
-        Route::get('/products/categories', [ProductController::class, 'categories'])->name('products.categories');
-        Route::get('/products', [ProductController::class, 'index'])->name('products.index');
-        Route::post('/products', [ProductController::class, 'store'])->name('products.store');
-        Route::patch('/products/{product}', [ProductController::class, 'update'])->name('products.update');
-        Route::put('/products/{product}/options', [ProductController::class, 'options'])->name('products.options');
-        Route::post('/products/{product}/image', [ProductController::class, 'image'])->name('products.image');
+        // Owner only, like the web admin: staff are refused here (403), not just hidden in the app.
+        Route::middleware('owner')->group(function (): void {
+            Route::get('/products/categories', [ProductController::class, 'categories'])->name('products.categories');
+            Route::get('/products', [ProductController::class, 'index'])->name('products.index');
+            Route::post('/products', [ProductController::class, 'store'])->name('products.store');
+            Route::patch('/products/{product}', [ProductController::class, 'update'])->name('products.update');
+            Route::put('/products/{product}/options', [ProductController::class, 'options'])->name('products.options');
+            Route::post('/products/{product}/image', [ProductController::class, 'image'])->name('products.image');
 
-        Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
-        Route::post('/categories', [CategoryController::class, 'store'])->name('categories.store');
-        Route::patch('/categories/{category}', [CategoryController::class, 'update'])->name('categories.update');
-        Route::put('/categories/{category}/visibility', [CategoryController::class, 'visibility'])->name('categories.visibility');
-        Route::post('/categories/{category}/image', [CategoryController::class, 'image'])->name('categories.image');
-        Route::delete('/categories/{category}', [CategoryController::class, 'destroy'])->name('categories.destroy');
+            Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
+            Route::post('/categories', [CategoryController::class, 'store'])->name('categories.store');
+            Route::patch('/categories/{category}', [CategoryController::class, 'update'])->name('categories.update');
+            Route::put('/categories/{category}/visibility', [CategoryController::class, 'visibility'])->name('categories.visibility');
+            Route::post('/categories/{category}/image', [CategoryController::class, 'image'])->name('categories.image');
+            Route::delete('/categories/{category}', [CategoryController::class, 'destroy'])->name('categories.destroy');
 
-        Route::get('/reports/summary', [ReportController::class, 'summary'])->name('reports.summary');
+            Route::get('/reports/summary', [ReportController::class, 'summary'])->name('reports.summary');
+
+            Route::get('/sales-units', [SalesUnitController::class, 'index'])->name('sales-units.index');
+            Route::post('/sales-units', [SalesUnitController::class, 'store'])->name('sales-units.store');
+            Route::patch('/sales-units/{salesUnit}', [SalesUnitController::class, 'update'])->name('sales-units.update');
+            Route::delete('/sales-units/{salesUnit}', [SalesUnitController::class, 'destroy'])->name('sales-units.destroy');
+            Route::get('/sales-units/{salesUnit}/qr', [SalesUnitController::class, 'qr'])->name('sales-units.qr');
+
+            Route::get('/customers', [CustomerController::class, 'index'])->name('customers.index');
+            Route::get('/customers/{customer}', [CustomerController::class, 'show'])->name('customers.show');
+
+            Route::get('/contact-messages', [ContactMessageController::class, 'index'])->name('contact-messages.index');
+            Route::post('/contact-messages/{contactMessage}/read', [ContactMessageController::class, 'read'])->name('contact-messages.read');
+            Route::delete('/contact-messages/{contactMessage}', [ContactMessageController::class, 'destroy'])->name('contact-messages.destroy');
+
+            Route::get('/settings/{group}', [SettingsController::class, 'show'])->whereIn('group', SettingsController::GROUPS)->name('settings.show');
+            Route::put('/settings/{group}', [SettingsController::class, 'update'])->whereIn('group', SettingsController::GROUPS)->name('settings.update');
+        });
 
         Route::get('/waiter-calls', [WaiterCallController::class, 'index'])->name('waiter-calls.index');
         Route::post('/waiter-calls/{waiterCall}/handle', [WaiterCallController::class, 'handle'])->name('waiter-calls.handle');

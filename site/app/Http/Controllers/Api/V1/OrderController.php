@@ -2,12 +2,16 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\OrderChannel;
 use App\Enums\OrderStatus;
+use App\Enums\PaymentMethod;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\V1\OrderResource;
 use App\Models\Order;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use InvalidArgumentException;
@@ -19,6 +23,44 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class OrderController extends Controller
 {
+    /**
+     * Every order, newest first, 30 a page: the web admin's orders list with its filters (status, channel, payment
+     * method, dates) and search (number, reference, customer name or phone). Staff may use it, as on the web.
+     */
+    public function index(Request $request): AnonymousResourceCollection
+    {
+        $data = $request->validate([
+            'status' => ['nullable', 'array'],
+            'status.*' => [Rule::enum(OrderStatus::class)],
+            'channel' => ['nullable', Rule::enum(OrderChannel::class)],
+            'payment_method' => ['nullable', Rule::enum(PaymentMethod::class)],
+            'from' => ['nullable', 'date_format:Y-m-d'],
+            'until' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
+            'search' => ['nullable', 'string', 'max:60'],
+        ]);
+        $search = trim((string) ($data['search'] ?? ''));
+
+        $orders = Order::with(['lines', 'salesUnit'])
+            ->when($data['status'] ?? null, fn (Builder $query, array $statuses): Builder => $query->whereIn('status', $statuses))
+            ->when($data['channel'] ?? null, fn (Builder $query, string $channel): Builder => $query->where('channel', $channel))
+            ->when($data['payment_method'] ?? null, fn (Builder $query, string $method): Builder => $query->where('payment_method', $method))
+            ->when($data['from'] ?? null, fn (Builder $query, string $date): Builder => $query->whereDate('created_at', '>=', $date))
+            ->when($data['until'] ?? null, fn (Builder $query, string $date): Builder => $query->whereDate('created_at', '<=', $date))
+            ->when($search !== '', fn (Builder $query): Builder => $query->where(function (Builder $query) use ($search): void {
+                $query->where('reference', 'like', "%{$search}%")
+                    ->orWhere('customer_name', 'like', "%{$search}%")
+                    ->orWhere('customer_phone', 'like', "%{$search}%");
+                if (ctype_digit(ltrim($search, '#'))) {
+                    $query->orWhere('number', (int) ltrim($search, '#'));
+                }
+            }))
+            ->latest('id')
+            ->paginate(30)
+            ->withQueryString();
+
+        return OrderResource::collection($orders);
+    }
+
     /**
      * Today's orders (shop time), newest first, every status, with the day's count and sales.
      */

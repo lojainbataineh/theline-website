@@ -184,6 +184,23 @@ class ApiClient {
     }
   }
 
+  /// The owner's admin sections (docs/API.md, "Admin sections"): plain JSON, read by each section's screen.
+  Future<Map<String, dynamic>> getJson(String path, {Map<String, dynamic>? query}) async =>
+      ((await _send(() => _dio.get(path, queryParameters: query))) as Map).cast<String, dynamic>();
+
+  /// POST, PATCH, PUT or DELETE on an admin section; null for an empty answer (204).
+  Future<Map<String, dynamic>?> sendJson(String method, String path, [Map<String, dynamic>? data]) async {
+    final body = await _send(
+      () => _dio.request(
+        path,
+        data: data,
+        options: Options(method: method),
+      ),
+    );
+
+    return body is Map ? body.cast<String, dynamic>() : null;
+  }
+
   Future<dynamic> _send(Future<Response<dynamic>> Function() request) async {
     try {
       return (await request()).data;

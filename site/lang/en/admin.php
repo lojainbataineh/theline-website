@@ -205,6 +205,7 @@ return [
         'qr_download' => 'Download SVG',
         'print_all' => 'Print all codes',
         'exists' => 'A sales unit with this kind and number already exists.',
+        'has_orders' => 'This unit has orders, so it cannot be deleted. Switch it off instead.',
         'orders_count' => 'Orders',
     ],
 

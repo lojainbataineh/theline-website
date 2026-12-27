@@ -82,19 +82,18 @@ class ProductCategoriesApiTest extends TestCase
             ->assertJsonCount(3, 'categories');
     }
 
-    public function test_staff_get_the_menu_categories_only_and_names_follow_the_language(): void
+    public function test_category_names_follow_the_language(): void
     {
-        $this->asStaff();
+        $this->asOwner();
 
         $response = $this->withHeader('Accept-Language', 'en')->getJson('/api/v1/products/categories')->assertOk();
 
-        $this->assertSame([$this->coffee->id, $this->frappe->id, null], array_column($response->json('data'), 'id'));
-        $response->assertJsonPath('data.0.name', 'Coffee')->assertJsonPath('data.2.name', 'Other products');
+        $response->assertJsonPath('data.0.name', 'Coffee')->assertJsonPath('data.3.name', 'Other products');
     }
 
     public function test_a_category_lists_its_products_a_page_at_a_time(): void
     {
-        $this->asStaff();
+        $this->asOwner();
 
         $first = $this->getJson("/api/v1/products?category={$this->coffee->id}&per_page=2")
             ->assertOk()
@@ -119,7 +118,7 @@ class ProductCategoriesApiTest extends TestCase
 
     public function test_a_product_in_two_categories_is_listed_in_each(): void
     {
-        $this->asStaff();
+        $this->asOwner();
 
         $this->getJson("/api/v1/products?category={$this->frappe->id}")
             ->assertJsonCount(2, 'data')
@@ -133,7 +132,7 @@ class ProductCategoriesApiTest extends TestCase
 
     public function test_search_works_inside_a_category_and_across_all(): void
     {
-        $this->asStaff();
+        $this->asOwner();
 
         $this->getJson('/api/v1/products?'.http_build_query(['category' => $this->frappe->id, 'search' => 'تشيز']))
             ->assertJsonCount(1, 'data')
@@ -150,7 +149,7 @@ class ProductCategoriesApiTest extends TestCase
 
     public function test_the_list_without_filters_is_unchanged(): void
     {
-        $this->asStaff();
+        $this->asOwner();
 
         $response = $this->getJson('/api/v1/products')->assertOk()->assertJsonCount(3, 'data')->assertJsonCount(3, 'categories');
 
@@ -161,7 +160,7 @@ class ProductCategoriesApiTest extends TestCase
 
     public function test_the_switch_answers_with_the_product_and_fresh_counts(): void
     {
-        $this->asStaff();
+        $this->asOwner();
 
         $this->patchJson("/api/v1/products/{$this->cheesecake->id}", ['available' => false])
             ->assertOk()
@@ -198,8 +197,10 @@ class ProductCategoriesApiTest extends TestCase
         $this->getJson('/api/v1/products/categories')->assertForbidden();
         $this->getJson("/api/v1/products?category={$this->coffee->id}")->assertForbidden();
 
-        // Staff keep what they had: the product list and its switch, but not category management.
+        // Staff are refused on the whole menu, as in the web admin (ProductPolicy and CategoryPolicy are owner only).
         $this->asStaff();
+        $this->getJson('/api/v1/products/categories')->assertForbidden();
+        $this->getJson("/api/v1/products?category={$this->coffee->id}")->assertForbidden();
         $this->getJson('/api/v1/categories')->assertForbidden();
         $this->putJson("/api/v1/categories/{$this->coffee->id}/visibility", ['visible' => false])->assertForbidden();
         $this->assertTrue($this->coffee->fresh()->visible);

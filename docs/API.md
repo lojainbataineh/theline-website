@@ -9,8 +9,10 @@ same query (`App\Shop\LiveOrders`), so they always show the same orders.
 - Language: labels (`*_label`, item and option names, messages) are Arabic. Send `Accept-Language: en` for
   English. Any other value, or none, gives Arabic.
 - Auth: Laravel Sanctum bearer tokens, one token per device: `Authorization: Bearer <token>`.
-  Only team accounts (role `owner` or `staff`) can sign in, and both roles have the same API, except the sales
-  summary (`/reports/summary`), which is for the owner only, as in the web admin. Tokens do not
+  Only team accounts (role `owner` or `staff`) can sign in. Roles follow the web admin (`/admin`) exactly:
+  staff get the orders and the live screen (live, orders, shop status, waiter calls, push token); everything
+  else is owner only (the menu, tables and QR cards, customers, contact messages, reports, settings), and the
+  server answers staff there with `403` («هاي الميزة للمالك بس»), whatever the app shows. Tokens do not
   expire. They end on logout, or when the owner deletes the account in the web admin.
 - Rate limits:
   - Sign-in: 10 requests a minute per IP, and 5 wrong passwords a minute per email and IP (then `429`).
@@ -175,6 +177,21 @@ Fields that depend on the order:
 
 `{order}` is the order's `reference`, not its number or id.
 
+### GET /orders?status[]=…&channel=…&payment_method=…&from=…&until=…&search=…&page=…
+
+Every order, newest first, 30 a page: the web admin's orders list (both roles). Filters, all optional:
+`status[]` (one or more statuses), `channel` (`table`, `street`, `pickup`, `delivery`), `payment_method`,
+`from` / `until` (`YYYY-MM-DD`, shop time) and `search` (reference, customer name or phone, or `#1020` /
+`1020` for the order number). A bad value answers `422`.
+
+```json
+{
+  "data": [ {Order} ],
+  "links": { "first": "…", "last": "…", "prev": null, "next": "…" },
+  "meta": { "current_page": 1, "last_page": 4, "per_page": 30, "total": 96 }
+}
+```
+
 ### GET /orders/today
 
 Every order since midnight (shop time), newest first, in every status. For the "Today" tab.
@@ -292,13 +309,13 @@ Kept so installed APKs from before the shop status keep working.
 
 The tab opens on the menu lists (categories); a list opens its own products. A product is in its own menu section
 (`category_id`) and in every category it is linked to, as the platform allows: #87 Cheesecake Frappe is in Frappe
-and in the hidden "offers", so it is listed (and counted) in both. Both roles, unless noted; names follow
-`Accept-Language`.
+and in the hidden "offers", so it is listed (and counted) in both. Owner only (`403` for staff, as in the web
+admin, where products and categories are owner only); names follow `Accept-Language`.
 
 ### GET /products/categories
 
-The lists in the storefront menu's order (`sort`, then id; categories without an order last). Staff get the
-menu's categories; the owner also gets hidden ones, with `visible: false`. Products in no category at all come
+The lists in the storefront menu's order (`sort`, then id; categories without an order last), hidden ones
+included, with `visible: false`. Products in no category at all come
 last as "Other products" (`id: null`) while there are any. `categories` is every category, for the product form.
 
 ```json
@@ -590,6 +607,64 @@ first (640 px and 160 px wide, as the web admin does). `200`: `{ "data": Categor
 `{"message": "ما بينحذف تصنيف فيه منتجات. انقل منتجاته أو أخفيه."}`; nothing is deleted.
 
 ---
+
+## Admin sections (owner)
+
+The app's drawer (☰) lists the web admin's sections. Every endpoint here is owner only: staff get `403`
+(«هاي الميزة للمالك بس») even if they call it directly. Each one keeps the web admin's rules.
+
+### Tables and QR cards
+
+`SalesUnit`:
+
+```json
+{
+  "id": 4, "kind": "table", "kind_label": "طاولة", "number": 7, "code": "TABLE 7", "name": "TABLE 7",
+  "label": "طاولة 7 (#7)", "active": true,
+  "qr_url": "https://…/?table=TABLE+7&source=qr", "qr_svg_url": "https://…/api/v1/sales-units/4/qr",
+  "orders_count": 31, "can_delete": false
+}
+```
+
+- `GET /sales-units`: every unit, tables first, by number.
+- `POST /sales-units` `{ "kind": "table" | "street", "number": 1–999, "active": true }`: the code, name and QR link
+  follow the kind and number. The same kind and number twice answers `422` on `number`. Answers `201`.
+- `PATCH /sales-units/{id}`: any of `kind`, `number`, `active`. Changing kind or number moves the QR link.
+- `DELETE /sales-units/{id}`: `204`. A unit with orders answers `409` ("switch it off instead").
+- `GET /sales-units/{id}/qr`: the QR code as `image/svg+xml`, the same one the web admin shows and prints. With
+  `?format=rows`: `{ "url": "…", "rows": ["0011…", …] }`, one string per row (`1` = dark), quiet zone included, for
+  the app to draw.
+
+### Customers
+
+Read only, as on the web.
+
+- `GET /customers?search=…&page=…`: 30 a page, by last order. Each row:
+  `{ "id", "name", "phone", "orders_count", "orders_total", "last_order_at", "since" }`. `search` matches name or
+  phone.
+- `GET /customers/{id}`: the same row plus `orders` (the last 20, `{Order}`).
+
+### Contact messages
+
+- `GET /contact-messages?unread=1&page=…`: newest first, 30 a page.
+  `{ "unread": 2, "data": [ { "id", "name", "email", "phone", "message", "read", "created_at" } ], "meta": {…} }`.
+- `POST /contact-messages/{id}/read`: marks it read; answers the message.
+- `DELETE /contact-messages/{id}`: `204`.
+
+### Settings
+
+`{group}` is one of the web admin's settings pages. `GET /settings/{group}` answers
+`{ "group": "…", "data": { … } }`. `PUT /settings/{group}` takes the same `data` shape (every field of the page),
+saves it with the web page's own tidying and cross-field checks, and answers the saved values. Errors are `422`
+on the field path (for example `payments.cliq.alias`). Any other group answers `404`.
+
+| Group | Fields (web admin limits) |
+|---|---|
+| `payments` | `payments.cash.enabled`, `payments.visa_on_delivery.enabled`, `payments.cliq.enabled` (booleans; at least one on), `payments.cliq.alias` (≤ 40) and `payments.cliq.account_name` (≤ 150), both required while CliQ is on. Online card stays off (no gateway). |
+| `storefront` | `sales_units.call_waiter`, `sales_units.per_person_fee` (0–20), `sales_units.order_popup.title.ar/en` (≤ 120), `sales_units.order_popup.text.ar/en` and `sales_units.per_person_note.ar/en` (≤ 500; empty = the site's own wording), `contact.phone`, `contact.whatsapp` (URL), `contact.email`, `contact.instagram`, `contact.facebook` (URLs, optional), `contact.address.ar/en`, `contact.hours.ar/en`. |
+| `delivery` | `delivery.enabled`, `pickup.enabled`, `delivery.bands` (`[{ "from", "to", "fee" }]`, in order, not overlapping; at least one band to switch delivery on), `delivery.origin.lat/lng`, `delivery.origin.address`. The map pin (`contact.map`) follows the origin. |
+
+The app never changes a value the owner did not edit: it sends the page's current values back with the edits.
 
 ## Admin panel (owner)
 
