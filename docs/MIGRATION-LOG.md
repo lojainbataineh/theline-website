@@ -1,5 +1,34 @@
 # Migration Log — ذا لاين كوفي هاوس (theline)
 
+## Shop signature
+
+What changes from one shop to the next, in the placeholders of Baianati's migration protocol (JO LION worked example, 28 Dec 2026). Reusable prompts in this log use these placeholders. Values come from source/admin-audit.md, docs/BRIEF.md and docs/DESIGN.md; "open" means no source answers it yet.
+
+| Placeholder | The Line |
+|---|---|
+| {SHOP_NAME}, {SHOP_NAME_AR} | The Line Coffee House (lockup "THE LINE · HOOKAH & COFFEE"), ذا لاين كوفي هاوس; short name theline |
+| {SHOP_TYPE}, {CITY} | Coffee house with hookah, Irbid (Al-Madina Al-Munawara St, opposite JO LION Burger) |
+| {OLD_URL} | theline.baianati.com |
+| {LOGO} | assets/brand/logo.png: Arabic wordmark «ذا لاين», heavy rounded sans, monochrome, crossed by a thin diagonal line. Brand lockup is the Instagram one (stand-in SVG; the vector is still open) |
+| {BRAND_COLOURS} | ink #141212, red #CE1126, green #007A3D, paper #F4F2EE, concrete #C8C8C8 (DESIGN.md §3; Option C look on the storefront). Admin pink #F084AA and teal #295560 not used |
+| {CHARACTER} | Open (none so far; "none" is an answer) |
+| {COUNTRY}, {FLAG} | Jordan; the flag colours already run through the logo's crossing line |
+| {LANGUAGES} | Arabic (Jordanian, RTL), English |
+| {TONE} | Warm, welcoming, playful; «منورنا» |
+| {CURRENCY}, {TIME_ZONE} | JOD, 2 decimals, د.أ; Asia/Amman |
+| {CHANNELS} | Table QR at sales units (tables 1–22; 67 of 69 orders), pickup from the branch. Home delivery OFF at launch (no bands on the platform); street units built, none set up |
+| {PAYMENTS} | Cash only. Card, Visa on delivery and CliQ built but OFF, as on the platform |
+| {QR_PERSON_FEE} | 0.50 JOD per person on table orders, people count asked in the QR pop-up (new placeholder: JO LION has it OFF) |
+| {DELIVERY_BANDS} | None (delivery OFF at launch); shop pin 32.538234, 35.865936 |
+| {HOURS} | 09:00 to 02:00 daily, from the Instagram bio; last order open; confirm with the shop |
+| {TIMES} | 5 minutes on every product today; per km, handover and busy mode open (decided with Step 10) |
+| {LOYALTY} | Open (asked with the Step 10 list) |
+| {ORDERS_PER_MONTH} | 11 in 30 days (105.50 JOD, average 9.59 JOD); 69 since 21 Jun 2026 |
+| {PACKAGE_ID} | com.baianati.theline.dashboard |
+| {SENDER_AND_KEYS} | Firebase: done (app file in place; FIREBASE_CREDENTIALS line in .env). GitHub private repo: done. Release signing key: done. Google Cloud key (Maps JS, Places New, Routes), WhatsApp sender, domain: open |
+
+Step map, this log's numbering → the protocol's: 1–3 → 1 and 1.5 · 4 → 2 (2b, 2c) · 5 → 3 · 6 → 4a · 7 → 4b · 8, 9 → 5 · "New UI: Option C" → 6 · the app's side menu → 7. Still to do: 10b, 8, 9, 10, Local running.
+
 ## Step 1 — project folder set up
 - Date: 2026-12-21
 - Shop: ذا لاين كوفي هاوس · short name: theline
