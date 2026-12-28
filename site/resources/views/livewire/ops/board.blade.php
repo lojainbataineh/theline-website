@@ -121,7 +121,7 @@
           @endif
           @if ($d->channel === OrderChannel::Delivery)
             <div><dt>{{ __('ops.address') }}</dt><dd>{{ collect([$d->address['building'] ?? '', $d->address['street'] ?? '', __('checkout.apartment').' '.($d->address['apartment'] ?? ''), __('checkout.floor').' '.($d->address['floor'] ?? '')])->filter()->implode('، ') }}@if (! empty($d->address['directions']))<br><small>{{ $d->address['directions'] }}</small>@endif</dd></div>
-            <div><dt>{{ __('ops.distance') }}</dt><dd>{{ (float) $d->distance_km }} {{ __('ops.km') }}</dd></div>
+            <div><dt>{{ __('ops.distance') }}</dt><dd>{{ (float) $d->distance_km }} {{ __('ops.km') }}@if ($d->distanceEstimated()) <small class="warn">({{ __('ops.estimated') }})</small>@endif · <a href="{{ $d->mapUrl() }}" target="_blank" rel="noopener">{{ __('ops.open_map') }}</a></dd></div>
           @endif
           <div><dt>{{ __('ops.payment') }}</dt><dd>{{ $d->payment_method->label() }}@if ($d->payment_status !== \App\Enums\PaymentStatus::Unpaid) · <span class="warn">{{ $d->payment_status->label() }}</span>@endif</dd></div>
           @if ($d->receipt_path)

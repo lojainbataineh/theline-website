@@ -272,6 +272,7 @@ Rule (CLAUDE.md "Parity first"): the new site does what Baianati Platform does t
 | Option group names | No Arabic ("Extra's", "Type", "Flavor"), "ُSugar" | Extras / إضافات, Sugar / السكر, Type / النوع, Flavor / النكهة | Translation and typo |
 | Waiter call alert | Same bell as a new order | Its own chime, on the web screen, in the app and in pushes; the new-order sound is unchanged (protocol Step 8) | The team could not tell a table's call from an order |
 | Customer's order page | Refreshed every 10 s on the order page only | Status, payment review and cancel reason appear by themselves within about 5 seconds, on every page, with a small chip and a toast (protocol Step 8) | The customer did not see at once that the order was accepted |
+| Delivery distance | Typed in the browser by a demo slider (no Google key) | The customer places a pin (map and search with the browser key, "use my location" always); the server asks Google's Routes API for the driving distance and applies the bands; the pin, distance and fee are saved on the order. No pin until the customer places one. Straight line × 1.3, marked as an estimate, when Google does not answer. Home delivery stays OFF at launch (protocol Step 8) | Never trust a distance or a fee from the browser; an untouched default pin would charge a wrong fee |
 
 ### 8.3 Menu edits (all in `data/menu.json`, `changes` arrays, from / to / why)
 - Categories: "Specilized Coffee" → **Specialty Coffee** and «قهوة متخصصة» → **«قهوة مختصة»**; "Cold drink" → **Cold Drinks**.

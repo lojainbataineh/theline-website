@@ -148,6 +148,33 @@ class Order extends Model
         };
     }
 
+    /**
+     * Google Maps link for the driver: the customer's pin when the address has one, otherwise a search for the
+     * address text in the shop's city. Shown on the live screen, in the admin and in the app (protocol Step 8).
+     */
+    public function mapUrl(): ?string
+    {
+        if ($this->channel !== OrderChannel::Delivery) {
+            return null;
+        }
+
+        $address = $this->address ?? [];
+
+        if (isset($address['lat'], $address['lng'])) {
+            return 'https://www.google.com/maps/search/?api=1&query='.$address['lat'].','.$address['lng'];
+        }
+
+        $text = collect([$address['building'] ?? null, $address['street'] ?? null, config('shop.contact.city.en')])->filter()->implode(', ');
+
+        return 'https://www.google.com/maps/search/?api=1&query='.rawurlencode($text);
+    }
+
+    /** True when Google did not answer and the distance is the straight line × 1.3 (protocol Step 8). */
+    public function distanceEstimated(): bool
+    {
+        return (bool) ($this->address['estimated'] ?? false);
+    }
+
     public function cancelReason(): ?string
     {
         return $this->statusChanges->firstWhere('to_status', OrderStatus::Cancelled->value)?->reason;

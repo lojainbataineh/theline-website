@@ -153,15 +153,21 @@
   </dialog>
 
   @if (in_array('delivery', $methods, true))
-  {{-- Address sheet: Google map search and "use my location" come with the Google key; the distance is a demo until then --}}
+  {{-- Address sheet: the customer places a pin (map and search with the browser key, "use my location" always); the
+       server measures the driving distance and the fee (protocol Step 8). The slider is only for a local build without a key. --}}
   <dialog class="sheet" wire:ignore.self x-data="{ open: $wire.$entangle('addressOpen') }"
           x-effect="open ? ($el.open || $el.showModal()) : ($el.open && $el.close())" @close="open = false">
     <form class="sh-in" wire:submit="saveAddress" novalidate>
       <div class="sh-top"><h2 class="d-m">{{ __('checkout.addr_add') }}</h2><button type="button" class="ghost" @click="open = false" aria-label="{{ __('shop.close') }}">✕</button></div>
-      <div class="map-ph">{{ __('checkout.map_ph') }}</div>
-      @if (config('shop.delivery.demo_distance'))
+      @if ($this->demoDistance)
         <div class="dist"><span>{{ __('checkout.demo_dist') }}</span><input type="range" min="0.5" max="30" step="0.5" wire:model.live="address.km"><b>{{ $address['km'] }} {{ __('shop.km') }}</b></div>
-        <p class="hint">
+      @else
+        @include('partials.pin-map', ['mode' => 'livewire', 'lat' => $address['lat'] ?? null, 'lng' => $address['lng'] ?? null])
+        @error('address.lat')<small class="field-err">{{ $message }}</small>@enderror
+      @endif
+      @if ($this->demoDistance || filled($address['lat'] ?? null))
+        <p class="hint" data-pin-fee>
+          @unless ($this->demoDistance){{ __('checkout.distance') }}: <b>{{ $address['km'] }} {{ __('shop.km') }}</b>@if (! empty($address['estimated'])) <small>({{ __('checkout.estimated') }})</small>@endif · @endunless
           @if ($this->draftFee() === null) <span class="blocked">{{ __('checkout.out_range') }}</span>
           @else {{ __('checkout.shipping') }}: <b>{{ $money($this->draftFee()) }}</b>
           @endif

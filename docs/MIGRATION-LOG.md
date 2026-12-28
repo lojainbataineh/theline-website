@@ -1720,3 +1720,37 @@ The protocol's Step 8 reusable prompt, points 1 and 2 (and the tests of point 4 
 - The emulator: app open, and app closed with the screen off, an order, a second order and a waiter call in a row (alarm, alarm, chime); a tap on an order's notification.
 - Two tabs (customer and `/ops`) at phone and desktop size: acceptance, a step and a cancellation reaching the customer within 5 seconds.
 - The sounds by ear.
+
+## Step 8 (part 3) — delivery distance by map
+- Date: 2026-12-28. Protocol Step 8, point 3 and its tests. Built and tested without a Google key; the real map waits for this shop's own key. Home delivery stays OFF at launch (BRIEF 8.2).
+
+### Prompt (in full)
+«خطوة 8», on the choice between the map part of Step 8 (needs the Google Cloud key) and Step 9.
+
+### What was produced
+- `App\Shop\Maps\DrivingDistance`: Routes API `computeRoutes`, DRIVE, field mask `routes.distanceMeters`, 5-second limit, an answer kept 10 minutes per rounded pair of points. No server key, an error, no route or a time-out: the straight line × 1.3, marked `estimated`.
+- Checkout: the address sheet shows `partials/pin-map.blade.php` (map, place search with Places API (New) `PlaceAutocompleteElement`, a movable classic Marker, "use my location"; no pin until one is placed). The page sends only the point (`pin-picked`); the server measures, shows the distance (marked when estimated) and the fee, measures again on save (a distance set by hand in the page changes nothing), and again at "Confirm" only when the shop has moved its pin. The demo slider stays only for a local build without a server key.
+- The order keeps the pin and `estimated` in its address; `Order::mapUrl()` and `distanceEstimated()`. Map links and the estimate mark on the live screen, in the admin's order page and in the API (`lat`, `lng`, `distance_estimated`).
+- Admin delivery settings: the same map above the lat / lng fields; it fills them. The app reaches it through its web admin panel.
+- Keys: `GOOGLE_MAPS_BROWSER_KEY` and `GOOGLE_MAPS_SERVER_KEY` in `site/.env` only (`config/services.php`, `.env.example`); `phpunit.xml` empties both, so no test asks Google.
+- Tests: `DrivingDistanceTest` (6), six new checkout tests (a band from a faked Routes answer, tampering, a pin needed, out of area, no key, a moved shop pin); the two older delivery tests now say they use the demo slider.
+
+### Decisions (from / to / why)
+| From | To | Why |
+|---|---|---|
+| Distance from a demo slider | Server-side driving distance from the pin; the slider only on a local build without a key | Never trust the browser |
+| A map pin on a default point | No pin until the customer places one | An untouched pin would charge a wrong fee |
+| AdvancedMarkerElement (needs a map ID) | The classic Marker | One setting less per shop (JO LION Step 8) |
+| The shop's pin from an app screen of its own | The web admin's map, which the app opens in its admin panel | One map, one key; delivery settings are already edited in the web admin from the app |
+| Fee worked out again at order time | The fee shown is the fee charged; measured again only when the shop moved its pin | No surprise at the last tap |
+
+### Checked (run by Baianati on the Mac)
+- `npm run build` clean. The suite first failed 13 tests because it ran before the build (the manifest had no `pin-map.js`): build first, then test. Then 313 passed and 1 failed: the moved-pin test stubbed Routes twice, and `Http::fake` keeps the first stub for a URL; it now uses `Http::sequence()`. `CheckoutTest` then passed whole.
+
+### Problems and fixes
+- Run `npm run build` before `php artisan test` whenever a new script is added: pages that load it fail until the manifest has it.
+- Two `Http::fake` stubs for one URL: the second never answers. Use `Http::sequence()`.
+
+### Not checked yet
+- The real map, search and a real driving distance: no Google key for this shop yet.
+- The map screens in the browser at phone and desktop size (delivery is OFF, so it shows only once switched on).

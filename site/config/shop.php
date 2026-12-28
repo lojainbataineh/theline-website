@@ -50,7 +50,7 @@ return [
         // Each band: ['from' => km, 'to' => km, 'fee' => JOD]. None are set today (admin-audit.md).
         'bands' => [],
         'eta_minutes' => [30, 45],
-        // Until the Google Distance Matrix key is set, local builds show a demo distance slider
+        // A local build without a Google server key may show a demo distance slider instead of a pin (protocol Step 8)
         'demo_distance' => env('SHOP_DEMO_DISTANCE', env('APP_ENV') === 'local'),
     ],
 

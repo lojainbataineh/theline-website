@@ -76,7 +76,7 @@ class PlaceOrder
                 'sales_unit_name' => $unit?->name,
                 // The code as it was scanned, as the platform keeps it ("TABLE 7", "table-7", …)
                 'table_code' => $unit ? ($session->scannedCode ?: $unit->code) : null,
-                'address' => $channel === OrderChannel::Delivery ? collect($address)->except('km')->all() : null,
+                'address' => $channel === OrderChannel::Delivery ? collect($address)->except(['km', 'origin'])->all() : null,
                 'distance_km' => $channel === OrderChannel::Delivery ? $address['km'] : null,
                 'car_type' => $channel === OrderChannel::Street ? $carType : null,
                 'car_color' => $channel === OrderChannel::Street ? $carColor : null,

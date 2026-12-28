@@ -17,23 +17,6 @@ use Illuminate\Http\Resources\Json\JsonResource;
 class OrderResource extends JsonResource
 {
     /**
-     * Google Maps link for the driver: the pin when the address has one, otherwise a search for the address text
-     * in the shop's city.
-     */
-    private function mapUrl(): string
-    {
-        $address = $this->address ?? [];
-
-        if (isset($address['lat'], $address['lng'])) {
-            return 'https://www.google.com/maps/search/?api=1&query='.$address['lat'].','.$address['lng'];
-        }
-
-        $text = collect([$address['building'] ?? null, $address['street'] ?? null, config('shop.contact.city.en')])->filter()->implode(', ');
-
-        return 'https://www.google.com/maps/search/?api=1&query='.rawurlencode($text);
-    }
-
-    /**
      * @return array<string, mixed>
      */
     public function toArray(Request $request): array
@@ -88,7 +71,10 @@ class OrderResource extends JsonResource
                 'floor' => $this->address['floor'] ?? null,
                 'directions' => $this->address['directions'] ?? null,
                 'distance_km' => $this->distance_km !== null ? (float) $this->distance_km : null,
-                'map_url' => $this->mapUrl(),
+                'distance_estimated' => $this->distanceEstimated(),
+                'lat' => $this->address['lat'] ?? null,
+                'lng' => $this->address['lng'] ?? null,
+                'map_url' => $this->resource->mapUrl(),
             ]),
             'car' => $this->when($this->channel === OrderChannel::Street, fn (): array => [
                 'type' => $this->car_type,

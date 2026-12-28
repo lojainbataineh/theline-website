@@ -28,6 +28,10 @@
         <env name="DB_CONNECTION" value="mysql"/>
         <env name="DB_DATABASE" value="theline_testing"/>
         <env name="FIREBASE_CREDENTIALS" value=""/>
+        <!-- No test may ask Google: keys in .env are emptied here -->
+        <env name="GOOGLE_MAPS_BROWSER_KEY" value=""/>
+        <env name="GOOGLE_MAPS_SERVER_KEY" value=""/>
+        <env name="SHOP_DEMO_DISTANCE" value="false"/>
         <env name="DB_URL" value=""/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>

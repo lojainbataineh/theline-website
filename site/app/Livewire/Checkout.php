@@ -7,6 +7,7 @@ use App\Enums\PaymentMethod;
 use App\Shop\Cart;
 use App\Shop\CustomerSession;
 use App\Shop\DeliveryPricing;
+use App\Shop\Maps\DrivingDistance;
 use App\Shop\Money;
 use App\Shop\PlaceOrder;
 use App\Shop\ShopStatus;
@@ -40,8 +41,13 @@ class Checkout extends Component
 
     public string $method = 'pickup';
 
-    /** @var array{building: string, street: string, apartment: string, floor: string, directions: string, km: float|int|string} */
-    public array $address = ['building' => '', 'street' => '', 'apartment' => '', 'floor' => '', 'directions' => '', 'km' => 3];
+    /**
+     * The address sheet. lat / lng are the customer's pin; km and estimated are worked out on the server from it
+     * (protocol Step 8). km is typed by the demo slider only on a local build without a Google server key.
+     *
+     * @var array{building: string, street: string, apartment: string, floor: string, directions: string, km: float|int|string, lat?: float|null, lng?: float|null, estimated?: bool}
+     */
+    public array $address = ['building' => '', 'street' => '', 'apartment' => '', 'floor' => '', 'directions' => '', 'km' => 3, 'lat' => null, 'lng' => null, 'estimated' => false];
 
     /** @var array{building: string, street: string, apartment: string, floor: string, directions: string, km: float}|null */
     public ?array $savedAddress = null;
@@ -189,19 +195,57 @@ class Checkout extends Component
         $this->addressOpen = true;
     }
 
+    /**
+     * A local build without a Google server key may type the distance with a slider; every other build measures it
+     * from the customer's pin on the server.
+     */
+    #[Computed]
+    public function demoDistance(): bool
+    {
+        return (bool) config('shop.delivery.demo_distance') && blank(config('services.google_maps.server_key'));
+    }
+
+    /** The customer placed or moved the pin (map, search or "use my location"): measure the distance at once. */
+    #[On('pin-picked')]
+    public function pinPicked(mixed $lat = null, mixed $lng = null): void
+    {
+        if (! is_numeric($lat) || ! is_numeric($lng) || abs((float) $lat) > 90 || abs((float) $lng) > 180) {
+            return;
+        }
+
+        $this->address['lat'] = round((float) $lat, 6);
+        $this->address['lng'] = round((float) $lng, 6);
+        $measured = app(DrivingDistance::class)->measure($this->address['lat'], $this->address['lng']);
+        $this->address['km'] = $measured['km'];
+        $this->address['estimated'] = $measured['estimated'];
+        $this->resetValidation('address.lat');
+    }
+
     public function saveAddress(): void
     {
+        $demo = $this->demoDistance();
         $data = $this->validate([
             'address.building' => ['required', 'string', 'max:120'],
             'address.street' => ['required', 'string', 'max:120'],
             'address.apartment' => ['required', 'string', 'max:40'],
             'address.floor' => ['required', 'string', 'max:40'],
             'address.directions' => ['nullable', 'string', 'max:300'],
-            'address.km' => ['required', 'numeric', 'min:0', 'max:100'],
-        ], [], $this->addressAttributes())['address'];
+            'address.lat' => [Rule::requiredIf(! $demo), 'nullable', 'numeric', 'between:-90,90'],
+            'address.lng' => [Rule::requiredIf(! $demo), 'nullable', 'numeric', 'between:-180,180'],
+            'address.km' => [Rule::requiredIf($demo), 'nullable', 'numeric', 'min:0', 'max:100'],
+        ], ['address.lat.required' => __('checkout.need_pin'), 'address.lng.required' => __('checkout.need_pin')], $this->addressAttributes())['address'];
 
-        $data['km'] = (float) $data['km'];
         $data['directions'] = (string) ($data['directions'] ?? '');
+
+        if (filled($data['lat'] ?? null) && filled($data['lng'] ?? null)) {
+            // Measured again here, never taken from the browser: a value set by hand in the page changes nothing.
+            $data = [...$data, ...$this->measureFrom((float) $data['lat'], (float) $data['lng'])];
+        } else {
+            $data['km'] = (float) $data['km'];
+            unset($data['lat'], $data['lng']);
+        }
+
+        $this->address = [...$this->address, ...$data];
         $this->savedAddress = $data;
         session(['checkout.address' => $data]);
         $this->addressOpen = false;
@@ -255,6 +299,11 @@ class Checkout extends Component
             if (! $this->savedAddress) {
                 $this->addressOpen = true;
                 throw ValidationException::withMessages(['savedAddress' => __('checkout.need_addr')]);
+            }
+            // The fee shown is the fee charged; the distance is measured again only when the shop has moved its pin.
+            if (isset($this->savedAddress['lat'], $this->savedAddress['lng']) && ($this->savedAddress['origin'] ?? null) !== self::originKey()) {
+                $this->savedAddress = [...$this->savedAddress, ...$this->measureFrom((float) $this->savedAddress['lat'], (float) $this->savedAddress['lng'])];
+                session(['checkout.address' => $this->savedAddress]);
             }
             if (! app(DeliveryPricing::class)->isDeliverable((float) $this->savedAddress['km'])) {
                 throw ValidationException::withMessages(['savedAddress' => __('checkout.out_range')]);
@@ -385,6 +434,18 @@ class Checkout extends Component
     /**
      * The fee for the distance shown in the address sheet (demo distance until the Google key is set).
      */
+    /** @return array{km: float, estimated: bool, origin: string} */
+    private function measureFrom(float $lat, float $lng): array
+    {
+        return [...app(DrivingDistance::class)->measure($lat, $lng), 'origin' => self::originKey()];
+    }
+
+    /** The shop's pin as it was when a distance was measured. */
+    private static function originKey(): string
+    {
+        return sprintf('%.6f,%.6f', (float) config('shop.delivery.origin.lat'), (float) config('shop.delivery.origin.lng'));
+    }
+
     public function draftFee(): ?float
     {
         return app(DeliveryPricing::class)->feeFor((float) ($this->address['km'] ?? 0));
@@ -430,6 +491,8 @@ class Checkout extends Component
             'address.floor' => __('checkout.floor'),
             'address.directions' => __('checkout.directions'),
             'address.km' => __('checkout.demo_dist'),
+            'address.lat' => __('checkout.pin'),
+            'address.lng' => __('checkout.pin'),
         ];
     }
 }

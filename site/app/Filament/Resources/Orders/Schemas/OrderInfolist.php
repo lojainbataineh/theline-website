@@ -52,7 +52,9 @@ class OrderInfolist
                         TextEntry::make('address.apartment')->label(__('admin.order.apartment'))->placeholder('—'),
                         TextEntry::make('address.floor')->label(__('admin.order.floor'))->placeholder('—'),
                         TextEntry::make('distance_km')->label(__('admin.order.distance'))
-                            ->formatStateUsing(fn ($state): string => __('admin.order.km', ['n' => rtrim(rtrim(number_format((float) $state, 2), '0'), '.')])),
+                            ->formatStateUsing(fn ($state, Order $record): string => __('admin.order.km', ['n' => rtrim(rtrim(number_format((float) $state, 2), '0'), '.')])
+                                .($record->distanceEstimated() ? ' ('.__('ops.estimated').')' : ''))
+                            ->url(fn (Order $record): ?string => $record->mapUrl(), shouldOpenInNewTab: true),
                         TextEntry::make('address.directions')->label(__('admin.order.directions'))->placeholder('—')->columnSpanFull(),
                     ]),
 

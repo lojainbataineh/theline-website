@@ -7,4 +7,6 @@ return [
     'login_failed' => 'Wrong email or password.',
     'login_throttled' => 'Too many tries. Try again in :s seconds.',
     'owner_only' => 'Only the owner can use this.',
+    'estimated' => 'estimate',
+    'open_map' => 'Open the map',
 ];

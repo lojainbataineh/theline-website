@@ -95,4 +95,17 @@ return [
     'cliq_file' => 'Attach transfer receipt',
     'uploading' => 'Uploading…',
     'need_receipt' => 'Upload the CliQ receipt.',
+
+    // The delivery pin and distance (protocol Step 8)
+    'need_pin' => 'Place your location on the map or tap “Use my location”.',
+    'pin' => 'Location on the map',
+    'map_search' => 'Search for your address',
+    'map_hint' => 'Tap the map or drag the pin to your exact spot.',
+    'map_no_key' => 'Set your location with “Use my location”.',
+    'map_failed' => 'The map could not open. Use “Use my location”.',
+    'use_location' => 'Use my location',
+    'locating' => 'Finding your location…',
+    'location_denied' => 'Your location is not available. Allow it in the browser or place it on the map.',
+    'distance' => 'Distance',
+    'estimated' => 'estimate',
 ];

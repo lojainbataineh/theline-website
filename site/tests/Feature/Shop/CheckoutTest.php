@@ -15,10 +15,12 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\SalesUnit;
 use App\Shop\Cart;
+use App\Shop\Maps\DrivingDistance;
 use App\Shop\ShopStatus;
 use Database\Seeders\SalesUnitSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
@@ -156,7 +158,8 @@ class CheckoutTest extends TestCase
 
     public function test_a_delivery_order_needs_an_address_inside_the_bands_once_delivery_is_on(): void
     {
-        config(['shop.delivery.enabled' => true, 'shop.delivery.bands' => [
+        // The demo distance slider: a local build without a Google server key
+        config(['shop.delivery.demo_distance' => true, 'shop.delivery.enabled' => true, 'shop.delivery.bands' => [
             ['from' => 0, 'to' => 2, 'fee' => 1.0],
             ['from' => 2, 'to' => 5, 'fee' => 1.5],
         ]]);
@@ -183,7 +186,7 @@ class CheckoutTest extends TestCase
 
     public function test_the_address_fields_are_required(): void
     {
-        config(['shop.delivery.enabled' => true]);
+        config(['shop.delivery.enabled' => true, 'shop.delivery.demo_distance' => true]);
 
         $this->signedIn()
             ->set('method', 'delivery')
@@ -336,6 +339,146 @@ class CheckoutTest extends TestCase
 
         $this->assertSame(1, Customer::count());
         $this->assertSame(2, Customer::first()->orders()->count());
+    }
+
+    /* ---------- the delivery pin and the driving distance (protocol Step 8) ---------- */
+
+    private const PIN = ['lat' => 32.5500, 'lng' => 35.8500];
+
+    private function deliveryOn(): void
+    {
+        config([
+            'shop.delivery.enabled' => true,
+            'shop.delivery.demo_distance' => false,
+            'services.google_maps.server_key' => 'server-test-key',
+            'shop.delivery.bands' => [['from' => 0, 'to' => 2, 'fee' => 1.0], ['from' => 2, 'to' => 5, 'fee' => 1.5], ['from' => 5, 'to' => 10, 'fee' => 3.0]],
+        ]);
+    }
+
+    private function routesAnswer(int $meters): void
+    {
+        Http::fake([DrivingDistance::ENDPOINT => Http::response(['routes' => [['distanceMeters' => $meters]]])]);
+    }
+
+    private function pinnedAddress(): array
+    {
+        return [...self::ADDRESS, 'km' => 0, 'lat' => null, 'lng' => null, 'estimated' => false];
+    }
+
+    public function test_the_server_measures_the_driving_distance_from_the_pin_and_charges_its_band(): void
+    {
+        $this->deliveryOn();
+        $this->routesAnswer(4200);
+
+        $this->signedIn()
+            ->set('method', 'delivery')
+            ->set('address', $this->pinnedAddress())
+            ->dispatch('pin-picked', lat: self::PIN['lat'], lng: self::PIN['lng'])
+            ->assertSet('address.km', 4.2)
+            ->assertSet('address.estimated', false)
+            ->call('saveAddress')
+            ->call('placeOrder')
+            ->assertHasNoErrors();
+
+        $order = Order::first();
+        $this->assertSame(['4.20', '1.50'], [$order->distance_km, $order->delivery_fee]);
+        $this->assertSame(self::PIN['lat'], $order->address['lat']);
+        $this->assertFalse($order->distanceEstimated());
+        $this->assertArrayNotHasKey('origin', $order->address);
+        $this->assertStringContainsString('query=32.55,35.85', $order->mapUrl());
+
+        Http::assertSent(fn ($request): bool => $request->url() === DrivingDistance::ENDPOINT
+            && $request->hasHeader('X-Goog-Api-Key', 'server-test-key')
+            && $request->hasHeader('X-Goog-FieldMask', 'routes.distanceMeters')
+            && $request['travelMode'] === 'DRIVE'
+            && $request['destination']['location']['latLng']['latitude'] === self::PIN['lat']);
+    }
+
+    public function test_a_distance_typed_in_the_page_is_ignored(): void
+    {
+        $this->deliveryOn();
+        $this->routesAnswer(8000);
+
+        $this->signedIn()
+            ->set('method', 'delivery')
+            ->set('address', $this->pinnedAddress())
+            ->dispatch('pin-picked', lat: self::PIN['lat'], lng: self::PIN['lng'])
+            ->set('address.km', 0.5)
+            ->call('saveAddress')
+            ->call('placeOrder')
+            ->assertHasNoErrors();
+
+        $this->assertSame(['8.00', '3.00'], [Order::first()->distance_km, Order::first()->delivery_fee]);
+    }
+
+    public function test_a_pin_is_needed_without_the_demo_slider(): void
+    {
+        $this->deliveryOn();
+
+        $this->signedIn()
+            ->set('method', 'delivery')
+            ->set('address', [...$this->pinnedAddress(), 'km' => 3])
+            ->call('saveAddress')
+            ->assertHasErrors(['address.lat']);
+    }
+
+    public function test_out_of_area_is_refused(): void
+    {
+        $this->deliveryOn();
+        $this->routesAnswer(14000);
+
+        $this->signedIn()
+            ->set('method', 'delivery')
+            ->set('address', $this->pinnedAddress())
+            ->dispatch('pin-picked', lat: self::PIN['lat'], lng: self::PIN['lng'])
+            ->call('saveAddress')
+            ->call('placeOrder')
+            ->assertHasErrors('savedAddress');
+
+        $this->assertSame(0, Order::count());
+    }
+
+    public function test_without_a_server_key_the_distance_is_a_marked_estimate(): void
+    {
+        $this->deliveryOn();
+        config(['services.google_maps.server_key' => '']);
+        Http::fake();
+
+        $this->signedIn()
+            ->set('method', 'delivery')
+            ->set('address', $this->pinnedAddress())
+            ->dispatch('pin-picked', lat: self::PIN['lat'], lng: self::PIN['lng'])
+            ->assertSet('address.estimated', true)
+            ->call('saveAddress')
+            ->call('placeOrder')
+            ->assertHasNoErrors();
+
+        $order = Order::first();
+        $this->assertTrue($order->distanceEstimated());
+        $straight = DrivingDistance::straightKm(32.538234, 35.865936, self::PIN['lat'], self::PIN['lng']);
+        $this->assertEqualsWithDelta(round($straight * 1.3, 2), (float) $order->distance_km, 0.01);
+        Http::assertNothingSent();
+    }
+
+    public function test_the_distance_is_measured_again_only_when_the_shop_moved_its_pin(): void
+    {
+        $this->deliveryOn();
+        // One answer per measurement: Http::fake keeps the first stub for a URL, so later stubs would never answer
+        Http::fake([DrivingDistance::ENDPOINT => Http::sequence()
+            ->push(['routes' => [['distanceMeters' => 3000]]])
+            ->push(['routes' => [['distanceMeters' => 9000]]])]);
+
+        $checkout = $this->signedIn()
+            ->set('method', 'delivery')
+            ->set('address', $this->pinnedAddress())
+            ->dispatch('pin-picked', lat: self::PIN['lat'], lng: self::PIN['lng'])
+            ->call('saveAddress');
+
+        config(['shop.delivery.origin.lat' => 32.5600, 'shop.delivery.origin.lng' => 35.8600]);
+
+        $checkout->call('placeOrder')->assertHasNoErrors();
+
+        $this->assertSame(['9.00', '3.00'], [Order::first()->distance_km, Order::first()->delivery_fee]);
     }
 
     private function signedIn(): Testable

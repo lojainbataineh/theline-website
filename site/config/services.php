@@ -43,6 +43,14 @@ return [
     | lives outside the project in ~/baianati-secrets/theline; it is never committed. Empty path: pushes are off.
     | The channel and sound names must match the app (app/lib/config.dart).
     */
+    // Google Maps for delivery (protocol Step 8): a browser key (Maps JavaScript API and Places API (New), limited to
+    // the site's address) and a server key (Routes API, limited to the server). Both empty: everything still works,
+    // and distances are straight-line estimates. From this shop's own Google Cloud project; never a key from a saved page.
+    'google_maps' => [
+        'browser_key' => env('GOOGLE_MAPS_BROWSER_KEY', ''),
+        'server_key' => env('GOOGLE_MAPS_SERVER_KEY', ''),
+    ],
+
     'fcm' => [
         'credentials' => env('FIREBASE_CREDENTIALS'),
         'android_channel' => 'theline_orders',

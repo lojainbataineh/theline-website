@@ -149,7 +149,9 @@ Fields that depend on the order:
     for the per-person fee (`0` when there is none).
 - **`totals.person_fee`:** the per-person fee of a QR table order (0.50 JOD a person today), already in `total`.
 - **`address`** appears for delivery only: `building`, `street`, `apartment`, `floor`, `directions`,
-  `distance_km` and `map_url` (Google Maps: the pin, or a search for the address in Irbid). Delivery is off
+  `distance_km`, `distance_estimated` (`true` when Google did not answer and the distance is the straight line × 1.3),
+  `lat` and `lng` (the customer's pin, or `null` on older orders) and `map_url` (Google Maps: the pin, or a search
+  for the address in Irbid). Delivery is off
   at launch.
 - **`car`** appears for street orders only: `type` and `color`.
 - **`history`** appears only in `GET /orders/{reference}` and in the answers to the order buttons. Each entry
