@@ -408,6 +408,13 @@ p.field-err{margin:-2px 0 10px}
 .field input:disabled{background:var(--paper);color:var(--stone)}
 .dist{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--stone);margin:8px 0 0}
 .dist input{flex:1;accent-color:var(--red)}
+/* address sheet: the delivery pin map (Google draws into the canvas, which has no height of its own) */
+.pin-map{margin:4px 0 10px}
+.pin-map-search gmp-place-autocomplete{width:100%}
+.pin-map-canvas{height:clamp(220px,34svh,300px);border-radius:var(--r);overflow:hidden;margin:10px 0 4px;background:var(--paper);border:1px solid var(--line)}
+.pin-map .pin-locate{margin-top:2px}
+.pin-map .pin-msg{display:block;font-size:13px;color:var(--stone);margin-top:6px}
+.pin-map .pin-msg:empty{display:none}
 /* header: phone menu + call button */
 .menu-btn{display:none}
 .call-btn{text-decoration:none}

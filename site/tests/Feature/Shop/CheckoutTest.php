@@ -422,6 +422,14 @@ class CheckoutTest extends TestCase
             ->assertHasErrors(['address.lat']);
     }
 
+    public function test_the_address_sheet_map_has_a_height_so_the_customer_sees_it(): void
+    {
+        // Google draws into the canvas but gives it no height: without this rule the pin is invisible in the sheet.
+        $css = file_get_contents(resource_path('css/app.css'));
+
+        $this->assertMatchesRegularExpression('/(^|\})\s*\.pin-map-canvas\s*\{[^}]*\bheight\s*:/m', $css);
+    }
+
     public function test_out_of_area_is_refused(): void
     {
         $this->deliveryOn();
