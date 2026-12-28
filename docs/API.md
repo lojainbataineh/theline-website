@@ -548,11 +548,20 @@ the team (`owner` or `staff`). It sends them after the customer's response, so t
 
 - **Language:** texts follow the account's language (`users.locale`). In Arabic titles the order number sits in a
   left-to-right isolate, so it reads «#1009» and not «1009#».
-- **Android delivery:** each push is high priority with a 10-minute TTL.
-  - It uses the channel `theline_orders` with the sound `theline_alarm` (`res/raw/theline_alarm`), so it rings
-    with the app closed and the phone locked.
-  - The app creates that channel on first start, at maximum importance with alarm audio usage.
-- **Tapping the notification** opens the order (`new_order`), or the app on its live screen (`waiter_call`).
+- **Data only (protocol Step 8):** the message holds `data` alone, all strings: `type`, `title`, `body`, `channel`
+  and the keys above, with Android priority HIGH and a 10-minute TTL. There is no Firebase `notification` payload:
+  Android 16 mutes such notifications from the second on. The app shows each push itself
+  (`app/lib/services/push.dart`), in a group of its own, so it rings with the app closed and the phone locked:
+
+  | Type | Android channel | Sound (`res/raw`) |
+  |---|---|---|
+  | `new_order` | `theline_orders` | `theline_alarm` |
+  | `waiter_call` | `theline_waiter` | `theline_waiter` (a softer three-note chime) |
+
+  The app creates both channels on first start, at maximum importance with alarm audio usage. An app older than
+  1.0.2 shows nothing for these pushes while it is closed: update the app and the site together.
+- **Tapping the notification** opens the order (`new_order`; the order reference is the notification's payload),
+  or the app on its live screen (`waiter_call`).
 - **Dead tokens:** a token that Firebase reports as unregistered (404 or `UNREGISTERED`) is deleted. Other errors
   keep the token.
 - **Credentials:** the server reads the service-account file from `FIREBASE_CREDENTIALS` in `.env`. When it is

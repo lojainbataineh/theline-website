@@ -47,6 +47,11 @@ return [
         'credentials' => env('FIREBASE_CREDENTIALS'),
         'android_channel' => 'theline_orders',
         'sound' => 'theline_alarm',
+        // Each alert type has its own Android channel and sound (protocol Step 8); the app creates them.
+        'channels' => [
+            'new_order' => 'theline_orders',
+            'waiter_call' => 'theline_waiter',
+        ],
     ],
 
 ];

@@ -1,4 +1,5 @@
-{{-- One order as its customer follows it (platform "My orders"); the status refreshes by itself. --}}
+{{-- One order as its customer follows it (platform "My orders"). resources/js/orders-live.js asks the server every few
+     seconds and sends "order-changed" when something changed, so the page redraws at once (protocol Step 8). --}}
 @php
     use App\Enums\OrderChannel;
     use App\Enums\OrderStatus;
@@ -7,7 +8,7 @@
     $cancelled = $o->status === OrderStatus::Cancelled;
     $stepIndex = array_search($o->status, $steps, true);
 @endphp
-<main class="co track" wire:poll.{{ config('shop.orders.track_poll_seconds') }}s>
+<main class="co track" data-live-order="{{ $o->reference }}">
   @if ($justPlaced)
     <div class="co-done">
       <div class="ok-ic">✅</div>

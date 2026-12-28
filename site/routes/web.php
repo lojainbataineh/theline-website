@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\LanguageController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\LegacyRedirectController;
+use App\Http\Controllers\LiveOrdersController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\Ops\AuthController;
 use App\Http\Controllers\Ops\PrintOrderController;
@@ -12,6 +13,7 @@ use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\TableSessionController;
 use App\Http\Controllers\WaiterCallController;
+use App\Http\Middleware\ReadOnlySession;
 use App\Livewire\Checkout;
 use App\Livewire\Ops\Board;
 use App\Livewire\OrderTracker;
@@ -36,6 +38,8 @@ Route::get('/privacy', [PageController::class, 'privacy'])->name('privacy');
 
 // The customer's orders: "my orders" and one order's tracking page (success screen right after placing it)
 Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
+// The customer's live order status, polled from every page; reads the session, never writes it (protocol Step 8).
+Route::get('/live/orders', LiveOrdersController::class)->middleware(ReadOnlySession::class)->name('orders.live');
 Route::livewire('/orders/{order}', OrderTracker::class)->name('orders.show');
 
 // "How to order" on the home page: remember pickup (or delivery, when on) for checkout, then open the menu

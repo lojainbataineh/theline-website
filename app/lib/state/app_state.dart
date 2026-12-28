@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -50,8 +49,8 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     await push.init(
       locale: locale,
       onMessage: (_) => refreshLive(),
-      onOpen: (RemoteMessage message) {
-        openOrderRequest = message.data['order'];
+      onOpen: (String? order) {
+        if (order != null) openOrderRequest = order;
         refreshLive();
       },
     );
@@ -117,7 +116,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
 
   Future<void> _clearSession() async {
     _timer?.cancel();
-    await alarm.update(shouldRing: false);
+    await alarm.update(orders: false, calls: false);
     await _storage.delete(key: 'token');
     api.token = null;
     user = null;
@@ -155,7 +154,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     } finally {
       _refreshing = false;
     }
-    await alarm.update(shouldRing: pendingCount > 0 || callCount > 0);
+    await alarm.update(orders: pendingCount > 0, calls: callCount > 0);
     notifyListeners();
   }
 

@@ -1,7 +1,9 @@
 /*
- * Live orders screen: a loud bell while new orders or waiter calls wait, as on Baianati Platform's operations screen.
+ * Live orders screen: a loud bell while new orders wait and a softer chime while waiter calls wait, so the team can
+ * tell a table's call from an order (protocol Step 8). With both open the bell rings first and the chime follows.
  * Browsers block sound until someone taps the page, so the team taps "turn sound on" once per shift.
- * The board (Livewire, polling) writes data-ring (how many things wait) and data-latest (changes on each new one).
+ * The board (Livewire, polling) writes data-orders and data-calls (how many wait) and data-latest (changes on each new one).
+ * The app plays the same two sounds (app/lib/services/alarm.dart); docs/tools/make-waiter-chime.py makes its files.
  */
 const RING_EVERY_MS = 4000;
 const btn = document.getElementById("soundBtn");
@@ -40,6 +42,39 @@ function bell() {
   strike(t + 1.22, 784);
 }
 
+/* Waiter call: three slow rising bell notes, C5 E5 G5 (the same recipe as the app's waiter_chime.wav) */
+function chimeNote(at, freq) {
+  const out = ctx.createGain();
+  out.gain.setValueAtTime(0.0001, at);
+  out.gain.exponentialRampToValueAtTime(0.8, at + 0.02);
+  out.gain.exponentialRampToValueAtTime(0.0001, at + 1.4);
+  out.connect(ctx.destination);
+  for (const [mult, level] of [[1, 0.8], [2, 0.25], [3, 0.08]]) {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.value = freq * mult;
+    g.gain.value = level;
+    osc.connect(g).connect(out);
+    osc.start(at);
+    osc.stop(at + 1.45);
+  }
+}
+
+function chime(delay = 0) {
+  if (!ctx || !enabled) return;
+  const t = ctx.currentTime + 0.02 + delay;
+  chimeNote(t, 523.25);
+  chimeNote(t + 0.45, 659.25);
+  chimeNote(t + 0.9, 783.99);
+}
+
+/* Orders: the bell. Calls: the chime. Both: the bell, then the chime 2.2 s later, so they never overlap. */
+function ring(orders, calls) {
+  if (orders > 0) bell();
+  if (calls > 0) chime(orders > 0 ? 2.2 : 0);
+}
+
 function paintButton() {
   if (!btn) return;
   btn.textContent = enabled ? btn.dataset.on : btn.dataset.off;
@@ -63,13 +98,17 @@ paintButton();
 setInterval(() => {
   const board = document.querySelector("[data-ring]");
   if (!board) return;
-  const waiting = Number(board.dataset.ring) || 0;
+  const orders = Number(board.dataset.orders) || 0;
+  const calls = Number(board.dataset.calls) || 0;
+  const waiting = orders + calls;
   const latest = board.dataset.latest;
   const now = Date.now();
   const somethingNew = lastLatest !== null && latest !== lastLatest;
 
-  if (waiting > 0 && (somethingNew || now - lastRing >= RING_EVERY_MS)) {
-    bell();
+  // Bell and chime together last about 4.5 s, so the pair repeats a little slower than the bell alone.
+  const every = orders > 0 && calls > 0 ? 5500 : RING_EVERY_MS;
+  if (waiting > 0 && (somethingNew || now - lastRing >= every)) {
+    ring(orders, calls);
     lastRing = now;
   }
   lastLatest = latest;

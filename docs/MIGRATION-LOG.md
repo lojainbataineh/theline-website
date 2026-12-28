@@ -1687,3 +1687,36 @@ The protocol's Step 10b reusable prompt, unchanged. For this project the files w
 
 ### Not checked yet
 - The app on an emulator; the admin's light theme; English pages.
+
+## Step 8 (parts 1 and 2) — own sound per alert, and the customer's live order status
+- Date: 2026-12-28. Protocol Step 8 (JO LION worked example, version of 28 Dec 2026). Part 3 (Google Maps delivery) waits for this shop's own Google Cloud key; home delivery stays OFF at launch (BRIEF 8.2).
+
+### Prompt (in full)
+«بلش», on the proposal to start Step 8 with the two parts that need nothing from Baianati: «صوت للجرسون غير صوت الطلب الجديد … حالة الطلب لايف عند الزبون».
+
+### Reusable prompt
+The protocol's Step 8 reusable prompt, points 1 and 2 (and the tests of point 4 that belong to them). Points 3 and 6 (map, key) come with part 3.
+
+### What was produced
+- **Sounds.** `docs/tools/make-waiter-chime.py` makes the waiter chime (three slow rising bell notes, C5 E5 G5): `app/assets/sounds/waiter_chime.wav` (3 s) for the open app and `res/raw/theline_waiter.wav` (6 s) for the new channel `theline_waiter`. `ops.js` plays the same recipe with Web Audio. The new-order bell, alarm and channel are unchanged. The board writes `data-orders` and `data-calls`; with both waiting the bell rings first and the chime follows 2.2 s later, repeating every 5.5 s. In the app `Alarm` plays a pattern: the alarm for orders, the chime for calls, and with both the alarm twice, then the chime.
+- **Pushes.** `StaffPush` sends data only (`type`, `title`, `body`, `channel`, the ids); no Firebase `notification` payload. The app's background handler shows each push on the channel of its type, in a group of its own, category alarm; a tap opens the order through the notification's payload. App 1.0.2.
+- **Live status.** `GET /live/orders` (`LiveOrdersController`, `ReadOnlySession` middleware, so polling never writes the session) lists the customer's open orders and those that ended in the last 30 minutes, with a `stamp` that changes on every status, payment review and cancel. `resources/js/orders-live.js`, on every storefront page for a signed-in customer: every 4 s while an order is open, nothing while the tab is hidden, at once when it comes back, and stops when no order is open. On a change: a toast («طلبك #1001: …», the payment review when only that changed, the cancel reason with a cancel), a chip with the open order on every other page, the order page redrawn through Livewire's `order-changed` event (its own 10-second `wire:poll` is gone), and the pills on "My orders" updated in place.
+- **Tests.** Site: `LiveOrdersTest` (9), `StaffPushTest` and `OrderTrackingTest` updated. App: `test/alerts_test.dart`.
+- **Docs.** API.md (pushes), BRIEF 8.2 (two rows), CLAUDE.md (the waiter channel).
+
+### Decisions (from / to / why)
+| From | To | Why |
+|---|---|---|
+| One bell for orders and calls | A chime for calls; the order sound untouched | The team already knows the order sound |
+| Notifications shown by Firebase | Data only, shown by the app, one group each | Android 16 mutes grouped notifications from the second on (JO LION Step 8) |
+| Livewire polling every 10 s on the order page | A read-only endpoint polled every 4 s from every page; the order page redraws on a change | Under 5 seconds, no session writes, works on any page |
+| A notification while the app is open | None: the open app's own alarm rings | No double sound |
+
+### Checked (run by Baianati on the Mac)
+- Site: the whole suite 301 passed and 1 failed: the new test that looks for the live-status URL in the page expected one backslash before each "/", but the URL sits inside `JSON.parse('…')`, where it gets two. Pattern fixed; `LiveOrdersTest` then 9 passed.
+- `npm run build` clean; `flutter analyze` no issues; `flutter test` 45 passed.
+
+### Not checked yet
+- The emulator: app open, and app closed with the screen off, an order, a second order and a waiter call in a row (alarm, alarm, chime); a tap on an order's notification.
+- Two tabs (customer and `/ops`) at phone and desktop size: acceptance, a step and a cancellation reaching the customer within 5 seconds.
+- The sounds by ear.

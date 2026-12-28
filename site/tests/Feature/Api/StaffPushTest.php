@@ -55,7 +55,7 @@ class StaffPushTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_a_new_order_reaches_every_team_device_with_the_alarm_channel(): void
+    public function test_a_new_order_reaches_every_team_device_as_data_for_the_alarm_channel(): void
     {
         DeviceToken::factory()->for(User::factory()->staff()->create())->create(['token' => 'staff-phone']);
         DeviceToken::factory()->for(User::factory()->owner()->create(['locale' => 'en']))->create(['token' => 'owner-phone']);
@@ -71,15 +71,18 @@ class StaffPushTest extends TestCase
         Http::assertSent(fn (Request $request): bool => $request->url() === 'https://fcm.googleapis.com/v1/projects/theline-test/messages:send'
             && $request->hasHeader('Authorization', 'Bearer test-access')
             && $request['message']['token'] === 'staff-phone'
-            && $request['message']['notification']['title'] === "طلب جديد \u{2066}#1009\u{2069}"
-            && str_contains($request['message']['notification']['body'], 'طاولة 7 (#7)')
-            && $request['message']['data'] === ['type' => 'new_order', 'order' => $order->reference, 'number' => '1009']
-            && $request['message']['android']['priority'] === 'HIGH'
-            && $request['message']['android']['notification']['channel_id'] === 'theline_orders'
-            && $request['message']['android']['notification']['sound'] === 'theline_alarm');
+            && $request['message']['data']['title'] === "طلب جديد \u{2066}#1009\u{2069}"
+            && str_contains($request['message']['data']['body'], 'طاولة 7 (#7)')
+            && $request['message']['data']['type'] === 'new_order'
+            && $request['message']['data']['order'] === $order->reference
+            && $request['message']['data']['number'] === '1009'
+            && $request['message']['data']['channel'] === 'theline_orders'
+            && ! isset($request['message']['notification'])
+            && ! isset($request['message']['android']['notification'])
+            && $request['message']['android']['priority'] === 'HIGH');
 
         Http::assertSent(fn (Request $request): bool => ($request['message']['token'] ?? null) === 'owner-phone'
-            && $request['message']['notification']['title'] === 'New order #1009');
+            && $request['message']['data']['title'] === 'New order #1009');
 
         Http::assertNotSent(fn (Request $request): bool => ($request['message']['token'] ?? null) === 'not-team');
     }
@@ -92,8 +95,10 @@ class StaffPushTest extends TestCase
         $this->assertSame(1, app(StaffPush::class)->sendWaiterCall($call->id));
 
         Http::assertSent(fn (Request $request): bool => ($request['message']['data']['type'] ?? null) === 'waiter_call'
-            && $request['message']['notification']['title'] === 'نداء النادل'
-            && $request['message']['notification']['body'] === 'طاولة 3 (#3) — Water');
+            && $request['message']['data']['title'] === 'نداء النادل'
+            && $request['message']['data']['body'] === 'طاولة 3 (#3) — Water'
+            && $request['message']['data']['channel'] === 'theline_waiter'
+            && ! isset($request['message']['notification']));
     }
 
     public function test_a_dead_token_is_removed_and_other_errors_keep_it(): void

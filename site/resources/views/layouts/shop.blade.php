@@ -120,6 +120,8 @@
             'people' => route('table.people'),
             'waiter' => route('waiter.store'),
             'waiterStatus' => route('waiter.status'),
+            // The customer's live order status (resources/js/orders-live.js); only for a signed-in customer.
+            'liveOrders' => \App\Shop\CustomerSession::current() ? route('orders.live') : null,
         ],
         'channel' => session('checkout.method'),
         'session' => $unit ? ['table' => $unit->isTable(), 'street' => $unit->isStreet(), 'label' => $unit->label(), 'people' => $unit->peopleCount(), 'max_people' => (int) config('shop.sales_units.max_people')] : null,

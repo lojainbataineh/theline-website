@@ -102,7 +102,8 @@ return [
     'orders' => [
         'first_number' => 1001,
         'board_poll_seconds' => 5,
-        'track_poll_seconds' => 10,
+        // The customer's order status on every page (resources/js/orders-live.js): under 5 seconds (protocol Step 8).
+        'live_poll_seconds' => 4,
     ],
 
     // Local builds only: the team account the seeder creates for the live orders screen (values in .env)

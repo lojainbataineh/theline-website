@@ -11,10 +11,10 @@
     <p class="hint">{{ __('orders.mine_l') }}</p>
     <ul class="ord-list">
       @foreach ($orders as $o)
-        <li>
+        <li data-live-ref="{{ $o->reference }}">
           <a href="{{ route('orders.show', $o) }}">
             <span><span><b>#{{ $o->number }}</b> · {{ $o->channel->label() }}</span><small><bdi>{{ $o->created_at->format('Y-m-d H:i') }}</bdi> · {{ __('orders.items') }}: {{ (int) $o->lines_sum_qty }}</small></span>
-            <span @class(['st-pill', 'st-'.$o->status->value])>{{ $o->status->label() }}</span>
+            <span @class(['st-pill', 'st-'.$o->status->value]) data-live-pill>{{ $o->status->label() }}</span>
             <b class="p">{{ \App\Shop\Money::format((float) $o->total) }}</b>
           </a>
         </li>

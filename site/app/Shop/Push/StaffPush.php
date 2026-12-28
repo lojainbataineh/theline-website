@@ -10,7 +10,9 @@ use Throwable;
 
 /**
  * Pushes to every team device: a new order and a waiter call. Sent after the response, so the customer never
- * waits for Firebase. On Android they use the app's own channel with the loud The Line alarm.
+ * waits for Firebase. They carry data only (type, title, body, channel and the ids): the app shows the notification
+ * itself, on the channel of its type (the alarm for orders, the chime for calls), each in a group of its own.
+ * Never send a Firebase "notification" payload: Android 16 mutes such notifications from the second on (protocol Step 8).
  */
 class StaffPush
 {
@@ -85,20 +87,12 @@ class StaffPush
 
             try {
                 $response = $this->fcm->send($device->token, [
-                    'data' => ['type' => $type] + $data,
-                    'notification' => ['title' => $title, 'body' => $body],
-                    'android' => [
-                        'priority' => 'HIGH',
-                        'ttl' => '600s',
-                        'notification' => [
-                            'channel_id' => config('services.fcm.android_channel'),
-                            'sound' => config('services.fcm.sound'),
-                            'notification_priority' => 'PRIORITY_MAX',
-                            'visibility' => 'PUBLIC',
-                            'default_vibrate_timings' => true,
-                            'tag' => $type.':'.implode(':', $data),
-                        ],
+                    'data' => ['type' => $type] + $data + [
+                        'title' => $title,
+                        'body' => $body,
+                        'channel' => (string) config('services.fcm.channels.'.$type, config('services.fcm.android_channel')),
                     ],
+                    'android' => ['priority' => 'HIGH', 'ttl' => '600s'],
                 ]);
             } catch (Throwable $e) {
                 Log::warning('Push to a team device failed: '.$e->getMessage());

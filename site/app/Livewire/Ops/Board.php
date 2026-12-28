@@ -161,6 +161,8 @@ class Board extends Component
             'completedToday' => (clone $today)->count(),
             'salesToday' => (float) (clone $today)->sum('total'),
             'ring' => $pending->count() + $calls->count(),
+            'ringOrders' => $pending->count(),
+            'ringCalls' => $calls->count(),
             'latestKey' => $pending->max('id').'-'.$calls->max('id'),
         ])->extends('layouts.ops', ['title' => __('ops.title')])->section('content');
     }

@@ -270,6 +270,8 @@ Rule (CLAUDE.md "Parity first"): the new site does what Baianati Platform does t
 | Unused storefront parts | Empty Branches page, inactive filters, wishlist with no use | Hidden at launch; can be switched on | Unused (audit) |
 | Menu spelling | See section 6 | Fixed in menu.json (8.3) | Spelling and consistency |
 | Option group names | No Arabic ("Extra's", "Type", "Flavor"), "ُSugar" | Extras / إضافات, Sugar / السكر, Type / النوع, Flavor / النكهة | Translation and typo |
+| Waiter call alert | Same bell as a new order | Its own chime, on the web screen, in the app and in pushes; the new-order sound is unchanged (protocol Step 8) | The team could not tell a table's call from an order |
+| Customer's order page | Refreshed every 10 s on the order page only | Status, payment review and cancel reason appear by themselves within about 5 seconds, on every page, with a small chip and a toast (protocol Step 8) | The customer did not see at once that the order was accepted |
 
 ### 8.3 Menu edits (all in `data/menu.json`, `changes` arrays, from / to / why)
 - Categories: "Specilized Coffee" → **Specialty Coffee** and «قهوة متخصصة» → **«قهوة مختصة»**; "Cold drink" → **Cold Drinks**.

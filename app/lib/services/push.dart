@@ -5,10 +5,81 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import '../config.dart';
 import '../l10n.dart';
 
-/// Called by Firebase when a push arrives with the app in the background or closed. The system already shows
-/// the notification (with the channel's loud sound); nothing else to do here.
+/// The site sends data-only pushes (type, title, body, channel and the ids) and the app shows them itself, each on
+/// the channel of its type and in a group of its own (protocol Step 8). Never go back to notifications sent by
+/// Firebase: Android 16 mutes an app's ungrouped notifications from the second on.
+const _icon = 'ic_stat_theline';
+
+/// Which channel a push belongs on.
+String channelFor(Map<String, dynamic> data) =>
+    data['type'] == 'waiter_call' ? AppConfig.waiterChannelId : AppConfig.channelId;
+
+/// A notification id and group of its own for every order and call, so a second alert is never bundled and muted.
+String groupFor(Map<String, dynamic> data) => 'theline.${data['type']}.${data['order'] ?? data['call'] ?? ''}';
+
+final _local = FlutterLocalNotificationsPlugin();
+
+Future<void> _createChannels(String locale) async {
+  final android = _local.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+  await android?.createNotificationChannel(
+    AndroidNotificationChannel(
+      AppConfig.channelId,
+      trFor(locale, 'channel_name'),
+      description: trFor(locale, 'channel_desc'),
+      importance: Importance.max,
+      sound: const RawResourceAndroidNotificationSound(AppConfig.channelSound),
+      audioAttributesUsage: AudioAttributesUsage.alarm,
+      enableVibration: true,
+    ),
+  );
+  await android?.createNotificationChannel(
+    AndroidNotificationChannel(
+      AppConfig.waiterChannelId,
+      trFor(locale, 'waiter_channel_name'),
+      description: trFor(locale, 'waiter_channel_desc'),
+      importance: Importance.max,
+      sound: const RawResourceAndroidNotificationSound(AppConfig.waiterChannelSound),
+      audioAttributesUsage: AudioAttributesUsage.alarm,
+      enableVibration: true,
+    ),
+  );
+}
+
+/// Shows one push as a notification on its own channel. The order reference is the tap's payload.
+Future<void> showPush(RemoteMessage message) async {
+  final data = message.data;
+  final title = data['title'] as String?;
+  if (title == null || title.isEmpty) return;
+  final channel = channelFor(data);
+  final group = groupFor(data);
+  await _local.show(
+    id: group.hashCode & 0x7fffffff,
+    title: title,
+    body: data['body'] as String?,
+    payload: data['order'] as String?,
+    notificationDetails: NotificationDetails(
+      android: AndroidNotificationDetails(
+        channel,
+        channel == AppConfig.waiterChannelId ? trFor('ar', 'waiter_channel_name') : trFor('ar', 'channel_name'),
+        icon: _icon,
+        importance: Importance.max,
+        priority: Priority.max,
+        category: AndroidNotificationCategory.alarm,
+        visibility: NotificationVisibility.public,
+        groupKey: group,
+        audioAttributesUsage: AudioAttributesUsage.alarm,
+      ),
+    ),
+  );
+}
+
+/// Called by Firebase for a push while the app is in the background or closed: shows it on its channel.
 @pragma('vm:entry-point')
-Future<void> firebaseBackgroundHandler(RemoteMessage message) async {}
+Future<void> firebaseBackgroundHandler(RemoteMessage message) async {
+  await _local.initialize(settings: const InitializationSettings(android: AndroidInitializationSettings(_icon)));
+  await _createChannels('ar');
+  await showPush(message);
+}
 
 /// Firebase Cloud Messaging. The build only has Firebase when android/app/google-services.json was present;
 /// without it [available] stays false and the app works by polling alone.
@@ -16,15 +87,21 @@ class Push {
   bool available = false;
   bool permitted = true;
   String? _token;
-  final _local = FlutterLocalNotificationsPlugin();
 
-  /// [onMessage] runs for a push while the app is open; [onOpen] when the team taps a notification.
+  /// [onMessage] runs for a push while the app is open (the in-app alarm rings, no notification); [onOpen] when the
+  /// team taps a notification, with the order's reference (null for a waiter call).
   Future<void> init({
     required String locale,
     required void Function(RemoteMessage) onMessage,
-    required void Function(RemoteMessage) onOpen,
+    required void Function(String? order) onOpen,
   }) async {
-    await _createChannel(locale);
+    await _local.initialize(
+      settings: const InitializationSettings(android: AndroidInitializationSettings(_icon)),
+      onDidReceiveNotificationResponse: (response) => onOpen(response.payload),
+    );
+    await _createChannels(locale);
+    final launch = await _local.getNotificationAppLaunchDetails();
+    if (launch?.didNotificationLaunchApp ?? false) onOpen(launch!.notificationResponse?.payload);
 
     try {
       await Firebase.initializeApp();
@@ -35,27 +112,6 @@ class Push {
 
     FirebaseMessaging.onBackgroundMessage(firebaseBackgroundHandler);
     FirebaseMessaging.onMessage.listen(onMessage);
-    FirebaseMessaging.onMessageOpenedApp.listen(onOpen);
-    final initial = await FirebaseMessaging.instance.getInitialMessage();
-    if (initial != null) onOpen(initial);
-  }
-
-  /// The loud channel: alarm audio usage and maximum importance, so it rings with the phone locked. Android keeps
-  /// a channel's sound once created, so the id must change if the sound ever changes.
-  Future<void> _createChannel(String locale) async {
-    final android = _local.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
-    await _local.initialize(settings: const InitializationSettings(android: AndroidInitializationSettings('ic_stat_theline')));
-    await android?.createNotificationChannel(
-      AndroidNotificationChannel(
-        AppConfig.channelId,
-        trFor(locale, 'channel_name'),
-        description: trFor(locale, 'channel_desc'),
-        importance: Importance.max,
-        sound: const RawResourceAndroidNotificationSound(AppConfig.channelSound),
-        audioAttributesUsage: AudioAttributesUsage.alarm,
-        enableVibration: true,
-      ),
-    );
   }
 
   /// Asks for the notification permission (Android 13+) and returns the device token, or null.

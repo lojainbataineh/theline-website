@@ -9,7 +9,7 @@
         return $m < 1 ? __('ops.age_now') : __('ops.age_min', ['m' => $m]);
     };
 @endphp
-<main class="ops-board" wire:poll.{{ config('shop.orders.board_poll_seconds') }}s data-ring="{{ $ring }}" data-latest="{{ $latestKey }}">
+<main class="ops-board" wire:poll.{{ config('shop.orders.board_poll_seconds') }}s data-ring="{{ $ring }}" data-orders="{{ $ringOrders }}" data-calls="{{ $ringCalls }}" data-latest="{{ $latestKey }}">
   <div class="ops-bar">
     @include('ops.partials.shop-status', ['status' => $status])
     <div class="ops-stats">

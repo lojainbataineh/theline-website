@@ -8,7 +8,12 @@ class AppConfig {
   static const channelId = 'theline_orders';
   static const channelSound = 'theline_alarm';
 
-  static const appVersion = '1.0.1';
+  /// Waiter calls: their own channel and chime (protocol Step 8). Android never changes a channel's sound after
+  /// it is created, so a new sound needs a new channel id.
+  static const waiterChannelId = 'theline_waiter';
+  static const waiterChannelSound = 'theline_waiter';
+
+  static const appVersion = '1.0.2';
 
   /// Baianati's credit line at the end of every screen (protocol Step 10b). The same for every shop.
   static const creditUrl = 'https://baianati.com';

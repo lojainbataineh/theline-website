@@ -55,7 +55,8 @@ class OrderTrackingTest extends TestCase
 
         $order->moveTo(OrderStatus::Confirmed, User::factory()->staff()->create());
 
-        $tracker->call('$refresh')->assertSeeHtml('st-pill st-confirmed');
+        // orders-live.js sends "order-changed" when the server reports a change (protocol Step 8)
+        $tracker->dispatch('order-changed')->assertSeeHtml('st-pill st-confirmed');
     }
 
     public function test_on_the_way_is_a_delivery_step_only(): void

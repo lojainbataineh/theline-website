@@ -1302,3 +1302,13 @@ body.ops{display:flex;flex-direction:column}
 body.ops>.pb{margin-top:auto}
 .foot .pb{margin-top:14px}
 .has-cart .foot{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+
+/* The customer's live order chip (resources/js/orders-live.js, protocol Step 8): above the cart bar and the WhatsApp button */
+.live-chip{position:fixed;inset-inline-start:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:36;display:inline-flex;align-items:center;gap:8px;min-height:44px;max-width:calc(100vw - 96px);padding:0 16px;border-radius:999px;background:var(--ink);color:var(--white);text-decoration:none;font-weight:700;font-size:14px;box-shadow:0 10px 26px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.18)}
+.live-chip[hidden]{display:none}
+.live-chip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live-chip::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--red);flex:none;animation:live-pulse 1.6s ease-in-out infinite}
+.live-chip.st-ready::before,.live-chip.st-on_the_way::before{background:#2FBF71}
+.has-cart .live-chip{bottom:calc(84px + env(safe-area-inset-bottom))}
+@keyframes live-pulse{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.live-chip::before{animation:none}}
