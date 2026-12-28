@@ -58,4 +58,44 @@ return [
     'view' => 'View order',
     'car' => 'Car',
     'address' => 'Address',
+
+    // "Rate your order" (FEATURE-REVIEW item 4)
+    'rating' => [
+        'title' => 'How was your order?',
+        'send' => 'Send rating',
+        'thanks' => 'Thanks for your rating, it reaches the shop.',
+        'comment' => 'Note (optional)',
+        'pick_stars' => 'Pick the number of stars.',
+        'stars_n' => ':n of 5',
+        'private' => 'Your rating goes to the shop only and is never shown on the site.',
+        'rate_it' => 'Rate',
+        'reasons' => [
+            'taste' => 'Taste',
+            'speed' => 'Speed',
+            'service' => 'Service',
+            'place' => 'Place',
+            'price' => 'Price',
+        ],
+    ],
+
+    // The customer cancels before acceptance (FEATURE-REVIEW item 7)
+    'cancel_self' => [
+        'button' => 'Cancel order',
+        'hint' => 'You can cancel until the shop accepts the order.',
+        'confirm' => 'Cancel this order?',
+        'reason' => 'Reason (optional)',
+        'yes' => 'Yes, cancel it',
+        'keep' => 'No, keep it',
+        'too_late' => 'The shop accepted the order a moment ago, so it can no longer be cancelled here. Please talk to the team if needed.',
+        'default_reason' => 'Cancelled by the customer',
+    ],
+
+    // "Order again" (FEATURE-REVIEW item 10)
+    'again' => [
+        'button' => "Order the same again",
+        'added' => "We put :n items back in your cart at today's prices. Check them and confirm.",
+        'none' => "None of this order's items is available today.",
+        'missing' => "Not available now",
+        'changed' => "Price changed",
+    ],
 ];

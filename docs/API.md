@@ -446,6 +446,9 @@ Changes only the fields sent. Any other field (slug, sort and so on) is ignored.
 `category_counts` holds the fresh counts of every list the product was or is in (`id: null` for "Other
 products"), so the app updates its lists without reloading them.
 
+
+Offer fields (protocol Step 10): `sale_starts_at` and `sale_ends_at` ("YYYY-MM-DD HH:MM", shop time, or `null` for always; the end must be after the start). Answers add `on_offer`: whether the sale price applies now.
+
 ### PUT /products/{id}/options
 
 The item's options (sugar level, size, add-ons), with the web admin's options editor rules. The list sent replaces
@@ -559,6 +562,7 @@ the team (`owner` or `staff`). It sends them after the customer's response, so t
   |---|---|---|
   | `new_order` | `theline_orders` | `theline_alarm` |
   | `waiter_call` | `theline_waiter` | `theline_waiter` (a softer three-note chime) |
+  | `order_withdrawn` | `theline_quiet` | none: a customer cancelled before acceptance; it takes the place of that order's loud notification (protocol Step 10) |
 
   The app creates both channels on first start, at maximum importance with alarm audio usage. An app older than
   1.0.2 shows nothing for these pushes while it is closed: update the app and the site together.
@@ -661,6 +665,12 @@ Read only, as on the web.
   `{ "unread": 2, "data": [ { "id", "name", "email", "phone", "message", "read", "created_at" } ], "meta": {…} }`.
 - `POST /contact-messages/{id}/read`: marks it read; answers the message.
 - `DELETE /contact-messages/{id}`: `204`.
+
+### Ratings (protocol Step 10)
+`GET /ratings` (`low=1`: 1 and 2 stars only; `stars`: 1 to 5), newest first, read only: `stars`, `low`, `reasons`
+(labels), `comment`, `created_at` and `order` (`number`, `reference`, `customer_name`, `customer_phone`). The answer
+also has `last_30_days` (`average` or `null`, `count`, `low`). Customers rate a completed order once, on its page;
+ratings are never shown on the site.
 
 ### Settings
 

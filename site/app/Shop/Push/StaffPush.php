@@ -23,6 +23,30 @@ class StaffPush
         dispatch(fn (StaffPush $push) => $push->sendNewOrder($order->id))->afterResponse();
     }
 
+    /** A customer withdrew an order before it was accepted: a quiet notice that takes the place of its loud alert. */
+    public static function withdrawn(Order $order): void
+    {
+        dispatch(fn (StaffPush $push) => $push->sendWithdrawn($order->id))->afterResponse();
+    }
+
+    public function sendWithdrawn(int $orderId): int
+    {
+        $order = Order::find($orderId);
+
+        if (! $order) {
+            return 0;
+        }
+
+        return $this->toTeam(
+            type: 'order_withdrawn',
+            data: ['order' => $order->reference, 'number' => (string) $order->number],
+            text: fn (string $locale): array => [
+                __('app_push.order_withdrawn.title', ['n' => $this->orderNumber($order->number, $locale)], $locale),
+                (string) $order->customer_name,
+            ],
+        );
+    }
+
     public static function waiterCall(WaiterCall $call): void
     {
         dispatch(fn (StaffPush $push) => $push->sendWaiterCall($call->id))->afterResponse();

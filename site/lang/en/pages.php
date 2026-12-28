@@ -62,15 +62,31 @@ return [
 
     'privacy' => [
         'title' => 'Privacy Policy',
-        'intro' => 'At The Line Coffee House, we respect your privacy and are committed to protecting your personal information.',
+        // Rewritten for what the site really keeps, under Jordan's Personal Data Protection Law No. 24 of 2023 (FEATURE-REVIEW item 5)
+        'updated' => 'Last updated: 28 December 2026',
+        'intro' => 'This page explains what The Line Coffee House in Irbid keeps through this website, why, who sees it, and how you can ask to see, correct or delete it, under Jordan\'s Personal Data Protection Law No. 24 of 2023.',
         'sections' => [
-            ['title' => '1. Information We Collect', 'text' => 'We may collect personal information such as your name, email address, phone number, and any details submitted through contact forms or orders.'],
-            ['title' => '2. How We Use Your Information', 'text' => 'Your information may be used to:', 'items' => ['Respond to inquiries and orders', 'Improve our services and website experience', 'Send updates, promotions, or announcements (if consent is provided)']],
-            ['title' => '3. Data Protection', 'text' => 'We take appropriate security measures to protect your personal information from unauthorized access, disclosure, or misuse.'],
-            ['title' => '4. Cookies', 'text' => 'Our website may use cookies to improve user experience and analyze website traffic.'],
-            ['title' => '5. Third-Party Services', 'text' => 'We may use trusted third-party services for website analytics, online ordering, or social media integrations.'],
-            ['title' => '6. Your Rights', 'text' => 'You may request access, correction, or deletion of your personal information by contacting us directly.'],
-            ['title' => '7. Updates to This Policy', 'text' => 'We reserve the right to update this Privacy Policy at any time. Changes will be posted on this page.'],
+            ['title' => '1. What we keep', 'text' => 'Only what we need to prepare your order and reach you:', 'items' => [
+                'Your name and phone number when you sign in to order.',
+                'Your orders: items, options, notes, amount and time, and the table number or your car type and colour if you ordered from there.',
+                'Your delivery address and its map pin, only if you choose home delivery.',
+                'The transfer receipt image if you pay by CliQ.',
+                'Your rating and note for an order, if you choose to rate it.',
+                'What you write in the contact form: name, email, phone and message.',
+            ]],
+            ['title' => '2. Why we use it', 'text' => 'We use your information to:', 'items' => [
+                'Prepare your order, deliver or hand it over, and let you follow its status on the site.',
+                'Answer your messages and questions.',
+                'Improve our service through ratings.',
+                'Keep the records the law requires the shop to keep.',
+            ]],
+            ['title' => '3. Who sees it', 'text' => 'Only the shop\'s team, to prepare your order. We do not sell your information or share it for advertising.'],
+            ['title' => '4. Third-Party Services', 'text' => 'We use trusted services that work on our behalf: the hosting company that runs the site, Google Maps when you set a delivery address, Google Fonts to display the site, and a notification service that alerts the shop\'s team to new orders.'],
+            ['title' => '5. Cookies', 'text' => 'The site uses only the cookies it needs to work: your sign-in session, language, cart and table session. We use no advertising cookies and do not track you on other sites.'],
+            ['title' => '6. How long we keep it', 'text' => 'We keep your information as long as we need it for the reasons above and as long as the law requires the shop\'s records, then we delete it.'],
+            ['title' => '7. Your rights', 'text' => 'You can ask to see your information, correct it, delete it, or withdraw your consent to anything optional. Contact us by email or phone below and we will answer as soon as we can. You may also complain to the authority responsible for personal data protection under the law.'],
+            ['title' => '8. Keeping it safe', 'text' => 'The site runs over an encrypted connection, and order information can only be opened by the shop team\'s accounts.'],
+            ['title' => '9. Changes to this policy', 'text' => 'If this policy changes, we update this page with the date of the last update.'],
         ],
     ],
 

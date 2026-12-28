@@ -102,8 +102,12 @@ class PlaceOrder
                     'name_ar' => $line->product->name_ar,
                     'name_en' => $line->product->name_en,
                     'unit_price' => $line->unitPrice(),
+                    // The price before the offer, kept beside the price paid (FEATURE-REVIEW item 11)
+                    'list_price' => $line->onOffer() ? $line->listUnitPrice() : null,
                     'qty' => $line->qty,
                     'options' => $line->values->map(fn ($value): array => [
+                        // The value's id, so "order again" finds the same option later (FEATURE-REVIEW item 10)
+                        'id' => $value->id,
                         'group_ar' => $value->group->name_ar,
                         'group_en' => $value->group->name_en,
                         'name_ar' => $value->name_ar,

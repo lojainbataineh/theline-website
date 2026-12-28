@@ -1319,3 +1319,32 @@ body.ops>.pb{margin-top:auto}
 .has-cart .live-chip{bottom:calc(84px + env(safe-area-inset-bottom))}
 @keyframes live-pulse{50%{opacity:.35}}
 @media (prefers-reduced-motion:reduce){.live-chip::before{animation:none}}
+
+/* "Rate your order" (FEATURE-REVIEW item 4) */
+.trk-card.rate,.trk-card.rate-done{margin-top:14px}
+.rate-stars{display:flex;gap:6px;justify-content:center;margin:6px 0 10px}
+.rate-stars button{width:48px;height:48px;border:0;background:none;font-size:36px;line-height:1;color:#5a5150;cursor:pointer;border-radius:12px}
+.rate-stars button.on{color:#F2B43A}
+.rate-stars button:focus-visible{outline:2px solid var(--red)}
+.rate-reasons{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+.rate-reasons .chip{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1.5px solid rgba(255,255,255,.22);border-radius:999px;cursor:pointer}
+.rate-reasons .chip input{position:absolute;opacity:0;pointer-events:none}
+.rate-reasons .chip:has(input:checked){background:var(--red);border-color:var(--red);color:#fff}
+.rate-stars-done{font-size:28px;text-align:center;margin:0;color:#5a5150}
+.rate-stars-done .on{color:#F2B43A}
+.rate-badge{color:#F2B43A;font-weight:700;white-space:nowrap}
+
+/* The customer's own cancel (FEATURE-REVIEW item 7) */
+.cancel-self-btn{margin-top:10px}
+.cancel-self{margin-top:12px;padding:14px;border-radius:14px;border:1px solid rgba(206,17,38,.5);background:rgba(206,17,38,.08)}
+.cancel-self .btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+
+/* "Order again" (FEATURE-REVIEW item 10) */
+.again-btn{margin-top:14px}
+.again-note{margin:0 0 14px;padding:12px 14px;border-radius:14px;border:1px solid rgba(0,122,61,.55);background:rgba(0,122,61,.12)}
+.again-note p{margin:0 0 4px}
+
+/* Offers (FEATURE-REVIEW item 11) */
+s.was{opacity:.6;font-weight:500;font-size:.85em;margin-inline-end:4px}
+.offer-badge{display:inline-block;vertical-align:middle;margin-inline-start:6px;padding:1px 8px;border-radius:999px;background:var(--red);color:#fff;font-size:11px;font-weight:800;line-height:18px}
+.cat-offers .cat-dot{background:var(--red);color:#fff;font-weight:900}

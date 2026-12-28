@@ -19,7 +19,7 @@ class Product extends Model
 
     protected $fillable = [
         'id', 'sku', 'slug', 'category_id', 'name_ar', 'name_en', 'description_ar', 'description_en',
-        'price', 'sale_price', 'cost_price', 'prep_time_min', 'image', 'available', 'listed_on_menu', 'stock_qty', 'sort',
+        'price', 'sale_price', 'sale_starts_at', 'sale_ends_at', 'cost_price', 'prep_time_min', 'image', 'available', 'listed_on_menu', 'stock_qty', 'sort',
     ];
 
     protected function casts(): array
@@ -27,6 +27,8 @@ class Product extends Model
         return [
             'price' => 'decimal:2',
             'sale_price' => 'decimal:2',
+            'sale_starts_at' => 'datetime',
+            'sale_ends_at' => 'datetime',
             'cost_price' => 'decimal:2',
             'prep_time_min' => 'integer',
             'available' => 'boolean',
@@ -91,9 +93,32 @@ class Product extends Model
     /**
      * The price a customer pays for one plain item (the sale price when one is set).
      */
+    /**
+     * The offer runs now: a sale price below the price, inside its optional start and end (FEATURE-REVIEW item 11).
+     * Every price on the site comes from here and unitPrice(), never from sale_price directly.
+     */
+    public function onOffer(): bool
+    {
+        if ($this->sale_price === null || (float) $this->sale_price >= (float) $this->price) {
+            return false;
+        }
+
+        $now = now();
+
+        return ($this->sale_starts_at === null || $this->sale_starts_at->lte($now))
+            && ($this->sale_ends_at === null || $this->sale_ends_at->gt($now));
+    }
+
+    /** What the customer pays for one, before options: the offer price while it runs. */
     public function unitPrice(): float
     {
-        return (float) ($this->sale_price ?? $this->price);
+        return (float) ($this->onOffer() ? $this->sale_price : $this->price);
+    }
+
+    /** The price without the offer, struck through while an offer runs. */
+    public function listPrice(): float
+    {
+        return (float) $this->price;
     }
 
     public function imageUrl(): string

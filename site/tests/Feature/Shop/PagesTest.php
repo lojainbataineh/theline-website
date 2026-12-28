@@ -48,6 +48,16 @@ class PagesTest extends TestCase
         $this->get($path)->assertOk()->assertSee('<html lang="en" dir="ltr"', false)->assertSee($english);
     }
 
+    /** FEATURE-REVIEW item 5: the privacy page says what the site keeps, under Jordan's data protection law. */
+    public function test_the_privacy_page_follows_the_data_protection_law(): void
+    {
+        $this->get('/privacy')->assertOk()
+            ->assertSee('رقم 24 لسنة 2023')
+            ->assertSee(__('pages.privacy.updated'))
+            ->assertSee('موقعه على الخريطة')
+            ->assertDontSee('تحليل حركة الموقع'); // the old template claimed analytics the site does not use
+    }
+
     public function test_the_legal_pages_use_the_shops_real_email(): void
     {
         $this->get('/terms')->assertSee('thelinecoffeehouse@gmail.com')->assertDontSee('info@thelinecoffeehouse.com');
@@ -137,7 +147,10 @@ class PagesTest extends TestCase
 
     public function test_the_contact_form_saves_a_message(): void
     {
-        Livewire::test(ContactForm::class)
+        $form = Livewire::test(ContactForm::class);
+        $this->travel(5)->seconds(); // a person takes a few seconds to fill the form (spam guard)
+
+        $form
             ->call('send')
             ->assertHasErrors(['firstName', 'lastName', 'email', 'message'])
             ->set('firstName', 'Test')
@@ -149,5 +162,26 @@ class PagesTest extends TestCase
             ->assertSet('sent', true);
 
         $this->assertDatabaseHas(ContactMessage::class, ['email' => 'guest@example.com']);
+    }
+
+    /** FEATURE-REVIEW item 8: spam is answered as sent and never saved. */
+    public function test_the_contact_form_drops_spam_quietly(): void
+    {
+        $fill = fn ($form) => $form->set('firstName', 'Bot')->set('lastName', 'Bot')->set('email', 'bot@example.com');
+
+        // the hidden field filled
+        $form = $fill(Livewire::test(ContactForm::class))->set('message', 'Hello there')->set('website', 'spam.example');
+        $this->travel(5)->seconds();
+        $form->call('send')->assertHasNoErrors()->assertSet('sent', true);
+
+        // sent at once
+        $fill(Livewire::test(ContactForm::class))->set('message', 'Hello there')->call('send')->assertSet('sent', true);
+
+        // three links
+        $form = $fill(Livewire::test(ContactForm::class))->set('message', 'SEO https://a.example https://b.example www.c.example');
+        $this->travel(5)->seconds();
+        $form->call('send')->assertSet('sent', true);
+
+        $this->assertDatabaseCount(ContactMessage::class, 0);
     }
 }

@@ -1686,7 +1686,7 @@ The protocol's Step 10b reusable prompt, unchanged. For this project the files w
 - The network here cannot reach baianati.com, so the logo could not be downloaded; Baianati sent the published file in chat.
 
 ### Not checked yet
-- The app on an emulator; the admin's light theme; English pages.
+- The admin's light theme; English pages. (The app was checked on a real phone; see "Real-phone check of Steps 10b and 8".)
 
 ## Step 8 (parts 1 and 2) — own sound per alert, and the customer's live order status
 - Date: 2026-12-28. Protocol Step 8 (JO LION worked example, version of 28 Dec 2026). Part 3 (Google Maps delivery) waits for this shop's own Google Cloud key; home delivery stays OFF at launch (BRIEF 8.2).
@@ -1754,3 +1754,56 @@ The protocol's Step 8 reusable prompt, points 1 and 2 (and the tests of point 4 
 ### Not checked yet
 - The real map, search and a real driving distance: no Google key for this shop yet.
 - The map screens in the browser at phone and desktop size (delivery is OFF, so it shows only once switched on).
+
+## Real-phone check of Steps 10b and 8
+- Date: 2026-12-28. Baianati, on a real Android phone over wireless debugging, the debug build against the Mac's site on the local network (port 8001). Reported: «عملت التيست الهم كلهم وزبطو».
+- Passed:
+  1. The credit line at the end of the app's screens; a tap opens baianati.com.
+  2. A new order with the app open rings the order alarm and stops once accepted.
+  3. A waiter call with the app open rings the chime and stops once handled.
+  4. App closed and screen off: an order, a second order and a waiter call in a row each ring with their own sound, as three separate notifications.
+  5. A tap on an order's notification opens that order.
+  6. The customer's order page in the phone's browser follows an acceptance from the app within 5 seconds, without a refresh.
+- Delivery map: tried by Baianati with two test bands (0–3 km 1 JOD, 3–7 km 2 JOD, made up for the test, not the shop's prices); the Google key is in site/.env. Afterwards delivery was switched off again and both bands removed, as agreed for launch; the shop's pin is unchanged.
+
+## Step 9 — feature gap review
+- Date: 2026-12-28. Protocol Step 9. Nothing built. The repository has been on GitHub since this project's Step 1 (private, branch master), so the GitHub half of the step was already done; the history was scanned for Google keys earlier today (none).
+
+### Prompt (in full)
+«بلش», on the proposal to start Step 9.
+
+### What was produced
+- `docs/FEATURE-REVIEW.md`: what exists, 5 must, 7 should and 7 nice items with evidence, size and needs, three questions outside the code (JoFotara e-invoicing, the real hours, the WhatsApp sender) and a build order.
+- Found while reviewing: the WhatsApp links carry the platform's wrong number `9620798109090` (item 2), the same bug JO LION had.
+- The numbered short list went to Baianati to pick from; the choice becomes Step 10.
+
+## Step 10 — the features Baianati picked from the review
+- Date: 2026-12-28. Protocol Step 10.
+
+### Prompt (in full)
+«ليش بدنا واتساب لشو؟» → «اجل فقره الكود والواتساب» (item 1 deferred) → «شو الخطوة يلي بعد» → «موافق بلش» on the proposal: 2, 8, 4, 7, 5, 10, 11 (they need nothing from outside).
+
+### What was produced (details in BRIEF 8.11)
+- 2: `App\Shop\WhatsApp::normalize`, the config fixed, `ShopSettings` puts a saved wrong number right. Test `WhatsAppLinkTest`.
+- 8: `ContactForm` honeypot, 3-second minimum, 3-link limit. Tests in `PagesTest`.
+- 4: `order_ratings` table, `OrderRating` model and policy, the rating form on the order page, "rate" marks in "My orders", the Filament "Ratings" page and a rating section on the order page, `GET /api/v1/ratings`, the app's Ratings screen in the side menu. Test `OrderRatingTest`.
+- 7: `Order::cancelByCustomer` (row lock, pending only), the cancel button on the order page, `StaffPush::withdrawn` and the app's quiet channel `theline_quiet` that replaces the loud notification. Tests `CustomerCancelTest`, `StaffPushTest`, `app/test/alerts_test.dart`.
+- 5: the privacy page rewritten in both languages. Test in `PagesTest`.
+- 10: `App\Shop\OrderAgain`, the button on an ended order, the note on the checkout; lines keep option ids. Test `OrderAgainTest`.
+- 11: `sale_starts_at`, `sale_ends_at` on products and `list_price` on order lines; `Product::onOffer()` drives every price; struck prices on menu rows, the item sheet and the cart; the Offers section; dates in the admin form, the API (`on_offer`) and the app's product form. Test `OffersTest`.
+- App 1.0.2 (unchanged number; not released since Step 8).
+
+### Decisions (from / to / why)
+| From | To | Why |
+|---|---|---|
+| WhatsApp code sign-in (item 1) | Deferred | Baianati's choice; still a must before launch |
+| A rating pop-up on every page (platform) | The rating on the order page and a mark in "My orders" | No pop-up over a guest who is ordering; the order page is where they look after |
+| A customer cancel shown on the team's board for a while (JO LION) | The order leaves "new orders" and a quiet push replaces the loud one | Same result for the team with less screen code; the history says "the customer" |
+| Offer cost in the reports | Not in this step | Order lines keep the list price, so the report can be added without a data change |
+
+### Checked (run by Baianati on the Mac)
+- `php artisan migrate`, `npm run build`; the site suite first had 1 failure: the line-snapshot test expected options without the new `id`; updated, then all passed (339).
+- `flutter analyze` no issues; `flutter test` first had 1 failure: a product answer without `on_offer` (an older site) now counted the full price; the app falls back to the old rule when the field is missing, with a test. Then all passed.
+
+### Not checked yet
+- The new screens by hand: the rating form and the admin's Ratings page, the customer's cancel with the team's quiet notice on a phone, order again, the Offers section with a real offer, the privacy page, the app's Ratings screen and the offer dates in its product form.

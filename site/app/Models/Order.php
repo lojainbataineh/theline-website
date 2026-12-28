@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -90,6 +91,30 @@ class Order extends Model
                 'user_id' => $by?->id,
                 'reason' => $reason,
             ]);
+        });
+    }
+
+    /**
+     * The customer withdraws the order, only while the shop has not accepted it (FEATURE-REVIEW item 7). The row is
+     * locked first, so an accept and a cancel at the same moment cannot both win: the one that comes second finds the
+     * order no longer pending. Recorded with no team member (the history reads "the customer").
+     * Returns false when the shop accepted (or closed) it first.
+     */
+    public function cancelByCustomer(?string $reason = null): bool
+    {
+        return DB::transaction(function () use ($reason): bool {
+            $status = self::whereKey($this->getKey())->lockForUpdate()->value('status');
+            $status = $status instanceof OrderStatus ? $status : OrderStatus::from($status);
+
+            if ($status !== OrderStatus::Pending) {
+                $this->status = $status;
+
+                return false;
+            }
+
+            $this->moveTo(OrderStatus::Cancelled, null, filled($reason) ? trim($reason) : __('orders.cancel_self.default_reason', [], $this->locale ?? 'ar'));
+
+            return true;
         });
     }
 
@@ -198,6 +223,20 @@ class Order extends Model
     public function lines(): HasMany
     {
         return $this->hasMany(OrderLine::class);
+    }
+
+    public function rating(): HasOne
+    {
+        return $this->hasOne(OrderRating::class);
+    }
+
+    /** A completed order of this customer that has no rating yet can be rated (FEATURE-REVIEW item 4). */
+    public function canBeRatedBy(?Customer $customer): bool
+    {
+        return $customer !== null
+            && $customer->id === $this->customer_id
+            && $this->status === OrderStatus::Completed
+            && ! $this->rating()->exists();
     }
 
     public function statusChanges(): HasMany

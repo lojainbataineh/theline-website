@@ -27,5 +27,9 @@
     <textarea wire:model="message" maxlength="2000" required></textarea>
     @error('message') <small class="field-err">{{ $message }}</small> @enderror
   </label>
+  {{-- Spam guard: hidden from people and screen readers; bots that fill it are ignored (ContactForm) --}}
+  <div aria-hidden="true" style="position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden">
+    <label>Website <input type="text" wire:model="website" tabindex="-1" autocomplete="off"></label>
+  </div>
   <button class="btn primary block" type="submit" wire:loading.attr="disabled">{{ __('pages.contact.send') }}</button>
 </form>

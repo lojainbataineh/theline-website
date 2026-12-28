@@ -108,4 +108,7 @@ return [
     'menu_teaser' => 'كل الأصناف بصفحة وحدة — اختار فئة أو شوف المنيو كامل.',
     'full_menu' => 'شوف المنيو كامل',
     'hours' => 'ساعات العمل',
+    // Offers (FEATURE-REVIEW item 11)
+    'offer_badge' => 'عرض',
+    'offers' => 'العروض',
 ];

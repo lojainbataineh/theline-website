@@ -106,4 +106,7 @@ return [
     'menu_teaser' => 'Every item on one page — pick a category or see the whole menu.',
     'full_menu' => 'See the whole menu',
     'hours' => 'Opening hours',
+    // Offers (FEATURE-REVIEW item 11)
+    'offer_badge' => 'Offer',
+    'offers' => 'Offers',
 ];

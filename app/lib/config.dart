@@ -13,6 +13,9 @@ class AppConfig {
   static const waiterChannelId = 'theline_waiter';
   static const waiterChannelSound = 'theline_waiter';
 
+  /// Notices that must not ring (a customer withdrew an order): no sound (FEATURE-REVIEW item 7).
+  static const quietChannelId = 'theline_quiet';
+
   static const appVersion = '1.0.2';
 
   /// Baianati's credit line at the end of every screen (protocol Step 10b). The same for every shop.

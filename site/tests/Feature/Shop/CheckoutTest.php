@@ -119,7 +119,8 @@ class CheckoutTest extends TestCase
 
         $line = Order::first()->lines->first();
         $this->assertSame(['لاتيه', 'Latte', '3.50', 2, '7.00', 'Oat milk'], [$line->name_ar, $line->name_en, $line->unit_price, $line->qty, $line->total, $line->note]);
-        $this->assertEquals([['group_ar' => 'إضافات', 'group_en' => 'Extras', 'name_ar' => 'كراميل', 'name_en' => 'Caramel', 'price' => 0.5]], $line->options);
+        // The value's id is kept too, so "order again" finds the same option later (FEATURE-REVIEW item 10)
+        $this->assertEquals([['id' => $caramel->id, 'group_ar' => 'إضافات', 'group_en' => 'Extras', 'name_ar' => 'كراميل', 'name_en' => 'Caramel', 'price' => 0.5]], $line->options);
 
         $product->update(['price' => 9.0, 'name_ar' => 'اسم جديد']);
         $this->assertSame(['لاتيه', '3.50'], [$line->fresh()->name_ar, $line->fresh()->unit_price], 'A later menu change does not rewrite an old order.');

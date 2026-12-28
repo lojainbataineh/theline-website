@@ -8,6 +8,9 @@ return [
         'title' => 'طلب جديد :n',
         'body' => ':place · :name · :total د.أ',
     ],
+    'order_withdrawn' => [
+        'title' => 'الزبون لغى الطلب :n',
+    ],
     'waiter_call' => [
         'title' => 'نداء النادل',
     ],

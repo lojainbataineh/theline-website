@@ -163,6 +163,9 @@ return [
         'category_help' => 'Empty = on no menu section, orderable from its link only (like #1 Latte).',
         'categories' => 'All categories it shows in',
         'price' => 'Price',
+        'sale_starts' => 'Offer starts',
+        'sale_ends' => 'Offer ends',
+        'sale_dates_help' => 'Leave both empty to keep the offer on all the time.',
         'sale_price' => 'Sale price',
         'sale_price_help' => 'Leave empty when there is no sale.',
         'cost_price' => 'Cost price',
@@ -207,6 +210,20 @@ return [
         'exists' => 'A sales unit with this kind and number already exists.',
         'has_orders' => 'This unit has orders, so it cannot be deleted. Switch it off instead.',
         'orders_count' => 'Orders',
+    ],
+
+    // Customers' ratings (FEATURE-REVIEW item 4)
+    'rating' => [
+        'model' => "Rating",
+        'plural' => "Ratings",
+        'stars' => "Stars",
+        'reasons' => "Reasons",
+        'comment' => "Note",
+        'order' => "Order",
+        'low_only' => "1 or 2 stars only",
+        'none_30' => "No ratings in the last 30 days.",
+        'summary_30' => "Last 30 days: average :avg of 5 · :count ratings · :low low",
+        'order_section' => "Customer's rating",
     ],
 
     'contact' => [

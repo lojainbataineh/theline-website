@@ -12,6 +12,15 @@
       <li class="{{ $step === 2 ? 'on' : '' }}"><span>2</span>{{ __('checkout.step_pay') }}</li>
     </ol>
 
+    @if ($again = session('order_again'))
+      {{-- After "order again" (FEATURE-REVIEW item 10): what was added and what changed --}}
+      <div class="again-note" role="status">
+        <p>{{ $again['added'] > 0 ? __('orders.again.added', ['n' => $again['added']]) : __('orders.again.none') }}</p>
+        @if ($again['missing'])<p>{{ __('orders.again.missing') }}: {{ implode('، ', $again['missing']) }}</p>@endif
+        @if ($again['changed'])<p>{{ __('orders.again.changed') }}: {{ implode('، ', $again['changed']) }}</p>@endif
+      </div>
+    @endif
+
     @unless ($receiving)
       <p class="closed-note" role="status">{{ __('orders.closed') }}</p>
     @endunless
@@ -29,7 +38,7 @@
               @php($extra = collect([$line->optionsText(), $line->note])->filter()->implode(' — '))
               <div class="cline" wire:key="line-{{ $line->key }}">
                 <img src="{{ $line->product->imageUrl() }}" alt="">
-                <div class="cl-body"><b>{{ $line->product->tr('name') }}</b>@if ($extra)<small>{{ $extra }}</small>@endif<span class="cl-price">{{ $money($line->total()) }}</span></div>
+                <div class="cl-body"><b>{{ $line->product->tr('name') }}</b>@if ($extra)<small>{{ $extra }}</small>@endif<span class="cl-price">@if ($line->onOffer())<s class="was">{{ $money($line->listUnitPrice() * $line->qty) }}</s> @endif{{ $money($line->total()) }}</span></div>
                 <div class="cl-act">
                   <span class="mini-step"><button type="button" wire:click="decrement('{{ $line->key }}')" aria-label="{{ __('shop.qty_dec') }}">−</button><b>{{ $line->qty }}</b><button type="button" wire:click="increment('{{ $line->key }}')" aria-label="{{ __('shop.qty_inc') }}">+</button></span>
                   <button type="button" class="cl-del" wire:click="removeLine('{{ $line->key }}')" aria-label="{{ __('checkout.remove') }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>

@@ -15,7 +15,12 @@ void main() {
   test('a push goes on the channel of its type', () {
     expect(channelFor({'type': 'new_order', 'order': 'abc'}), AppConfig.channelId);
     expect(channelFor({'type': 'waiter_call', 'call': '9'}), AppConfig.waiterChannelId);
+    expect(channelFor({'type': 'order_withdrawn', 'order': 'abc'}), AppConfig.quietChannelId);
     expect(AppConfig.channelId, isNot(AppConfig.waiterChannelId));
+  });
+
+  test('a withdrawn order replaces its own loud notification', () {
+    expect(groupFor({'type': 'order_withdrawn', 'order': 'abc'}), groupFor({'type': 'new_order', 'order': 'abc'}));
   });
 
   test('every order and call gets a group of its own', () {

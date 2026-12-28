@@ -18,6 +18,7 @@ enum AdminSection {
   tables(Icons.qr_code_2, 'sec_tables', ownerOnly: true, group: 'shop'),
   customers(Icons.people_alt_outlined, 'sec_customers', ownerOnly: true, group: 'shop'),
   messages(Icons.mail_outline, 'sec_messages', ownerOnly: true, group: 'shop'),
+  ratings(Icons.star_outline, 'sec_ratings', ownerOnly: true, group: 'shop'),
   reports(Icons.bar_chart, 'sec_reports', ownerOnly: true, group: 'shop'),
   payment(Icons.payments_outlined, 'sec_payment', ownerOnly: true, group: 'settings'),
   store(Icons.storefront_outlined, 'sec_store', ownerOnly: true, group: 'settings');

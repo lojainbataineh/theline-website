@@ -10,7 +10,11 @@ use Livewire\Component;
 
 /**
  * The contact page form, with the platform's fields: first name, last name, phone (optional), email and message.
- * Messages are saved for the shop to read in the web admin (later step); nothing is emailed from here.
+ * Messages are saved for the shop to read in the web admin; nothing is emailed from here.
+ *
+ * Spam guard (FEATURE-REVIEW item 8; all 8 messages on the platform were spam or marketing): a hidden field people
+ * never fill, a form sent less than 3 seconds after it opened, or a message with more than 2 links is answered as
+ * if it was sent and never saved, so a bot learns nothing.
  */
 class ContactForm extends Component
 {
@@ -31,6 +35,24 @@ class ContactForm extends Component
 
     public bool $sent = false;
 
+    /** The hidden field: people never see it, form-filling bots fill it. */
+    public string $website = '';
+
+    /** When the form was opened (Unix time). */
+    public int $openedAt = 0;
+
+    public function mount(): void
+    {
+        $this->openedAt = now()->getTimestamp();
+    }
+
+    private function looksLikeSpam(): bool
+    {
+        return $this->website !== ''
+            || now()->getTimestamp() - $this->openedAt < 3
+            || preg_match_all('#https?://|www\.#i', $this->message) > 2;
+    }
+
     public function send(): void
     {
         $this->validate();
@@ -42,6 +64,13 @@ class ContactForm extends Component
             return;
         }
         RateLimiter::hit($key, 3600);
+
+        if ($this->looksLikeSpam()) {
+            $this->reset('firstName', 'lastName', 'phone', 'email', 'message', 'website');
+            $this->sent = true;
+
+            return;
+        }
 
         ContactMessage::create([
             'first_name' => $this->firstName,

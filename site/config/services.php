@@ -59,6 +59,8 @@ return [
         'channels' => [
             'new_order' => 'theline_orders',
             'waiter_call' => 'theline_waiter',
+            // No sound: it replaces the order's loud notification
+            'order_withdrawn' => 'theline_quiet',
         ],
     ],
 

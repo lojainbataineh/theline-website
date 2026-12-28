@@ -31,6 +31,15 @@ void main() {
     expect(group.products.last.unitPrice, 3.0);
   });
 
+  test('a sale price counts only while the server says the offer runs', () {
+    final later = ProductItem.fromJson({'id': 9, 'name': 'موكا', 'price': 3, 'sale_price': 1.0, 'on_offer': false, 'sale_starts_at': '2027-01-01 10:00'});
+    final now = ProductItem.fromJson({'id': 10, 'name': 'موكا', 'price': 3, 'sale_price': 1.0, 'on_offer': true});
+
+    expect(later.unitPrice, 3.0);
+    expect(later.saleStartsAt, '2027-01-01 10:00');
+    expect(now.unitPrice, 1.0);
+  });
+
   test('the catalog carries every category and the product form fields', () {
     final catalog = ProductCatalog.fromJson({
       'data': [

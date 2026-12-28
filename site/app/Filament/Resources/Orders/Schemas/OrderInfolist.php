@@ -58,6 +58,17 @@ class OrderInfolist
                         TextEntry::make('address.directions')->label(__('admin.order.directions'))->placeholder('—')->columnSpanFull(),
                     ]),
 
+                Section::make(__('admin.rating.order_section'))->columns(3)
+                    ->visible(fn (Order $record): bool => $record->rating !== null)
+                    ->schema([
+                        TextEntry::make('rating.stars')->label(__('admin.rating.stars'))
+                            ->formatStateUsing(fn ($state): string => str_repeat('★', (int) $state).str_repeat('☆', 5 - (int) $state))
+                            ->color(fn (Order $record): string => $record->rating?->isLow() ? 'danger' : 'warning'),
+                        TextEntry::make('rating_reasons')->label(__('admin.rating.reasons'))
+                            ->state(fn (Order $record): string => implode('، ', $record->rating?->reasonLabels() ?? []))->placeholder('—'),
+                        TextEntry::make('rating.comment')->label(__('admin.rating.comment'))->placeholder('—'),
+                    ]),
+
                 Section::make(__('admin.order.car'))->columns(2)
                     ->visible(fn (Order $record): bool => $record->channel === OrderChannel::Street)
                     ->schema([

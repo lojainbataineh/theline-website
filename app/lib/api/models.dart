@@ -252,6 +252,10 @@ class ProductItem {
       categoryId = json['category_id'],
       price = _num(json['price']),
       salePrice = json['sale_price'] == null ? null : _num(json['sale_price']),
+      saleStartsAt = json['sale_starts_at'],
+      saleEndsAt = json['sale_ends_at'],
+      // A site from before the offer dates sends no on_offer: there the sale price always applied.
+      onOffer = json.containsKey('on_offer') ? json['on_offer'] == true : json['sale_price'] != null,
       costPrice = json['cost_price'] == null ? null : _num(json['cost_price']),
       prepMinutes = json['prep_time_min'],
       imageUrl = json['image_url'],
@@ -271,6 +275,13 @@ class ProductItem {
   final int? categoryId;
   final double price;
   final double? salePrice;
+
+  /// The optional offer window, "2026-12-31 18:00" in shop time; null = always (FEATURE-REVIEW item 11).
+  final String? saleStartsAt;
+  final String? saleEndsAt;
+
+  /// The sale price applies right now (the server decides, with the dates).
+  final bool onOffer;
   final double? costPrice;
   final int? prepMinutes;
   final String? imageUrl;
@@ -288,8 +299,8 @@ class ProductItem {
   /// category or search.
   final List<int> categoryIds;
 
-  /// The price a customer pays (the sale price when one is set).
-  double get unitPrice => salePrice ?? price;
+  /// The price a customer pays now: the sale price while the offer runs.
+  double get unitPrice => onOffer && salePrice != null ? salePrice! : price;
 }
 
 /// One option group of a product (e.g. «السكر»), as the product form edits it.

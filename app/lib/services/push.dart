@@ -11,11 +11,18 @@ import '../l10n.dart';
 const _icon = 'ic_stat_theline';
 
 /// Which channel a push belongs on.
-String channelFor(Map<String, dynamic> data) =>
-    data['type'] == 'waiter_call' ? AppConfig.waiterChannelId : AppConfig.channelId;
+String channelFor(Map<String, dynamic> data) => switch (data['type']) {
+  'waiter_call' => AppConfig.waiterChannelId,
+  'order_withdrawn' => AppConfig.quietChannelId,
+  _ => AppConfig.channelId,
+};
 
 /// A notification id and group of its own for every order and call, so a second alert is never bundled and muted.
-String groupFor(Map<String, dynamic> data) => 'theline.${data['type']}.${data['order'] ?? data['call'] ?? ''}';
+/// A withdrawn order uses its new-order group, so the quiet notice takes the place of the loud one.
+String groupFor(Map<String, dynamic> data) {
+  final type = data['type'] == 'order_withdrawn' ? 'new_order' : data['type'];
+  return 'theline.$type.${data['order'] ?? data['call'] ?? ''}';
+}
 
 final _local = FlutterLocalNotificationsPlugin();
 
@@ -43,6 +50,16 @@ Future<void> _createChannels(String locale) async {
       enableVibration: true,
     ),
   );
+  await android?.createNotificationChannel(
+    AndroidNotificationChannel(
+      AppConfig.quietChannelId,
+      trFor(locale, 'quiet_channel_name'),
+      description: trFor(locale, 'quiet_channel_desc'),
+      importance: Importance.defaultImportance,
+      playSound: false,
+      enableVibration: false,
+    ),
+  );
 }
 
 /// Shows one push as a notification on its own channel. The order reference is the tap's payload.
@@ -52,6 +69,7 @@ Future<void> showPush(RemoteMessage message) async {
   if (title == null || title.isEmpty) return;
   final channel = channelFor(data);
   final group = groupFor(data);
+  final quiet = channel == AppConfig.quietChannelId;
   await _local.show(
     id: group.hashCode & 0x7fffffff,
     title: title,
@@ -60,14 +78,19 @@ Future<void> showPush(RemoteMessage message) async {
     notificationDetails: NotificationDetails(
       android: AndroidNotificationDetails(
         channel,
-        channel == AppConfig.waiterChannelId ? trFor('ar', 'waiter_channel_name') : trFor('ar', 'channel_name'),
+        quiet
+            ? trFor('ar', 'quiet_channel_name')
+            : channel == AppConfig.waiterChannelId
+            ? trFor('ar', 'waiter_channel_name')
+            : trFor('ar', 'channel_name'),
         icon: _icon,
-        importance: Importance.max,
-        priority: Priority.max,
-        category: AndroidNotificationCategory.alarm,
+        importance: quiet ? Importance.defaultImportance : Importance.max,
+        priority: quiet ? Priority.defaultPriority : Priority.max,
+        playSound: !quiet,
+        category: quiet ? AndroidNotificationCategory.status : AndroidNotificationCategory.alarm,
         visibility: NotificationVisibility.public,
         groupKey: group,
-        audioAttributesUsage: AudioAttributesUsage.alarm,
+        audioAttributesUsage: quiet ? AudioAttributesUsage.notification : AudioAttributesUsage.alarm,
       ),
     ),
   );

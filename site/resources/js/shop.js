@@ -145,7 +145,9 @@ function itemUnit() {
 const prepMinutes = p => (p.prep || 0) + (CFG.shop?.busy_extra || 0);
 function updItem() {
   const p = cur.p, u = itemUnit();
-  $("#isPrice").innerHTML = `<b>${money(u)}</b>${prepMinutes(p) ? `<span class="prep">⏱ ${t("prep")}: ${prepMinutes(p)} ${t("min")}</span>` : ""}`;
+  // An offer: the price before it, struck through (FEATURE-REVIEW item 11)
+  const was = p.was ? p.was + (u - p.price) : null;
+  $("#isPrice").innerHTML = `${was ? `<s class="was">${money(was)}</s> ` : ""}<b>${money(u)}</b>${prepMinutes(p) ? `<span class="prep">⏱ ${t("prep")}: ${prepMinutes(p)} ${t("min")}</span>` : ""}`;
   $("#iQty").textContent = cur.qty;
   $("#iAdd").textContent = `${t("add_item")} • ${money(u * cur.qty)}`;
   $("#noteSum").textContent = cur.note;

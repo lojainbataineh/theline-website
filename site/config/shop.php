@@ -21,7 +21,8 @@ return [
 
     'contact' => [
         'phone' => '0798109090',
-        'whatsapp' => 'https://wa.me/9620798109090',
+        // The platform's link had an extra 0 after 962 (wa.me/9620798109090); fixed (FEATURE-REVIEW item 2)
+        'whatsapp' => 'https://wa.me/962798109090',
         // The legal pages' info@thelinecoffeehouse.com has no DNS records; the admin's Gmail is used (BRIEF 8.2)
         'email' => 'thelinecoffeehouse@gmail.com',
         'instagram' => 'https://www.instagram.com/thelinecoffeehouse/',

@@ -32,6 +32,8 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
   late final _descriptionEn = TextEditingController(text: widget.product?.descriptionEn ?? '');
   late final _price = TextEditingController(text: _number(widget.product?.price));
   late final _salePrice = TextEditingController(text: _number(widget.product?.salePrice));
+  late final _saleStarts = TextEditingController(text: widget.product?.saleStartsAt ?? '');
+  late final _saleEnds = TextEditingController(text: widget.product?.saleEndsAt ?? '');
   late final _costPrice = TextEditingController(text: _number(widget.product?.costPrice));
   late final _prep = TextEditingController(text: widget.product?.prepMinutes?.toString() ?? '');
   late final _stock = TextEditingController(text: widget.product?.stockQty?.toString() ?? '');
@@ -56,7 +58,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
 
   @override
   void dispose() {
-    for (final field in [_nameAr, _nameEn, _descriptionAr, _descriptionEn, _price, _salePrice, _costPrice, _prep, _stock]) {
+    for (final field in [_nameAr, _nameEn, _descriptionAr, _descriptionEn, _price, _salePrice, _saleStarts, _saleEnds, _costPrice, _prep, _stock]) {
       field.dispose();
     }
     super.dispose();
@@ -89,6 +91,8 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
       'category_id': _categoryId,
       'price': _money(_price),
       'sale_price': _money(_salePrice),
+      'sale_starts_at': text(_saleStarts),
+      'sale_ends_at': text(_saleEnds),
       'cost_price': _money(_costPrice),
       'prep_time_min': whole(_prep),
       'stock_qty': whole(_stock),
@@ -280,6 +284,15 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                 ),
               ],
             ),
+            // The optional offer window (FEATURE-REVIEW item 11): empty = the sale price always applies
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: _field(_saleStarts, 'sale_starts', rtl: false, helper: tr(context, 'sale_date_example'), validator: _dateCheck, max: 16)),
+                const SizedBox(width: 12),
+                Expanded(child: _field(_saleEnds, 'sale_ends', rtl: false, helper: tr(context, 'sale_dates_help'), validator: _dateCheck, max: 16)),
+              ],
+            ),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -361,6 +374,13 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
         ),
       ),
     );
+  }
+
+  /// "2026-12-31 18:00" or empty.
+  String? _dateCheck(String? v) {
+    final value = (v ?? '').trim();
+    if (value.isEmpty) return null;
+    return RegExp(r'^\d{4}-\d{2}-\d{2}( \d{2}:\d{2})?$').hasMatch(value) ? null : tr(context, 'sale_date_bad');
   }
 
   Widget _field(

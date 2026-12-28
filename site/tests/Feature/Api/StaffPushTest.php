@@ -87,6 +87,20 @@ class StaffPushTest extends TestCase
         Http::assertNotSent(fn (Request $request): bool => ($request['message']['token'] ?? null) === 'not-team');
     }
 
+    public function test_a_withdrawn_order_is_a_quiet_notice_for_the_team(): void
+    {
+        DeviceToken::factory()->for(User::factory()->staff()->create())->create(['token' => 'staff-phone']);
+        $order = Order::factory()->create(['number' => 1012]);
+
+        $this->assertSame(1, app(StaffPush::class)->sendWithdrawn($order->id));
+
+        Http::assertSent(fn (Request $request): bool => ($request['message']['data']['type'] ?? null) === 'order_withdrawn'
+            && $request['message']['data']['order'] === $order->reference
+            && $request['message']['data']['channel'] === 'theline_quiet'
+            && str_contains($request['message']['data']['title'], '1012')
+            && ! isset($request['message']['notification']));
+    }
+
     public function test_a_waiter_call_is_pushed(): void
     {
         DeviceToken::factory()->for(User::factory()->staff()->create())->create(['token' => 'staff-phone']);

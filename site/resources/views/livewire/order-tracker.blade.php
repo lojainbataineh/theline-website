@@ -43,6 +43,23 @@
         @endforeach
       </ol>
       <p class="hint">{{ __('orders.auto') }}</p>
+      {{-- The customer's own cancel, only while the shop has not accepted (FEATURE-REVIEW item 7) --}}
+      @if ($cancelNotice)<p class="closed-note" role="status">{{ $cancelNotice }}</p>@endif
+      @if ($o->status === OrderStatus::Pending)
+        @if ($cancelOpen)
+          <div class="cancel-self" role="group" aria-label="{{ __('orders.cancel_self.button') }}">
+            <p><b>{{ __('orders.cancel_self.confirm') }}</b></p>
+            <label class="field"><span>{{ __('orders.cancel_self.reason') }}</span><input wire:model="cancelReason" maxlength="300"></label>
+            <div class="btn-row">
+              <button type="button" class="btn primary" wire:click="cancel" wire:loading.attr="disabled">{{ __('orders.cancel_self.yes') }}</button>
+              <button type="button" class="btn outline" wire:click="$set('cancelOpen', false)">{{ __('orders.cancel_self.keep') }}</button>
+            </div>
+          </div>
+        @else
+          <button type="button" class="btn outline sm cancel-self-btn" wire:click="$set('cancelOpen', true)">{{ __('orders.cancel_self.button') }}</button>
+          <p class="hint">{{ __('orders.cancel_self.hint') }}</p>
+        @endif
+      @endif
     @endif
 
     <dl class="trk-facts">
@@ -63,5 +80,35 @@
     @if ((float) $o->person_fee > 0)<div class="sum"><span>{{ __('orders.person_fee') }}</span><b>{{ Money::format((float) $o->person_fee) }}</b></div>@endif
     @if ($o->channel === OrderChannel::Delivery)<div class="sum"><span>{{ __('orders.fee') }}</span><b>{{ Money::format((float) $o->delivery_fee) }}</b></div>@endif
     <div class="sum total"><span>{{ __('orders.total') }}</span><span>{{ Money::format((float) $o->total) }}</span></div>
+    @unless ($o->status->isOpen())
+      {{-- "Order again" (FEATURE-REVIEW item 10): today's prices, the customer checks out --}}
+      <button type="button" class="btn outline block again-btn" wire:click="orderAgain" wire:loading.attr="disabled">↻ {{ __('orders.again.button') }}</button>
+    @endunless
   </section>
+
+  {{-- "Rate your order" (FEATURE-REVIEW item 4): one rating per completed order, for the shop only --}}
+  @if ($o->rating)
+    <section class="trk-card rate-done" aria-label="{{ __('orders.rating.title') }}">
+      <p class="rate-stars-done" aria-label="{{ __('orders.rating.stars_n', ['n' => $o->rating->stars]) }}">@for ($i = 1; $i <= 5; $i++)<span @class(['on' => $i <= $o->rating->stars])>★</span>@endfor</p>
+      <p class="hint">{{ __('orders.rating.thanks') }}</p>
+    </section>
+  @elseif ($canRate)
+    <section class="trk-card rate" aria-labelledby="rateTitle">
+      <h2 class="co-h2" id="rateTitle">{{ __('orders.rating.title') }}</h2>
+      <div class="rate-stars" role="radiogroup" aria-label="{{ __('orders.rating.title') }}">
+        @for ($i = 1; $i <= 5; $i++)
+          <button type="button" role="radio" aria-checked="{{ $stars === $i ? 'true' : 'false' }}" aria-label="{{ __('orders.rating.stars_n', ['n' => $i]) }}" @class(['on' => $i <= $stars]) wire:click="$set('stars', {{ $i }})">★</button>
+        @endfor
+      </div>
+      @error('stars')<small class="field-err">{{ $message }}</small>@enderror
+      <div class="rate-reasons">
+        @foreach (\App\Models\OrderRating::REASONS as $reason)
+          <label class="chip"><input type="checkbox" value="{{ $reason }}" wire:model="reasons"><span>{{ __('orders.rating.reasons.'.$reason) }}</span></label>
+        @endforeach
+      </div>
+      <label class="field"><span>{{ __('orders.rating.comment') }}</span><textarea wire:model="comment" maxlength="500" rows="2"></textarea></label>
+      <button type="button" class="btn primary block" wire:click="rate" wire:loading.attr="disabled">{{ __('orders.rating.send') }}</button>
+      <p class="hint">{{ __('orders.rating.private') }}</p>
+    </section>
+  @endif
 </main>

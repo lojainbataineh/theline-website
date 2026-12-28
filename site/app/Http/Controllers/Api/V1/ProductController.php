@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -281,6 +282,8 @@ class ProductController extends Controller
             'category_id' => ['sometimes', 'nullable', 'integer', 'exists:categories,id'],
             'price' => [$required, 'numeric', 'min:0', 'max:999'],
             'sale_price' => ['sometimes', 'nullable', 'numeric', 'min:0', 'max:999'],
+            'sale_starts_at' => ['sometimes', 'nullable', 'date'],
+            'sale_ends_at' => ['sometimes', 'nullable', 'date'],
             'cost_price' => ['sometimes', 'nullable', 'numeric', 'min:0', 'max:999'],
             'prep_time_min' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:240'],
             'stock_qty' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:100000'],
@@ -298,6 +301,16 @@ class ProductController extends Controller
     {
         $sale = array_key_exists('sale_price', $data) ? $data['sale_price'] : $product?->sale_price;
         $price = $data['price'] ?? $product?->price;
+
+        // An offer window: the end after the start (also when only one of them is sent)
+        $starts = array_key_exists('sale_starts_at', $data) ? $data['sale_starts_at'] : $product?->sale_starts_at;
+        $ends = array_key_exists('sale_ends_at', $data) ? $data['sale_ends_at'] : $product?->sale_ends_at;
+        if ($starts !== null && $ends !== null && Carbon::parse($ends)->lte(Carbon::parse($starts))) {
+            throw ValidationException::withMessages(['sale_ends_at' => __('validation.after', [
+                'attribute' => __('admin.product.sale_ends'),
+                'date' => __('admin.product.sale_starts'),
+            ])]);
+        }
 
         if ($sale !== null && $price !== null && (float) $sale >= (float) $price) {
             throw ValidationException::withMessages(['sale_price' => __('validation.lt.numeric', [

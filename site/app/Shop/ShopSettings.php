@@ -71,6 +71,10 @@ final class ShopSettings
      */
     public static function setMany(array $values): void
     {
+        if (array_key_exists('contact.whatsapp', $values)) {
+            $values['contact.whatsapp'] = WhatsApp::normalize($values['contact.whatsapp']);
+        }
+
         foreach ($values as $key => $value) {
             if ($key !== ShopStatus::SETTING && ! in_array($key, self::EDITABLE, true)) {
                 throw new InvalidArgumentException("Unknown shop setting [{$key}].");
@@ -108,7 +112,7 @@ final class ShopSettings
         }
 
         foreach (Arr::only($saved, self::EDITABLE) as $key => $value) {
-            config()->set('shop.'.$key, $value);
+            config()->set('shop.'.$key, $key === 'contact.whatsapp' ? WhatsApp::normalize($value) : $value);
         }
     }
 

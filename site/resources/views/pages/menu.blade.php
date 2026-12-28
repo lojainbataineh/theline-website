@@ -20,6 +20,9 @@
     <button type="button" class="cat-arrow prev" id="catPrev" aria-label="‹">‹</button>
     <nav class="cat-tabs" id="catTabs" aria-label="Categories">
       <button type="button" class="cat-tab on" data-tab="all" aria-current="true"><span class="cat-dot">{{ mb_substr(__('shop.all'), 0, 1) }}</span><span>{{ __('shop.all') }}</span></button>
+      @if ($offers->isNotEmpty())
+        <button type="button" class="cat-tab cat-offers" data-tab="offers"><span class="cat-dot">%</span><span>{{ __('shop.offers') }}</span></button>
+      @endif
       @foreach ($sections as $category)
         <button type="button" class="cat-tab" data-tab="{{ $category->id }}"><span class="cat-dot">@if ($category->image_tab)<img src="{{ asset($category->image_tab) }}" alt="" width="32" height="32">@endif</span><span>{{ $category->tr('name') }}</span></button>
       @endforeach
@@ -29,6 +32,20 @@
 
   {{-- #allAnchor is the platform's menu-all-anchor --}}
   <div class="wrap mp-list"><div class="all-anchor" id="allAnchor" aria-hidden="true"></div><div id="sections">
+    {{-- Offers (FEATURE-REVIEW item 11): fills itself from the products on offer now and disappears when none runs --}}
+    @if ($offers->isNotEmpty())
+      <section class="msec msec-offers" id="cat-offers" data-sec="offers">
+        <button type="button" class="msec-h" data-collapse="offers" aria-expanded="true" aria-controls="secList-offers">
+          <span class="msec-t"><span class="msec-title">{{ __('shop.offers') }}</span><span class="msec-count">{{ \App\Shop\MenuText::count($offers->count()) }}</span></span>
+          <span class="chev" aria-hidden="true"></span>
+        </button>
+        <div class="msec-body" id="secList-offers"><div class="msec-in">
+          @foreach ($offers as $product)
+            @include('partials.menu-row', ['category' => $product->category ?? $sections->first()])
+          @endforeach
+        </div></div>
+      </section>
+    @endif
     @foreach ($sections as $category)
       @php($on = $category->sectionProducts->filter->isOrderable())
       @php($off = $category->sectionProducts->reject->isOrderable())

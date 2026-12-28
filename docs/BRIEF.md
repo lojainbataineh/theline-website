@@ -392,3 +392,16 @@ The few differences:
 | Delivery settings | Web admin only | Also in the API; edited in the web admin from the drawer | Not in the prompt's list; the band editor stays on the web |
 | Prices and settings values | — | Unchanged | Nothing was saved during the checks |
 
+### 8.11 Additions beyond parity and fixes (protocol Step 10)
+Picked by Baianati on 2026-12-28 from docs/FEATURE-REVIEW.md («موافق بلش» on items 2, 4, 5, 7, 8, 10, 11).
+
+| Item | What it adds | Notes |
+|---|---|---|
+| 2. WhatsApp number | The links open https://wa.me/962798109090; the platform's link had an extra 0 after 962 | A wrong value saved in the admin is put right when saved and when read |
+| 8. Contact form spam guard | A hidden field, a 3-second minimum and a 3-link limit; spam is answered as sent and never saved | The platform's 8 messages were all spam |
+| 4. Rating after the order | A completed order asks "how was it?": 1 to 5 stars, quick reasons (taste, speed, service, place, price), a note. One per order, by its customer, never edited; "My orders" marks orders to rate. The owner reads them in the admin (1–2 stars marked, 30-day average) and in the app | Parity: the platform had order ratings ON. Never shown on the site |
+| 7. The customer cancels before acceptance | A cancel button with a confirmation and an optional reason, only while pending. The order's row is locked, so an accept and a cancel cannot both win; the loser is told. The team's phones get a quiet notice that replaces the order's loud one | History shows "the customer" (no team member) |
+| 5. Privacy page | Rewritten for what the site really keeps, under Jordan's Personal Data Protection Law No. 24 of 2023, with the rights and the contact | The old template claimed analytics the site does not use; a lawyer's look is still wise |
+| 10. Order again | An ended order's items go back in the cart at today's prices; what is gone or changed is named; nothing is ordered. Order lines keep their option ids from now on; older lines are matched by option name | |
+| 11. Offers | The sale price (with an optional start and end) shows struck through on the menu, the item sheet and the cart, with a badge; an "Offers" section fills itself at the top of the menu and disappears when none runs. Order lines keep the original price beside the price paid | The platform's hidden "offers" category stays unused: no upkeep |
+

@@ -13,12 +13,13 @@ class OrderLine extends Model
     /** @use HasFactory<OrderLineFactory> */
     use HasFactory, HasTranslations;
 
-    protected $fillable = ['order_id', 'product_id', 'name_ar', 'name_en', 'unit_price', 'qty', 'options', 'note', 'total'];
+    protected $fillable = ['order_id', 'product_id', 'name_ar', 'name_en', 'unit_price', 'list_price', 'qty', 'options', 'note', 'total'];
 
     protected function casts(): array
     {
         return [
             'unit_price' => 'decimal:2',
+            'list_price' => 'decimal:2',
             'qty' => 'integer',
             'options' => 'array',
             'total' => 'decimal:2',

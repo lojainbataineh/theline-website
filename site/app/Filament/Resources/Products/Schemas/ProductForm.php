@@ -9,6 +9,7 @@ use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Grid;
@@ -95,6 +96,11 @@ class ProductForm
                     TextInput::make('price')->label(__('admin.product.price'))->numeric()->minValue(0)->maxValue(999)->step(0.05)->required(),
                     TextInput::make('sale_price')->label(__('admin.product.sale_price'))->helperText(__('admin.product.sale_price_help'))
                         ->numeric()->minValue(0)->maxValue(999)->step(0.05)->lt('price'),
+                    // Optional offer window (FEATURE-REVIEW item 11); empty = the sale price always applies
+                    DateTimePicker::make('sale_starts_at')->label(__('admin.product.sale_starts'))->seconds(false)->native(false)
+                        ->helperText(__('admin.product.sale_dates_help')),
+                    DateTimePicker::make('sale_ends_at')->label(__('admin.product.sale_ends'))->seconds(false)->native(false)
+                        ->after('sale_starts_at'),
                     TextInput::make('cost_price')->label(__('admin.product.cost_price'))->helperText(__('admin.product.cost_price_help'))
                         ->numeric()->minValue(0)->maxValue(999)->step(0.01),
                     TextInput::make('prep_time_min')->label(__('admin.product.prep'))->integer()->minValue(0)->maxValue(240),

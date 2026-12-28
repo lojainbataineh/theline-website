@@ -27,6 +27,17 @@ final class CartLine
         return Money::round($this->product->unitPrice() + (float) $this->values->sum('price'));
     }
 
+    /** One unit without the offer, options included: struck through in the cart, kept on the order line. */
+    public function listUnitPrice(): float
+    {
+        return Money::round($this->product->listPrice() + (float) $this->values->sum('price'));
+    }
+
+    public function onOffer(): bool
+    {
+        return $this->product->onOffer();
+    }
+
     public function total(): float
     {
         return Money::round($this->unitPrice() * $this->qty);

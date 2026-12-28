@@ -63,6 +63,16 @@ class Catalog
     }
 
     /**
+     * Products on offer now, for the menu's "Offers" section at the top; empty when none runs, so it disappears.
+     *
+     * @return Collection<int, Product>
+     */
+    public function offers(): Collection
+    {
+        return $this->products()->filter(fn (Product $product): bool => $product->onOffer() && $product->isOrderable())->unique('id')->values();
+    }
+
+    /**
      * What the storefront scripts need (item sheet, story buttons, prices), in the current language.
      *
      * @return array{categories: list<array<string, mixed>>, products: list<array<string, mixed>>}
@@ -82,6 +92,8 @@ class Catalog
                 'name' => $product->tr('name'),
                 'desc' => $product->tr('description'),
                 'price' => $product->unitPrice(),
+                // The price struck through while an offer runs (FEATURE-REVIEW item 11)
+                'was' => $product->onOffer() ? $product->listPrice() : null,
                 'prep' => $product->prep_time_min,
                 'available' => $product->isOrderable(),
                 'listed' => $product->listed_on_menu,

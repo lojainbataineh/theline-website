@@ -29,6 +29,7 @@ class PageController extends Controller
     {
         return view('pages.menu', [
             'sections' => $catalog->sections(),
+            'offers' => $catalog->offers(),
             'catalog' => $catalog->forScript(),
             'cartState' => $cart->state(),
             'plainQty' => $cart->plainQtyByProduct(),
