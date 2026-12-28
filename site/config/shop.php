@@ -13,6 +13,9 @@
 return [
 
     'name' => ['ar' => 'ذا لاين كوفي هاوس', 'en' => 'The Line Coffee House'],
+    // Baianati's credit line on every page and app screen (protocol Step 10b). The same for every shop.
+    'credit' => ['url' => 'https://baianati.com', 'label' => 'Baianati'],
+
     'short_name' => ['ar' => 'ذا لاين', 'en' => 'THE LINE'],
     'currency' => 'JOD',
 

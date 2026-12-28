@@ -10,5 +10,6 @@
       <p class="foot-nav"><a href="{{ route('menu') }}">{{ __('shop.nav_menu') }}</a><a href="{{ route('about') }}">{{ __('shop.nav_about') }}</a><a href="{{ route('contact') }}">{{ __('shop.nav_contact') }}</a><a href="{{ route('terms') }}">{{ __('shop.terms') }}</a><a href="{{ route('privacy') }}">{{ __('shop.privacy') }}</a></p>
     </div>
   </div>
-  <p class="muted small wrap">© {{ date('Y') }} The Line Coffee House. {{ __('shop.rights') }} · Baianati</p>
+  <p class="muted small wrap">© {{ date('Y') }} The Line Coffee House. {{ __('shop.rights') }}</p>
+  <x-powered-by on="dark" />
 </footer>

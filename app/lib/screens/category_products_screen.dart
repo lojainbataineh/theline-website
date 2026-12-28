@@ -9,6 +9,7 @@ import '../state/app_state.dart';
 import '../widgets/list_states.dart';
 import '../widgets/product_row.dart';
 import 'product_form_screen.dart';
+import '../widgets/powered_by.dart';
 
 /// One menu list's products, loaded a page at a time, with a search inside the list and the availability switch.
 /// A switch moves at once; its answer brings fresh counts, handed to [onCounts] so the lists screen updates
@@ -219,6 +220,7 @@ class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
                 padding: EdgeInsets.all(16),
                 child: Center(child: SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2.5))),
               ),
+            const PoweredBy(),
           ],
         ),
       ),

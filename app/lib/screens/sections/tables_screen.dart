@@ -8,6 +8,7 @@ import '../../state/app_state.dart';
 import '../../theme.dart';
 import '../../widgets/common.dart';
 import '../../widgets/list_states.dart';
+import '../../widgets/powered_by.dart';
 
 /// Tables and street units with their QR cards (the web admin's "Sales units"): add, switch on or off, change the
 /// number, delete one without orders, and show its QR code to scan or its link to copy.
@@ -139,6 +140,7 @@ class _TablesScreenState extends State<TablesScreen> {
                       padding: const EdgeInsets.all(8),
                       child: Text(tr(context, 'unit_keep_hint'), style: const TextStyle(color: Brand.ash)),
                     ),
+                  const PoweredBy(),
                 ],
               ),
             ),
@@ -309,6 +311,7 @@ class _QrCardScreenState extends State<QrCardScreen> {
             textAlign: TextAlign.center,
             style: const TextStyle(color: Brand.ash),
           ),
+          const PoweredBy(),
         ],
       ),
     );

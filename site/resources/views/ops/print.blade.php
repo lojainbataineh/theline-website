@@ -82,5 +82,6 @@
   </table>
   <p class="c" style="margin-top:10px">{{ strtoupper($o->reference) }}</p>
   <div class="no-print"><button type="button" onclick="window.print()">{{ __('ops.print') }}</button></div>
+<x-powered-by on="light" />
 </body>
 </html>

@@ -13,6 +13,7 @@ import '../../widgets/list_states.dart';
 import '../order_screen.dart';
 import 'orders_screen.dart';
 import 'paged_list.dart';
+import '../../widgets/powered_by.dart';
 
 /// Customers (read only, as in the web admin): search by name or phone, order count, total and last order.
 class CustomersScreen extends StatefulWidget {
@@ -162,6 +163,7 @@ class _CustomerScreenState extends State<CustomerScreen> {
                 ),
               ),
             ),
+          const PoweredBy(),
         ],
       ),
     );

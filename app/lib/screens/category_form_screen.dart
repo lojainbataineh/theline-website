@@ -8,6 +8,7 @@ import '../l10n.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/photo_picker.dart';
+import '../widgets/powered_by.dart';
 
 /// Add a category ([category] null) or edit one, with the web admin's category form fields and rules (the site
 /// checks them again: App\Shop\CategoryRules). Pops the saved category; after a delete it pops nothing.
@@ -250,6 +251,7 @@ class _CategoryFormScreenState extends State<CategoryFormScreen> {
                     child: Text(tr(context, 'has_products_hint'), style: const TextStyle(color: Brand.ash, fontSize: 13)),
                   ),
               ],
+              const PoweredBy(),
             ],
           ),
         ),

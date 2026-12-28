@@ -1647,3 +1647,42 @@ were built.
   owner endpoint as staff.
 - Make settings page rules static and shared, so the API and Filament can never drift apart.
 - Send QR codes to the app as module rows; no image library is needed on either side.
+
+## Step 10b — Baianati's credit line on every page and app screen
+- Date: 2026-12-28. Protocol Step 10b (JO LION worked example, version of 28 Dec 2026). A standing step: the line is Baianati's credit, so nothing in it belongs to the shop signature.
+
+### Prompt (in full)
+Baianati's words, in order: «اقرآ هاد الملف كثير منيح بدي اطبقه على بروجكت the line واعطيني خطوة بخطوة من البداية كيف ابلش» (with the protocol PDF), then «بلش» on the proposed order (10b first), then «بلش» again for this step. The look is not decided again here: it was approved for JO LION in four rounds (2026-12-24 and 25).
+
+### Reusable prompt
+The protocol's Step 10b reusable prompt, unchanged. For this project the files were made here, because baianati-reference/jolion predates Step 10b and holds none of them.
+
+### What was produced
+- Logo: `assets/baianati/baianati-wordmark.png` (the company's published file, sent by Baianati in chat; the network here cannot reach baianati.com). `docs/tools/baianati-logo.py` (Python with Pillow, so it runs without the Mac's PHP) makes `site/public/images/baianati.png` and `baianati-white.png` at 642 × 246, and the white one also goes to `app/assets/images/`.
+- Site: the component `components/powered-by.blade.php`, with inline styles so it works without the site's stylesheet. It ends the footer (every storefront page), the team screens' layout (`/ops`, sign-in, QR cards), the order print page (on screen only; hidden in print), every Filament page and its sign-in page (render hook `panels::footer`, both logos switched by the admin's theme), and the shop's own error pages.
+- New: the shop's own error pages 403, 404, 419, 429, 500 and 503 (`resources/views/errors/`), in both languages, standalone (no database, no Vite), so the line is on them too. The framework's plain pages had no line and no brand.
+- Footer: the © line no longer ends with "· Baianati"; the new line says it, with the link.
+- `config/shop.php` 'credit' (URL and label).
+- App 1.0.1: `PoweredBy` in `app/lib/widgets/powered_by.dart`, the last item of every screen's scrolling list (live, waiter, today, orders, order page, products, categories, forms, customers, tables, messages, reports, settings, sign-in). Not in the drawer, dialogs, sheets or loading states. The admin panel screen shows the web admin, which carries the line itself.
+- Tests: `site/tests/Feature/PoweredByTest.php` (the page list read from the routes, exactly one line each; print, admin and error pages), `app/test/powered_by_test.dart` (the widget's size, and a scan that fails when a screen scrolls without the line).
+
+### Decisions (from / to / why)
+| From | To | Why |
+|---|---|---|
+| "© … · Baianati" in the footer | The © line without the company | The credit line says it, with the link |
+| Framework error pages | The shop's own, bilingual, standalone | The protocol puts the line on error pages; they must also work when the site does not |
+| JO LION's `baianati-logo.php` (not in the reference copy) | `docs/tools/baianati-logo.py`, same method | Same output; runs anywhere Python and Pillow are |
+| JO LION's `PageList` refactor in the app | `PoweredBy` added as the last item of each existing list | Same result with a smaller change; the source-scan test keeps new screens honest |
+
+### Checked (local site on 127.0.0.1:8000, the app's built-in browser)
+- Exactly one line on /home, /menu, /about, /contact, /terms, /privacy, /checkout, /orders, /ops/login, the admin and the 404 page.
+- Phone 375 px: the footer ends with the line, beside the WhatsApp button without touching it; the logo loads at 642 px wide and shows at 100. Phone 320 px: the 404 page and the admin (dark theme, the white logo shown and the coloured one hidden).
+
+- Run by Baianati on the Mac: `PoweredByTest` 4 passed (38 assertions); `npm run build` clean; `flutter analyze` no issues; `flutter test` 42 passed.
+
+### Problems and fixes
+- PHPUnit 12 stopped before running any test: `phpunit.xml` lists `tests/Unit`, which had been gone since Step 5. Added `tests/Unit/.gitkeep`.
+- The network here cannot reach baianati.com, so the logo could not be downloaded; Baianati sent the published file in chat.
+
+### Not checked yet
+- The full site suite (only `PoweredByTest` was run); the app on an emulator; the admin's light theme; English pages.

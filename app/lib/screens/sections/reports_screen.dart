@@ -7,6 +7,7 @@ import '../../state/app_state.dart';
 import '../../theme.dart';
 import '../../widgets/list_states.dart';
 import '../admin_tab.dart';
+import '../../widgets/powered_by.dart';
 
 /// The owner's reports: today and the last 30 days, the top products and sales day by day
 /// (the same numbers as the web admin's dashboard and reports page).
@@ -102,6 +103,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                       ),
                     ),
                   ),
+                  const PoweredBy(),
                 ],
               ),
             ),

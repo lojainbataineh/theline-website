@@ -33,6 +33,7 @@
   </header>
 @endauth
 @yield('content')
+<x-powered-by on="dark" />
 @livewireScripts
 </body>
 </html>

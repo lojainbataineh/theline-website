@@ -10,6 +10,7 @@ import '../widgets/common.dart';
 import '../widgets/motion.dart';
 import '../widgets/order_actions.dart';
 import 'receipt_screen.dart';
+import '../widgets/powered_by.dart';
 
 /// Everything about one order, as the web order page shows it, with the same buttons.
 class OrderScreen extends StatefulWidget {
@@ -69,7 +70,7 @@ class _OrderScreenState extends State<OrderScreen> {
           ? Center(child: _error != null ? Text(_error!) : const CircularProgressIndicator())
           : RefreshIndicator(
               onRefresh: _load,
-              child: ListView(padding: const EdgeInsets.fromLTRB(14, 6, 14, 120), children: _sections(context, order)),
+              child: ListView(padding: const EdgeInsets.fromLTRB(14, 6, 14, 120), children: [..._sections(context, order), const PoweredBy()]),
             ),
       bottomNavigationBar: order == null || !order.isOpen
           ? null

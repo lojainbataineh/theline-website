@@ -14,6 +14,7 @@ import 'categories_screen.dart';
 import 'category_form_screen.dart';
 import 'category_products_screen.dart';
 import 'product_form_screen.dart';
+import '../widgets/powered_by.dart';
 
 /// The shop admin inside the orders app: the owner's sales summary, and for the whole team the menu lists
 /// (categories in menu order with their counts). A list opens its products with their availability switches; the
@@ -267,6 +268,7 @@ class _AdminTabState extends State<AdminTab> {
                 onTap: () => _openList(list),
               ),
           ],
+          const PoweredBy(),
         ],
       ),
     );

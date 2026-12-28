@@ -8,6 +8,7 @@ import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/motion.dart';
 import 'order_screen.dart';
+import '../widgets/powered_by.dart';
 
 /// Every order since midnight with the day's count and sales. Reloads when opened and on pull.
 class TodayTab extends StatefulWidget {
@@ -119,6 +120,7 @@ class _TodayTabState extends State<TodayTab> {
                 ),
               ),
             ),
+          const PoweredBy(),
         ],
       ),
     );

@@ -8,5 +8,9 @@ class AppConfig {
   static const channelId = 'theline_orders';
   static const channelSound = 'theline_alarm';
 
-  static const appVersion = '1.0.0';
+  static const appVersion = '1.0.1';
+
+  /// Baianati's credit line at the end of every screen (protocol Step 10b). The same for every shop.
+  static const creditUrl = 'https://baianati.com';
+  static const creditLabel = 'Baianati';
 }

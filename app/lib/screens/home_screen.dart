@@ -21,6 +21,7 @@ import 'sections/reports_screen.dart';
 import 'sections/settings_screen.dart';
 import 'sections/tables_screen.dart';
 import 'today_tab.dart';
+import '../widgets/powered_by.dart';
 
 /// The live screen: new and in-progress orders, waiter calls and today's orders, with the shop status (open, busy, paused) on top.
 class HomeScreen extends StatefulWidget {
@@ -227,6 +228,7 @@ class _LiveTab extends StatelessWidget {
               ],
             ),
           ),
+          const SliverToBoxAdapter(child: Padding(padding: EdgeInsets.only(bottom: 12), child: PoweredBy())),
         ],
       ),
     );
@@ -358,6 +360,7 @@ class _CallsTab extends StatelessWidget {
                 ),
               ),
             ),
+          const PoweredBy(),
         ],
       ),
     );

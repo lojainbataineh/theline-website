@@ -10,6 +10,7 @@ import '../state/app_state.dart';
 import '../theme.dart';
 import 'category_form_screen.dart';
 import 'option_group_screen.dart';
+import '../widgets/powered_by.dart';
 
 /// Add a product ([product] null) or edit one, with the web admin's product form fields and limits, including its
 /// options (sugar level, size, add-ons). Pops `true` after a save.
@@ -343,6 +344,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
               icon: const Icon(Icons.add),
               label: Text(tr(context, 'add_option_group')),
             ),
+            const PoweredBy(),
           ],
         ),
       ),

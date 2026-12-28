@@ -17,11 +17,13 @@ use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
 use Filament\Support\Icons\Heroicon;
+use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 /**
@@ -71,6 +73,8 @@ class AdminPanelProvider extends PanelProvider
                     ->icon(Heroicon::OutlinedLanguage)
                     ->url(fn (): string => route('admin.language')),
             ])
+            // Baianati's credit line, last on every admin page and on the sign-in page (protocol Step 10b).
+            ->renderHook(PanelsRenderHook::FOOTER, fn (): string => Blade::render('<x-powered-by on="auto" />'))
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')

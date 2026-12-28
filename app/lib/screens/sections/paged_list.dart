@@ -4,6 +4,7 @@ import '../../api/api_client.dart';
 import '../../l10n.dart';
 import '../../state/app_state.dart';
 import '../../widgets/list_states.dart';
+import '../../widgets/powered_by.dart';
 
 /// A list from a paginated admin endpoint (30 a page): pull to refresh, the next page near the end,
 /// and the shared loading, empty and error states. [header] sits above the rows (search, filters, counts).
@@ -131,7 +132,7 @@ class PagedJsonListState extends State<PagedJsonList> {
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(14, 10, 14, 24),
-          children: children,
+          children: [...children, const PoweredBy()],
         ),
       ),
     );

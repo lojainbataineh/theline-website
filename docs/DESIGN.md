@@ -81,3 +81,19 @@ Free Google Fonts (the platform's Loew Next Arabic is a paid font; BRIEF 8.2).
 
 ## 9. Accessibility
 Arabic first (RTL), English second (LTR) with the EN / ع switch. Focus ring 2 px red. All tap targets 44 px or more. Numbers inside Arabic text are isolated (`<bdi>` or LRI / PDI) so "#7" and "V60" keep their order. Contrast as in section 3.
+
+## 10. Baianati's credit line (protocol Step 10b)
+"Powered by" and Baianati's logo on one row, the very last thing on every page and app screen. Baianati's credit, not the shop's brand: the look approved for JO LION on 2026-12-25, the same for every shop.
+
+| | Website, team screens, admin | App |
+|---|---|---|
+| Logo | 100 × 38 px | 100 × 38 |
+| Words | "Powered by", 13 px, left of the logo in both languages, 8 px apart | 12, paper |
+| Height | 52 px with its padding | 48, with 20 above and 2 below |
+| Tap area | at least 44 px high, words and logo together | 48 high |
+
+- No background, box or border. On dark (the footer, the team screens, the error pages, the app): `baianati-white.png`, the dark grey letters white and the purple as it is. On light (the print page): `baianati.png`, the original colours. The web admin carries both and shows the one for its light or dark theme.
+- Clear of everything: the footer gets room under it for the cart bar; below 346 px wide it moves aside for the WhatsApp button.
+- Opens https://baianati.com in a new tab, or in the phone's browser from the app. Not printed on receipts.
+- Files: `assets/baianati/baianati-wordmark.png` is the company's published file (214 × 82 px). `docs/tools/baianati-logo.py` makes the two site files at three times that size; never edit them by hand. An official SVG or white version replaces them as soon as there is one.
+- Code: `site/resources/views/components/powered-by.blade.php` (`on` = dark, light or auto), `app/lib/widgets/powered_by.dart`.

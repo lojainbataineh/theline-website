@@ -7,6 +7,7 @@ import '../../state/app_state.dart';
 import '../../theme.dart';
 import '../../widgets/common.dart';
 import '../../widgets/list_states.dart';
+import '../../widgets/powered_by.dart';
 
 /// One field of a settings page, by its dotted key (docs/API.md, "Settings").
 class SettingField {
@@ -180,7 +181,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ? (_error != null ? ErrorState(message: _error!, onRetry: _load) : const Center(child: CircularProgressIndicator()))
             : ListView(
                 padding: const EdgeInsets.fromLTRB(14, 6, 14, 20),
-                children: [for (final field in widget.fields) _field(context, data, field)],
+                children: [for (final field in widget.fields) _field(context, data, field), const PoweredBy()],
               ),
       ),
     );

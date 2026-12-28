@@ -1296,3 +1296,9 @@ body:not(.ops) .stage{background:var(--oc-bg)}
 body:not(.ops) .scene.dark{color:var(--oc-text)}
 body:not(.ops) .static .scene{background:var(--oc-bg)}
 .ops-muted{color:var(--o-muted)}
+
+/* Baianati's credit line (protocol Step 10b): last on the page; on the team's screens it sits at the bottom when the content is short */
+body.ops{display:flex;flex-direction:column}
+body.ops>.pb{margin-top:auto}
+.foot .pb{margin-top:14px}
+.has-cart .foot{padding-bottom:calc(96px + env(safe-area-inset-bottom))}

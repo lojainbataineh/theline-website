@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../api/models.dart';
 import '../l10n.dart';
 import '../theme.dart';
+import '../widgets/powered_by.dart';
 
 /// What the option group screen hands back: the edited group, or a request to remove it.
 class OptionGroupResult {
@@ -174,6 +175,7 @@ class _OptionGroupScreenState extends State<OptionGroupScreen> {
                 onDown: index < _values.length - 1 ? () => _moveValue(index, index + 1) : null,
               ),
             OutlinedButton.icon(onPressed: _addValue, icon: const Icon(Icons.add), label: Text(tr(context, 'add_option_value'))),
+            const PoweredBy(),
           ],
         ),
       ),

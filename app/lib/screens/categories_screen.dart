@@ -6,6 +6,7 @@ import '../l10n.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import 'category_form_screen.dart';
+import '../widgets/powered_by.dart';
 
 /// The owner's categories, in menu order: names, product count and the "shown on the menu" switch, with search.
 /// Tapping one edits it; "Add category" opens an empty form. Changes reach the web admin and the menu at once.
@@ -120,6 +121,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                       onToggle: (value) => _setVisible(category, value),
                       onTap: () => _open(category),
                     ),
+                  const PoweredBy(),
                 ],
               ),
             ),

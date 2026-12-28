@@ -5,6 +5,7 @@ import '../config.dart';
 import '../l10n.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
+import '../widgets/powered_by.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -96,6 +97,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       textDirection: TextDirection.ltr,
                       style: const TextStyle(color: Brand.ash, fontSize: 12),
                     ),
+                    const PoweredBy(),
                   ],
                 ),
               ),
