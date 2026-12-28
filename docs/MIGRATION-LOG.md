@@ -1682,7 +1682,8 @@ The protocol's Step 10b reusable prompt, unchanged. For this project the files w
 
 ### Problems and fixes
 - PHPUnit 12 stopped before running any test: `phpunit.xml` lists `tests/Unit`, which had been gone since Step 5. Added `tests/Unit/.gitkeep`.
+- The full suite ran out of PHP's default 128 MB in BoardTest (seen once before, in Step 7). `phpunit.xml` now sets memory_limit 512M for tests only; the whole suite then passed (run by Baianati).
 - The network here cannot reach baianati.com, so the logo could not be downloaded; Baianati sent the published file in chat.
 
 ### Not checked yet
-- The full site suite (only `PoweredByTest` was run); the app on an emulator; the admin's light theme; English pages.
+- The app on an emulator; the admin's light theme; English pages.
