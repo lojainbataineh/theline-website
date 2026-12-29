@@ -91,6 +91,18 @@ return [
         'cliq' => ['enabled' => false, 'alias' => null, 'account_name' => null],
     ],
 
+    /*
+    | Loyalty points by amount paid (FEATURE-REVIEW item 13). OFF at launch. "Every [amount] JOD = [points]
+    | points", full steps only, per order, on the items paid after any offer or reward discount; the delivery fee
+    | only when include_delivery is on, the per-person fee of table orders never. Changed only by an owner with the
+    | "manage loyalty" permission (users.manage_loyalty).
+    */
+    'loyalty' => [
+        'enabled' => false,
+        'earn' => ['amount' => 5, 'points' => 1],
+        'include_delivery' => false,
+    ],
+
     'note_max_length' => 250,
     'order_note_max_length' => 500,
     'waiter_note_max_length' => 1000,

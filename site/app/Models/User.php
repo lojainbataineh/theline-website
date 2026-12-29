@@ -17,7 +17,7 @@ use Laravel\Sanctum\HasApiTokens;
 /**
  * Shop team accounts (owner or staff). Customers are not users: they sign in by phone (see Customer).
  */
-#[Fillable(['name', 'email', 'password', 'role', 'locale'])]
+#[Fillable(['name', 'email', 'password', 'role', 'locale', 'manage_loyalty'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements FilamentUser
 {
@@ -35,6 +35,7 @@ class User extends Authenticatable implements FilamentUser
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'role' => UserRole::class,
+            'manage_loyalty' => 'boolean',
         ];
     }
 
@@ -42,6 +43,13 @@ class User extends Authenticatable implements FilamentUser
     {
         // A removed account signs out of the app on every device
         static::deleting(fn (User $user) => $user->tokens()->delete());
+
+        // Staff never hold the loyalty permission (FEATURE-REVIEW item 13)
+        static::saving(function (User $user): void {
+            if ($user->role !== UserRole::Owner) {
+                $user->manage_loyalty = false;
+            }
+        });
     }
 
     public function isStaff(): bool
@@ -52,6 +60,15 @@ class User extends Authenticatable implements FilamentUser
     public function isOwner(): bool
     {
         return $this->role === UserRole::Owner;
+    }
+
+    /**
+     * "إدارة نقاط الولاء": the earning rule, the rewards and manual point changes. Off by default; an owner turns it
+     * on per owner account. Checked by the server on every API request (middleware "loyalty") and admin page.
+     */
+    public function canManageLoyalty(): bool
+    {
+        return $this->isOwner() && $this->manage_loyalty;
     }
 
     public function canAccessPanel(Panel $panel): bool

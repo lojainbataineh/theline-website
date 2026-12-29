@@ -11,9 +11,12 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -55,9 +58,13 @@ class UserResource extends Resource
             TextInput::make('email')->label(__('admin.user.email'))->email()->required()->maxLength(255)->unique(ignoreRecord: true),
             Select::make('role')->label(__('admin.user.role'))->helperText(fn (?User $record): string => self::locksRole($record) ? __('admin.user.self') : __('admin.user.role_help'))
                 ->options(UserRole::class)->required()->default(UserRole::Staff->value)->selectablePlaceholder(false)
-                ->disabled(fn (?User $record): bool => self::locksRole($record)),
+                ->disabled(fn (?User $record): bool => self::locksRole($record))->live(),
             Select::make('locale')->label(__('admin.user.locale'))
                 ->options(['ar' => 'العربية', 'en' => 'English'])->default('ar')->required()->selectablePlaceholder(false),
+            Toggle::make('manage_loyalty')->label(__('admin.user.manage_loyalty'))
+                ->helperText(__('admin.user.manage_loyalty_help'))->default(false)
+                ->visible(fn (Get $get, ?User $record): bool => ($get('role') instanceof UserRole ? $get('role') : UserRole::tryFrom((string) ($get('role') ?? $record?->role?->value))) === UserRole::Owner)
+                ->columnSpanFull(),
             TextInput::make('password')->label(__('admin.user.password'))
                 ->password()->revealable()
                 ->required(fn (?User $record): bool => $record === null)
@@ -75,6 +82,7 @@ class UserResource extends Resource
                 TextColumn::make('name')->label(__('admin.user.name'))->searchable()->weight('bold'),
                 TextColumn::make('email')->label(__('admin.user.email'))->searchable()->visibleFrom('md'),
                 TextColumn::make('role')->label(__('admin.user.role'))->badge(),
+                IconColumn::make('manage_loyalty')->label(__('admin.user.manage_loyalty'))->boolean()->visibleFrom('md'),
                 TextColumn::make('locale')->label(__('admin.user.locale'))->formatStateUsing(fn (string $state): string => $state === 'en' ? 'English' : 'العربية')->visibleFrom('md'),
                 TextColumn::make('created_at')->label(__('admin.common.created_at'))->date('Y-m-d')->toggleable(isToggledHiddenByDefault: true),
             ])

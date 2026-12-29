@@ -3,6 +3,7 @@
 namespace App\Http\Resources\V1;
 
 use App\Enums\OrderChannel;
+use App\Enums\OrderStatus;
 use App\Models\Order;
 use App\Models\OrderStatusChange;
 use Illuminate\Http\Request;
@@ -64,6 +65,21 @@ class OrderResource extends JsonResource
                 'discount' => (float) $this->discount,
                 'total' => (float) $this->total,
             ],
+            // Loyalty (FEATURE-REVIEW item 13). New keys only, so older app builds keep working; null while points were off.
+            'loyalty' => $this->hasLoyalty() || $this->reward !== null ? [
+                'points' => (int) $this->loyalty_points,
+                'state' => match (true) {
+                    $this->status === OrderStatus::Completed => 'added',
+                    $this->status === OrderStatus::Cancelled => 'none',
+                    default => 'pending',
+                },
+                'reward' => $this->reward ? [
+                    'name' => $this->rewardName(),
+                    'type' => $this->reward['type'] ?? null,
+                    'points' => (int) $this->reward_points,
+                    'value' => (float) $this->reward_value,
+                ] : null,
+            ] : null,
             'address' => $this->when($this->channel === OrderChannel::Delivery, fn (): array => [
                 'building' => $this->address['building'] ?? null,
                 'street' => $this->address['street'] ?? null,

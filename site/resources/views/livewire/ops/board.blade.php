@@ -57,10 +57,11 @@
             <p class="pay">{{ $o->payment_method->label() }}@if ($o->payment_method === PaymentMethod::Cliq) · <span class="warn">{{ $o->payment_status->label() }}</span>@endif</p>
             <ul class="items">
               @foreach ($o->lines as $line)
-                <li><b>{{ $line->qty }}×</b> {{ $line->name_ar }}@if ($line->optionsText('ar'))<small>{{ $line->optionsText('ar') }}</small>@endif @if ($line->note)<small class="note">📝 {{ $line->note }}</small>@endif</li>
+                <li><b>{{ $line->qty }}×</b> {{ $line->name_ar }}@if ($line->reward) 🎁@endif @if ($line->optionsText('ar'))<small>{{ $line->optionsText('ar') }}</small>@endif @if ($line->note)<small class="note">📝 {{ $line->note }}</small>@endif</li>
               @endforeach
             </ul>
             @if ($o->notes)<p class="note">📝 {{ $o->notes }}</p>@endif
+            @if ($o->reward)<p class="note">🎁 {{ $o->rewardName('ar') }} · {{ __('loyalty.points', ['n' => $o->reward_points], 'ar') }}</p>@endif
             <p class="tot">{{ Money::format((float) $o->total) }}</p>
             <footer>
               @if ($o->status === OrderStatus::Pending)
@@ -130,14 +131,20 @@
         </dl>
         <ul class="items">
           @foreach ($d->lines as $line)
-            <li><b>{{ $line->qty }}×</b> {{ $line->name_ar }} <span class="p">{{ Money::format((float) $line->total) }}</span>@if ($line->optionsText('ar'))<small>{{ $line->optionsText('ar') }}</small>@endif @if ($line->note)<small class="note">📝 {{ $line->note }}</small>@endif</li>
+            <li><b>{{ $line->qty }}×</b> {{ $line->name_ar }}@if ($line->reward) 🎁@endif <span class="p">{{ Money::format((float) $line->total) }}</span>@if ($line->optionsText('ar'))<small>{{ $line->optionsText('ar') }}</small>@endif @if ($line->note)<small class="note">📝 {{ $line->note }}</small>@endif</li>
           @endforeach
         </ul>
         @if ($d->notes)<p class="note">{{ __('ops.notes') }}: {{ $d->notes }}</p>@endif
         <div class="sum"><span>{{ __('orders.subtotal') }}</span><b>{{ Money::format((float) $d->subtotal) }}</b></div>
         @if ((float) $d->person_fee > 0)<div class="sum"><span>{{ __('orders.person_fee') }} ({{ $d->people }})</span><b>{{ Money::format((float) $d->person_fee) }}</b></div>@endif
         @if ($d->channel === OrderChannel::Delivery)<div class="sum"><span>{{ __('orders.fee') }}</span><b>{{ Money::format((float) $d->delivery_fee) }}</b></div>@endif
+        @if ((float) $d->discount > 0)<div class="sum"><span>{{ __('checkout.discounts') }}</span><b>−{{ Money::format((float) $d->discount) }}</b></div>@endif
         <div class="sum total"><span>{{ __('orders.total') }}</span><span>{{ Money::format((float) $d->total) }}</span></div>
+        @if ($d->hasLoyalty() || $d->reward)
+          {{-- Loyalty (FEATURE-REVIEW item 13) --}}
+          <div class="sum"><span>{{ __('loyalty.admin.order_points', [], 'ar') }}</span><b>{{ __('loyalty.points', ['n' => (int) $d->loyalty_points], 'ar') }}</b></div>
+          @if ($d->reward)<div class="sum"><span>🎁 {{ $d->rewardName('ar') }}</span><b>{{ __('loyalty.points', ['n' => $d->reward_points], 'ar') }} · {{ Money::format((float) $d->reward_value) }}</b></div>@endif
+        @endif
         <h3>{{ __('ops.history') }}</h3>
         <ol class="det-history">
           @foreach ($d->statusChanges as $change)

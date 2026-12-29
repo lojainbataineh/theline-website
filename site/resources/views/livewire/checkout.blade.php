@@ -3,6 +3,7 @@
 @php
     use App\Shop\Money;
     $totals = $this->totals;
+    $loyalty = $this->loyalty;
     $money = fn ($n) => Money::format((float) $n);
     $locale = app()->getLocale();
 @endphp
@@ -87,6 +88,46 @@
             <div class="coupon"><input wire:model="coupon" placeholder="{{ __('checkout.coupon') }}" aria-label="{{ __('checkout.coupon') }}"><button type="button" class="btn outline sm" wire:click="applyCoupon">{{ __('checkout.apply') }}</button></div>
             @error('coupon') <p class="field-err">{{ $message }}</p> @enderror
 
+            @if ($loyalty['on'] && $loyalty['options']->isNotEmpty())
+              {{-- Loyalty rewards (FEATURE-REVIEW item 13): one per order; the server checks it again when the order is saved --}}
+              <h2 class="co-h2">{{ __('loyalty.use_reward') }} <small class="pts-bal">{{ __('loyalty.your_balance', ['n' => $loyalty['balance']]) }}</small></h2>
+              <div class="rw-pick">
+                <label class="rcard"><input type="radio" name="reward" value="" wire:model.live="rewardId"><span class="rc-t"><b>{{ __('loyalty.no_reward') }}</b></span></label>
+                @foreach ($loyalty['options'] as $option)
+                  @php($reward = $option['reward'])
+                  <label class="rcard @unless ($option['usable']) off @endunless" wire:key="rw-{{ $reward->id }}">
+                    <input type="radio" name="reward" value="{{ $reward->id }}" wire:model.live="rewardId" @disabled(! $option['usable'])>
+                    @if ($reward->imageUrl())<img class="rw-img" src="{{ $reward->imageUrl() }}" alt="">@endif
+                    <span class="rc-t"><b>{{ $reward->name() }}</b><small>{{ $option['usable'] ? ($reward->text() ?? $reward->type->label()) : $option['why'] }}</small></span>
+                    <span class="x">{{ __('loyalty.needs', ['n' => $reward->points]) }}</span>
+                  </label>
+                @endforeach
+                @error('reward') <p class="field-err">{{ $message }}</p> @enderror
+                @if ($this->rewardGroups()->isNotEmpty())
+                  <div class="co-box rw-opts">
+                    <h3>{{ __('loyalty.reward_pick_options') }}: {{ $loyalty['reward']->product->tr('name') }}</h3>
+                    @foreach ($this->rewardGroups() as $group)
+                      <fieldset class="rw-group" wire:key="rwg-{{ $group->id }}">
+                        <legend>{{ $group->tr('name') }} *</legend>
+                        @foreach ($group->values as $value)
+                          <label class="chip-opt">
+                            @if ($group->isSingleChoice())
+                              <input type="radio" value="{{ $value->id }}" wire:model.live="rewardOptions.{{ $group->id }}">
+                            @else
+                              <input type="checkbox" value="{{ $value->id }}" wire:model.live="rewardOptions.{{ $group->id }}">
+                            @endif
+                            <span>{{ $value->tr('name') }}</span>
+                          </label>
+                        @endforeach
+                        @error('rewardOptions.'.$group->id) <small class="field-err">{{ $message }}</small> @enderror
+                      </fieldset>
+                    @endforeach
+                    @error('rewardOptions') <small class="field-err">{{ $message }}</small> @enderror
+                  </div>
+                @endif
+              </div>
+            @endif
+
             <h2 class="co-h2">{{ __('checkout.pay_h') }}</h2>
             {{-- As on the shop's checkout today: online card shown as not available, cash on --}}
             <label class="rcard off"><input type="radio" disabled><span class="rc-t"><b>{{ __('checkout.pay_online') }}</b><small>{{ __('checkout.not_avail') }}</small></span></label>
@@ -113,7 +154,13 @@
           <div class="sum-card"><h2>{{ __('checkout.summary') }}</h2>
             <div class="sum"><span>{{ __('checkout.subtotal') }}</span><b>{{ $money($totals['subtotal']) }}</b></div>
             <div class="sum"><span>{{ __('checkout.coupon_row') }}</span><span>—</span></div>
-            <div class="sum"><span>{{ __('checkout.discounts') }}</span><span>{{ $money(0) }}</span></div>
+            <div class="sum"><span>{{ __('checkout.discounts') }}</span><span>{{ $money($totals['discount']) }}</span></div>
+            @if ($loyalty['reward'])
+              <div class="sum rw-sum"><span>{{ __('loyalty.reward_row') }}: {{ $loyalty['reward']->name() }}</span><span>{{ __('loyalty.reward_spends', ['n' => $loyalty['reward']->points]) }}</span></div>
+              @if ($loyalty['quote']->freeItem)
+                <div class="sum"><span>{{ $loyalty['quote']->freeItem['product']->tr('name') }}</span><span><s class="was">{{ $money($loyalty['quote']->freeItem['value_fils'] / 1000) }}</s> {{ __('loyalty.free') }}</span></div>
+              @endif
+            @endif
             @if ($totals['people'])
               {{-- Per-person block (platform applyPersonCountSummaryPanels): QR table session only --}}
               <div class="sum-person">
@@ -132,7 +179,24 @@
               @endif
             </span></div>
             <div class="sum"><span>{{ $channel === 'delivery' ? __('checkout.eta') : __('checkout.prep_eta') }}</span><span>{{ $totals['eta'] }}</span></div>
-            <div class="sum total"><span>{{ __('checkout.due') }}</span><span>{{ $money($totals['due']) }}</span></div>
+            <div class="sum total"><span>{{ $loyalty['reward'] ? __('loyalty.new_total') : __('checkout.due') }}</span><span>{{ $money($totals['due']) }}</span></div>
+            @if ($loyalty['reward'] && $loyalty['quote']->itemDiscountFils > 0 && $loyalty['quote']->itemDiscountFils < (int) $loyalty['reward']->discount_fils)
+              <p class="hint">{{ __('loyalty.capped') }}</p>
+            @endif
+            @if ($loyalty['on'])
+              {{-- What this order earns (FEATURE-REVIEW item 13): neutral wording for men and women --}}
+              @php($pts = $loyalty['quote']->points)
+              <p class="pts-line" data-points="{{ $pts }}">
+                @if (! $loyalty['signed_in'])
+                  {{ $pts > 0 ? __('loyalty.earn_guest', ['n' => $pts]) : __('loyalty.earn_guest_none') }}
+                @elseif ($pts > 0)
+                  <b>{{ __('loyalty.earn_line', ['n' => $pts]) }}</b> <small>{{ __('loyalty.earn_after') }}</small>
+                @else
+                  {{ __('loyalty.earn_none', ['amount' => number_format($loyalty['rule']->amountJod(), 2), 'points' => $loyalty['rule']->points]) }}
+                @endif
+                <a class="pts-terms" href="{{ route('points.terms') }}" target="_blank" rel="noopener">{{ __('loyalty.terms_link') }}</a>
+              </p>
+            @endif
           </div>
           @if ($step === 1)
             <button type="button" class="btn primary block" wire:click="proceed">{{ __('checkout.continue') }}</button>

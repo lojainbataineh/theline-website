@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Orders\Schemas;
 
 use App\Enums\OrderChannel;
+use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Models\Order;
 use App\Models\OrderLine;
@@ -69,6 +70,19 @@ class OrderInfolist
                         TextEntry::make('rating.comment')->label(__('admin.rating.comment'))->placeholder('—'),
                     ]),
 
+                // Loyalty points and the reward (FEATURE-REVIEW item 13); hidden for orders placed while points were off
+                Section::make(__('loyalty.admin.order_section'))->columns(3)
+                    ->visible(fn (Order $record): bool => $record->hasLoyalty() || $record->reward !== null)
+                    ->schema([
+                        TextEntry::make('loyalty_points')->label(__('loyalty.admin.order_points'))
+                            ->formatStateUsing(fn ($state, Order $record): string => __('loyalty.points', ['n' => (int) $state]).' — '.self::pointsState($record)),
+                        TextEntry::make('reward_name')->label(__('loyalty.reward_row'))
+                            ->state(fn (Order $record): ?string => $record->rewardName())->placeholder('—'),
+                        TextEntry::make('reward_points')->label(__('loyalty.admin.order_spent'))
+                            ->formatStateUsing(fn ($state, Order $record): string => __('loyalty.points', ['n' => (int) $state]).' · '.Money::format((float) $record->reward_value))
+                            ->visible(fn (Order $record): bool => $record->reward !== null),
+                    ]),
+
                 Section::make(__('admin.order.car'))->columns(2)
                     ->visible(fn (Order $record): bool => $record->channel === OrderChannel::Street)
                     ->schema([
@@ -88,7 +102,7 @@ class OrderInfolist
                             TextEntry::make('name')->label(__('admin.order.item'))
                                 ->state(fn (OrderLine $record): string => app()->getLocale() === 'en' ? ($record->name_en ?: $record->name_ar) : $record->name_ar)
                                 ->weight('bold')
-                                ->helperText(fn (OrderLine $record): ?string => collect([$record->optionsText(), $record->note ? '📝 '.$record->note : null])->filter()->implode(' — ') ?: null),
+                                ->helperText(fn (OrderLine $record): ?string => collect([$record->reward ? '🎁 '.__('loyalty.reward_row') : null, $record->optionsText(), $record->note ? '📝 '.$record->note : null])->filter()->implode(' — ') ?: null),
                             TextEntry::make('total')->label(__('admin.order.total'))->formatStateUsing($money),
                         ]),
                     TextEntry::make('notes')->label(__('admin.order.notes'))->visible(fn (Order $record): bool => filled($record->notes)),
@@ -141,5 +155,15 @@ class OrderInfolist
                 ]),
             ]),
         ]);
+    }
+
+    /** Pending, added, or nothing (cancelled), as the team reads it. */
+    private static function pointsState(Order $record): string
+    {
+        return match ($record->status) {
+            OrderStatus::Completed => __('loyalty.admin.state_added'),
+            OrderStatus::Cancelled => __('loyalty.admin.state_none'),
+            default => __('loyalty.admin.state_pending'),
+        };
     }
 }

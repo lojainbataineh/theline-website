@@ -32,8 +32,8 @@ class ReportController extends Controller
     }
 
     /**
-     * @param  array{orders: int, sales: float, average: float, cancelled: int}  $summary
-     * @return array{orders: int, sales: float, average: float, cancelled: int}
+     * @param  array{orders: int, sales: float, average: float, cancelled: int, offer_discounts: float, reward_discounts: float, rewards_used: int}  $summary
+     * @return array{orders: int, sales: float, average: float, cancelled: int, offer_discounts: float, reward_discounts: float, rewards_used: int}
      */
     private function figures(array $summary): array
     {
@@ -42,6 +42,10 @@ class ReportController extends Controller
             'sales' => $summary['sales'],
             'average' => $summary['average'],
             'cancelled' => $summary['cancelled'],
+            // Kept apart (FEATURE-REVIEW item 13); new fields, older app builds ignore them
+            'offer_discounts' => $summary['offer_discounts'],
+            'reward_discounts' => $summary['reward_discounts'],
+            'rewards_used' => $summary['rewards_used'],
         ];
     }
 }

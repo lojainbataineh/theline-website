@@ -23,6 +23,8 @@ class UserResource extends JsonResource
             'role' => $this->role?->value,
             'role_label' => $this->role?->label(),
             'locale' => $this->locale,
+            // "إدارة نقاط الولاء" (FEATURE-REVIEW item 13): the app shows the loyalty section only when true
+            'manage_loyalty' => $this->canManageLoyalty(),
         ];
     }
 }

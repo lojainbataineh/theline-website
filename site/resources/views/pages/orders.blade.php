@@ -3,6 +3,9 @@
 @section('content')
 <main class="co track">
   <h1 class="co-h">{{ __('orders.mine') }}</h1>
+  @if (config('shop.loyalty.enabled'))
+    <p class="pts-link"><a class="btn outline sm" href="{{ route('points') }}">★ {{ __('loyalty.from_my_orders') }}</a></p>
+  @endif
   @if (! $customer)
     <div class="co-empty"><p>{{ __('orders.signin_first') }}</p><a class="btn primary" href="{{ route('checkout') }}">{{ __('checkout.title') }}</a></div>
   @elseif ($orders->isEmpty())

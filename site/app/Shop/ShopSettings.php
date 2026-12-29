@@ -52,6 +52,10 @@ final class ShopSettings
         'contact.address.en',
         'contact.hours.ar',
         'contact.hours.en',
+        'loyalty.enabled',
+        'loyalty.earn.amount',
+        'loyalty.earn.points',
+        'loyalty.include_delivery',
     ];
 
     public static function get(string $key, mixed $default = null): mixed

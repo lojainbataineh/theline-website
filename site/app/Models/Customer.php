@@ -18,4 +18,10 @@ class Customer extends Model
     {
         return $this->hasMany(Order::class);
     }
+
+    /** The customer's points record; the balance is its sum (App\Shop\Loyalty\Points). */
+    public function loyaltyEntries(): HasMany
+    {
+        return $this->hasMany(LoyaltyEntry::class);
+    }
 }

@@ -3,6 +3,7 @@
 use App\Http\Middleware\AdminAppSession;
 use App\Http\Middleware\ApiLocale;
 use App\Http\Middleware\CaptureSalesUnit;
+use App\Http\Middleware\EnsureLoyaltyManager;
 use App\Http\Middleware\EnsureOwner;
 use App\Http\Middleware\EnsureStaff;
 use App\Http\Middleware\OpsArabic;
@@ -27,6 +28,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'staff' => EnsureStaff::class,
             'owner' => EnsureOwner::class,
+            'loyalty' => EnsureLoyaltyManager::class,
             'ops.arabic' => OpsArabic::class,
             'api.locale' => ApiLocale::class,
         ]);

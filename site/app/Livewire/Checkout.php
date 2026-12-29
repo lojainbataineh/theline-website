@@ -4,15 +4,23 @@ namespace App\Livewire;
 
 use App\Enums\OrderChannel;
 use App\Enums\PaymentMethod;
+use App\Enums\RewardType;
+use App\Models\LoyaltyReward;
 use App\Shop\Cart;
 use App\Shop\CustomerSession;
 use App\Shop\DeliveryPricing;
+use App\Shop\Loyalty\Fils;
+use App\Shop\Loyalty\Points;
+use App\Shop\Loyalty\Quote;
+use App\Shop\Loyalty\Rewards;
+use App\Shop\Loyalty\Rule as LoyaltyRule;
 use App\Shop\Maps\DrivingDistance;
 use App\Shop\Money;
 use App\Shop\PlaceOrder;
 use App\Shop\ShopStatus;
 use App\Shop\TableSession;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
@@ -72,6 +80,12 @@ class Checkout extends Component
     public string $carColor = '';
 
     public string $coupon = '';
+
+    /** The loyalty reward picked for this order (one per order), FEATURE-REVIEW item 13 */
+    public ?int $rewardId = null;
+
+    /** @var array<int|string, int|string|list<int|string>> The free item's required options, by option group id */
+    public array $rewardOptions = [];
 
     /** @var TemporaryUploadedFile|null The CliQ transfer receipt (CliQ is OFF today) */
     public $receipt = null;
@@ -172,7 +186,7 @@ class Checkout extends Component
     #[On('people-updated')]
     public function peopleChanged(): void
     {
-        unset($this->totals);
+        unset($this->totals, $this->loyalty);
     }
 
     public function updatedMethod(string $value): void
@@ -180,6 +194,19 @@ class Checkout extends Component
         $this->method = $this->pickMethod($value);
         session(['checkout.method' => $this->method]);
         $this->resetValidation();
+    }
+
+    public function updatedRewardId(): void
+    {
+        $this->rewardOptions = [];
+        $this->resetValidation(['reward', 'rewardOptions']);
+        unset($this->totals, $this->loyalty);
+    }
+
+    public function updatedRewardOptions(): void
+    {
+        $this->resetValidation('rewardOptions');
+        unset($this->totals, $this->loyalty);
     }
 
     public function updatedPayment(): void
@@ -341,6 +368,8 @@ class Checkout extends Component
             carColor: trim($this->carColor),
             notes: trim($this->notes),
             receipt: $payment === PaymentMethod::Cliq ? $this->receipt : null,
+            reward: $this->chosenReward(),
+            rewardValues: $this->rewardValueIds(),
         );
 
         session(['order_placed' => $order->reference]);
@@ -400,6 +429,7 @@ class Checkout extends Component
         $people = $channel === 'table' ? (int) $session?->peopleCount() : 0;
         $personFee = $channel === 'table' ? (float) $session?->personFee() : 0.0;
 
+        $quote = $this->loyalty['quote'];
         $prep = $cart->prepMinutes() + ShopStatus::current()->extraMinutes;
         $eta = $channel === 'delivery'
             ? ($this->savedAddress ? __('checkout.eta_drive', ['p' => $prep]) : __('checkout.eta_need_addr'))
@@ -411,9 +441,74 @@ class Checkout extends Component
             'blocked' => $blocked,
             'people' => $people,
             'person_fee' => $personFee,
-            'due' => Money::round($subtotal + ($fee ?? 0) + $personFee),
+            'discount' => $quote->discount(),
+            'due' => Money::round(Fils::toJod(Fils::of($subtotal) + Fils::of($fee ?? 0) + Fils::of($personFee) - $quote->discountFils())),
             'eta' => $eta,
         ];
+    }
+
+    /**
+     * Loyalty points on this order (FEATURE-REVIEW item 13), worked out on the server: the points it earns, the
+     * customer's balance, the rewards they can pick and the quote with the chosen one. A reward that no longer fits
+     * (points spent elsewhere, item gone) is dropped with its reason.
+     *
+     * @return array{on: bool, signed_in: bool, quote: Quote, balance: int|null, options: Collection<int, array{reward: LoyaltyReward, usable: bool, why: string|null}>, reward: LoyaltyReward|null, rule: LoyaltyRule|null}
+     */
+    #[Computed]
+    public function loyalty(): array
+    {
+        $cart = $this->cart();
+        $customer = CustomerSession::current();
+        $channel = $this->channel();
+        $session = TableSession::current();
+        $fee = $channel === 'delivery' && $this->savedAddress ? (float) app(DeliveryPricing::class)->feeFor((float) $this->savedAddress['km']) : 0.0;
+        $personFee = $channel === 'table' ? (float) $session?->personFee() : 0.0;
+        $on = LoyaltyRule::enabled();
+        $reward = $on && $customer ? $this->chosenReward() : null;
+        $quote = Rewards::quote($customer, $cart->lines(), $channel, $fee, $personFee);
+
+        if ($reward) {
+            try {
+                $quote = Rewards::quote($customer, $cart->lines(), $channel, $fee, $personFee, $reward, $this->rewardValueIds());
+            } catch (ValidationException $e) {
+                // Options still to pick keep the reward; any other problem drops it
+                $errors = $e->errors();
+                if (! collect(array_keys($errors))->every(fn (string $key): bool => str_starts_with($key, 'rewardOptions'))) {
+                    $reward = null;
+                    $this->rewardId = null;
+                    $this->addError('reward', collect($errors)->flatten()->first());
+                }
+            }
+        }
+
+        return [
+            'on' => $on,
+            'signed_in' => $customer !== null,
+            'quote' => $quote,
+            'balance' => $on && $customer ? Points::balance($customer) : null,
+            'options' => $on && $customer ? Rewards::options($customer, $cart->lines(), $channel, $fee) : collect(),
+            'reward' => $reward,
+            'rule' => $on ? LoyaltyRule::current() : null,
+        ];
+    }
+
+    private function chosenReward(): ?LoyaltyReward
+    {
+        return $this->rewardId ? LoyaltyReward::with('product.optionGroups.values')->find($this->rewardId) : null;
+    }
+
+    /** @return list<int> */
+    private function rewardValueIds(): array
+    {
+        return collect($this->rewardOptions)->flatten()->filter(fn ($id): bool => filled($id) && $id !== false)->map(fn ($id): int => (int) $id)->values()->all();
+    }
+
+    /** The free item's required option groups, for the picker. */
+    public function rewardGroups(): Collection
+    {
+        $reward = $this->loyalty['reward'];
+
+        return $reward?->type === RewardType::FreeItem ? $reward->product->optionGroups->where('required', true)->values() : collect();
     }
 
     /**
@@ -471,7 +566,7 @@ class Checkout extends Component
 
     private function cartChanged(): void
     {
-        unset($this->totals);
+        unset($this->totals, $this->loyalty);
         $this->dispatch('cart-updated', state: $this->cart()->state());
 
         if ($this->cart()->isEmpty()) {

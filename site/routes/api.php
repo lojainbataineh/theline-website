@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\ContactMessageController;
 use App\Http\Controllers\Api\V1\CustomerController;
 use App\Http\Controllers\Api\V1\DeviceController;
 use App\Http\Controllers\Api\V1\LiveController;
+use App\Http\Controllers\Api\V1\LoyaltyController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\ProductController;
 use App\Http\Controllers\Api\V1\RatingController;
@@ -69,6 +70,23 @@ Route::prefix('v1')->name('api.v1.')->middleware('api.locale')->group(function (
 
             Route::get('/customers', [CustomerController::class, 'index'])->name('customers.index');
             Route::get('/customers/{customer}', [CustomerController::class, 'show'])->name('customers.show');
+            Route::get('/customers/{customer}/loyalty', [LoyaltyController::class, 'customer'])->name('customers.loyalty');
+
+            // Loyalty points (FEATURE-REVIEW item 13): an owner with the "manage loyalty" permission only.
+            Route::middleware('loyalty')->prefix('loyalty')->name('loyalty.')->group(function (): void {
+                Route::get('/settings', [LoyaltyController::class, 'settings'])->name('settings.show');
+                Route::put('/settings', [LoyaltyController::class, 'updateSettings'])->name('settings.update');
+                Route::get('/example', [LoyaltyController::class, 'example'])->name('example');
+                Route::get('/products', [LoyaltyController::class, 'products'])->name('products');
+                Route::get('/rewards', [LoyaltyController::class, 'rewards'])->name('rewards.index');
+                Route::post('/rewards', [LoyaltyController::class, 'store'])->name('rewards.store');
+                Route::put('/rewards/order', [LoyaltyController::class, 'reorder'])->name('rewards.reorder');
+                Route::patch('/rewards/{reward}', [LoyaltyController::class, 'update'])->name('rewards.update');
+                Route::put('/rewards/{reward}/active', [LoyaltyController::class, 'active'])->name('rewards.active');
+                Route::post('/rewards/{reward}/image', [LoyaltyController::class, 'image'])->name('rewards.image');
+                Route::delete('/rewards/{reward}', [LoyaltyController::class, 'destroy'])->name('rewards.destroy');
+            });
+            Route::post('/customers/{customer}/loyalty/adjust', [LoyaltyController::class, 'adjust'])->middleware('loyalty')->name('customers.loyalty.adjust');
 
             Route::get('/ratings', [RatingController::class, 'index'])->name('ratings.index');
 

@@ -22,6 +22,7 @@
   table{width:100%;border-collapse:collapse}
   td{vertical-align:top;padding:2px 0}
   td.n{white-space:nowrap;text-align:end;padding-inline-start:8px}
+  .inv-pts p{margin:2px 0}
   small{display:block;color:#333}
   dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 8px}
   dt{font-weight:700}
@@ -61,7 +62,7 @@
   <table>
     @foreach ($o->lines as $line)
       <tr>
-        <td><b>{{ $line->qty }}×</b> {{ $line->name_ar }}
+        <td><b>{{ $line->qty }}×</b> {{ $line->name_ar }}@if ($line->reward) 🎁@endif
           @if ($line->optionsText('ar'))<small>{{ $line->optionsText('ar') }}</small>@endif
           @if ($line->note)<small>📝 {{ $line->note }}</small>@endif
         </td>
@@ -80,6 +81,10 @@
     @if ((float) $o->discount > 0)<tr><td>{{ __('checkout.discounts', [], 'ar') }}</td><td class="n">−{{ Money::format((float) $o->discount, 'ar') }}</td></tr>@endif
     <tr class="tot"><td>{{ __('orders.total', [], 'ar') }}</td><td class="n">{{ Money::format((float) $o->total, 'ar') }}</td></tr>
   </table>
+  @if ($inv = $o->loyaltyInvoice('ar'))
+    <hr>
+    @include('partials.loyalty-invoice', ['inv' => $inv, 'locale' => 'ar'])
+  @endif
   <p class="c" style="margin-top:10px">{{ strtoupper($o->reference) }}</p>
   <div class="no-print"><button type="button" onclick="window.print()">{{ __('ops.print') }}</button></div>
 <x-powered-by on="light" />

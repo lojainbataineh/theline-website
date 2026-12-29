@@ -15,6 +15,7 @@ return [
         'catalog' => 'Menu',
         'shop' => 'Shop',
         'reports' => 'Reports and messages',
+        'loyalty' => 'Loyalty points',
         'team' => 'Team',
         'live' => 'Live orders screen',
     ],
@@ -214,15 +215,15 @@ return [
 
     // Customers' ratings (FEATURE-REVIEW item 4)
     'rating' => [
-        'model' => "Rating",
-        'plural' => "Ratings",
-        'stars' => "Stars",
-        'reasons' => "Reasons",
-        'comment' => "Note",
-        'order' => "Order",
-        'low_only' => "1 or 2 stars only",
-        'none_30' => "No ratings in the last 30 days.",
-        'summary_30' => "Last 30 days: average :avg of 5 · :count ratings · :low low",
+        'model' => 'Rating',
+        'plural' => 'Ratings',
+        'stars' => 'Stars',
+        'reasons' => 'Reasons',
+        'comment' => 'Note',
+        'order' => 'Order',
+        'low_only' => '1 or 2 stars only',
+        'none_30' => 'No ratings in the last 30 days.',
+        'summary_30' => 'Last 30 days: average :avg of 5 · :count ratings · :low low',
         'order_section' => "Customer's rating",
     ],
 
@@ -250,6 +251,8 @@ return [
         'locale' => 'Admin language',
         'self' => 'You cannot change your own role or delete your own account.',
         'last_owner' => 'There must be at least one owner.',
+        'manage_loyalty' => 'Manage loyalty points',
+        'manage_loyalty_help' => 'The points rule, the rewards and manual changes to customers\' points. Owners only; staff never get it.',
     ],
 
     'settings' => [
@@ -316,6 +319,10 @@ return [
         'sales' => 'Sales',
         'average' => 'Average order',
         'delivery_fees' => 'Delivery fees',
+        'offer_discounts' => 'Offer discounts',
+        'offer_discounts_help' => 'Price before the offer minus the price paid',
+        'reward_discounts' => 'Points reward discounts',
+        'reward_discounts_help' => ':n orders used a reward',
         'person_fees' => 'Per-person fees',
         'cancelled' => 'Cancelled',
         'margin' => 'Estimated margin',

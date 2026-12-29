@@ -6,6 +6,8 @@ use App\Enums\OrderChannel;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
+use App\Shop\Loyalty\Points;
+use App\Shop\Loyalty\Rule;
 use Database\Factories\OrderFactory;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -27,6 +29,7 @@ class Order extends Model
         'sales_unit_id', 'sales_unit_name', 'table_code', 'address', 'distance_km', 'car_type', 'car_color', 'people',
         'subtotal', 'delivery_fee', 'person_fee', 'discount', 'total', 'payment_method', 'payment_status', 'receipt_path',
         'payment_reference', 'payment_note', 'payment_reviewed_at', 'payment_reviewed_by', 'notes', 'prep_minutes', 'status', 'locale',
+        'loyalty_points', 'loyalty_rule', 'reward_id', 'reward', 'reward_points', 'reward_value',
     ];
 
     protected function casts(): array
@@ -47,6 +50,11 @@ class Order extends Model
             'discount' => 'decimal:2',
             'total' => 'decimal:2',
             'prep_minutes' => 'integer',
+            'loyalty_points' => 'integer',
+            'loyalty_rule' => 'array',
+            'reward' => 'array',
+            'reward_points' => 'integer',
+            'reward_value' => 'decimal:2',
         ];
     }
 
@@ -91,6 +99,9 @@ class Order extends Model
                 'user_id' => $by?->id,
                 'reason' => $reason,
             ]);
+
+            // Points earned, spent, released or taken back in the same transaction (FEATURE-REVIEW item 13)
+            Points::orderMoved($this, $from, $to);
         });
     }
 
@@ -237,6 +248,62 @@ class Order extends Model
             && $customer->id === $this->customer_id
             && $this->status === OrderStatus::Completed
             && ! $this->rating()->exists();
+    }
+
+    /** The order was placed while loyalty points were on (loyalty_points is null for older orders and when off). */
+    public function hasLoyalty(): bool
+    {
+        return $this->loyalty_points !== null;
+    }
+
+    public function loyaltyRule(): ?Rule
+    {
+        return Rule::fromSnapshot($this->loyalty_rule);
+    }
+
+    /** The reward's name as it was when the order was placed. */
+    public function rewardName(?string $locale = null): ?string
+    {
+        if (! $this->reward) {
+            return null;
+        }
+        $locale ??= app()->getLocale();
+
+        return ($locale === 'en' ? ($this->reward['name_en'] ?? null) : null) ?: ($this->reward['name_ar'] ?? null);
+    }
+
+    /**
+     * The invoice's points block (order page and printed receipt), or null when the system is off now or was off
+     * when the order was placed: then both stay exactly as they were (FEATURE-REVIEW item 13).
+     *
+     * @return array{points: int, pending: bool, cancelled: bool, reward: string|null, reward_points: int, returned: bool, balance: int|null, next: array{left: int, name: string}|null}|null
+     */
+    public function loyaltyInvoice(?string $locale = null): ?array
+    {
+        if (! Rule::enabled() || (! $this->hasLoyalty() && $this->reward === null)) {
+            return null;
+        }
+
+        $balance = $this->customer_id ? Points::balance($this->customer_id) : null;
+        $next = $balance !== null ? Points::nextReward($balance) : null;
+
+        return [
+            'points' => (int) $this->loyalty_points,
+            'pending' => $this->status->isOpen(),
+            'cancelled' => $this->status === OrderStatus::Cancelled,
+            'reward' => $this->rewardName($locale),
+            'reward_points' => (int) $this->reward_points,
+            'returned' => $this->status === OrderStatus::Cancelled && (int) $this->reward_points > 0,
+            'balance' => $balance,
+            'next' => $next ? ['left' => $next['left'], 'name' => $next['reward']->name($locale)] : null,
+        ];
+    }
+
+    /** Offer savings on the paid lines: (price before the offer − price paid) × qty. Reward lines are not offers. */
+    public function offerDiscount(): float
+    {
+        return round((float) $this->lines->where('reward', false)->whereNotNull('list_price')
+            ->sum(fn (OrderLine $line): float => ((float) $line->list_price - (float) $line->unit_price) * $line->qty), 2);
     }
 
     public function statusChanges(): HasMany

@@ -49,6 +49,7 @@ if (url) {
     const what = before.status === o.status ? o.payment_label : o.status_label;
     let msg = tf("live_toast", { n: o.number, status: what });
     if (o.status === "cancelled" && o.cancel_reason) msg += ` — ${o.cancel_reason}`;
+    if (o.status === "completed" && before.status !== o.status && o.points_added) msg += ` · ${o.points_added}`;
     toast(msg);
     if (o.reference === onOrderPage() && window.Livewire) window.Livewire.dispatch("order-changed");
   }

@@ -70,7 +70,7 @@
 
     <h2 class="co-h2">{{ __('orders.items') }}</h2>
     @foreach ($o->lines as $line)
-      @php($extra = collect([$line->optionsText(), $line->note])->filter()->implode(' — '))
+      @php($extra = collect([$line->reward ? '🎁 '.__('loyalty.reward_row') : null, $line->optionsText(), $line->note])->filter()->implode(' — '))
       <div class="trk-line"><span class="q">{{ $line->qty }}×</span><span class="n"><b>{{ $line->tr('name') }}</b>@if ($extra)<small>{{ $extra }}</small>@endif</span><span class="p">{{ Money::format((float) $line->total) }}</span></div>
     @endforeach
     @if ($o->notes)<p class="hint">{{ __('orders.notes') }}: {{ $o->notes }}</p>@endif
@@ -79,7 +79,12 @@
     @if ($o->people)<div class="sum"><span>{{ __('orders.people') }}</span><span>{{ $o->people }}</span></div>@endif
     @if ((float) $o->person_fee > 0)<div class="sum"><span>{{ __('orders.person_fee') }}</span><b>{{ Money::format((float) $o->person_fee) }}</b></div>@endif
     @if ($o->channel === OrderChannel::Delivery)<div class="sum"><span>{{ __('orders.fee') }}</span><b>{{ Money::format((float) $o->delivery_fee) }}</b></div>@endif
+    @if ((float) $o->discount > 0)<div class="sum"><span>{{ __('checkout.discounts') }}</span><b>−{{ Money::format((float) $o->discount) }}</b></div>@endif
     <div class="sum total"><span>{{ __('orders.total') }}</span><span>{{ Money::format((float) $o->total) }}</span></div>
+    @if ($inv = $o->loyaltyInvoice())
+      @include('partials.loyalty-invoice', ['inv' => $inv])
+      <p class="hint"><a href="{{ route('points') }}">{{ __('loyalty.title') }}</a></p>
+    @endif
     @unless ($o->status->isOpen())
       {{-- "Order again" (FEATURE-REVIEW item 10): today's prices, the customer checks out --}}
       <button type="button" class="btn outline block again-btn" wire:click="orderAgain" wire:loading.attr="disabled">↻ {{ __('orders.again.button') }}</button>

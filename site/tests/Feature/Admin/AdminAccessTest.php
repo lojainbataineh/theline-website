@@ -35,9 +35,18 @@ class AdminAccessTest extends AdminTestCase
         $this->actingAs(User::factory()->create())->get('/admin')->assertForbidden();
     }
 
+    /**
+     * Loyalty pages: an owner with the "manage loyalty" permission only (FEATURE-REVIEW item 13).
+     */
+    private const LOYALTY_PAGES = [
+        'filament.admin.pages.loyalty.settings',
+        'filament.admin.resources.loyalty-rewards.index',
+    ];
+
     public function test_every_admin_url_follows_the_role(): void
     {
-        $owner = User::factory()->owner()->create();
+        $owner = User::factory()->owner()->create(['manage_loyalty' => true]);
+        $plainOwner = User::factory()->owner()->create();
         $staff = User::factory()->staff()->create();
         $urls = $this->adminUrls();
 
@@ -45,6 +54,9 @@ class AdminAccessTest extends AdminTestCase
 
         foreach ($urls as $name => $url) {
             $this->actingAs($owner)->get($url)->assertOk();
+
+            $plain = $this->actingAs($plainOwner)->get($url);
+            in_array($name, self::LOYALTY_PAGES, true) ? $plain->assertForbidden() : $plain->assertOk();
 
             $response = $this->actingAs($staff)->get($url);
             in_array($name, self::STAFF_PAGES, true)

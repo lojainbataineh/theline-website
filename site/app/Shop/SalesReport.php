@@ -36,11 +36,14 @@ final class SalesReport
     }
 
     /**
-     * @return array{orders: int, sales: float, average: float, delivery_fees: float, person_fees: float, cancelled: int, margin: ?float, costed_products: int, sold_products: int}
+     * Offer discounts (price before the offer − price paid, on paid lines) and reward discounts (what loyalty rewards
+     * gave: JOD discounts, free items at their menu price, free delivery) are kept apart (FEATURE-REVIEW item 13).
+     *
+     * @return array{orders: int, sales: float, average: float, delivery_fees: float, person_fees: float, cancelled: int, margin: ?float, costed_products: int, sold_products: int, offer_discounts: float, reward_discounts: float, rewards_used: int}
      */
     public function summary(): array
     {
-        $totals = $this->orders()->selectRaw('count(*) as orders, coalesce(sum(total), 0) as sales, coalesce(sum(delivery_fee), 0) as fees, coalesce(sum(person_fee), 0) as person_fees')->first();
+        $totals = $this->orders()->selectRaw('count(*) as orders, coalesce(sum(total), 0) as sales, coalesce(sum(delivery_fee), 0) as fees, coalesce(sum(person_fee), 0) as person_fees, coalesce(sum(reward_value), 0) as rewards, sum(case when reward_id is not null or reward is not null then 1 else 0 end) as rewards_used')->first();
         $orders = (int) $totals->orders;
         $sales = (float) $totals->sales;
 
@@ -48,6 +51,7 @@ final class SalesReport
             ->selectRaw('count(distinct order_lines.product_id) as sold')
             ->selectRaw('count(distinct case when products.cost_price is not null then order_lines.product_id end) as costed')
             ->selectRaw('sum(case when products.cost_price is not null then order_lines.total - order_lines.qty * products.cost_price end) as margin')
+            ->selectRaw('coalesce(sum(case when order_lines.reward = 0 and order_lines.list_price is not null then (order_lines.list_price - order_lines.unit_price) * order_lines.qty end), 0) as offers')
             ->first();
 
         return [
@@ -60,6 +64,9 @@ final class SalesReport
             'margin' => $lines->margin === null ? null : Money::round((float) $lines->margin),
             'costed_products' => (int) $lines->costed,
             'sold_products' => (int) $lines->sold,
+            'offer_discounts' => Money::round((float) $lines->offers),
+            'reward_discounts' => Money::round((float) $totals->rewards),
+            'rewards_used' => (int) $totals->rewards_used,
         ];
     }
 

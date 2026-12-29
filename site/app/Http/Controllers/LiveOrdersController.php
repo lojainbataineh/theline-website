@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\OrderStatus;
 use App\Models\Order;
 use App\Shop\CustomerSession;
+use App\Shop\Loyalty\Rule;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -41,6 +42,9 @@ class LiveOrdersController extends Controller
             'payment_status' => $o->payment_status->value,
             'payment_label' => $o->payment_status->label(),
             'cancel_reason' => $o->cancelReason(),
+            // A completed order's toast mentions the points added (FEATURE-REVIEW item 13); null when none or off
+            'points_added' => Rule::enabled() && $o->status === OrderStatus::Completed && (int) $o->loyalty_points > 0
+                ? __('loyalty.toast_added', ['n' => (int) $o->loyalty_points]) : null,
             'url' => route('orders.show', $o),
             'stamp' => implode('|', [$o->status->value, $o->payment_status->value, $o->statusChanges->count(), $o->updated_at?->timestamp]),
         ])->values();

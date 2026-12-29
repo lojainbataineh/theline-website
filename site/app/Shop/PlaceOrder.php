@@ -6,7 +6,11 @@ use App\Enums\OrderChannel;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Models\Customer;
+use App\Models\LoyaltyReward;
 use App\Models\Order;
+use App\Shop\Loyalty\Fils;
+use App\Shop\Loyalty\Points;
+use App\Shop\Loyalty\Rewards;
 use App\Shop\Push\StaffPush;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -18,6 +22,10 @@ use Illuminate\Validation\ValidationException;
  * the channel (delivery with its address and band fee, pickup, a table as pickup + table + sales unit, or a street
  * unit with the car), the per-person fee of a QR table order, totals, payment method and the CliQ receipt (private
  * disk). The order starts as Pending, the first entry of its status history.
+ *
+ * Loyalty (FEATURE-REVIEW item 13): the money, the reward and the points are worked out again here
+ * (App\Shop\Loyalty\Rewards::quote), the rule and the points are saved on the order, and a reward's points are
+ * reserved in the same transaction, with the customer's row locked.
  */
 class PlaceOrder
 {
@@ -36,6 +44,8 @@ class PlaceOrder
         ?string $carColor = null,
         ?string $notes = null,
         ?UploadedFile $receipt = null,
+        ?LoyaltyReward $reward = null,
+        array $rewardValues = [],
     ): Order {
         $lines = $this->cart->lines();
 
@@ -61,9 +71,16 @@ class PlaceOrder
         $people = $channel === OrderChannel::Table ? $session->peopleCount() : 0;
         $personFee = $channel === OrderChannel::Table ? $session->personFee() : 0.0;
         $subtotal = $this->cart->subtotal();
+        // Checked before the receipt is stored; checked again below with the customer's row locked
+        Rewards::quote($customer, $lines, $channel->value, (float) $fee, (float) $personFee, $reward, $rewardValues);
         $receiptPath = $receipt?->store('receipts', 'local');
 
-        $order = DB::transaction(function () use ($customer, $channel, $payment, $address, $unit, $session, $people, $personFee, $carType, $carColor, $notes, $receiptPath, $lines, $fee, $subtotal): Order {
+        $order = DB::transaction(function () use ($customer, $channel, $payment, $address, $unit, $session, $people, $personFee, $carType, $carColor, $notes, $receiptPath, $lines, $fee, $subtotal, $reward, $rewardValues): Order {
+            if ($reward) {
+                Customer::whereKey($customer->id)->lockForUpdate()->first();
+            }
+            $quote = Rewards::quote($customer, $lines, $channel->value, (float) $fee, (float) $personFee, $reward, $rewardValues);
+
             $order = Order::create([
                 'number' => $this->nextNumber(),
                 'reference' => $this->newReference(),
@@ -84,8 +101,19 @@ class PlaceOrder
                 'subtotal' => $subtotal,
                 'delivery_fee' => $fee,
                 'person_fee' => $personFee,
-                'discount' => 0,
-                'total' => Money::round($subtotal + $fee + $personFee),
+                'discount' => $quote->discount(),
+                'total' => $quote->total(),
+                // null when the system is off: the receipt and the order page stay as they were
+                'loyalty_points' => $quote->rule ? $quote->points : null,
+                'loyalty_rule' => $quote->rule?->snapshot(),
+                'reward_id' => $quote->reward?->id,
+                'reward' => $quote->reward ? [
+                    'type' => $quote->reward->type->value,
+                    'name_ar' => $quote->reward->name_ar,
+                    'name_en' => $quote->reward->name_en,
+                ] : null,
+                'reward_points' => $quote->rewardPoints,
+                'reward_value' => Fils::toJod($quote->rewardValueFils),
                 'payment_method' => $payment,
                 'payment_status' => $payment->initialPaymentStatus(),
                 'receipt_path' => $receiptPath,
@@ -118,6 +146,31 @@ class PlaceOrder
                     'total' => $line->total(),
                 ]);
             }
+
+            if ($quote->freeItem) {
+                $product = $quote->freeItem['product'];
+                $order->lines()->create([
+                    'product_id' => $product->id,
+                    'name_ar' => $product->name_ar,
+                    'name_en' => $product->name_en,
+                    'unit_price' => 0,
+                    'list_price' => Fils::toJod($quote->freeItem['value_fils']),
+                    'reward' => true,
+                    'qty' => 1,
+                    'options' => $quote->freeItem['values']->map(fn ($value): array => [
+                        'id' => $value->id,
+                        'group_ar' => $value->group->name_ar,
+                        'group_en' => $value->group->name_en,
+                        'name_ar' => $value->name_ar,
+                        'name_en' => $value->name_en,
+                        'price' => 0.0,
+                    ])->all(),
+                    'note' => null,
+                    'total' => 0,
+                ]);
+            }
+
+            Points::reserve($order, $quote->rewardPoints);
 
             $order->statusChanges()->create(['from_status' => null, 'to_status' => OrderStatus::Pending->value]);
 

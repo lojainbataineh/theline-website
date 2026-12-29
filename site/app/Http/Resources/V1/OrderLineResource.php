@@ -32,6 +32,9 @@ class OrderLineResource extends JsonResource
             'note' => $this->note,
             'unit_price' => (float) $this->unit_price,
             'total' => (float) $this->total,
+            // The free item of a loyalty reward, at 0.00; list_price is its menu price (FEATURE-REVIEW item 13)
+            'reward' => (bool) $this->reward,
+            'list_price' => $this->list_price !== null ? (float) $this->list_price : null,
         ];
     }
 }
