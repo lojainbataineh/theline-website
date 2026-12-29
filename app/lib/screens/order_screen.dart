@@ -97,6 +97,16 @@ class _OrderScreenState extends State<OrderScreen> {
           Text('${clock(order.createdAt)} · ${waited(order.createdAt, state.locale)}', style: const TextStyle(color: Brand.ash)),
         ],
       ),
+      const SizedBox(height: 10),
+      // The full date and time the order was placed: day, month, year, hour and minute
+      Row(
+        children: [
+          const Icon(Icons.event_outlined, size: 20, color: Brand.ash),
+          const SizedBox(width: 6),
+          Text('${tr(context, 'order_date')}: ', style: const TextStyle(color: Brand.ash, fontSize: 15)),
+          Text(dateTime(order.createdAt), textDirection: TextDirection.ltr, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+        ],
+      ),
       const SizedBox(height: 12),
       _Section(tr(context, 'customer'), [
         Row(

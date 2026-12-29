@@ -65,38 +65,67 @@ class _ShopStatusBarState extends State<ShopStatusBar> {
         ? (left != null ? tr(context, 'status_left').replaceAll('{n}', '$left') : tr(context, 'status_until_off'))
         : tr(context, 'status_hint_${status.status}');
 
-    return Material(
-      color: color.withValues(alpha: status.isPaused ? .30 : .18),
-      child: Semantics(
-        liveRegion: true,
-        label: '${tr(context, 'shop_status')}: $label, $detail',
-        child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 8, 8),
+    final updated = state.updatedAt;
+    final linkColor = state.offline ? Brand.red : Brand.green;
+    final link = [
+      tr(context, state.offline ? 'link_offline' : 'link_online'),
+      if (updated != null) tr(context, 'last_update').replaceAll('{t}', clock12(updated, state.locale)),
+    ].join(' · ');
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // "● حالة المحل: مفتوح" with «تغيير» as a text link on the other side
+        Material(
+          color: color.withValues(alpha: status.isPaused ? .30 : .18),
+          child: Semantics(
+            liveRegion: true,
+            label: '${tr(context, 'shop_status')}: $label${status.isBusy ? ', $detail' : ''}',
+            child: Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(18, 10, 8, 10),
+              child: Row(
+                children: [
+                  Container(width: 16, height: 16, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: ExcludeSemantics(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text('${tr(context, 'shop_status')}: $label', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 19)),
+                          // Busy keeps its time left; open and paused need no second line
+                          if (status.isBusy) Text(detail, style: const TextStyle(color: Brand.ash, fontSize: 13)),
+                        ],
+                      ),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: state.live == null ? null : _change,
+                    style: TextButton.styleFrom(minimumSize: const Size(64, 48), foregroundColor: Brand.cream),
+                    child: Text(
+                      tr(context, 'status_change'),
+                      style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, decoration: TextDecoration.underline, decorationColor: Brand.cream),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        // "● متصل · آخر تحديث 3:39 م": whether the live screen reaches the server, and when it last did
+        Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(18, 8, 18, 6),
           child: Row(
             children: [
-              Container(width: 14, height: 14, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
-              const SizedBox(width: 12),
-              Expanded(
-                child: ExcludeSemantics(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(label, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
-                      Text(detail, style: const TextStyle(color: Brand.ash, fontSize: 13)),
-                    ],
-                  ),
-                ),
-              ),
-              FilledButton.tonal(
-                onPressed: state.live == null ? null : _change,
-                style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
-                child: Text(tr(context, 'status_change')),
-              ),
+              Container(width: 10, height: 10, decoration: BoxDecoration(color: linkColor, shape: BoxShape.circle)),
+              const SizedBox(width: 8),
+              Flexible(child: Text(link, style: TextStyle(color: linkColor, fontSize: 14, fontWeight: FontWeight.w600))),
             ],
           ),
         ),
-      ),
+      ],
     );
   }
 }

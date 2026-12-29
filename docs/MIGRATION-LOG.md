@@ -2106,3 +2106,33 @@ them» (orders kept 5 years, contact messages 1 year). The pasted prompt:
 > that the server requires and saves with the terms version, tests in both languages at 390 and 1440 px, and "a lawyer
 > approves the legal texts" on the before-launch list. Do not merge until approved.
 
+
+## Protocol Step 7 follow-up — app: order date, status bar and order age
+- Date: 2026-12-29 · Branch: `legal-pages` (committed with the legal pages; not merged yet)
+
+### Prompts (in full)
+> ضيف داخل الطلب نفسو في خانة الطلبات اريد عند الدخول ان يظهر تاريخ الطلب باليوم والشهر والسنة والساعة والدقيقة
+
+> [a screenshot: «● حالة المحل: مفتوح» with an underlined «تغيير», and «● متصل · آخر تحديث 3:39 م» under it] عدل على حالة الطلب لتكون هيك
+> وايضا بجانب الطلب يكون منذ ساعات ودقائق ليس فقط منذ دقائق
+
+> اعمل commit للتعديلات وارفعها
+
+### What was produced
+- Order screen: a date line «تاريخ الطلب: 29/12/2026 · 15:01» (day, month, year, hour, minute), `dateTime()` in
+  widgets/common.dart.
+- Shop status bar: «● حالة المحل: مفتوح» in one bold line, «تغيير» as an underlined text button; busy keeps its
+  time-left line. Under the band, «● متصل · آخر تحديث 3:43 م» (red «غير متصل» when the live refresh fails), from
+  `AppState.updatedAt`, 12-hour clock `clock12()`.
+- Order age: minutes under an hour, then «منذ 22 س 35 د» (`waited()`), on the order cards and the order screen.
+- Tests: app/test/order_date_test.dart. `flutter analyze` clean, `flutter test` 56 passed. Installed on the phone
+  on the cable (CLK-LX2, adb restarted: it was stuck) and on the emulator; checked on the emulator.
+
+### For the next shop's migration
+- Show the full order date on the order screen and hours in the order age from the start: orders can wait for
+  more than an hour.
+
+### Reusable prompt (template)
+> In the {SHOP_NAME} dashboard app, show the full order date (day/month/year hour:minute) on the order screen, write
+> the order age in hours and minutes past an hour, and make the shop status bar one line «● حالة المحل: …» with an
+> underlined «تغيير» and a «● متصل · آخر تحديث …» line under it. Test, then install on the emulator and the phone.

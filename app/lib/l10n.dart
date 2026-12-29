@@ -333,6 +333,10 @@ const _strings = <String, Map<String, String>>{
     'en': 'It has products: move them, or hide the category instead.',
   },
   // Loyalty points (FEATURE-REVIEW item 13)
+  'link_online': {'ar': 'متصل', 'en': 'Connected'},
+  'link_offline': {'ar': 'غير متصل', 'en': 'Not connected'},
+  'last_update': {'ar': 'آخر تحديث {t}', 'en': 'Last update {t}'},
+  'order_date': {'ar': 'تاريخ الطلب', 'en': 'Order date'},
   'sec_loyalty': {'ar': 'نقاط الولاء', 'en': 'Loyalty points'},
   'points_word': {'ar': 'نقطة', 'en': 'points'},
   'reward_item': {'ar': 'مكافأة نقاط (مجاناً)', 'en': 'Points reward (free)'},
