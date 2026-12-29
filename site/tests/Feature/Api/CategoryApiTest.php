@@ -79,8 +79,8 @@ class CategoryApiTest extends TestCase
 
         $this->postJson('/api/v1/categories', ['name_ar' => 'قهوة', 'name_en' => 'coffee', 'slug' => 'coffee'])
             ->assertUnprocessable()
-            ->assertJsonPath('errors.name_ar.0', 'في فئة اسمها بالعربي «قهوة». اختار اسم ثاني.')
-            ->assertJsonPath('errors.name_en.0', 'في فئة اسمها بالإنجليزي «coffee». اختار اسم ثاني.')
+            ->assertJsonPath('errors.name_ar.0', 'يوجد تصنيف اسمه بالعربية «قهوة». اختر اسماً آخر.')
+            ->assertJsonPath('errors.name_en.0', 'يوجد تصنيف اسمه بالإنجليزية «coffee». اختر اسماً آخر.')
             ->assertJsonValidationErrors(['slug']);
 
         $this->postJson('/api/v1/categories', ['name_ar' => 'جديد', 'name_en' => 'New', 'slug' => 'not a slug', 'sort' => 70000])
@@ -102,7 +102,7 @@ class CategoryApiTest extends TestCase
             ->assertJsonPath('data.sort', 9);
 
         $this->patchJson("/api/v1/categories/{$category->id}", ['name_ar' => 'شاي'])
-            ->assertJsonPath('errors.name_ar.0', 'في فئة اسمها بالعربي «شاي». اختار اسم ثاني.');
+            ->assertJsonPath('errors.name_ar.0', 'يوجد تصنيف اسمه بالعربية «شاي». اختر اسماً آخر.');
 
         $this->assertSame('قهوة', $category->fresh()->name_ar);
     }
@@ -171,7 +171,7 @@ class CategoryApiTest extends TestCase
 
         $this->deleteJson("/api/v1/categories/{$full->id}")
             ->assertUnprocessable()
-            ->assertJsonPath('message', 'ما بينحذف تصنيف فيه منتجات. انقل منتجاته أو أخفيه.');
+            ->assertJsonPath('message', 'لا يمكن حذف تصنيف يحتوي على منتجات. انقل منتجاته أو أخفِه.');
         $this->deleteJson("/api/v1/categories/{$linked->id}")->assertUnprocessable();
         $this->deleteJson("/api/v1/categories/{$empty->id}")->assertNoContent();
 
@@ -186,7 +186,7 @@ class CategoryApiTest extends TestCase
         Sanctum::actingAs(User::factory()->staff()->create(), ['ops']);
         $category = Category::factory()->create(['name_ar' => 'قهوة']);
 
-        $this->getJson('/api/v1/categories')->assertForbidden()->assertJsonPath('message', 'هاي الميزة للمالك بس.');
+        $this->getJson('/api/v1/categories')->assertForbidden()->assertJsonPath('message', 'هذه الميزة للمالك فقط.');
         $this->postJson('/api/v1/categories', ['name_ar' => 'شاي', 'name_en' => 'Tea', 'slug' => 'tea'])->assertForbidden();
         $this->patchJson("/api/v1/categories/{$category->id}", ['name_ar' => 'تغيير'])->assertForbidden();
         $this->putJson("/api/v1/categories/{$category->id}/visibility", ['visible' => false])->assertForbidden();

@@ -9,7 +9,7 @@ return [
         'body' => ':place · :name · :total د.أ',
     ],
     'order_withdrawn' => [
-        'title' => 'الزبون لغى الطلب :n',
+        'title' => 'ألغى العميل الطلب :n',
     ],
     'waiter_call' => [
         'title' => 'نداء النادل',

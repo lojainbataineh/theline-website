@@ -219,7 +219,7 @@ class ApiClient {
   ApiException _error(DioException e) {
     final response = e.response;
     if (response == null) {
-      return ApiException(0, locale == 'en' ? 'No connection to the shop server.' : 'لا يوجد اتصال بسيرفر المحل.');
+      return ApiException(0, locale == 'en' ? 'No connection to the shop server.' : 'لا يوجد اتصال بخادم المحل.');
     }
     final body = response.data is Map ? (response.data as Map).cast<String, dynamic>() : <String, dynamic>{};
     final errors = body['errors'] is Map ? (body['errors'] as Map).values.expand((v) => v is List ? v : [v]).join('\n') : null;

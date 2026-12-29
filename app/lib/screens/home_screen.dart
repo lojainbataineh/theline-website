@@ -14,6 +14,7 @@ import '../widgets/shop_status_bar.dart';
 import 'order_screen.dart';
 import 'admin_panel_screen.dart';
 import 'admin_tab.dart';
+import 'categories_screen.dart';
 import 'sections/branches_screen.dart';
 import 'sections/content_screen.dart';
 import 'sections/customers_screen.dart';
@@ -90,8 +91,16 @@ class _HomeScreenState extends State<HomeScreen> {
         AdminSection.customers => const CustomersScreen(),
         AdminSection.messages => const MessagesScreen(),
         AdminSection.ratings => const RatingsScreen(),
-        AdminSection.content => const SiteContentScreen(),
+        AdminSection.products => const ProductsScreen(),
+        AdminSection.categories => const CategoriesScreen(),
         AdminSection.branches => const BranchesScreen(),
+        AdminSection.contentHeader => SettingsScreen(group: 'content_header', title: tr(context, 'cg_header'), fields: contentFields['header']!),
+        AdminSection.contentHome => SettingsScreen(group: 'content_home', title: tr(context, 'cg_home'), fields: contentFields['home']!),
+        AdminSection.about => SettingsScreen(group: 'content_about', title: tr(context, 'cg_about'), fields: contentFields['about']!),
+        AdminSection.contentBranches => SettingsScreen(group: 'content_branches', title: tr(context, 'cg_branches'), fields: contentFields['branches']!),
+        AdminSection.contentFooter => SettingsScreen(group: 'content_footer', title: tr(context, 'cg_footer'), fields: contentFields['footer']!),
+        AdminSection.legal => const LegalScreen(),
+        AdminSection.delivery => SettingsScreen(group: 'delivery', title: tr(context, 'sec_delivery'), fields: deliveryFields),
         AdminSection.loyalty => const LoyaltyScreen(),
         AdminSection.reports => const ReportsScreen(),
         AdminSection.payment => SettingsScreen(group: 'payments', title: tr(context, 'sec_payment'), fields: paymentFields),

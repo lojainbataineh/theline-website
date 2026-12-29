@@ -40,7 +40,7 @@ class ProductSectionsAdminTest extends AdminTestCase
             ->assertCountTableRecords(Product::count());
 
         $titles = $sections->map(fn (Category $category): string => $category->name_ar)->all();
-        $titles[] = 'بدون فئة';
+        $titles[] = 'بدون تصنيف';
         $page->assertSeeInOrder($titles);
 
         $first = $sections->first();
@@ -173,7 +173,7 @@ class ProductSectionsAdminTest extends AdminTestCase
             ])
             ->assertHasActionErrors(['name_ar' => 'unique', 'name_en' => 'unique'])
             ->tap(fn ($page) => $this->assertContains(
-                'في فئة اسمها بالعربي «'.$existing->name_ar.'». اختار اسم ثاني.',
+                'يوجد تصنيف اسمه بالعربية «'.$existing->name_ar.'». اختر اسماً آخر.',
                 $page->errors()->all(),
             ));
 

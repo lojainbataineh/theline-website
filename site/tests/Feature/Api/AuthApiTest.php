@@ -31,7 +31,7 @@ class AuthApiTest extends TestCase
         User::factory()->create(['email' => 'nobody@theline.test']);
 
         $this->postJson('/api/v1/auth/login', ['email' => 'staff@theline.test', 'password' => 'wrong', 'device_name' => 'x'], ['Accept-Language' => 'ar'])
-            ->assertUnprocessable()->assertJsonPath('errors.email.0', 'البريد أو كلمة المرور غلط.');
+            ->assertUnprocessable()->assertJsonPath('errors.email.0', 'البريد الإلكتروني أو كلمة المرور غير صحيحة.');
         $this->postJson('/api/v1/auth/login', ['email' => 'staff@theline.test', 'password' => 'wrong', 'device_name' => 'x'], ['Accept-Language' => 'en'])
             ->assertUnprocessable()->assertJsonPath('errors.email.0', 'Wrong email or password.');
         $this->postJson('/api/v1/auth/login', ['email' => 'nobody@theline.test', 'password' => 'password', 'device_name' => 'x'])

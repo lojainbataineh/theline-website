@@ -2196,3 +2196,33 @@ them» (orders kept 5 years, contact messages 1 year). The pasted prompt:
 > the loyalty change log and balances, and the terms and privacy texts editable by the owner (untouched = automatic).
 > Web admin first with the same rules, then the API and the app; update the legal texts if what the site does changes.
 > Test, then install on the emulator and the phone.
+
+## Protocol Step 7 follow-up — every editable section in the app's side menu, formal Arabic
+- Date: 2026-12-29 · Branch: `admin-sections` (not merged)
+
+### Prompt (in full)
+> هل تذكر الثلاث شحطات في التطبيق اريد منك اضافة داخلها اي شيئ يمكن تعديله وسوا ذكرته او لم تذكره في الثلاث شحطات وخانة نبذة عنا ايضا ضيها في الثلاث شحطات واريد منك في خانة الادارة اضافة فروعنا مع امكانية التعديل ولا تختر كلمات بلغة عاميه
+
+### What was produced
+- The app's side menu (☰) now lists everything the owner can edit, in four groups:
+  - الطلبات (unchanged);
+  - المحل: الإدارة، المنتجات، التصنيفات، الطاولات وبطاقات QR، العملاء، رسائل العملاء، التقييمات، فروعنا، نقاط الولاء (owner with the permission)، المبيعات;
+  - محتوى الموقع: القائمة العلوية، الصفحة الرئيسية، نبذة عنا، نصوص صفحة الفروع، أسفل الموقع، الشروط والأحكام;
+  - الإعدادات: إعدادات الدفع، إعدادات المتجر، and a new «التوصيل والاستلام» (pickup and home delivery switches, the distance bands with add and delete, the shop pin). It is the web admin's delivery page through the existing `delivery` settings group. Delivery stays OFF.
+  Staff still see the orders only.
+- «فروعنا» was already a card in «الإدارة» with add, edit, delete, photo and the on-site switch. Its texts are now formal.
+- Formal Arabic (no dialect) for every team-facing text:
+  - the app (`app/lib/l10n.dart`, about 230 strings);
+  - the web admin (`lang/ar/admin.php`);
+  - the live screen and sign-in (`lang/ar/ops.php`);
+  - the team pushes (`lang/ar/app_push.php`);
+  - the loyalty admin texts (`lang/ar/loyalty.php` `admin` and `api`).
+  The wording changes «المنيو» → «قائمة الطعام», «الزبون» → «العميل» and «كاش» → «نقداً». The customer-facing site keeps its own voice: it was not part of the request.
+- Tests updated for the new wording. Site 389 passed. App analyze clean, 56 tests passed. Checked on the emulator (menu groups, delivery screen, band row, leave-without-saving). Installed on the phone.
+
+### For the next shop's migration
+- Write the team's texts (app, web admin, live screen) in formal Arabic from the start; keep dialect, if any, for the customer side only.
+- Every settings group the web admin has gets an app screen and a menu entry in the same step.
+
+### Reusable prompt (template)
+> In {SHOP_NAME}'s dashboard app, put every section the owner can edit in the side menu, grouped (orders, shop, site content with each page, settings including delivery), staff keeping the orders only. Write every team-facing text (app, web admin, live screen, pushes) in formal Arabic, update the tests for the wording, then install on the emulator and the phone.

@@ -15,6 +15,7 @@ class SettingField {
   const SettingField.text(this.key, this.label, {this.hint, this.ltr = false, this.lines = 1}) : kind = 'text';
   const SettingField.number(this.key, this.label, {this.hint}) : kind = 'number', ltr = true, lines = 1;
   const SettingField.heading(this.label) : key = '', kind = 'heading', hint = null, ltr = false, lines = 1;
+  const SettingField.bands(this.key, this.label, {this.hint}) : kind = 'bands', ltr = true, lines = 1;
 
   final String key;
   final String label;
@@ -31,6 +32,18 @@ const paymentFields = [
   SettingField.toggle('payments.cliq.enabled', 'pay_cliq'),
   SettingField.text('payments.cliq.alias', 'cliq_alias', ltr: true),
   SettingField.text('payments.cliq.account_name', 'cliq_name'),
+];
+
+const deliveryFields = [
+  SettingField.heading('dl_channels'),
+  SettingField.toggle('pickup.enabled', 'dl_pickup'),
+  SettingField.toggle('delivery.enabled', 'dl_delivery'),
+  SettingField.heading('dl_bands'),
+  SettingField.bands('delivery.bands', 'dl_bands', hint: 'dl_bands_hint'),
+  SettingField.heading('dl_origin'),
+  SettingField.number('delivery.origin.lat', 'branch_lat', hint: 'branch_pin_example'),
+  SettingField.number('delivery.origin.lng', 'branch_lng', hint: 'branch_pin_example'),
+  SettingField.text('delivery.origin.address', 'dl_origin_address'),
 ];
 
 const storefrontFields = [
@@ -280,6 +293,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
             style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: Brand.cream),
           ),
         );
+      case 'bands':
+        return _Bands(
+          bands: ((readPath(data, field.key) as List?) ?? const []).map((b) => (b as Map).cast<String, dynamic>()).toList(),
+          hint: field.hint == null ? null : tr(context, field.hint!),
+          onChanged: (bands) => setState(() {
+            writePath(data, field.key, bands);
+            _dirty = true;
+          }),
+        );
       case 'toggle':
         return Card(
           margin: const EdgeInsets.only(bottom: 8),
@@ -336,4 +358,66 @@ void writePath(Map<String, dynamic> data, String key, dynamic value) {
     node = (node[part] ??= <String, dynamic>{}) as Map;
   }
   node[parts.last] = value;
+}
+
+/// The delivery distance bands: each row "from km, to km, fee JOD", in order, with a button to add one and a delete
+/// button per row. The site checks they are in order and do not overlap.
+class _Bands extends StatelessWidget {
+  const _Bands({required this.bands, required this.onChanged, this.hint});
+
+  final List<Map<String, dynamic>> bands;
+  final ValueChanged<List<Map<String, dynamic>>> onChanged;
+  final String? hint;
+
+  void _set(int index, String key, String raw) {
+    final next = [for (final b in bands) {...b}];
+    next[index][key] = double.tryParse(raw.trim()) ?? raw.trim();
+    onChanged(next);
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      if (hint != null) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(hint!, style: const TextStyle(color: Brand.ash))),
+      for (final (index, band) in bands.indexed)
+        Card(
+          key: ObjectKey(band),
+          margin: const EdgeInsets.only(bottom: 8),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(10, 10, 4, 10),
+            child: Row(
+              children: [
+                for (final (key, label) in [('from', 'dl_from'), ('to', 'dl_to'), ('fee', 'dl_fee')]) ...[
+                  Expanded(
+                    child: TextFormField(
+                      initialValue: band[key] == null ? '' : '${band[key]}',
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
+                      textDirection: TextDirection.ltr,
+                      decoration: InputDecoration(labelText: tr(context, label)),
+                      onChanged: (v) => _set(index, key, v),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                ],
+                IconButton(
+                  tooltip: tr(context, 'delete'),
+                  icon: const Icon(Icons.delete_outline, color: Brand.red),
+                  onPressed: () => onChanged([for (final (i, b) in bands.indexed) if (i != index) b]),
+                ),
+              ],
+            ),
+          ),
+        ),
+      OutlinedButton.icon(
+        onPressed: () {
+          final last = bands.isEmpty ? null : bands.last['to'];
+          onChanged([...bands, {'from': last is num ? last : 0, 'to': null, 'fee': null}]);
+        },
+        icon: const Icon(Icons.add),
+        label: Text(tr(context, 'dl_add_band')),
+      ),
+    ],
+  );
 }

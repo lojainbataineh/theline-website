@@ -14,18 +14,28 @@ enum AdminSection {
   calls(Icons.room_service, 'sec_calls', ownerOnly: false, group: 'orders'),
   today(Icons.today, 'sec_today', ownerOnly: false, group: 'orders'),
   allOrders(Icons.list_alt, 'sec_all_orders', ownerOnly: false, group: 'orders'),
-  menu(Icons.restaurant_menu, 'sec_menu', ownerOnly: true, group: 'shop'),
+  // The «الإدارة» tab (the owner's cards; the staff's products)
+  menu(Icons.dashboard_outlined, 'tab_admin', ownerOnly: true, group: 'shop'),
+  products(Icons.diamond_outlined, 'card_products', ownerOnly: true, group: 'shop'),
+  categories(Icons.category_outlined, 'categories', ownerOnly: true, group: 'shop'),
   tables(Icons.qr_code_2, 'sec_tables', ownerOnly: true, group: 'shop'),
   customers(Icons.people_alt_outlined, 'sec_customers', ownerOnly: true, group: 'shop'),
   messages(Icons.mail_outline, 'sec_messages', ownerOnly: true, group: 'shop'),
   ratings(Icons.star_outline, 'sec_ratings', ownerOnly: true, group: 'shop'),
-  content(Icons.web_outlined, 'sec_content', ownerOnly: true, group: 'shop'),
   branches(Icons.place_outlined, 'sec_branches', ownerOnly: true, group: 'shop'),
   // Loyalty points (FEATURE-REVIEW item 13): an owner with the "manage loyalty" permission only
   loyalty(Icons.stars_outlined, 'sec_loyalty', ownerOnly: true, group: 'shop'),
   reports(Icons.bar_chart, 'sec_reports', ownerOnly: true, group: 'shop'),
+  // «محتوى الموقع»: every page of the site whose texts the shop edits
+  contentHeader(Icons.menu, 'cg_header', ownerOnly: true, group: 'content'),
+  contentHome(Icons.home_outlined, 'cg_home', ownerOnly: true, group: 'content'),
+  about(Icons.info_outline, 'sec_about', ownerOnly: true, group: 'content'),
+  contentBranches(Icons.signpost_outlined, 'cg_branches', ownerOnly: true, group: 'content'),
+  contentFooter(Icons.vertical_align_bottom, 'cg_footer', ownerOnly: true, group: 'content'),
+  legal(Icons.gavel_outlined, 'cg_legal', ownerOnly: true, group: 'content'),
   payment(Icons.payments_outlined, 'sec_payment', ownerOnly: true, group: 'settings'),
-  store(Icons.storefront_outlined, 'sec_store', ownerOnly: true, group: 'settings');
+  store(Icons.storefront_outlined, 'sec_store', ownerOnly: true, group: 'settings'),
+  delivery(Icons.delivery_dining_outlined, 'sec_delivery', ownerOnly: true, group: 'settings');
 
   const AdminSection(this.icon, this.label, {required this.ownerOnly, required this.group});
 
@@ -55,7 +65,7 @@ class AppDrawer extends StatelessWidget {
     final state = AppScope.of(context);
     final user = state.user;
     final sections = AdminSection.visibleTo(user);
-    final groups = ['orders', 'shop', 'settings'].where((g) => sections.any((s) => s.group == g));
+    final groups = ['orders', 'shop', 'content', 'settings'].where((g) => sections.any((s) => s.group == g));
 
     return Drawer(
       backgroundColor: Brand.char,
