@@ -23,6 +23,9 @@ What changes from one shop to the next, in the placeholders of Baianati's migrat
 | {HOURS} | 09:00 to 02:00 daily, from the Instagram bio; last order open; confirm with the shop |
 | {TIMES} | 5 minutes on every product today; per km, handover and busy mode open (decided with Step 10) |
 | {LOYALTY} | Points by amount paid, every 5 JOD = 1 point by default, OFF at launch (BRIEF 8.12) |
+| {LEGAL_KEEP} | Orders 5 years, contact messages 1 year, sessions 2 hours idle (BRIEF 8.13) |
+| {DATA_LAW} | Jordan's Personal Data Protection Law No. 24 of 2023 |
+| {RETURNS_POLICY} | No returns or exchanges after receiving, except an item different from the order or faulty (BRIEF 8.13) |
 | {ORDERS_PER_MONTH} | 11 in 30 days (105.50 JOD, average 9.59 JOD); 69 since 21 Jun 2026 |
 | {PACKAGE_ID} | com.baianati.theline.dashboard |
 | {SENDER_AND_KEYS} | Firebase: done (app file in place; FIREBASE_CREDENTIALS line in .env). GitHub private repo: done. Release signing key: done. Google Cloud key (Maps JS, Places New, Routes), WhatsApp sender, domain: open |
@@ -1970,3 +1973,136 @@ Follow-ups from Baianati: «Commit it, then plan OK», then «complete» (twice)
 > A ledger of rows never edited, balance = sum, each event keyed once. Show points on checkout, a «My points» page,
 > the order page and the receipt; reports split offer and reward discounts; keep older API fields. Draft the points
 > terms for approval. Say that points are only as safe as the customer sign-in.
+
+## Step 10 — privacy policy and terms and conditions (legal-pages)
+- Date: 2026-12-29 · Branch: `legal-pages` (from `loyalty`, which equals master at `2365844`). Not merged: waits
+  for Baianati's OK.
+
+### Prompt (in full)
+Baianati pasted a prompt written for another shop (Top Secret Fashion) and wrote «بدي ااكد انه ما يكون في ارجاع».
+Asked which shop it was for, they answered «اعملي نفسه ل the line», and approved the draft with «Approved, add
+them» (orders kept 5 years, contact messages 1 year). The pasted prompt:
+
+> Write and add the privacy policy and the terms and conditions for topsecret.
+> Read CLAUDE.md, docs/MIGRATION-LOG.md, docs/BRIEF.md and docs/DESIGN.md first.
+> Check that git is clean and work on a new branch, legal-pages, from the
+> current branch.
+>
+> First check how the site really works: what customer data is saved and where,
+> cookies and browser storage, outside services (WhatsApp, Firebase, maps),
+> delivery bands, payment and cancelling. Describe only what is true and active
+> now. Do not mention merchants, card payments, international shipping or
+> identity documents. Use https://foodlysooq.com/en/privacy-policy only to see
+> which topics such a page covers. Never copy its text or its name.
+>
+> Write in clear, simple Arabic (addressing women customers, as the site does)
+> and matching English. Then show me both full texts and wait for my OK before
+> putting them on the site.
+>
+> A. Privacy policy (/privacy)
+> 1. Who we are: Top Secret Fashion, Irbid, with the contact details from the
+> site.
+> 2. What we collect and why: name, phone, address or location, orders, notes,
+> reviews and loyalty points, only where the site really uses them.
+> 3. Who receives it: the shop's staff, delivery, and the technical services we
+> really use. We do not sell customer data.
+> 4. Cookies and browser storage, how long data is kept, and how it is
+> protected, with no exaggerated promises. If no keeping period is set, ask me.
+> 5. The customer's rights: see, correct or delete her data, withdraw consent
+> and object, and how to ask us. Follow Jordan's Personal Data Protection Law
+> No. 24 of 2023.
+> 6. Marketing messages only with her consent, with an easy way to stop.
+> 7. Changes to the policy, and the date of the last update.
+>
+> B. Terms and conditions (/terms)
+> 1. Using the site, account and correct phone number and address.
+> 2. Products: pictures and colours may look slightly different on each screen.
+> The customer must check size, colour and description before ordering.
+> 3. Prices in Jordanian dinars; the delivery fee is shown before confirming.
+> 4. Orders depend on availability and the shop's confirmation. Cash only.
+> 5. Delivery and pickup, by the site's real rules. Do not promise a delivery
+> time that the shop has not given.
+> 6. Cancelling: possible by contacting the shop before the order leaves.
+> 7. Returns, as its own clear section, with this exact text:
+> Arabic: "جميع المبيعات نهائية، ولا يوجد إرجاع أو تبديل بعد استلام الطلب، بما
+> في ذلك تغيير الرأي أو اختيار مقاس أو لون غير مناسب. يُستثنى من ذلك وصول قطعة
+> معيبة أو مختلفة عن الطلب، ويُرجى التواصل معنا فور ملاحظة ذلك. لا تنتقص هذه
+> الشروط من أي حق يمنحه القانون الأردني للمستهلك."
+> English: "All sales are final. There are no returns or exchanges after
+> delivery, including for a change of mind or an unsuitable size or colour. The
+> exception is an item that arrives defective or different from the order;
+> please contact us as soon as you notice. These terms do not reduce any right
+> given to consumers by Jordanian law."
+> 8. Loyalty points, only if the system is switched on.
+> 9. Reviews, use of our pictures and logo, changes to the terms, Jordanian law,
+> and contact details.
+>
+> C. On the site, after my OK
+> 1. Replace the current /privacy and /terms texts. Keep a copy of the old texts
+> in docs/. Keep the same URLs and the current design, and make the pages easy
+> to read on a phone.
+> 2. Links in the footer and the top menu.
+> 3. Product page and bag, a short line: "لا يوجد إرجاع أو تبديل، إلا للقطعة
+> المعيبة أو المختلفة عن الطلب", linked to the returns section.
+> 4. Checkout: an unticked box "قرأتُ الشروط والأحكام وسياسة عدم الإرجاع وأوافق
+> عليها", with links. The server refuses the order without it. Save the date and
+> the version of the terms on the order. Keep older API clients working.
+> 5. The same short line at the bottom of the printed invoice.
+> 6. Remove any other text that promises returns or exchanges.
+>
+> D. Test Arabic and English at 390 and 1440 px, all links, and one order on the
+> test database with and without the box. Run all older tests. Add "a lawyer
+> approves the legal texts" to the before-launch list in docs/BRIEF.md. Commit
+> and update docs/MIGRATION-LOG.md. Do not merge until I approve. Do not deploy
+> anything, and never send anything to the live site.
+>
+> At the end, tell me in simple Arabic what is done and what I still need to
+> decide.
+
+### What was produced (decisions in BRIEF 8.13)
+- `site/lang/{ar,en}/legal.php`: both texts, approved; `App\Shop\LegalText` hides lines for switched-off
+  features (delivery, CliQ, loyalty, per-person fee, pickup) and fills the shop's values; one view
+  `partials/legal-page.blade.php` with a numbered contents list, section anchors and a highlighted returns section,
+  larger type and line height on phones. The old texts are in docs/LEGAL-OLD-2026-12-28.md.
+- Links: footer (already), the phone menu, the desktop bar from 1320 px.
+- The no-returns line on the item sheet (shop.js), the bag and the confirm step, and the bottom of the receipt.
+- The terms box at checkout (`acceptTerms`, `accepted` rule); orders save `terms_accepted_at` and `terms_version`
+  (migration `2026_12_29_145412`); the API's order adds `terms`.
+- `php artisan shop:prune` (with `--dry-run`), daily at 04:30: orders and waiter calls older than 5 years, contact
+  messages older than 12 months, customers left with no orders and no points; never the loyalty ledger.
+- BRIEF section 9 "Before launch" (new), with "a lawyer approves the legal texts"; docs/API.md.
+
+### Checked
+- `php artisan test`: 380 passed (8 new in LegalPagesTest; the older checkout tests now tick the box).
+- Browser at 390 px and 1440 px, Arabic and English: both pages, the contents links and #returns, the phone menu and
+  the desktop bar, the item sheet and bag line, the box in both languages. Every link on /terms answers 200.
+- A local order without the box was refused with the message; with it, order #1028 saved version 2026-12-29.
+
+### Problems and fixes
+- The pasted prompt was for another shop: asked first, then adapted (a coffee house, no sizes; delivery off).
+- The site's reset hid list bullets and numbers on the legal pages: set them back. Section anchors landed under the
+  header and table bar: scroll margin 150 px.
+- `ShopStatusTest`: ticking the box is a round trip that re-reads the status the customer saw, so the test ticks it
+  before the status changes.
+- Pruning the loyalty ledger would change balances: the ledger is kept, and the privacy line says so.
+
+### Not checked yet
+- The printed receipt on paper; the scheduler on the real host.
+
+### For the next shop's migration
+- Build the legal pages from the settings (features on or off) from the start, so they never describe a switched-off
+  channel.
+- Decide the keeping periods with the shop before writing the privacy policy, and ship the clean-up job with it.
+
+### Reusable prompt (template)
+> Write the privacy policy and terms for {SHOP_NAME} on a branch of its own. First check what the site really saves,
+> its cookies and outside services, {CHANNELS}, {PAYMENTS} and cancelling; describe only what is active and hide
+> lines for switched-off features. Privacy: who we are ({CITY}, the contact settings), what is kept and why, who sees
+> it, cookies, keeping periods ({LEGAL_KEEP}) with a daily clean-up, protection without big promises, rights under
+> {DATA_LAW}, marketing only with consent, changes and date. Terms: account and phone, items, prices in {CURRENCY}
+> with {QR_PERSON_FEE}, confirmation, receiving, cancelling, returns ({RETURNS_POLICY}), loyalty only when on,
+> general clauses and contact. Show both texts in {LANGUAGES} and wait for OK. Then: the pages, links in the footer
+> and the top menu, a short returns line on the item sheet, the bag and the receipt, an unticked terms box at checkout
+> that the server requires and saves with the terms version, tests in both languages at 390 and 1440 px, and "a lawyer
+> approves the legal texts" on the before-launch list. Do not merge until approved.
+

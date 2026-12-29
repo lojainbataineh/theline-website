@@ -83,7 +83,7 @@ class CheckoutTest extends TestCase
             ->assertSee(__('checkout.pickup'))
             ->assertDontSee(__('checkout.fast'))
             ->set('notes', 'Less sugar')
-            ->call('placeOrder')
+            ->set('acceptTerms', true)->call('placeOrder')
             ->assertHasNoErrors()
             ->assertRedirect(route('orders.show', Order::first()));
 
@@ -115,7 +115,7 @@ class CheckoutTest extends TestCase
         $caramel = OptionValue::factory()->for($extras, 'group')->create(['name_ar' => 'كراميل', 'name_en' => 'Caramel', 'price' => 0.5]);
         app(Cart::class)->add($product->id, 2, [$caramel->id], 'Oat milk');
 
-        $this->signedIn()->call('placeOrder')->assertHasNoErrors();
+        $this->signedIn()->set('acceptTerms', true)->call('placeOrder')->assertHasNoErrors();
 
         $line = Order::first()->lines->first();
         $this->assertSame(['لاتيه', 'Latte', '3.50', 2, '7.00', 'Oat milk'], [$line->name_ar, $line->name_en, $line->unit_price, $line->qty, $line->total, $line->note]);
@@ -130,7 +130,7 @@ class CheckoutTest extends TestCase
     {
         Order::factory()->create(['number' => 1041]);
 
-        $this->signedIn()->call('placeOrder')->assertHasNoErrors();
+        $this->signedIn()->set('acceptTerms', true)->call('placeOrder')->assertHasNoErrors();
 
         $this->assertSame(1042, Order::latest('id')->first()->number);
     }
@@ -141,7 +141,7 @@ class CheckoutTest extends TestCase
 
         $this->get('/checkout')->assertSee(__('orders.closed'));
         $this->get('/menu')->assertSee(__('orders.closed_bar'));
-        $this->signedIn()->call('placeOrder')->assertHasErrors('closed');
+        $this->signedIn()->set('acceptTerms', true)->call('placeOrder')->assertHasErrors('closed');
 
         $this->assertSame(0, Order::count());
         $this->assertSame(2, app(Cart::class)->count());
@@ -167,15 +167,15 @@ class CheckoutTest extends TestCase
 
         $this->signedIn()
             ->set('method', 'delivery')
-            ->call('placeOrder')
+            ->set('acceptTerms', true)->call('placeOrder')
             ->assertHasErrors('savedAddress')
             ->set('address', [...self::ADDRESS, 'km' => 7])
             ->call('saveAddress')
-            ->call('placeOrder')
+            ->set('acceptTerms', true)->call('placeOrder')
             ->assertHasErrors('savedAddress')
             ->set('address', self::ADDRESS)
             ->call('saveAddress')
-            ->call('placeOrder')
+            ->set('acceptTerms', true)->call('placeOrder')
             ->assertHasNoErrors();
 
         $order = Order::first();
@@ -205,7 +205,7 @@ class CheckoutTest extends TestCase
         $this->signedIn()
             ->assertSee('طاولة 7 (#7)')
             ->assertSee('1.50 د.أ')
-            ->call('placeOrder')
+            ->set('acceptTerms', true)->call('placeOrder')
             ->assertHasNoErrors();
 
         $order = Order::first();
@@ -222,7 +222,7 @@ class CheckoutTest extends TestCase
         $this->seedTables();
         $this->get('/?table=table-19&source=qr');
 
-        $this->signedIn()->call('placeOrder')->assertHasNoErrors();
+        $this->signedIn()->set('acceptTerms', true)->call('placeOrder')->assertHasNoErrors();
 
         $this->assertSame(['table-19', 'طاولة 19 (#19)', 1], [Order::first()->table_code, Order::first()->sales_unit_name, Order::first()->people]);
     }
@@ -243,7 +243,7 @@ class CheckoutTest extends TestCase
         $this->get('/?table=7');
 
         $this->postJson('/table/people', ['people' => 3])->assertStatus(409);
-        $this->signedIn()->call('placeOrder')->assertHasNoErrors();
+        $this->signedIn()->set('acceptTerms', true)->call('placeOrder')->assertHasNoErrors();
 
         $order = Order::first();
         $this->assertSame([OrderChannel::Table, 0, '0.00', '6.00'], [$order->channel, $order->people, $order->person_fee, $order->total]);
@@ -255,11 +255,11 @@ class CheckoutTest extends TestCase
         $this->get('/?table=STREET%201&source=qr');
 
         $this->signedIn()
-            ->call('placeOrder')
+            ->set('acceptTerms', true)->call('placeOrder')
             ->assertHasErrors(['carType', 'carColor'])
             ->set('carType', 'Kia')
             ->set('carColor', 'White')
-            ->call('placeOrder')
+            ->set('acceptTerms', true)->call('placeOrder')
             ->assertHasNoErrors();
 
         $order = Order::first();
@@ -271,7 +271,7 @@ class CheckoutTest extends TestCase
         $this->seedTables();
         $this->get('/?table=TABLE%2099&source=qr');
 
-        $this->signedIn()->call('placeOrder')->assertHasNoErrors();
+        $this->signedIn()->set('acceptTerms', true)->call('placeOrder')->assertHasNoErrors();
 
         $this->assertSame([OrderChannel::Pickup, null], [Order::first()->channel, Order::first()->sales_unit_id]);
     }
@@ -283,8 +283,8 @@ class CheckoutTest extends TestCase
 
     public function test_online_card_payment_is_refused(): void
     {
-        $this->signedIn()->set('payment', 'card')->call('placeOrder')->assertHasErrors('payment');
-        $this->signedIn()->set('payment', 'cliq')->call('placeOrder')->assertHasErrors('payment');
+        $this->signedIn()->set('payment', 'card')->set('acceptTerms', true)->call('placeOrder')->assertHasErrors('payment');
+        $this->signedIn()->set('payment', 'cliq')->set('acceptTerms', true)->call('placeOrder')->assertHasErrors('payment');
 
         $this->assertSame(0, Order::count(), 'CliQ and Visa are OFF for this shop, like online card.');
     }
@@ -293,7 +293,7 @@ class CheckoutTest extends TestCase
     {
         config(['shop.payments.visa_on_delivery.enabled' => true]);
 
-        $this->signedIn()->set('payment', 'visa')->call('placeOrder')->assertHasNoErrors();
+        $this->signedIn()->set('payment', 'visa')->set('acceptTerms', true)->call('placeOrder')->assertHasNoErrors();
 
         $this->assertSame([PaymentMethod::Visa, PaymentStatus::Unpaid], [Order::first()->payment_method, Order::first()->payment_status]);
     }
@@ -304,9 +304,9 @@ class CheckoutTest extends TestCase
         config(['shop.payments.cliq' => ['enabled' => true, 'alias' => 'THELINE', 'account_name' => 'The Line']]);
 
         $checkout = $this->signedIn()->set('payment', 'cliq')->assertSee('THELINE');
-        $checkout->call('placeOrder')->assertHasErrors('receipt');
+        $checkout->set('acceptTerms', true)->call('placeOrder')->assertHasErrors('receipt');
 
-        $checkout->set('receipt', UploadedFile::fake()->image('transfer.jpg'))->call('placeOrder')->assertHasNoErrors();
+        $checkout->set('receipt', UploadedFile::fake()->image('transfer.jpg'))->set('acceptTerms', true)->call('placeOrder')->assertHasNoErrors();
 
         $order = Order::first();
         $this->assertSame([PaymentMethod::Cliq, PaymentStatus::AwaitingReview], [$order->payment_method, $order->payment_status]);
@@ -316,7 +316,7 @@ class CheckoutTest extends TestCase
 
     public function test_an_order_note_longer_than_500_characters_is_refused(): void
     {
-        $this->signedIn()->set('notes', str_repeat('a', 501))->call('placeOrder')->assertHasErrors('notes');
+        $this->signedIn()->set('notes', str_repeat('a', 501))->set('acceptTerms', true)->call('placeOrder')->assertHasErrors('notes');
     }
 
     public function test_cart_lines_change_from_the_checkout(): void
@@ -334,9 +334,9 @@ class CheckoutTest extends TestCase
 
     public function test_a_returning_customer_keeps_one_account(): void
     {
-        $this->signedIn()->call('placeOrder');
+        $this->signedIn()->set('acceptTerms', true)->call('placeOrder');
         app(Cart::class)->add($this->product->id);
-        $this->signedIn()->call('placeOrder');
+        $this->signedIn()->set('acceptTerms', true)->call('placeOrder');
 
         $this->assertSame(1, Customer::count());
         $this->assertSame(2, Customer::first()->orders()->count());
@@ -378,7 +378,7 @@ class CheckoutTest extends TestCase
             ->assertSet('address.km', 4.2)
             ->assertSet('address.estimated', false)
             ->call('saveAddress')
-            ->call('placeOrder')
+            ->set('acceptTerms', true)->call('placeOrder')
             ->assertHasNoErrors();
 
         $order = Order::first();
@@ -406,7 +406,7 @@ class CheckoutTest extends TestCase
             ->dispatch('pin-picked', lat: self::PIN['lat'], lng: self::PIN['lng'])
             ->set('address.km', 0.5)
             ->call('saveAddress')
-            ->call('placeOrder')
+            ->set('acceptTerms', true)->call('placeOrder')
             ->assertHasNoErrors();
 
         $this->assertSame(['8.00', '3.00'], [Order::first()->distance_km, Order::first()->delivery_fee]);
@@ -441,7 +441,7 @@ class CheckoutTest extends TestCase
             ->set('address', $this->pinnedAddress())
             ->dispatch('pin-picked', lat: self::PIN['lat'], lng: self::PIN['lng'])
             ->call('saveAddress')
-            ->call('placeOrder')
+            ->set('acceptTerms', true)->call('placeOrder')
             ->assertHasErrors('savedAddress');
 
         $this->assertSame(0, Order::count());
@@ -459,7 +459,7 @@ class CheckoutTest extends TestCase
             ->dispatch('pin-picked', lat: self::PIN['lat'], lng: self::PIN['lng'])
             ->assertSet('address.estimated', true)
             ->call('saveAddress')
-            ->call('placeOrder')
+            ->set('acceptTerms', true)->call('placeOrder')
             ->assertHasNoErrors();
 
         $order = Order::first();
@@ -485,7 +485,7 @@ class CheckoutTest extends TestCase
 
         config(['shop.delivery.origin.lat' => 32.5600, 'shop.delivery.origin.lng' => 35.8600]);
 
-        $checkout->call('placeOrder')->assertHasNoErrors();
+        $checkout->set('acceptTerms', true)->call('placeOrder')->assertHasNoErrors();
 
         $this->assertSame(['9.00', '3.00'], [Order::first()->distance_km, Order::first()->delivery_fee]);
     }

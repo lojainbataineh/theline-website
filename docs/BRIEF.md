@@ -425,3 +425,26 @@ Asked by Baianati on 2026-12-29; replaces any per-product points plan. **Off at 
 | Sign-in | — | Points belong to the phone-number account. Until the WhatsApp code (item 1) exists, points are only as safe as that sign-in | Recorded for launch |
 | Terms | — | A draft «شروط النقاط» page in Arabic and English, linked from نقاطي and checkout, marked "draft" until Baianati approves it | The request's item 8 arrived cut off; this is the default used |
 
+
+### 8.13 Privacy policy and terms (legal-pages step, from / to / why)
+Asked and approved by Baianati on 2026-12-29 (texts in docs/LEGAL-DRAFT.md; the old texts in docs/LEGAL-OLD-2026-12-28.md).
+
+| Decision | From | To | Why |
+|---|---|---|---|
+| Terms | The platform's general template (intellectual property, liability, links) | The site's real rules: account and phone, items, prices in JOD with the per-person fee, pending until the shop accepts, cash only, table and pickup, the customer cancels while pending, **no returns or exchanges** except a wrong or faulty item, general clauses, Jordanian law | Say only what is true today |
+| Privacy | Step 10's rewrite (it named delivery, CliQ and car orders as if on) | Who we are, what is kept and why, who sees it (team, hosting, Firebase, Google Fonts, WhatsApp link), the two cookies, keeping periods, protection without big promises, rights under Law No. 24 of 2023, no marketing | Describe only what is active |
+| Switched-off features | Always written | A line for delivery, CliQ or loyalty shows only while it is on (`App\Shop\LegalText`); the fee, session minutes, address and payment methods come from the settings | The pages stay true when the shop changes a setting |
+| Keeping periods | None set | Orders (with ratings and waiter calls) 5 years, contact messages 1 year, sessions 2 hours idle; `php artisan shop:prune` runs daily at 04:30 and deletes older ones and customers left with nothing | Baianati's answer to the draft's question. The loyalty ledger is never pruned (the balance is its sum): the privacy line for it says so |
+| Wording | The Top Secret prompt addressed women | One customer as «أنت», as the rest of the site | A coffee house for everyone |
+| No-returns line | — | On the item sheet, the bag, the confirm step and the bottom of the receipt, linked to /terms#returns | The request |
+| Terms box | — | Unticked at the confirm step; the server refuses the order without it and saves `terms_accepted_at` and `terms_version` (config shop.legal.terms_version) on the order; the API adds `terms` (null on older orders) | Proof of what each customer agreed to; older apps ignore the new field |
+| Links | Footer only | Footer, the phone menu, and the desktop bar from 1320 px (narrower bars already hold six links) | The request |
+| Return promises | — | None existed anywhere on the site | Checked |
+
+## 9. Before launch
+Things that must be done before the site goes live (kept here so none is forgotten):
+1. WhatsApp code sign-in (FEATURE-REVIEW item 1): production refuses sign-in until it exists.
+2. **A lawyer approves the legal texts**: the privacy policy, the terms and conditions, and the loyalty points terms.
+3. The host runs Laravel's scheduler (one cron line, `php artisan schedule:run` every minute), so `shop:prune` keeps the promised keeping periods.
+4. The domain and the 301 redirect from theline.baianati.com (8.4, item 3).
+5. Google Maps keys from the shop's own Google Cloud project, before home delivery is switched on.

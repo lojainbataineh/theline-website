@@ -197,10 +197,21 @@
                 <a class="pts-terms" href="{{ route('points.terms') }}" target="_blank" rel="noopener">{{ __('loyalty.terms_link') }}</a>
               </p>
             @endif
+            {{-- No returns (terms section 7): the bag and the confirm step --}}
+            <p class="no-returns">{{ __('legal.no_returns') }}. <a href="{{ route('terms') }}#returns" target="_blank" rel="noopener">{{ __('legal.no_returns_more') }}</a></p>
           </div>
           @if ($step === 1)
             <button type="button" class="btn primary block" wire:click="proceed">{{ __('checkout.continue') }}</button>
           @else
+            {{-- The terms box: unticked; the server refuses the order without it and saves the terms version --}}
+            <label class="terms-ok">
+              <input type="checkbox" wire:model="acceptTerms">
+              <span>{!! __('legal.accept', [
+                'terms' => '<a href="'.e(route('terms')).'" target="_blank" rel="noopener">'.e(__('legal.accept_terms')).'</a>',
+                'returns' => '<a href="'.e(route('terms')).'#returns" target="_blank" rel="noopener">'.e(__('legal.accept_returns')).'</a>',
+              ]) !!}</span>
+            </label>
+            @error('acceptTerms') <p class="field-err">{{ $message }}</p> @enderror
             @error('closed') <p class="field-err">{{ $message }}</p> @enderror
             <button type="button" class="btn primary block" wire:click="placeOrder" wire:loading.attr="disabled" @disabled($totals['blocked'] || ! $receiving)>{{ __('checkout.confirm_pay') }}</button>
             <button type="button" class="btn outline block" wire:click="backToCart">{{ __('checkout.back_cart') }}</button>

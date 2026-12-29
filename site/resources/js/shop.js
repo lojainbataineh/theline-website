@@ -124,6 +124,7 @@ export function openItem(id) {
       ${groups ? `<h3 class="is-opts-h">${t("options_h")}</h3><form id="itemForm" onsubmit="return false">${groups}</form>` : ""}
       <div class="note-row"><span class="note-q"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span><b>${t("note_q")}</b><small id="noteSum"></small></span></span>
         <button type="button" class="link-btn" id="noteOpen">${t("note_add")}</button></div>
+      <p class="no-returns">${t("no_returns")}. <a href="${CFG.routes.returns}">${t("no_returns_more")}</a></p>
     </div>
     <div class="sh-foot">
       <div class="stepper"><button type="button" class="ghost" id="iMinus" aria-label="${t("qty_dec")}">−</button><span id="iQty">1</span><button type="button" class="ghost" id="iPlus" aria-label="${t("qty_inc")}">+</button></div>

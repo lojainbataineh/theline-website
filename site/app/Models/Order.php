@@ -30,6 +30,7 @@ class Order extends Model
         'subtotal', 'delivery_fee', 'person_fee', 'discount', 'total', 'payment_method', 'payment_status', 'receipt_path',
         'payment_reference', 'payment_note', 'payment_reviewed_at', 'payment_reviewed_by', 'notes', 'prep_minutes', 'status', 'locale',
         'loyalty_points', 'loyalty_rule', 'reward_id', 'reward', 'reward_points', 'reward_value',
+        'terms_accepted_at', 'terms_version',
     ];
 
     protected function casts(): array
@@ -55,6 +56,7 @@ class Order extends Model
             'reward' => 'array',
             'reward_points' => 'integer',
             'reward_value' => 'decimal:2',
+            'terms_accepted_at' => 'datetime',
         ];
     }
 

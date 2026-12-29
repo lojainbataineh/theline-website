@@ -72,7 +72,7 @@ class OffersTest extends TestCase
 
         Livewire::test(Checkout::class)
             ->set('name', 'Test Guest')->set('phone', '0791234567')->call('signIn')
-            ->call('placeOrder')->assertHasNoErrors();
+            ->set('acceptTerms', true)->call('placeOrder')->assertHasNoErrors();
 
         $line = Order::first()->lines->first();
         $this->assertSame(['1.00', '3.00', '2.00'], [$line->unit_price, $line->list_price, $line->total]);

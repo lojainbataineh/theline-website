@@ -12,7 +12,8 @@
       <p>{{ str_replace([':amount', ':points'], [number_format($rule->amountJod(), 2), $rule->points], $section['text']) }}</p>
     @endforeach
     <p><a href="{{ route('points') }}">{{ __('loyalty.title') }}</a></p>
-    @include('partials.legal-contact')
+    <h2>{{ __('legal.contact.title') }}</h2>
+    @include('partials.legal-contact-lines')
   </div>
 </main>
 @endsection

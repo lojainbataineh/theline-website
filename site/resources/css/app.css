@@ -424,6 +424,8 @@ p.field-err{margin:-2px 0 10px}
 @media(min-width:821px){.mobile-nav{display:none!important}}
 @media(max-width:820px){.menu-btn{display:inline-grid}}
 @media(min-width:821px) and (max-width:1080px){.nav-extra{display:none}}
+@media(max-width:1319px){.nav-legal{display:none}}
+.hdr-nav .nav-legal{font-size:14px;font-weight:500}
 /* review */
 .rv-lines{list-style:none;padding:0;margin:0 0 10px}
 .rv-lines li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14.5px}
@@ -467,6 +469,29 @@ a.c-row:hover{border-color:var(--red)}
 .legal h2{font-size:19px;margin:26px 0 6px}
 .legal p,.legal li{color:var(--ink-2)}
 .legal ul{padding-inline-start:22px}
+/* legal pages: easy to read on a phone (legal-pages step) */
+.legal{font-size:16.5px;line-height:1.85}
+.legal-date{color:var(--stone);font-size:14px;margin:-4px 0 10px}
+.legal-intro{font-size:17px}
+.legal-toc{border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin:18px 0 8px}
+.legal-toc ol{margin:0;padding-inline-start:22px;display:grid;gap:4px;list-style:decimal}
+.legal ul{list-style:disc}
+.legal li::marker{color:var(--red)}
+.legal-toc a{text-decoration:none}
+.legal-toc a:hover{color:var(--red)}
+.legal-sec{scroll-margin-top:150px}
+.legal li{margin:6px 0}
+.legal strong{color:var(--ink)}
+.legal-n{color:var(--red)}
+.legal-key{border:1px solid var(--red);border-radius:16px;padding:6px 16px 10px;margin-top:22px;background:var(--green-soft,transparent)}
+.legal-contact a{word-break:break-all}
+@media(max-width:600px){.legal{font-size:16px}.legal h2{font-size:18px}.legal-toc{padding:10px 12px}}
+/* the short no-returns line (item sheet, bag, checkout, receipt) */
+.no-returns{font-size:13px;color:var(--stone);line-height:1.6;margin:8px 0 0}
+.no-returns a{color:inherit;text-decoration:underline}
+.terms-ok{display:flex;gap:10px;align-items:flex-start;margin:12px 0 4px;font-size:14.5px;line-height:1.6;cursor:pointer}
+.terms-ok input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--red)}
+.terms-ok a{text-decoration:underline}
 
 /* ===== Step 6: orders for the customer (closed notice, success, tracking, my orders) ===== */
 .btn.danger{background:var(--red-deep);color:var(--white)}
@@ -1297,6 +1322,8 @@ body:not(.ops) .toast{background:var(--oc-panel);color:var(--oc-text);border:1px
 body:not(.ops) .cart-bar{box-shadow:0 14px 34px rgba(0,0,0,.45)}
 body:not(.ops) .pg-hero{color:var(--oc-text)}
 body:not(.ops) .legal p,body:not(.ops) .legal li{color:#e9d6bb}
+body:not(.ops) .legal strong{color:var(--oc-text)}
+body:not(.ops) .legal-toc a:hover{color:var(--oc-mint)}
 body:not(.ops) .dev-flag{background:rgba(16,12,9,.92);border-color:var(--oc-gold);color:var(--oc-gold-soft)}
 /* the scene engine kept for later packages (layouts hero … channels) */
 body:not(.ops) .stage{background:var(--oc-bg)}

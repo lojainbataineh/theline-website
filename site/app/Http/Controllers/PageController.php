@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Shop\Cart;
 use App\Shop\Catalog;
+use App\Shop\LegalText;
 use App\Shop\Story;
 use Illuminate\Contracts\View\View;
 
@@ -52,11 +53,11 @@ class PageController extends Controller
 
     public function terms(): View
     {
-        return view('pages.terms');
+        return view('pages.terms', ['legal' => LegalText::page('terms')]);
     }
 
     public function privacy(): View
     {
-        return view('pages.privacy');
+        return view('pages.privacy', ['legal' => LegalText::page('privacy')]);
     }
 }

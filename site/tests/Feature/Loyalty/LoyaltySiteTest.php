@@ -75,7 +75,7 @@ class LoyaltySiteTest extends TestCase
             ->assertSee('10.50 د.أ')
             // 10.50 left to pay: 2 points
             ->assertSee(__('loyalty.earn_line', ['n' => 2]))
-            ->call('placeOrder')
+            ->set('acceptTerms', true)->call('placeOrder')
             ->assertHasNoErrors();
 
         $order = Order::first();
@@ -97,10 +97,10 @@ class LoyaltySiteTest extends TestCase
             ->set('name', 'Test Guest')->set('phone', '0791234567')->call('signIn')
             ->set('rewardId', $reward->id)
             ->assertSee('السكر')
-            ->call('placeOrder')
+            ->set('acceptTerms', true)->call('placeOrder')
             ->assertHasErrors("rewardOptions.{$group->id}")
             ->set("rewardOptions.{$group->id}", (string) $sugar->id)
-            ->call('placeOrder')
+            ->set('acceptTerms', true)->call('placeOrder')
             ->assertHasNoErrors();
 
         $line = Order::first()->lines()->where('reward', true)->first();

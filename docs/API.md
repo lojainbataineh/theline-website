@@ -165,6 +165,8 @@ Fields that depend on the order:
   Otherwise `{ "points": 2, "state": "pending|added|none", "reward": null | { "name", "type", "points", "value" } }`.
   `points` were counted after offers and the reward, never on the per-person fee (nor delivery, unless the shop
   turns that on); `state` is `added` once the order is completed and `none` when it was cancelled.
+- **`terms`** (from the legal-pages step): `{ "version": "2026-12-29", "accepted_at": "…" }`, the terms version the
+  customer agreed to at checkout, or `null` on older orders. Older apps ignore it.
 - **Lines** also carry `reward` (`true` on a free reward item, priced 0.00) and `list_price` (the price before an
   offer or a reward; `null` on older lines). `totals.discount` holds the reward's JOD discount.
 

@@ -46,6 +46,7 @@ class PlaceOrder
         ?UploadedFile $receipt = null,
         ?LoyaltyReward $reward = null,
         array $rewardValues = [],
+        ?string $termsVersion = null,
     ): Order {
         $lines = $this->cart->lines();
 
@@ -75,7 +76,7 @@ class PlaceOrder
         Rewards::quote($customer, $lines, $channel->value, (float) $fee, (float) $personFee, $reward, $rewardValues);
         $receiptPath = $receipt?->store('receipts', 'local');
 
-        $order = DB::transaction(function () use ($customer, $channel, $payment, $address, $unit, $session, $people, $personFee, $carType, $carColor, $notes, $receiptPath, $lines, $fee, $subtotal, $reward, $rewardValues): Order {
+        $order = DB::transaction(function () use ($customer, $channel, $payment, $address, $unit, $session, $people, $personFee, $carType, $carColor, $notes, $receiptPath, $lines, $fee, $subtotal, $reward, $rewardValues, $termsVersion): Order {
             if ($reward) {
                 Customer::whereKey($customer->id)->lockForUpdate()->first();
             }
@@ -118,6 +119,9 @@ class PlaceOrder
                 'payment_status' => $payment->initialPaymentStatus(),
                 'receipt_path' => $receiptPath,
                 'notes' => filled($notes) ? $notes : null,
+                // The checkout's terms box: when and which version of the terms the customer agreed to
+                'terms_accepted_at' => $termsVersion !== null ? now() : null,
+                'terms_version' => $termsVersion,
                 // A busy shop adds its extra wait to the time the customer is told (read again here, at the server).
                 'prep_minutes' => $this->cart->prepMinutes() + ShopStatus::current()->extraMinutes,
                 'status' => OrderStatus::Pending,

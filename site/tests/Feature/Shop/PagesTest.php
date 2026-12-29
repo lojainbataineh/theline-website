@@ -34,8 +34,8 @@ class PagesTest extends TestCase
             'checkout' => ['/checkout', 'سلة التسوق', 'Shopping Cart'],
             'about' => ['/about', 'عن ذا لاين', 'About The Line'],
             'contact' => ['/contact', 'نحن هنا لمساعدتك. تواصل معنا في أي وقت.', 'We are here to help. Reach out anytime.'],
-            'terms' => ['/terms', 'الملكية الفكرية', 'Intellectual Property'],
-            'privacy' => ['/privacy', 'ملفات تعريف الارتباط', 'Third-Party Services'],
+            'terms' => ['/terms', 'الإرجاع والاستبدال', 'Returns and exchanges'],
+            'privacy' => ['/privacy', 'ملفات الارتباط (Cookies)', 'Cookies and browser storage'],
         ];
     }
 
@@ -53,8 +53,7 @@ class PagesTest extends TestCase
     {
         $this->get('/privacy')->assertOk()
             ->assertSee('رقم 24 لسنة 2023')
-            ->assertSee(__('pages.privacy.updated'))
-            ->assertSee('موقعه على الخريطة')
+            ->assertSee(__('legal.updated'))
             ->assertDontSee('تحليل حركة الموقع'); // the old template claimed analytics the site does not use
     }
 

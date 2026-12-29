@@ -111,7 +111,7 @@ class ShopStatusTest extends TestCase
         app(Cart::class)->add($product->id, 1);
         ShopStatus::change(ShopState::Busy, null, 'admin', 30, 60);
 
-        $this->signedIn()->call('placeOrder')->assertHasNoErrors();
+        $this->signedIn()->set('acceptTerms', true)->call('placeOrder')->assertHasNoErrors();
 
         $this->assertSame(35, Order::sole()->prep_minutes);
     }
@@ -120,7 +120,8 @@ class ShopStatusTest extends TestCase
     {
         $product = Product::factory()->create(['price' => 3.0, 'prep_time_min' => 5]);
         app(Cart::class)->add($product->id, 1);
-        $checkout = $this->signedIn();
+        // The terms box is ticked first: each round trip re-reads the status the customer has seen
+        $checkout = $this->signedIn()->set('acceptTerms', true);
 
         ShopStatus::change(ShopState::Busy, null, 'admin', 10, 30);
         $checkout->call('placeOrder')->assertHasErrors('closed')->assertSee('15');
@@ -138,7 +139,7 @@ class ShopStatusTest extends TestCase
 
         ShopStatus::change(ShopState::Paused, null, 'admin');
 
-        $checkout->call('placeOrder')->assertHasErrors('closed');
+        $checkout->set('acceptTerms', true)->call('placeOrder')->assertHasErrors('closed');
         $this->assertSame(0, Order::count());
     }
 

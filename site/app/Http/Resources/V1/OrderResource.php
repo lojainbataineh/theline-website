@@ -57,6 +57,11 @@ class OrderResource extends JsonResource
             ],
             'lines' => OrderLineResource::collection($this->whenLoaded('lines')),
             'notes' => $this->notes,
+            // The checkout's terms box (legal-pages step); null on older orders. Older apps ignore it.
+            'terms' => $this->terms_version !== null ? [
+                'version' => $this->terms_version,
+                'accepted_at' => $this->terms_accepted_at?->toIso8601String(),
+            ] : null,
             'prep_minutes' => $this->prep_minutes,
             'totals' => [
                 'subtotal' => (float) $this->subtotal,

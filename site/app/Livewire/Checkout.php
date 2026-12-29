@@ -73,6 +73,9 @@ class Checkout extends Component
 
     public string $payment = 'cash';
 
+    /** The terms box at the confirm step: unticked; the order is refused without it (legal-pages step). */
+    public bool $acceptTerms = false;
+
     public string $notes = '';
 
     public string $carType = '';
@@ -343,7 +346,9 @@ class Checkout extends Component
             'notes' => ['nullable', 'string', 'max:'.config('shop.order_note_max_length')],
             'payment' => ['required', Rule::in($this->paymentOptions())],
             'receipt' => [Rule::requiredIf($this->payment === 'cliq'), 'nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
+            'acceptTerms' => ['accepted'],
         ], [
+            'acceptTerms.accepted' => __('legal.accept_required'),
             'carType.required' => __('checkout.need_car'),
             'carColor.required' => __('checkout.need_car'),
             'payment.in' => __('checkout.card_off'),
@@ -370,6 +375,7 @@ class Checkout extends Component
             receipt: $payment === PaymentMethod::Cliq ? $this->receipt : null,
             reward: $this->chosenReward(),
             rewardValues: $this->rewardValueIds(),
+            termsVersion: (string) config('shop.legal.terms_version'),
         );
 
         session(['order_placed' => $order->reference]);
