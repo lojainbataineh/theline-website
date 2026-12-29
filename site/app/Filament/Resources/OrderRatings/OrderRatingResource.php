@@ -2,10 +2,12 @@
 
 namespace App\Filament\Resources\OrderRatings;
 
+use App\Enums\RatingStatus;
 use App\Filament\Resources\OrderRatings\Pages\ManageOrderRatings;
 use App\Filament\Resources\Orders\OrderResource;
 use App\Models\OrderRating;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -15,8 +17,9 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * Customers' ratings of their completed orders (FEATURE-REVIEW item 4; platform "order reviews"). Read only, for
- * the owner; 1 and 2 stars are marked. Never shown on the site.
+ * Customers' ratings of their completed orders (FEATURE-REVIEW item 4; platform "order reviews"), for the owner;
+ * 1 and 2 stars are marked. A new rating waits for approval; approved ones show on «نبذة عنا» with the customer's
+ * first name only; hidden ones stay here. The customer's words are never edited.
  */
 class OrderRatingResource extends Resource
 {
@@ -43,14 +46,14 @@ class OrderRatingResource extends Resource
 
     public static function getNavigationBadge(): ?string
     {
-        $low = OrderRating::lastDays(30)['low'];
+        $pending = OrderRating::query()->where('status', RatingStatus::Pending->value)->count();
 
-        return $low > 0 ? (string) $low : null;
+        return $pending > 0 ? (string) $pending : null;
     }
 
     public static function getNavigationBadgeColor(): ?string
     {
-        return 'danger';
+        return 'warning';
     }
 
     public static function table(Table $table): Table
@@ -70,7 +73,16 @@ class OrderRatingResource extends Resource
                     ->formatStateUsing(fn ($state): string => '#'.$state)
                     ->description(fn (OrderRating $record): string => (string) $record->order?->customer_name)
                     ->url(fn (OrderRating $record): ?string => $record->order ? OrderResource::getUrl('view', ['record' => $record->order]) : null),
+                TextColumn::make('status')->label(__('admin.rating.status'))->badge(),
                 TextColumn::make('created_at')->label(__('admin.common.created_at'))->since()->sortable(),
+            ])
+            ->recordActions([
+                Action::make('approve')->label(__('admin.rating.approve'))->icon(Heroicon::OutlinedCheckCircle)->color('success')
+                    ->visible(fn (OrderRating $record): bool => $record->status !== RatingStatus::Approved && auth()->user()->can('moderate', $record))
+                    ->action(fn (OrderRating $record) => $record->moveTo(RatingStatus::Approved, auth()->user())),
+                Action::make('hide')->label(__('admin.rating.hide'))->icon(Heroicon::OutlinedEyeSlash)->color('gray')
+                    ->visible(fn (OrderRating $record): bool => $record->status !== RatingStatus::Hidden && auth()->user()->can('moderate', $record))
+                    ->action(fn (OrderRating $record) => $record->moveTo(RatingStatus::Hidden, auth()->user())),
             ])
             ->filters([
                 Filter::make('low')->label(__('admin.rating.low_only'))->query(fn (Builder $query) => $query->where('stars', '<=', OrderRating::LOW)),

@@ -69,6 +69,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
       query: {if (_unreadOnly) 'unread': 1},
       emptyIcon: Icons.mark_email_read_outlined,
       emptyText: tr(context, 'no_messages'),
+      emptyHint: tr(context, 'no_messages_hint'),
       onLoaded: (body) => setState(() => _unread = body['unread'] ?? 0),
       header: Padding(
         padding: const EdgeInsets.only(bottom: 8),

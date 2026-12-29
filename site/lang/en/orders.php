@@ -67,7 +67,7 @@ return [
         'comment' => 'Note (optional)',
         'pick_stars' => 'Pick the number of stars.',
         'stars_n' => ':n of 5',
-        'private' => 'Your rating goes to the shop only and is never shown on the site.',
+        'private' => 'Your rating reaches the shop; once approved it may show on the About page with your first name only.',
         'rate_it' => 'Rate',
         'reasons' => [
             'taste' => 'Taste',
@@ -92,10 +92,10 @@ return [
 
     // "Order again" (FEATURE-REVIEW item 10)
     'again' => [
-        'button' => "Order the same again",
+        'button' => 'Order the same again',
         'added' => "We put :n items back in your cart at today's prices. Check them and confirm.",
         'none' => "None of this order's items is available today.",
-        'missing' => "Not available now",
-        'changed' => "Price changed",
+        'missing' => 'Not available now',
+        'changed' => 'Price changed',
     ],
 ];

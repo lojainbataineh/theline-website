@@ -6,7 +6,8 @@ use App\Models\OrderRating;
 use App\Models\User;
 
 /**
- * Ratings come from customers; the owner reads them. Nobody edits or deletes them.
+ * Ratings come from customers; the owner reads them and approves or hides them (moderate). Nobody edits a customer's
+ * words or deletes a rating.
  */
 class OrderRatingPolicy
 {
@@ -16,6 +17,11 @@ class OrderRatingPolicy
     }
 
     public function view(User $user, OrderRating $rating): bool
+    {
+        return $user->isOwner();
+    }
+
+    public function moderate(User $user, OrderRating $rating): bool
     {
         return $user->isOwner();
     }

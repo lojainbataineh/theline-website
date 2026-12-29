@@ -441,6 +441,23 @@ Asked and approved by Baianati on 2026-12-29 (texts in docs/LEGAL-DRAFT.md; the 
 | Links | Footer only | Footer, the phone menu, and the desktop bar from 1320 px (narrower bars already hold six links) | The request |
 | Return promises | — | None existed anywhere on the site | Checked |
 
+### 8.14 Admin sections after Karamish's app, and editable terms (from / to / why)
+Asked by Baianati on 2026-12-29 with screenshots of the Karamish dashboard app; scope chosen by Baianati: "for The Line"
+(no gifts or category pages), and ratings approved before the site shows them.
+
+| Decision | From | To | Why |
+|---|---|---|---|
+| The app's «الإدارة» tab | Sales summary, categories card, products list | For the owner: cards (المنتجات، التصنيفات، التقييمات، محتوى الموقع، نبذة عنا، فروعنا، رسائل العملاء، المبيعات، نقاط الولاء), each its own screen. Staff keep the products with their switches | The request; staff need availability, not the owner's sections |
+| Ratings | Never shown on the site | New ones wait («بانتظار الموافقة»); «موافقة ونشر» shows them on «نبذة عنا» with the first name only; «مخفية» stays in the admin. Tabs with counts in the app and the web admin. Existing ratings start pending | Baianati's answer. The privacy policy, the terms and the rating form now say so (they said "never published") |
+| «فروعنا» | Platform page with the link ON (admin-audit.md), nothing here | `branches` table, web admin and app forms, /branches page; The Line's one Irbid branch added from its contact details; header and foot link with a switch | Parity with the platform |
+| «محتوى الموقع» | Texts only in lang/ | The top menu, the home menu section, «نبذة عنا», the branches page and the foot editable in Arabic and English; empty = the site's wording | The request; nothing changes until the shop writes its own |
+| «نبذة عنا» texts | Facts only, no about text (Step 4) | The headline, small line and intro are editable; facts stay | The shop may write its own story now |
+| «الشروط والأحكام» | Lang files only | The whole terms and privacy texts editable (owner only); an untouched box stays automatic and follows the settings; edited terms get today's date as version | The request (an admin menu entry with edit rights) |
+| «بدء التحضير» | The button on an accepted order | «تأكيد الطلب» (app, live screen, web admin) | The request. «قبول» on a new order stays |
+| Names | «رسائل التواصل»، «التقارير» | «رسائل العملاء»، «المبيعات»; the sales screen has «جميع التقارير على الموقع» (opens the web admin's reports) | The request |
+| Loyalty | Rule and rewards | Also «سجل التعديلات» (manual changes) and «نقاط ولاء العملاء» (balances, opening the customer's record) | The request |
+| Products card text | Karamish: «مخزون» | «توفّر» | The Line has no stock counts, only availability |
+
 ## 9. Before launch
 Things that must be done before the site goes live (kept here so none is forgotten):
 1. WhatsApp code sign-in (FEATURE-REVIEW item 1): production refuses sign-in until it exists.

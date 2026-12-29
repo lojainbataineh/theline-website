@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\BranchController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\ContactMessageController;
 use App\Http\Controllers\Api\V1\CustomerController;
@@ -85,10 +86,20 @@ Route::prefix('v1')->name('api.v1.')->middleware('api.locale')->group(function (
                 Route::put('/rewards/{reward}/active', [LoyaltyController::class, 'active'])->name('rewards.active');
                 Route::post('/rewards/{reward}/image', [LoyaltyController::class, 'image'])->name('rewards.image');
                 Route::delete('/rewards/{reward}', [LoyaltyController::class, 'destroy'])->name('rewards.destroy');
+                Route::get('/adjustments', [LoyaltyController::class, 'adjustments'])->name('adjustments');
+                Route::get('/balances', [LoyaltyController::class, 'balances'])->name('balances');
             });
             Route::post('/customers/{customer}/loyalty/adjust', [LoyaltyController::class, 'adjust'])->middleware('loyalty')->name('customers.loyalty.adjust');
 
             Route::get('/ratings', [RatingController::class, 'index'])->name('ratings.index');
+            Route::put('/ratings/{rating}/status', [RatingController::class, 'status'])->name('ratings.status');
+
+            Route::get('/branches', [BranchController::class, 'index'])->name('branches.index');
+            Route::post('/branches', [BranchController::class, 'store'])->name('branches.store');
+            Route::patch('/branches/{branch}', [BranchController::class, 'update'])->name('branches.update');
+            Route::put('/branches/{branch}/active', [BranchController::class, 'active'])->name('branches.active');
+            Route::post('/branches/{branch}/image', [BranchController::class, 'image'])->name('branches.image');
+            Route::delete('/branches/{branch}', [BranchController::class, 'destroy'])->name('branches.destroy');
 
             Route::get('/contact-messages', [ContactMessageController::class, 'index'])->name('contact-messages.index');
             Route::post('/contact-messages/{contactMessage}/read', [ContactMessageController::class, 'read'])->name('contact-messages.read');

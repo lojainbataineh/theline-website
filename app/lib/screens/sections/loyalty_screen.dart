@@ -13,6 +13,10 @@ import '../../widgets/form_fields.dart';
 import '../../widgets/list_states.dart';
 import '../../widgets/photo_picker.dart';
 import '../../widgets/powered_by.dart';
+import 'content_screen.dart' show AdminCard;
+import 'customers_screen.dart' show CustomerScreen;
+import 'orders_screen.dart' show day;
+import 'paged_list.dart';
 import 'settings_screen.dart' show readPath;
 
 /// "نقاط الولاء" (FEATURE-REVIEW item 13), for an owner with the "manage loyalty" permission: the rule card on top
@@ -147,6 +151,18 @@ class _LoyaltyScreenState extends State<LoyaltyScreen> {
                     ),
                   ),
                 ),
+              ),
+              const SizedBox(height: 10),
+              AdminCard(
+                icon: Icons.history,
+                title: tr(context, 'loyalty_log'),
+                onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const LoyaltyLogScreen())),
+              ),
+              AdminCard(
+                icon: Icons.people_alt_outlined,
+                title: tr(context, 'loyalty_balances'),
+                subtitle: tr(context, 'loyalty_balances_hint'),
+                onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const LoyaltyBalancesScreen())),
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(4, 18, 4, 8),
@@ -896,6 +912,112 @@ class _AdjustPointsScreenState extends State<AdjustPointsScreen> {
           ),
           const PoweredBy(),
         ],
+      ),
+    ),
+  );
+}
+
+/// «سجل التعديلات»: every manual change of points, newest first: the customer, + or − points, the reason, who and when.
+class LoyaltyLogScreen extends StatelessWidget {
+  const LoyaltyLogScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(tr(context, 'loyalty_log'))),
+    body: PagedJsonList(
+      path: '/loyalty/adjustments',
+      emptyIcon: Icons.history,
+      emptyText: tr(context, 'loyalty_log_none'),
+      itemBuilder: (context, row, _) {
+        final points = (row['points'] as num?)?.toInt() ?? 0;
+        final customer = row['customer'] as Map<String, dynamic>?;
+        final at = DateTime.tryParse(row['at'] ?? '')?.toLocal();
+
+        return Card(
+          margin: const EdgeInsets.only(bottom: 8),
+          child: ListTile(
+            onTap: customer == null
+                ? null
+                : () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => CustomerScreen(id: (customer['id'] as num).toInt()))),
+            title: Text('${customer?['name'] ?? ''}', style: const TextStyle(fontWeight: FontWeight.w800)),
+            subtitle: Text(
+              [if (row['reason'] != null) row['reason'], [if (row['by'] != null) row['by'], '${day(at)} ${clock(at)}'].join(' · ')].join('\n'),
+              style: const TextStyle(color: Brand.ash),
+            ),
+            trailing: Text(
+              points > 0 ? '+$points' : '$points',
+              textDirection: TextDirection.ltr,
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: points > 0 ? Brand.green : Brand.red),
+            ),
+          ),
+        );
+      },
+    ),
+  );
+}
+
+/// «نقاط ولاء العملاء»: every customer with points and their balance, highest first, with a name or phone search.
+/// A tap opens the customer's page: the balance, the record and «تعديل النقاط».
+class LoyaltyBalancesScreen extends StatefulWidget {
+  const LoyaltyBalancesScreen({super.key});
+
+  @override
+  State<LoyaltyBalancesScreen> createState() => _LoyaltyBalancesScreenState();
+}
+
+class _LoyaltyBalancesScreenState extends State<LoyaltyBalancesScreen> {
+  final _search = TextEditingController();
+  Timer? _debounce;
+  String _query = '';
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _search.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(tr(context, 'loyalty_balances'))),
+    body: PagedJsonList(
+      path: '/loyalty/balances',
+      query: {if (_query.isNotEmpty) 'q': _query},
+      emptyIcon: Icons.stars_outlined,
+      emptyText: tr(context, 'loyalty_balances_none'),
+      header: Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(tr(context, 'loyalty_balances_hint'), style: const TextStyle(color: Brand.ash)),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _search,
+              textInputAction: TextInputAction.search,
+              decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: tr(context, 'search_customer')),
+              onChanged: (v) {
+                _debounce?.cancel();
+                _debounce = Timer(const Duration(milliseconds: 350), () {
+                  if (mounted) setState(() => _query = v.trim());
+                });
+              },
+            ),
+          ],
+        ),
+      ),
+      itemBuilder: (context, row, reload) => Card(
+        margin: const EdgeInsets.only(bottom: 8),
+        child: ListTile(
+          onTap: () async {
+            await Navigator.push(context, MaterialPageRoute<void>(builder: (_) => CustomerScreen(id: (row['id'] as num).toInt())));
+            reload();
+          },
+          leading: const Icon(Icons.person_outline, color: Brand.orange),
+          title: Text('${row['name']}', style: const TextStyle(fontWeight: FontWeight.w800)),
+          subtitle: Text('${row['phone'] ?? ''}', textDirection: TextDirection.ltr, textAlign: TextAlign.start, style: const TextStyle(color: Brand.ash)),
+          trailing: Text('${row['balance']} ${tr(context, 'points_word')}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: Brand.orange)),
+        ),
       ),
     ),
   );

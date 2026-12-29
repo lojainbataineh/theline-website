@@ -15,26 +15,90 @@ import 'category_form_screen.dart';
 import 'category_products_screen.dart';
 import 'product_form_screen.dart';
 import '../widgets/powered_by.dart';
+import 'sections/branches_screen.dart';
+import 'sections/content_screen.dart';
+import 'sections/loyalty_screen.dart';
+import 'sections/messages_screen.dart';
+import 'sections/ratings_screen.dart';
+import 'sections/reports_screen.dart';
 
-/// The shop admin inside the orders app: the owner's sales summary, and for the whole team the menu lists
-/// (categories in menu order with their counts). A list opens its products with their availability switches; the
-/// search finds a product in every list and opens it in its own. Loads when the tab is opened and on pull.
-class AdminTab extends StatefulWidget {
+/// The «الإدارة» tab. The owner gets the admin's sections as big cards (المنتجات، التصنيفات، التقييمات، محتوى
+/// الموقع، نبذة عنا، فروعنا، رسائل العملاء، المبيعات، نقاط الولاء), each opening its screen; the staff get the
+/// products with their availability switches straight away, as before.
+class AdminTab extends StatelessWidget {
   const AdminTab({super.key, required this.active});
 
   /// True while the tab is on screen; it loads each time it is opened.
   final bool active;
 
+  void _push(BuildContext context, Widget screen) => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => screen));
+
   @override
-  State<AdminTab> createState() => _AdminTabState();
+  Widget build(BuildContext context) {
+    final user = AppScope.of(context).user;
+    if (!(user?.isOwner ?? false)) return ProductsView(active: active);
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
+      children: [
+        AdminCard(
+          icon: Icons.diamond_outlined,
+          title: tr(context, 'card_products'),
+          subtitle: tr(context, 'card_products_hint'),
+          onTap: () => _push(context, const ProductsScreen()),
+        ),
+        AdminCard(
+          icon: Icons.category_outlined,
+          title: tr(context, 'categories'),
+          subtitle: tr(context, 'card_categories_hint'),
+          onTap: () => _push(context, const CategoriesScreen()),
+        ),
+        AdminCard(icon: Icons.star_outline, title: tr(context, 'sec_ratings'), subtitle: tr(context, 'card_ratings_hint'), onTap: () => _push(context, const RatingsScreen())),
+        AdminCard(
+          icon: Icons.web_outlined,
+          title: tr(context, 'sec_content'),
+          subtitle: tr(context, 'card_content_hint'),
+          onTap: () => _push(context, const SiteContentScreen()),
+        ),
+        AdminCard(icon: Icons.info_outline, title: tr(context, 'sec_about'), subtitle: tr(context, 'card_about_hint'), onTap: () => SiteContentScreen.open(context, 'about')),
+        AdminCard(icon: Icons.place_outlined, title: tr(context, 'sec_branches'), subtitle: tr(context, 'card_branches_hint'), onTap: () => _push(context, const BranchesScreen())),
+        AdminCard(icon: Icons.mail_outline, title: tr(context, 'sec_messages'), subtitle: tr(context, 'card_messages_hint'), onTap: () => _push(context, const MessagesScreen())),
+        AdminCard(icon: Icons.bar_chart, title: tr(context, 'sec_reports'), subtitle: tr(context, 'card_sales_hint'), onTap: () => _push(context, const ReportsScreen())),
+        if (user?.manageLoyalty ?? false)
+          AdminCard(icon: Icons.card_giftcard, title: tr(context, 'sec_loyalty'), subtitle: tr(context, 'card_loyalty_hint'), onTap: () => _push(context, const LoyaltyScreen())),
+        const PoweredBy(),
+      ],
+    );
+  }
 }
 
-class _AdminTabState extends State<AdminTab> {
+/// «المنتجات» as a screen of its own (the owner's card).
+class ProductsScreen extends StatelessWidget {
+  const ProductsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(tr(context, 'card_products'))),
+    body: const ProductsView(active: true),
+  );
+}
+
+/// The menu lists (categories in menu order with their counts). A list opens its products with their availability
+/// switches; the search finds a product in every list and opens it in its own. Loads when shown and on pull.
+class ProductsView extends StatefulWidget {
+  const ProductsView({super.key, required this.active});
+
+  final bool active;
+
+  @override
+  State<ProductsView> createState() => _ProductsViewState();
+}
+
+class _ProductsViewState extends State<ProductsView> {
   /// The list opened last, marked on its card. Kept while the app runs only (the session), never saved.
   static String? _lastOpened;
 
   ProductCategoryList? _lists;
-  SalesSummary? _summary;
   String? _error;
 
   final _search = TextEditingController();
@@ -51,7 +115,7 @@ class _AdminTabState extends State<AdminTab> {
   }
 
   @override
-  void didUpdateWidget(AdminTab old) {
+  void didUpdateWidget(ProductsView old) {
     super.didUpdateWidget(old);
     if (widget.active && !old.active) _load();
   }
@@ -67,12 +131,10 @@ class _AdminTabState extends State<AdminTab> {
     final state = AppScope.read(context);
     if (_error != null) setState(() => _error = null);
     try {
-      final owner = state.user?.isOwner ?? false;
-      final results = await Future.wait([state.api.productCategories(), if (owner) state.api.salesSummary()]);
+      final lists = await state.api.productCategories();
       if (!mounted) return;
       setState(() {
-        _lists = results[0] as ProductCategoryList;
-        _summary = owner ? results[1] as SalesSummary : null;
+        _lists = lists;
         _error = null;
       });
     } on ApiException catch (e) {
@@ -179,13 +241,6 @@ class _AdminTabState extends State<AdminTab> {
     await _load();
   }
 
-  /// The owner's categories screen; the lists reload after it.
-  Future<void> _openCategories() async {
-    FocusManager.instance.primaryFocus?.unfocus();
-    await Navigator.push<void>(context, MaterialPageRoute(builder: (_) => const CategoriesScreen()));
-    await _load();
-  }
-
   @override
   Widget build(BuildContext context) {
     final lists = _lists;
@@ -201,23 +256,6 @@ class _AdminTabState extends State<AdminTab> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(14),
         children: [
-          if (_summary != null) ...[
-            _Heading(tr(context, 'sales_summary')),
-            SummaryView(_summary!),
-            const SizedBox(height: 18),
-          ],
-          if (owner) ...[
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.category_outlined, color: Brand.orange),
-                title: Text(tr(context, 'categories'), style: const TextStyle(fontWeight: FontWeight.w800)),
-                subtitle: Text(tr(context, 'categories_hint'), style: const TextStyle(color: Brand.ash)),
-                trailing: Icon(Directionality.of(context) == TextDirection.rtl ? Icons.chevron_left : Icons.chevron_right, color: Brand.ash),
-                onTap: _openCategories,
-              ),
-            ),
-            const SizedBox(height: 18),
-          ],
           ProductsHeader(
             title: tr(context, 'availability'),
             addProductLabel: tr(context, 'add_product'),
@@ -413,18 +451,6 @@ class _Thumb extends StatelessWidget {
       ),
     );
   }
-}
-
-class _Heading extends StatelessWidget {
-  const _Heading(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(4, 4, 4, 10),
-    child: Text(text, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900, color: Brand.cream)),
-  );
 }
 
 /// The owner's sales figures: the admin tab and the Reports section.

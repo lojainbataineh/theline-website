@@ -2136,3 +2136,63 @@ them» (orders kept 5 years, contact messages 1 year). The pasted prompt:
 > In the {SHOP_NAME} dashboard app, show the full order date (day/month/year hour:minute) on the order screen, write
 > the order age in hours and minutes past an hour, and make the shop status bar one line «● حالة المحل: …» with an
 > underlined «تغيير» and a «● متصل · آخر تحديث …» line under it. Test, then install on the emulator and the phone.
+
+
+## Protocol Step 10 follow-up — admin sections after Karamish's app, editable terms
+- Date: 2026-12-29 · Branch: `admin-sections` (not merged)
+
+### Prompts (in full)
+> هسه بدي ابعث لك بعض من التعديلات بدك تضيفها بخانة الإدارة. كيف موجود مثلا التصنيفات والمنتجات، اي اشي مش موجود بدك تضيفه. مثلا هسه راح تلاقي التقييمات، وايضا راح تلاقي مثلا الفروع او فروعنا. تقيد بالنص اللي انا بعث لك اياه بنفس اللغة.اريد تعديل التقميمات لتصبح   لا توجد تقييمات حتى الآن
+>
+> يمكن للعميل تقييم طلبه عبر الموقع الإلكتروني بعد اكتماله. ستظهر التقييمات في هذه الصفحة، ولن يتم نشرها على الموقع إلا بعد موافقتك عليها.
+>
+> ويُفضّل تعديل أسماء التبويبات لتصبح:
+> - جميع التقييمات
+> - بانتظار الموافقة
+> - معتمدة
+> - مخفية                       وايضا      في الصورة التي تحتوي على الطلبات اريد تعديل بدء التحضير الى (تأكيد الطلب)     داخل خانة محتوى الموقع اريد ازالة كلمات زي ما كان اول       وايضا تحت عنوان محتوى الموقع اريد تعديل النص ليصب تعديل المحتوى على الويب سايت           في خانة المبيعات اريد تعديل كل التقارير على الموقع لتصبح جميع التقاريع على الموقع             في خانة نقاط الولاء في سجل التعديلات اريد ازالة الكلام (مين غير شو ومتى )    وايضا ارصدة الزباين لتصبح نقاط ولاء العملاء والنص الذي في الاسفل ليصبح عرض رصيد نقاط الولاء لكل عميل وسجل معاملاته                   في خانة نبذة عنا ازالة النص الذي يحتوي زي ما كانت من الاول   ليصبح إدارة وتحديث محتوى قسم «نبذة عنا» المعروض للعملاء على الموقع الإلكتروني وايضا اريد اضافة خانة رسائل العملاء واعمله بناءا على تطبيقي the line
+
+> [eight screenshots of the Karamish dashboard app: the admin cards, محتوى الموقع, التقييمات, المبيعات, فروعنا, رسائل العملاء]
+
+> Answers: «فروعنا» and «محتوى الموقع»: "for The Line" (one branch, no gifts page). Ratings: approval and publishing.
+
+> ضيفلي الشروط والاحكام على الموقع عندي menu bar للادمن ويكون معه صلاحيات تعديل
+
+### What was produced
+- Site: `App\Shop\SiteContent` (texts per page with the lang wording as default, saved as shop settings
+  `content.*`), used by the header, foot, home and about; `branches` table, `Branch` model, /branches page; ratings
+  `status` (pending / approved / hidden, who and when), approved ones on «نبذة عنا» (first name only, switchable);
+  `LegalText` reads the shop's own text (`## title {#id}`, `- point`) and writes the automatic text in that format.
+- Web admin: nav group «محتوى الموقع» (القائمة العلوية، الصفحة الرئيسية، نبذة عنا، نصوص صفحة الفروع، أسفل الموقع،
+  الشروط والأحكام, «فروعنا»); ratings tabs (جميع التقييمات، بانتظار الموافقة، معتمدة، مخفية) with «موافقة ونشر» and «إخفاء».
+  «بدء التحضير» → «تأكيد الطلب»; «رسائل التواصل» → «رسائل العملاء».
+- API: `PUT /ratings/{id}/status`, `counts`; `/branches` CRUD, active, image; `GET /loyalty/adjustments`,
+  `GET /loyalty/balances`; settings groups `content_header … content_legal` with `defaults`.
+- App: the «الإدارة» tab as cards for the owner; screens for branches (list + form), site content (cards + forms
+  with the site's wording under each box), terms editor, ratings tabs with approve / hide, loyalty change log and
+  balances; «جميع التقارير على الموقع» opens the web admin at /admin/reports; empty states with the given texts.
+- Legal texts and the rating form now say an approved rating may show with the first name.
+- Tests: tests/Feature/Shop/SiteContentAndBranchesTest.php (9). Site suite 389 passed; `flutter analyze` clean,
+  `flutter test` 56 passed. Checked on the emulator against the local site: cards, ratings approve (shown on /about,
+  then hidden again), branches list and form, content pages, terms editor. Installed on the phone on the cable.
+
+### Problems and fixes
+- `dart format lib` rewrapped every app file at 80 columns (the project does not use it): the files were restored
+  and the edits applied again. New screens keep the formatter's style.
+- A Filament page's slug comes from `getDefaultSlug()`, not `getSlug()` (that one is for resources and clusters).
+- In tests, `Sanctum::actingAs` makes the default guard sanctum: web admin pages need `actingAs($user, 'web')`.
+- Blade escapes `&` in links: assert `e($url)`.
+
+### For the next shop's migration
+- Build «محتوى الموقع» (texts with the lang wording as default) and «فروعنا» with the admin from the start, and plan
+  ratings with approval from the first rating feature; say on the privacy page whether ratings are published.
+- Never run `dart format` on the whole app.
+
+### Reusable prompt (template)
+> In {SHOP_NAME}'s dashboard app, make the owner's «الإدارة» tab a list of cards (products, categories, ratings, site
+> content, about, branches, customer messages, sales, loyalty), as in the reference app. Add what the shop lacks: site
+> content (each text in Arabic and English, empty = the site's wording), branches (from the shop's contact details,
+> with a page and a menu link), ratings approved before the site shows them (tabs: all, pending, approved, hidden),
+> the loyalty change log and balances, and the terms and privacy texts editable by the owner (untouched = automatic).
+> Web admin first with the same rules, then the API and the app; update the legal texts if what the site does changes.
+> Test, then install on the emulator and the phone.

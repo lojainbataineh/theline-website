@@ -15,6 +15,7 @@ class PagedJsonList extends StatefulWidget {
     required this.itemBuilder,
     required this.emptyIcon,
     required this.emptyText,
+    this.emptyHint,
     this.query = const {},
     this.header,
     this.onLoaded,
@@ -25,6 +26,7 @@ class PagedJsonList extends StatefulWidget {
   final Widget Function(BuildContext context, Map<String, dynamic> row, VoidCallback reload) itemBuilder;
   final IconData emptyIcon;
   final String emptyText;
+  final String? emptyHint;
   final Widget? header;
 
   /// The whole first page's answer, for screens that show a figure from it (the unread count).
@@ -106,7 +108,7 @@ class PagedJsonListState extends State<PagedJsonList> {
     final children = <Widget>[
       ?widget.header,
       if (_error != null && _rows.isEmpty) ErrorState(message: _error!, onRetry: reload),
-      if (_error == null && !_loading && _rows.isEmpty) EmptyState(icon: widget.emptyIcon, text: widget.emptyText),
+      if (_error == null && !_loading && _rows.isEmpty) EmptyState(icon: widget.emptyIcon, text: widget.emptyText, hint: widget.emptyHint),
       for (final row in _rows) widget.itemBuilder(context, row, reload),
       if (_loading)
         const Padding(

@@ -55,6 +55,85 @@ const storefrontFields = [
   SettingField.text('contact.hours.en', 'c_hours_en', ltr: true),
 ];
 
+/// «محتوى الموقع»: each page's switches, then every text in Arabic and English (docs/API.md, content_* groups).
+const contentFields = <String, List<SettingField>>{
+  'header': [
+    SettingField.toggle('content.header.branches_link', 'cf_header_branches_link'),
+    SettingField.heading('cf_header_nav_home'),
+    SettingField.text('content.header.nav_home.ar', 'in_ar'),
+    SettingField.text('content.header.nav_home.en', 'in_en', ltr: true),
+    SettingField.heading('cf_header_nav_menu'),
+    SettingField.text('content.header.nav_menu.ar', 'in_ar'),
+    SettingField.text('content.header.nav_menu.en', 'in_en', ltr: true),
+    SettingField.heading('cf_header_nav_order_ways'),
+    SettingField.text('content.header.nav_order_ways.ar', 'in_ar'),
+    SettingField.text('content.header.nav_order_ways.en', 'in_en', ltr: true),
+    SettingField.heading('cf_header_nav_about'),
+    SettingField.text('content.header.nav_about.ar', 'in_ar'),
+    SettingField.text('content.header.nav_about.en', 'in_en', ltr: true),
+    SettingField.heading('cf_header_nav_branches'),
+    SettingField.text('content.header.nav_branches.ar', 'in_ar'),
+    SettingField.text('content.header.nav_branches.en', 'in_en', ltr: true),
+    SettingField.heading('cf_header_nav_contact'),
+    SettingField.text('content.header.nav_contact.ar', 'in_ar'),
+    SettingField.text('content.header.nav_contact.en', 'in_en', ltr: true),
+  ],
+  'home': [
+    SettingField.heading('cf_home_menu_h'),
+    SettingField.text('content.home.menu_h.ar', 'in_ar'),
+    SettingField.text('content.home.menu_h.en', 'in_en', ltr: true),
+    SettingField.heading('cf_home_menu_teaser'),
+    SettingField.text('content.home.menu_teaser.ar', 'in_ar', lines: 3),
+    SettingField.text('content.home.menu_teaser.en', 'in_en', ltr: true, lines: 3),
+    SettingField.heading('cf_home_full_menu'),
+    SettingField.text('content.home.full_menu.ar', 'in_ar'),
+    SettingField.text('content.home.full_menu.en', 'in_en', ltr: true),
+  ],
+  'about': [
+    SettingField.toggle('content.about.show_ratings', 'cf_about_show_ratings'),
+    SettingField.heading('cf_about_headline'),
+    SettingField.text('content.about.headline.ar', 'in_ar'),
+    SettingField.text('content.about.headline.en', 'in_en', ltr: true),
+    SettingField.heading('cf_about_kicker'),
+    SettingField.text('content.about.kicker.ar', 'in_ar'),
+    SettingField.text('content.about.kicker.en', 'in_en', ltr: true),
+    SettingField.heading('cf_about_intro'),
+    SettingField.text('content.about.intro.ar', 'in_ar', lines: 5),
+    SettingField.text('content.about.intro.en', 'in_en', ltr: true, lines: 5),
+    SettingField.heading('cf_about_menu_h'),
+    SettingField.text('content.about.menu_h.ar', 'in_ar'),
+    SettingField.text('content.about.menu_h.en', 'in_en', ltr: true),
+    SettingField.heading('cf_about_menu_l'),
+    SettingField.text('content.about.menu_l.ar', 'in_ar', lines: 3),
+    SettingField.text('content.about.menu_l.en', 'in_en', ltr: true, lines: 3),
+    SettingField.heading('cf_about_cta'),
+    SettingField.text('content.about.cta.ar', 'in_ar'),
+    SettingField.text('content.about.cta.en', 'in_en', ltr: true),
+    SettingField.heading('cf_about_ratings_h'),
+    SettingField.text('content.about.ratings_h.ar', 'in_ar'),
+    SettingField.text('content.about.ratings_h.en', 'in_en', ltr: true),
+    SettingField.heading('cf_about_title'),
+    SettingField.text('content.about.title.ar', 'in_ar'),
+    SettingField.text('content.about.title.en', 'in_en', ltr: true),
+  ],
+  'branches': [
+    SettingField.heading('cf_branches_title'),
+    SettingField.text('content.branches.title.ar', 'in_ar'),
+    SettingField.text('content.branches.title.en', 'in_en', ltr: true),
+    SettingField.heading('cf_branches_intro'),
+    SettingField.text('content.branches.intro.ar', 'in_ar', lines: 3),
+    SettingField.text('content.branches.intro.en', 'in_en', ltr: true, lines: 3),
+  ],
+  'footer': [
+    SettingField.heading('cf_footer_line'),
+    SettingField.text('content.footer.line.ar', 'in_ar'),
+    SettingField.text('content.footer.line.en', 'in_en', ltr: true),
+    SettingField.heading('cf_footer_rights'),
+    SettingField.text('content.footer.rights.ar', 'in_ar'),
+    SettingField.text('content.footer.rights.en', 'in_en', ltr: true),
+  ],
+};
+
 /// A settings page of the web admin (payments or storefront): loads the saved values, edits them and saves the whole
 /// page back, so a value the owner did not touch stays as it was. The site applies the web page's own checks.
 class SettingsScreen extends StatefulWidget {
@@ -70,6 +149,9 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   Map<String, dynamic>? _data;
+
+  /// The site's own wording for each text key (content pages): shown under the box, kept when the box is empty.
+  Map<String, dynamic> _defaults = {};
   final Map<String, TextEditingController> _text = {};
   String? _error;
   bool _saving = false;
@@ -96,6 +178,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       final data = (body['data'] as Map).cast<String, dynamic>();
       setState(() {
         _data = data;
+        _defaults = (body['defaults'] as Map?)?.cast<String, dynamic>() ?? {};
         _error = null;
         _dirty = false;
         for (final field in widget.fields.where((f) => f.kind == 'text' || f.kind == 'number')) {
@@ -221,8 +304,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
             inputFormatters: field.kind == 'number' ? [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))] : null,
             decoration: InputDecoration(
               labelText: tr(context, field.label),
-              helperText: field.hint == null ? null : tr(context, field.hint!),
-              helperMaxLines: 2,
+              helperText: field.hint != null
+                  ? tr(context, field.hint!)
+                  : (_defaults[field.key] != null ? '${tr(context, 'site_wording_now')}: ${_defaults[field.key]}' : null),
+              helperMaxLines: 4,
             ),
             onChanged: (_) {
               if (!_dirty) setState(() => _dirty = true);

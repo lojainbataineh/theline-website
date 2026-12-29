@@ -42,7 +42,7 @@ return [
     'cancel' => 'إلغاء',
     'details' => 'التفاصيل',
     'next' => [
-        'processing' => 'بدء التحضير',
+        'processing' => 'تأكيد الطلب',
         'ready' => 'جاهز',
         'on_the_way' => 'طلع مع السائق',
         'completed' => 'تم التسليم',

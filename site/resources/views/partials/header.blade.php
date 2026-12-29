@@ -1,19 +1,23 @@
+@use('App\Shop\SiteContent')
 @php($isAr = app()->getLocale() === 'ar')
 <header class="hdr" id="hdr" x-data="{ open: false }">
   <a class="hdr-logo" href="{{ route('home') }}" aria-label="{{ __('shop.brand') }}">@include('partials.brand')</a>
   <nav class="hdr-nav" aria-label="Main">
-    <a href="{{ route('home') }}" @if($page === 'home') aria-current="page" @endif>{{ __('shop.nav_home') }}</a>
+    <a href="{{ route('home') }}" @if($page === 'home') aria-current="page" @endif>{{ SiteContent::text('header', 'nav_home') }}</a>
     @if ($page === 'home')
       <button type="button" data-act="layout" data-layout="build" data-at="0.13" hidden>{{ __('shop.nav_build') }}</button>
     @endif
-    <a href="{{ route('menu') }}" @if($page === 'menu') aria-current="page" @endif>{{ __('shop.nav_menu') }}</a>
+    <a href="{{ route('menu') }}" @if($page === 'menu') aria-current="page" @endif>{{ SiteContent::text('header', 'nav_menu') }}</a>
     @if ($page === 'home')
-      <button type="button" data-open="channels">{{ __('shop.nav_order_ways') }}</button>
+      <button type="button" data-open="channels">{{ SiteContent::text('header', 'nav_order_ways') }}</button>
     @else
-      <a href="{{ route('home') }}#ways">{{ __('shop.nav_order_ways') }}</a>
+      <a href="{{ route('home') }}#ways">{{ SiteContent::text('header', 'nav_order_ways') }}</a>
     @endif
-    <a class="nav-extra" href="{{ route('about') }}" @if($page === 'about') aria-current="page" @endif>{{ __('shop.nav_about') }}</a>
-    <a class="nav-extra" href="{{ route('contact') }}" @if($page === 'contact') aria-current="page" @endif>{{ __('shop.nav_contact') }}</a>
+    <a class="nav-extra" href="{{ route('about') }}" @if($page === 'about') aria-current="page" @endif>{{ SiteContent::text('header', 'nav_about') }}</a>
+    @if (SiteContent::on('header', 'branches_link'))
+      <a class="nav-extra" href="{{ route('branches') }}" @if($page === 'branches') aria-current="page" @endif>{{ SiteContent::text('header', 'nav_branches') }}</a>
+    @endif
+    <a class="nav-extra" href="{{ route('contact') }}" @if($page === 'contact') aria-current="page" @endif>{{ SiteContent::text('header', 'nav_contact') }}</a>
     <a class="nav-extra" href="{{ route('orders.index') }}" @if($page === 'orders') aria-current="page" @endif>{{ __('shop.my_orders') }}</a>
     <a class="nav-legal" href="{{ route('terms') }}" @if($page === 'terms') aria-current="page" @endif>{{ __('shop.terms') }}</a>
     <a class="nav-legal" href="{{ route('privacy') }}" @if($page === 'privacy') aria-current="page" @endif>{{ __('shop.privacy') }}</a>
@@ -40,11 +44,14 @@
   @endif
   {{-- Phone menu: the same links as the desktop bar --}}
   <nav class="mobile-nav" id="mobileNav" x-show="open" x-cloak x-transition.opacity @click.outside="open = false" @keydown.escape.window="open = false" aria-label="Main">
-    <a href="{{ route('home') }}">{{ __('shop.nav_home') }}</a>
-    <a href="{{ route('menu') }}">{{ __('shop.nav_menu') }}</a>
-    <a href="{{ route('home') }}#ways">{{ __('shop.nav_order_ways') }}</a>
-    <a href="{{ route('about') }}">{{ __('shop.nav_about') }}</a>
-    <a href="{{ route('contact') }}">{{ __('shop.nav_contact') }}</a>
+    <a href="{{ route('home') }}">{{ SiteContent::text('header', 'nav_home') }}</a>
+    <a href="{{ route('menu') }}">{{ SiteContent::text('header', 'nav_menu') }}</a>
+    <a href="{{ route('home') }}#ways">{{ SiteContent::text('header', 'nav_order_ways') }}</a>
+    <a href="{{ route('about') }}">{{ SiteContent::text('header', 'nav_about') }}</a>
+    @if (SiteContent::on('header', 'branches_link'))
+      <a href="{{ route('branches') }}">{{ SiteContent::text('header', 'nav_branches') }}</a>
+    @endif
+    <a href="{{ route('contact') }}">{{ SiteContent::text('header', 'nav_contact') }}</a>
     <a href="{{ route('orders.index') }}">{{ __('shop.my_orders') }}</a>
     <a href="{{ route('terms') }}">{{ __('shop.terms') }}</a>
     <a href="{{ route('privacy') }}">{{ __('shop.privacy') }}</a>

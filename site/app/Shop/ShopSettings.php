@@ -56,7 +56,18 @@ final class ShopSettings
         'loyalty.earn.amount',
         'loyalty.earn.points',
         'loyalty.include_delivery',
+        'legal.terms_version',
     ];
+
+    /**
+     * Every key the admin may change: EDITABLE and the site's texts (SiteContent).
+     *
+     * @return list<string>
+     */
+    public static function editable(): array
+    {
+        return array_merge(self::EDITABLE, SiteContent::allKeys());
+    }
 
     public static function get(string $key, mixed $default = null): mixed
     {
@@ -79,8 +90,10 @@ final class ShopSettings
             $values['contact.whatsapp'] = WhatsApp::normalize($values['contact.whatsapp']);
         }
 
+        $editable = self::editable();
+
         foreach ($values as $key => $value) {
-            if ($key !== ShopStatus::SETTING && ! in_array($key, self::EDITABLE, true)) {
+            if ($key !== ShopStatus::SETTING && ! in_array($key, $editable, true)) {
                 throw new InvalidArgumentException("Unknown shop setting [{$key}].");
             }
         }
@@ -97,7 +110,7 @@ final class ShopSettings
         Cache::forget(self::CACHE_KEY);
 
         foreach ($values as $key => $value) {
-            if (in_array($key, self::EDITABLE, true)) {
+            if (in_array($key, $editable, true)) {
                 config()->set('shop.'.$key, $value);
             }
         }
@@ -115,7 +128,7 @@ final class ShopSettings
             return;
         }
 
-        foreach (Arr::only($saved, self::EDITABLE) as $key => $value) {
+        foreach (Arr::only($saved, self::editable()) as $key => $value) {
             config()->set('shop.'.$key, $key === 'contact.whatsapp' ? WhatsApp::normalize($value) : $value);
         }
     }
@@ -127,7 +140,7 @@ final class ShopSettings
      */
     public static function current(): array
     {
-        return collect(self::EDITABLE)->mapWithKeys(fn (string $key): array => [$key => config('shop.'.$key)])->all();
+        return collect(self::editable())->mapWithKeys(fn (string $key): array => [$key => config('shop.'.$key)])->all();
     }
 
     /**

@@ -2,12 +2,19 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Filament\Pages\Settings\AboutContent;
+use App\Filament\Pages\Settings\BranchesContent;
 use App\Filament\Pages\Settings\DeliverySettings;
+use App\Filament\Pages\Settings\FooterContent;
+use App\Filament\Pages\Settings\HeaderContent;
+use App\Filament\Pages\Settings\HomeContent;
+use App\Filament\Pages\Settings\LegalContent;
 use App\Filament\Pages\Settings\PaymentSettings;
 use App\Filament\Pages\Settings\SettingsPage;
 use App\Filament\Pages\Settings\StorefrontSettings;
 use App\Http\Controllers\Controller;
 use App\Shop\ShopSettings;
+use App\Shop\SiteContent;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -17,19 +24,25 @@ use Illuminate\Validation\ValidationException;
 /**
  * The shop settings the web admin edits, by page: payments (payment methods and CliQ), storefront (tables, call the
  * waiter, per-person fee, pop-up texts, contact details) and delivery (delivery and pickup, distance bands, store
- * location). Owner only (route middleware). The same keys, tidying and cross-field checks as the web pages
+ * location), and the site's texts («محتوى الموقع», content_header … content_footer). Owner only (route middleware). The same keys, tidying and cross-field checks as the web pages
  * (SettingsPage::keys / prepareValues / checkValues), with the same field limits.
  */
 class SettingsController extends Controller
 {
     /** @var list<string> */
-    public const GROUPS = ['payments', 'storefront', 'delivery'];
+    public const GROUPS = ['payments', 'storefront', 'delivery', 'content_header', 'content_home', 'content_about', 'content_branches', 'content_footer', 'content_legal'];
 
     /** @var array<string, class-string<SettingsPage>> */
     private const PAGES = [
         'payments' => PaymentSettings::class,
         'storefront' => StorefrontSettings::class,
         'delivery' => DeliverySettings::class,
+        'content_header' => HeaderContent::class,
+        'content_home' => HomeContent::class,
+        'content_about' => AboutContent::class,
+        'content_branches' => BranchesContent::class,
+        'content_footer' => FooterContent::class,
+        'content_legal' => LegalContent::class,
     ];
 
     public function show(string $group): JsonResponse
@@ -61,10 +74,12 @@ class SettingsController extends Controller
     {
         $page = self::PAGES[$group];
 
-        return response()->json([
+        return response()->json(array_filter([
             'group' => $group,
             'data' => Arr::undot(Arr::only(ShopSettings::current(), $page::keys())),
-        ]);
+            // The site's own wording, shown under each text box: an empty box keeps it.
+            'defaults' => str_starts_with($group, 'content_') ? SiteContent::defaults(Str::after($group, 'content_')) : null,
+        ], fn ($value): bool => $value !== null));
     }
 
     /**
@@ -74,6 +89,10 @@ class SettingsController extends Controller
      */
     private function rules(string $group): array
     {
+        if (str_starts_with($group, 'content_')) {
+            return SiteContent::rules(Str::after($group, 'content_'));
+        }
+
         return match ($group) {
             'payments' => [
                 'payments.cash.enabled' => ['required', 'boolean'],

@@ -14,6 +14,7 @@ return [
     'nav_order_ways' => 'طرق الطلب',
     'nav_about' => 'عن ذا لاين',
     'nav_contact' => 'تواصل معنا',
+    'nav_branches' => 'فروعنا',
     'nav_build' => 'ركّب لاتيهك',
     'order_now' => 'اطلب الآن',
     'cart' => 'السلة',

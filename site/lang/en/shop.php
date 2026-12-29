@@ -13,6 +13,7 @@ return [
     'nav_order_ways' => 'How to order',
     'nav_about' => 'About The Line',
     'nav_contact' => 'Contact',
+    'nav_branches' => 'Our branches',
     'nav_build' => 'Build your latte',
     'order_now' => 'Order now',
     'cart' => 'Cart',

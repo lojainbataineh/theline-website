@@ -14,6 +14,8 @@ import '../widgets/shop_status_bar.dart';
 import 'order_screen.dart';
 import 'admin_panel_screen.dart';
 import 'admin_tab.dart';
+import 'sections/branches_screen.dart';
+import 'sections/content_screen.dart';
 import 'sections/customers_screen.dart';
 import 'sections/messages_screen.dart';
 import 'sections/loyalty_screen.dart';
@@ -88,6 +90,8 @@ class _HomeScreenState extends State<HomeScreen> {
         AdminSection.customers => const CustomersScreen(),
         AdminSection.messages => const MessagesScreen(),
         AdminSection.ratings => const RatingsScreen(),
+        AdminSection.content => const SiteContentScreen(),
+        AdminSection.branches => const BranchesScreen(),
         AdminSection.loyalty => const LoyaltyScreen(),
         AdminSection.reports => const ReportsScreen(),
         AdminSection.payment => SettingsScreen(group: 'payments', title: tr(context, 'sec_payment'), fields: paymentFields),

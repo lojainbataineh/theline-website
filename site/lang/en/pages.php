@@ -23,6 +23,18 @@ return [
         'way_pickup' => 'Pickup: order on the site and collect at the branch, no fee.',
         'pay' => 'Pay with cash when you receive your order.',
         'cta' => 'See the menu',
+        'ratings_h' => 'What our customers say',
+        'rating_guest' => 'Customer',
+        'stars' => ':n of 5',
+    ],
+
+    'branches' => [
+        'title' => 'Our branches',
+        'intro' => 'Come and visit. Hours, address and phone for each branch.',
+        'hours' => 'Hours',
+        'phone' => 'Phone',
+        'map' => 'Open on the map',
+        'none' => 'No branches are shown right now.',
     ],
 
     'contact' => [

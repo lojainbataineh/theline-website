@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\LoyaltyEntryType;
 use App\Filament\Pages\Settings\LoyaltySettings;
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
@@ -14,6 +15,7 @@ use App\Shop\ShopSettings;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -155,6 +157,63 @@ class LoyaltyController extends Controller
                 'at' => $entry->created_at->toIso8601String(),
             ])->values(),
         ]]);
+    }
+
+    /**
+     * «سجل التعديلات»: every manual change of points, newest first: the customer, the points, the reason, who made it
+     * and when.
+     */
+    public function adjustments(): JsonResponse
+    {
+        $entries = LoyaltyEntry::query()
+            ->where('type', LoyaltyEntryType::Adjust->value)
+            ->with(['customer:id,name,phone', 'user:id,name'])
+            ->latest('id')
+            ->paginate(30);
+
+        return response()->json([
+            'data' => $entries->getCollection()->map(fn (LoyaltyEntry $entry): array => [
+                'id' => $entry->id,
+                'points' => $entry->points,
+                'reason' => $entry->reason,
+                'by' => $entry->user?->name,
+                'at' => $entry->created_at->toIso8601String(),
+                'customer' => $entry->customer ? ['id' => $entry->customer->id, 'name' => $entry->customer->name, 'phone' => $entry->customer->phone] : null,
+            ])->values(),
+            'meta' => ['current_page' => $entries->currentPage(), 'last_page' => $entries->lastPage(), 'total' => $entries->total()],
+        ]);
+    }
+
+    /**
+     * «نقاط ولاء العملاء»: every customer with a points record and their balance (the sum of the record), highest
+     * first; a name or phone search narrows it. Each opens the customer's balance and record.
+     */
+    public function balances(Request $request): JsonResponse
+    {
+        $request->validate(['q' => ['nullable', 'string', 'max:60']]);
+        $q = trim((string) $request->query('q'));
+
+        $customers = Customer::query()
+            ->select('customers.id', 'customers.name', 'customers.phone')
+            ->join('loyalty_entries', 'loyalty_entries.customer_id', '=', 'customers.id')
+            ->selectRaw('SUM(loyalty_entries.points) as balance, MAX(loyalty_entries.created_at) as last_at')
+            ->when($q !== '', fn ($query) => $query->where(fn ($w) => $w->where('customers.name', 'like', "%{$q}%")->orWhere('customers.phone', 'like', "%{$q}%")))
+            ->groupBy('customers.id', 'customers.name', 'customers.phone')
+            ->orderByDesc('balance')
+            ->orderByDesc('last_at')
+            ->paginate(30)
+            ->withQueryString();
+
+        return response()->json([
+            'data' => $customers->getCollection()->map(fn (Customer $c): array => [
+                'id' => $c->id,
+                'name' => $c->name,
+                'phone' => $c->phone,
+                'balance' => (int) $c->balance,
+                'last_at' => $c->last_at ? Carbon::parse($c->last_at)->toIso8601String() : null,
+            ])->values(),
+            'meta' => ['current_page' => $customers->currentPage(), 'last_page' => $customers->lastPage(), 'total' => $customers->total()],
+        ]);
     }
 
     /**

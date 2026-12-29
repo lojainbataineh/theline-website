@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Branch;
+use App\Models\OrderRating;
 use App\Shop\Cart;
 use App\Shop\Catalog;
 use App\Shop\LegalText;
+use App\Shop\SiteContent;
 use App\Shop\Story;
 use Illuminate\Contracts\View\View;
 
@@ -39,11 +42,24 @@ class PageController extends Controller
     }
 
     /**
-     * About: facts only (address, hours, what is on the menu, how to order); no ready-made about texts (BRIEF 8.2).
+     * About: facts (address, hours, what is on the menu, how to order) with the shop's own texts (SiteContent), and
+     * the latest approved ratings when the shop shows them.
      */
     public function about(Catalog $catalog): View
     {
-        return view('pages.about', ['sections' => $catalog->sections()]);
+        $ratings = SiteContent::on('about', 'show_ratings')
+            ? OrderRating::approved()->with('order:id,customer_name')->latest('id')->limit(6)->get()
+            : collect();
+
+        return view('pages.about', ['sections' => $catalog->sections(), 'ratings' => $ratings]);
+    }
+
+    /**
+     * «فروعنا»: the branches the shop shows, in its order.
+     */
+    public function branches(): View
+    {
+        return view('pages.branches', ['branches' => Branch::onSite()->get()]);
     }
 
     public function contact(): View

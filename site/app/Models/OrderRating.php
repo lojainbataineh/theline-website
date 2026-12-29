@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Enums\RatingStatus;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * A customer's rating of one completed order (FEATURE-REVIEW item 4). One per order, never edited, never public.
+ * A customer's rating of one completed order (FEATURE-REVIEW item 4). One per order; the customer's words are never
+ * edited. New ratings wait for the shop's approval (status); approved ones show on «نبذة عنا» with the first name only.
  */
 class OrderRating extends Model
 {
@@ -16,13 +19,17 @@ class OrderRating extends Model
     /** 1 and 2 stars are marked for the owner. */
     public const LOW = 2;
 
-    protected $fillable = ['order_id', 'customer_id', 'stars', 'reasons', 'comment'];
+    protected $fillable = ['order_id', 'customer_id', 'stars', 'reasons', 'comment', 'status', 'status_at', 'status_by'];
+
+    protected $attributes = ['status' => 'pending'];
 
     protected function casts(): array
     {
         return [
             'stars' => 'integer',
             'reasons' => 'array',
+            'status' => RatingStatus::class,
+            'status_at' => 'datetime',
         ];
     }
 
@@ -34,6 +41,39 @@ class OrderRating extends Model
     public function customer(): BelongsTo
     {
         return $this->belongsTo(Customer::class);
+    }
+
+    public function statusUser(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'status_by');
+    }
+
+    /** @param Builder<OrderRating> $query */
+    public function scopeApproved(Builder $query): void
+    {
+        $query->where('status', RatingStatus::Approved->value);
+    }
+
+    /** Approve, hide or send back to waiting; who did it and when are kept. */
+    public function moveTo(RatingStatus $status, ?User $by): void
+    {
+        $this->update(['status' => $status, 'status_at' => now(), 'status_by' => $by?->id]);
+    }
+
+    /** The name the site shows with an approved rating: the customer's first name only. */
+    public function publicName(): string
+    {
+        $name = trim((string) ($this->order?->customer_name ?? $this->customer?->name));
+
+        return $name === '' ? __('pages.about.rating_guest') : (string) strtok($name, ' ');
+    }
+
+    /** @return array<string, int> how many ratings are in each status, and all of them */
+    public static function statusCounts(): array
+    {
+        $counts = self::query()->selectRaw('status, count(*) as n')->groupBy('status')->pluck('n', 'status')->map(fn ($n): int => (int) $n);
+
+        return ['all' => $counts->sum()] + collect(RatingStatus::cases())->mapWithKeys(fn (RatingStatus $s): array => [$s->value => $counts[$s->value] ?? 0])->all();
     }
 
     public function isLow(): bool

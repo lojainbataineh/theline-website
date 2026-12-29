@@ -681,9 +681,22 @@ Read only, as on the web.
 
 ### Ratings (protocol Step 10)
 `GET /ratings` (`low=1`: 1 and 2 stars only; `stars`: 1 to 5), newest first, read only: `stars`, `low`, `reasons`
-(labels), `comment`, `created_at` and `order` (`number`, `reference`, `customer_name`, `customer_phone`). The answer
-also has `last_30_days` (`average` or `null`, `count`, `low`). Customers rate a completed order once, on its page;
-ratings are never shown on the site.
+(labels), `comment`, `status` (`pending|approved|hidden`), `status_label`, `public_name` (the first name the site
+shows), `created_at` and `order` (`number`, `reference`, `customer_name`, `customer_phone`). `status=pending|approved|hidden`
+filters by tab. The answer also has `last_30_days` (`average` or `null`, `count`, `low`) and `counts`
+(`{ "all", "pending", "approved", "hidden" }`). Customers rate a completed order once, on its page.
+
+`PUT /ratings/{id}/status` `{ "status": "approved|hidden|pending" }`: «موافقة ونشر» shows the rating on «نبذة عنا»
+(first name only, never the phone), «إخفاء» keeps it in the admin only. Answers `{ "data": {row}, "counts" }`. New
+ratings are `pending`; who changed it and when are saved.
+
+### Branches («فروعنا»)
+`GET /branches` (in the shop's order): `{ "data": [ { "id", "name_ar", "name_en", "name", "address_ar", "address_en",
+"hours_ar", "hours_en", "phone", "lat", "lng", "map_url", "image_url", "sort", "active" } ] }`.
+`POST /branches` (`201`) and `PATCH /branches/{id}`: `name_ar` (≤ 120) and `address_ar` (≤ 200) required;
+`name_en`, `address_en`, `hours_ar/en` (≤ 120), `phone` (≤ 20, digits, + and spaces), `lat` and `lng` (both or
+neither), `sort`, `active`. `PUT /branches/{id}/active` `{ "active": false }`: the row's switch (off = not on the
+site). `POST /branches/{id}/image` (multipart `image`, ≤ 4 MB). `DELETE /branches/{id}`.
 
 ### Loyalty points (FEATURE-REVIEW item 13)
 
@@ -714,6 +727,10 @@ read it as `false`). Points are a ledger: the balance is always the sum of its r
 - `GET /customers/{id}/loyalty` (any owner): `{ "data": { "balance", "pending", "can_adjust", "history": [ { "id",
   "type": "earn|reserve|spend|release|reverse|adjust", "type_label", "points", "order_number", "reason", "by",
   "at" } ] } }`. `pending` is the points of the customer's open orders.
+- `GET /loyalty/adjustments` («سجل التعديلات»): manual changes, newest first, 30 a page: `{ "data": [ { "id",
+  "points", "reason", "by", "at", "customer": { "id", "name", "phone" } } ], "meta" }`.
+- `GET /loyalty/balances?q=` («نقاط ولاء العملاء»): customers with a points record, highest balance first, 30 a page:
+  `{ "data": [ { "id", "name", "phone", "balance", "last_at" } ], "meta" }`; `q` searches the name or phone.
 - `POST /customers/{id}/loyalty/adjust` `{ "points": -5, "reason": "…", "key": "<uuid v4>" }`: a manual change,
   with the permission. `points` ≠ 0, `reason` required (≤ 300). The same `key` twice counts once. A change may not
   take the balance below zero (`422`).
@@ -729,9 +746,17 @@ on the field path (for example `payments.cliq.alias`). Any other group answers `
 |---|---|
 | `payments` | `payments.cash.enabled`, `payments.visa_on_delivery.enabled`, `payments.cliq.enabled` (booleans; at least one on), `payments.cliq.alias` (≤ 40) and `payments.cliq.account_name` (≤ 150), both required while CliQ is on. Online card stays off (no gateway). |
 | `storefront` | `sales_units.call_waiter`, `sales_units.per_person_fee` (0–20), `sales_units.order_popup.title.ar/en` (≤ 120), `sales_units.order_popup.text.ar/en` and `sales_units.per_person_note.ar/en` (≤ 500; empty = the site's own wording), `contact.phone`, `contact.whatsapp` (URL), `contact.email`, `contact.instagram`, `contact.facebook` (URLs, optional), `contact.address.ar/en`, `contact.hours.ar/en`. |
+| `content_header` | «القائمة العلوية»: `content.header.branches_link` (boolean) and `content.header.nav_home|nav_menu|nav_order_ways|nav_about|nav_branches|nav_contact.ar/en` (≤ 40). |
+| `content_home` | `content.home.menu_h.ar/en` (≤ 80), `menu_teaser` (≤ 240), `full_menu` (≤ 40). |
+| `content_about` | «نبذة عنا»: `content.about.show_ratings` (boolean), `title`, `headline`, `kicker`, `menu_h`, `ratings_h` (≤ 80), `intro` (≤ 600), `menu_l` (≤ 240), `cta` (≤ 40), each `.ar/en`. |
+| `content_branches` | `content.branches.title.ar/en` (≤ 80), `intro` (≤ 300). |
+| `content_footer` | `content.footer.line.ar/en` (≤ 80), `rights` (≤ 120). |
+| `content_legal` | «الشروط والأحكام»: `content.legal.terms.ar/en` and `content.legal.privacy.ar/en` (≤ 20000), plain text: `## title {#id}` starts a section, `- ` a point. A text equal to the automatic one is saved empty (stays automatic); changed terms set `legal.terms_version` to today. |
 | `delivery` | `delivery.enabled`, `pickup.enabled`, `delivery.bands` (`[{ "from", "to", "fee" }]`, in order, not overlapping; at least one band to switch delivery on), `delivery.origin.lat/lng`, `delivery.origin.address`. The map pin (`contact.map`) follows the origin. |
 
 The app never changes a value the owner did not edit: it sends the page's current values back with the edits.
+The `content_*` groups also answer `defaults`: `{ "content.about.intro.ar": "…" }`, the site's own wording (for
+`content_legal`, the automatic texts). An empty text keeps it.
 
 ## Admin panel (owner)
 

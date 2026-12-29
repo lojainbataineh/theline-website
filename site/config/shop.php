@@ -149,4 +149,49 @@ return [
         'keep_orders_years' => 5,
         'keep_messages_months' => 12,
     ],
+
+    /*
+    | Site content («محتوى الموقع»): the shop's own wording for the site's texts (App\Shop\SiteContent). Empty means
+    | the site's wording from lang/. The branches link is ON, as on Baianati Platform (admin-audit.md "branches link ON");
+    | approved ratings show on «نبذة عنا».
+    */
+    'content' => [
+        'header' => [
+            'branches_link' => true,
+            'nav_home' => ['ar' => '', 'en' => ''],
+            'nav_menu' => ['ar' => '', 'en' => ''],
+            'nav_order_ways' => ['ar' => '', 'en' => ''],
+            'nav_about' => ['ar' => '', 'en' => ''],
+            'nav_branches' => ['ar' => '', 'en' => ''],
+            'nav_contact' => ['ar' => '', 'en' => ''],
+        ],
+        'home' => [
+            'menu_h' => ['ar' => '', 'en' => ''],
+            'menu_teaser' => ['ar' => '', 'en' => ''],
+            'full_menu' => ['ar' => '', 'en' => ''],
+        ],
+        'about' => [
+            'show_ratings' => true,
+            'title' => ['ar' => '', 'en' => ''],
+            'headline' => ['ar' => '', 'en' => ''],
+            'kicker' => ['ar' => '', 'en' => ''],
+            'intro' => ['ar' => '', 'en' => ''],
+            'menu_h' => ['ar' => '', 'en' => ''],
+            'menu_l' => ['ar' => '', 'en' => ''],
+            'cta' => ['ar' => '', 'en' => ''],
+            'ratings_h' => ['ar' => '', 'en' => ''],
+        ],
+        'branches' => [
+            'title' => ['ar' => '', 'en' => ''],
+            'intro' => ['ar' => '', 'en' => ''],
+        ],
+        'footer' => [
+            'line' => ['ar' => '', 'en' => ''],
+            'rights' => ['ar' => '', 'en' => ''],
+        ],
+        'legal' => [
+            'terms' => ['ar' => '', 'en' => ''],
+            'privacy' => ['ar' => '', 'en' => ''],
+        ],
+    ],
 ];

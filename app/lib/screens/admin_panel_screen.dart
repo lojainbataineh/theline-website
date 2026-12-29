@@ -36,7 +36,10 @@ bool isAdminLoginUrl(Uri? uri, Uri site) => isAdminPanelUrl(uri, site) && uri!.p
 bool adminPanelIdle(DateTime lastUse, DateTime now, {Duration idle = AdminPanelScreen.idle}) => now.difference(lastUse) >= idle;
 
 class AdminPanelScreen extends StatefulWidget {
-  const AdminPanelScreen({super.key});
+  const AdminPanelScreen({super.key, this.startPath});
+
+  /// A web admin page to open after signing in (for example /admin/reports); the sign-in page leads there.
+  final String? startPath;
 
   /// Added to the WebView's user agent: the site applies its in-app rules (no "remember me", no autofill, 15
   /// minutes without use) to these requests only.
@@ -193,7 +196,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> with WidgetsBinding
     final web = _web;
     if (web == null || !_loadWhenReady) return;
     _loadWhenReady = false;
-    await web.loadUrl(urlRequest: URLRequest(url: WebUri.uri(_loginUrl)));
+    await web.loadUrl(urlRequest: URLRequest(url: WebUri.uri(widget.startPath == null ? _loginUrl : _site.replace(path: widget.startPath, query: null))));
   }
 
   Future<void> _setAutofill(bool enabled) async {

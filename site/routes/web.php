@@ -34,6 +34,7 @@ Route::get('/menu', [PageController::class, 'menu'])->name('menu');
 Route::livewire('/checkout', Checkout::class)->name('checkout');
 Route::get('/about', [PageController::class, 'about'])->name('about');
 Route::get('/contact', [PageController::class, 'contact'])->name('contact');
+Route::get('/branches', [PageController::class, 'branches'])->name('branches');
 Route::get('/terms', [PageController::class, 'terms'])->name('terms');
 Route::get('/privacy', [PageController::class, 'privacy'])->name('privacy');
 

@@ -18,7 +18,7 @@ return [
                 ['lead' => 'Your name and phone number', 'text' => 'when you sign in to order: to know your order and call you about it.'],
                 ['lead' => 'Your order:', 'text' => 'items, options, notes, amount, time and how you receive it (at your table or pickup at the branch), and the table number and number of people for table orders: to prepare and hand over the order, to let you follow it, and for the shop\'s records.'],
                 ['lead' => 'Waiter calls:', 'text' => 'the table number and your note, if you write one.'],
-                ['lead' => 'Your rating:', 'text' => 'stars, reasons and comment, only if you choose to rate. Ratings are never shown on the website.'],
+                ['lead' => 'Your rating:', 'text' => 'stars, reasons and comment, only if you choose to rate. Once the shop approves a rating, it may appear on the About page with your first name only and never your phone number.'],
                 ['lead' => '"Contact us" messages:', 'text' => 'name, email, phone and message: to answer you.'],
                 ['lead' => 'Technical information:', 'text' => 'IP address and browser type during your visit: to run and protect the website.'],
                 ['when' => 'delivery', 'lead' => 'Your delivery address', 'text' => 'and its pin on the map: to work out the delivery fee and deliver.'],
@@ -102,7 +102,7 @@ return [
             ['id' => 'returns', 'title' => 'Returns and exchanges', 'text' => 'All orders are final. There are no returns or exchanges after you receive your order, including for a change of mind or an unsuitable item, size or option. The exception is an item that is different from your order or clearly faulty; please tell the team as soon as you notice, before you eat or drink it. These terms do not reduce any right given to consumers by Jordanian law.', 'highlight' => true],
             ['id' => 'points', 'when' => 'loyalty', 'title' => 'Loyalty points', 'text' => 'You earn points on your completed orders and use them for rewards when ordering, under the points terms. Points have no cash value and cannot be exchanged for money.', 'link' => ['route' => 'points.terms', 'label' => 'Points terms']],
             ['id' => 'general', 'title' => 'General', 'items' => [
-                ['lead' => 'Ratings:', 'text' => 'your rating reaches the shop only and is never published. Please be polite and do not include other people\'s personal details.'],
+                ['lead' => 'Ratings:', 'text' => 'your rating reaches the shop first and may be published on the About page once the shop approves it, with your first name only. The shop may hide any rating and never edits your words. Please be polite and do not include other people\'s personal details.'],
                 ['lead' => 'Pictures and logo:', 'text' => 'the website\'s pictures, The Line\'s logo and its design belong to The Line Coffee House and may not be copied or used commercially without our permission.'],
                 ['lead' => 'Availability:', 'text' => 'we try to keep the website running, but it may stop at times for maintenance or for reasons outside our control.'],
                 ['lead' => 'Changes:', 'text' => 'we publish any change on this page with the date of the last update. Each order follows the terms in force when it is confirmed.'],

@@ -19,6 +19,8 @@ enum AdminSection {
   customers(Icons.people_alt_outlined, 'sec_customers', ownerOnly: true, group: 'shop'),
   messages(Icons.mail_outline, 'sec_messages', ownerOnly: true, group: 'shop'),
   ratings(Icons.star_outline, 'sec_ratings', ownerOnly: true, group: 'shop'),
+  content(Icons.web_outlined, 'sec_content', ownerOnly: true, group: 'shop'),
+  branches(Icons.place_outlined, 'sec_branches', ownerOnly: true, group: 'shop'),
   // Loyalty points (FEATURE-REVIEW item 13): an owner with the "manage loyalty" permission only
   loyalty(Icons.stars_outlined, 'sec_loyalty', ownerOnly: true, group: 'shop'),
   reports(Icons.bar_chart, 'sec_reports', ownerOnly: true, group: 'shop'),

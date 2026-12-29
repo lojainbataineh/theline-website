@@ -450,6 +450,8 @@ html[dir=ltr] .pg-title::after{transform:rotate(-35deg)}
 @media(min-width:821px){.pg-grid{grid-template-columns:1fr 1fr}.pg-wide{grid-column:1/-1}}
 .pg-card{background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px}
 .pg-card p{margin:0 0 8px}
+.rv-grid{padding-top:12px}.rv{margin:0}.rv-stars{color:var(--gold,#d9a441);letter-spacing:2px;font-size:1.1rem}.rv-stars span{opacity:.25}.rv blockquote{margin:6px 0 10px;font-size:1.02rem;line-height:1.7}
+.br-img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:calc(var(--r) - 4px);margin-bottom:12px}
 .pg-h{font-size:18px;font-weight:800;margin:0 0 10px}
 .pg-list{margin:0;padding-inline-start:20px;display:grid;gap:8px}
 .pg-cats .tz-cat small{font-weight:500;font-size:12px}

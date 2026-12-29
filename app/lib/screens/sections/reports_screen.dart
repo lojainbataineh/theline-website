@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../admin_panel_screen.dart';
+
 import '../../api/api_client.dart';
 import '../../api/models.dart';
 import '../../l10n.dart';
@@ -102,6 +104,14 @@ class _ReportsScreenState extends State<ReportsScreen> {
                         ],
                       ),
                     ),
+                  ),
+                  const SizedBox(height: 14),
+                  // The web admin's reports page (every report and period), in the in-app web admin
+                  OutlinedButton.icon(
+                    onPressed: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const AdminPanelScreen(startPath: '/admin/reports'))),
+                    style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(56), foregroundColor: Brand.cream, side: const BorderSide(color: Brand.cream, width: 1.5)),
+                    icon: const Icon(Icons.open_in_new),
+                    label: Text(tr(context, 'all_reports_site'), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
                   ),
                   const PoweredBy(),
                 ],
