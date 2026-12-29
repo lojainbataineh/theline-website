@@ -45,7 +45,7 @@
           <article @class(['ops-order', 'is-new' => $o->status === OrderStatus::Pending]) wire:key="order-{{ $o->id }}">
             <header>
               <b class="num">#{{ $o->number }}</b>
-              <span @class(['st-pill', 'st-'.$o->status->value])>{{ $o->status->label() }}</span>
+              <span @class(['st-pill', 'st-'.$o->status->value])><span aria-hidden="true">{{ $o->status->icon() }}</span> {{ $o->status->label() }}</span>
               <small class="age">{{ $age($o->created_at) }}</small>
             </header>
             <p class="who"><b>{{ $o->customer_name }}</b> · <bdi dir="ltr">{{ $o->customer_phone }}</bdi></p>
@@ -67,7 +67,7 @@
               @if ($o->status === OrderStatus::Pending)
                 <button type="button" class="btn primary sm" wire:click="accept({{ $o->id }})">{{ __('ops.accept') }}</button>
               @elseif ($next)
-                <button type="button" class="btn primary sm" wire:click="advance({{ $o->id }})">{{ __('ops.next.'.$next->value) }}</button>
+                <button type="button" class="btn primary sm" wire:click="advance({{ $o->id }})"><span aria-hidden="true">{{ $next->icon() }}</span> {{ __('ops.next.'.$next->value) }}</button>
               @endif
               <button type="button" class="btn outline sm" wire:click="openCancel({{ $o->id }})">{{ __('ops.cancel') }}</button>
               <button type="button" class="btn ghost sm" wire:click="showDetails({{ $o->id }})">{{ __('ops.details') }}</button>
@@ -103,7 +103,7 @@
       <div class="ops-card ops-details" id="printArea">
         <div class="det-head">
           <h2 id="detailsTitle">{{ __('orders.order') }} #{{ $d->number }}</h2>
-          <span @class(['st-pill', 'st-'.$d->status->value])>{{ $d->status->label() }}</span>
+          <span @class(['st-pill', 'st-'.$d->status->value])><span aria-hidden="true">{{ $d->status->icon() }}</span> {{ $d->status->label() }}</span>
         </div>
         <p class="hint"><bdi>{{ $d->created_at->format('Y-m-d H:i') }}</bdi> · <bdi dir="ltr">{{ strtoupper($d->reference) }}</bdi></p>
         <dl class="det-facts">

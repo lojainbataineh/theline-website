@@ -39,7 +39,14 @@ class OrderActions extends StatelessWidget {
                 alignment: Alignment.center,
                 child: busy
                     ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Brand.mane))
-                    : Text(order.nextLabel ?? ''),
+                    : Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(statusIcon(order.nextStatus!), size: 22),
+                          const SizedBox(width: 8),
+                          Flexible(child: Text(order.nextLabel ?? '', overflow: TextOverflow.ellipsis)),
+                        ],
+                      ),
               ),
             ),
           ),

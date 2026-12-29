@@ -38,6 +38,7 @@ class LiveOrdersController extends Controller
             'number' => $o->number,
             'status' => $o->status->value,
             'status_label' => $o->status->label(),
+            'status_icon' => $o->status->icon(),
             'open' => $o->status->isOpen(),
             'payment_status' => $o->payment_status->value,
             'payment_label' => $o->payment_status->label(),

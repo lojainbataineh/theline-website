@@ -31,7 +31,7 @@ if (url) {
     chip.href = shown.url;
     chip.className = `live-chip st-${shown.status}`;
     chip.innerHTML = `<b dir="ltr">#${shown.number}</b><span></span>`;
-    chip.querySelector("span").textContent = shown.status_label;
+    chip.querySelector("span").textContent = `${shown.status_icon ?? ""} ${shown.status_label}`.trim();
     chip.hidden = false;
   }
 
@@ -39,7 +39,7 @@ if (url) {
     for (const o of orders) {
       const pill = $(`[data-live-ref="${o.reference}"] [data-live-pill]`);
       if (!pill) continue;
-      pill.textContent = o.status_label;
+      pill.textContent = `${o.status_icon ?? ""} ${o.status_label}`.trim();
       pill.className = `st-pill st-${o.status}`;
     }
   }

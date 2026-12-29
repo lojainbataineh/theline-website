@@ -15,22 +15,41 @@ Color statusColor(String status) => switch (status) {
   _ => Brand.ash,
 };
 
+/// One icon per order status, the same on the chips, the step button, the live screen and the customer's tracker:
+/// new = a bell, accepted = a tick, preparing = a coffee machine, ready = a serving bell, on the way = a scooter,
+/// delivered = a double tick, cancelled = a cross.
+IconData statusIcon(String status) => switch (status) {
+  'pending' => Icons.notifications_active_outlined,
+  'confirmed' => Icons.check_circle_outline,
+  'processing' => Icons.coffee_maker_outlined,
+  'ready' => Icons.room_service_outlined,
+  'on_the_way' => Icons.delivery_dining_outlined,
+  'completed' => Icons.done_all,
+  'cancelled' => Icons.cancel_outlined,
+  _ => Icons.circle_outlined,
+};
+
 class Chip2 extends StatelessWidget {
-  const Chip2(this.text, {super.key, this.color = Brand.ash, this.filled = false});
+  const Chip2(this.text, {super.key, this.color = Brand.ash, this.filled = false, this.icon});
 
   final String text;
   final Color color;
   final bool filled;
+  final IconData? icon;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-    decoration: BoxDecoration(color: filled ? color : color.withValues(alpha: .14), borderRadius: BorderRadius.circular(999)),
-    child: Text(
-      text,
-      style: TextStyle(color: filled ? Brand.mane : color, fontSize: 13, fontWeight: FontWeight.w700),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final fg = filled ? Brand.mane : color;
+    final label = Text(text, style: TextStyle(color: fg, fontSize: 13, fontWeight: FontWeight.w700));
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(color: filled ? color : color.withValues(alpha: .14), borderRadius: BorderRadius.circular(999)),
+      child: icon == null
+          ? label
+          : Row(mainAxisSize: MainAxisSize.min, children: [Icon(icon, size: 16, color: fg), const SizedBox(width: 5), label]),
+    );
+  }
 }
 
 class StatusChip extends StatelessWidget {
@@ -42,7 +61,7 @@ class StatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MotionSwap(
     value: order.status,
-    child: Chip2(order.statusLabel, color: statusColor(order.status)),
+    child: Chip2(order.statusLabel, color: statusColor(order.status), icon: statusIcon(order.status)),
   );
 }
 

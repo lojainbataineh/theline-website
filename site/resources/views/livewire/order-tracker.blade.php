@@ -26,7 +26,7 @@
   <section class="trk-card">
     <div class="trk-head">
       <h1 class="co-h">{{ __('orders.order') }} #{{ $o->number }}</h1>
-      <span @class(['st-pill', 'st-'.$o->status->value])>{{ $o->status->label() }}</span>
+      <span @class(['st-pill', 'st-'.$o->status->value])><span aria-hidden="true">{{ $o->status->icon() }}</span> {{ $o->status->label() }}</span>
     </div>
     <p class="hint">{{ __('orders.placed_at') }}: <bdi>{{ $o->created_at->timezone(config('app.timezone'))->format('Y-m-d H:i') }}</bdi></p>
 
@@ -36,7 +36,7 @@
       <ol class="trk-steps" aria-label="{{ __('orders.status.'.$o->status->value) }}">
         @foreach ($steps as $i => $step)
           <li @class(['done' => $i < $stepIndex, 'on' => $i === $stepIndex])>
-            <span class="dot" aria-hidden="true">{{ $i < $stepIndex ? '✓' : $i + 1 }}</span>
+            <span class="dot" aria-hidden="true">{{ $i < $stepIndex ? '✓' : $step->icon() }}</span>
             <b>{{ $step->label() }}</b>
             @if ($reached->has($step->value))<small><bdi>{{ $reached[$step->value]->timezone(config('app.timezone'))->format('H:i') }}</bdi></small>@endif
           </li>

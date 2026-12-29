@@ -2246,3 +2246,26 @@ them» (orders kept 5 years, contact messages 1 year). The pasted prompt:
 
 ### Reusable prompt (template)
 > In {SHOP_NAME}'s dashboard app and web admin, open every site-content box filled with the text the site shows now and remove the hints under the boxes; replace a branch's latitude and longitude with one https map link; use an icon that fits the shop's products ({PRODUCTS_ICON}).
+
+## Protocol Step 7 follow-up — an icon for every order status
+- Date: 2026-12-29 · Branch: `admin-sections`
+
+### Prompt (in full)
+> صح طلبت تغير الايقونات للطلب جاهز وقيد التحضير ليه مش مبيني؟ → Add them now
+
+### What was produced
+- Each order status has its own icon:
+  - new: a bell;
+  - accepted: a tick;
+  - preparing: a coffee machine (☕ on the site);
+  - ready: a serving bell (🛎️);
+  - on the way: a scooter;
+  - delivered: a double tick;
+  - cancelled: a cross.
+- Where the icons show:
+  - App: the status chips on the order cards, the order screen and its history (`statusIcon` in `app/lib/widgets/common.dart`), and the main step button («تأكيد الطلب» with the coffee machine, «جاهز» with the serving bell).
+  - Site: the live screen's pills and step buttons, the customer's tracker steps and pill, «طلباتي» and the floating live chip (`OrderStatus::icon()`, `status_icon` in the live orders JSON).
+- Site 390 passed, app 56 passed. Checked on the emulator and the local order page. The phone was not connected, so it was not installed there.
+
+### Reusable prompt (template)
+> Give every order status in {SHOP_NAME}'s app, live screen and customer tracker its own icon (preparing and ready first), the same idea everywhere.

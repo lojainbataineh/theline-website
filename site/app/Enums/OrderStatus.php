@@ -24,6 +24,23 @@ enum OrderStatus: string implements HasColor, HasLabel
     }
 
     /**
+     * The status's icon, the same idea as the dashboard app's (app/lib/widgets/common.dart statusIcon): new a bell,
+     * accepted a tick, preparing a coffee, ready a serving bell, on the way a scooter, delivered a double tick.
+     */
+    public function icon(): string
+    {
+        return match ($this) {
+            self::Pending => '🔔',
+            self::Confirmed => '✅',
+            self::Processing => '☕',
+            self::Ready => '🛎️',
+            self::OnTheWay => '🛵',
+            self::Completed => '✔️',
+            self::Cancelled => '✖️',
+        };
+    }
+
+    /**
      * Still on the shop's live board.
      */
     public function isOpen(): bool

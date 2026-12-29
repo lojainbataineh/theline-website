@@ -56,6 +56,7 @@ class LiveOrdersTest extends TestCase
         $accepted = $ask();
         $this->assertNotSame($first['stamp'], $accepted['stamp']);
         $this->assertSame(OrderStatus::Confirmed->label(), $accepted['status_label']);
+        $this->assertSame('✅', $accepted['status_icon']);
 
         $order->moveTo(OrderStatus::Cancelled, $team, 'Out of milk');
         $cancelled = $ask();

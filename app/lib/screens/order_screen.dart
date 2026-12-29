@@ -233,7 +233,7 @@ class _OrderScreenState extends State<OrderScreen> {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Chip2(change.label, color: statusColor(change.status)),
+                  Chip2(change.label, color: statusColor(change.status), icon: statusIcon(change.status)),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(
