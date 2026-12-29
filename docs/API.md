@@ -692,10 +692,10 @@ ratings are `pending`; who changed it and when are saved.
 
 ### Branches («فروعنا»)
 `GET /branches` (in the shop's order): `{ "data": [ { "id", "name_ar", "name_en", "name", "address_ar", "address_en",
-"hours_ar", "hours_en", "phone", "lat", "lng", "map_url", "image_url", "sort", "active" } ] }`.
+"hours_ar", "hours_en", "phone", "map_url", "image_url", "sort", "active" } ] }`.
 `POST /branches` (`201`) and `PATCH /branches/{id}`: `name_ar` (≤ 120) and `address_ar` (≤ 200) required;
-`name_en`, `address_en`, `hours_ar/en` (≤ 120), `phone` (≤ 20, digits, + and spaces), `lat` and `lng` (both or
-neither), `sort`, `active`. `PUT /branches/{id}/active` `{ "active": false }`: the row's switch (off = not on the
+`name_en`, `address_en`, `hours_ar/en` (≤ 120), `phone` (≤ 20, digits, + and spaces), `map_url` (optional, a full
+`https://` link as Google Maps shares it, ≤ 500), `sort`, `active`. `PUT /branches/{id}/active` `{ "active": false }`: the row's switch (off = not on the
 site). `POST /branches/{id}/image` (multipart `image`, ≤ 4 MB). `DELETE /branches/{id}`.
 
 ### Loyalty points (FEATURE-REVIEW item 13)
@@ -756,7 +756,8 @@ on the field path (for example `payments.cliq.alias`). Any other group answers `
 
 The app never changes a value the owner did not edit: it sends the page's current values back with the edits.
 The `content_*` groups also answer `defaults`: `{ "content.about.intro.ar": "…" }`, the site's own wording (for
-`content_legal`, the automatic texts). An empty text keeps it.
+`content_legal`, the automatic texts). The app opens each empty box filled with it; a text sent back equal to it (or
+empty) is saved empty and keeps following the site's wording.
 
 ## Admin panel (owner)
 

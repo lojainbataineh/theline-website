@@ -16,7 +16,7 @@ enum AdminSection {
   allOrders(Icons.list_alt, 'sec_all_orders', ownerOnly: false, group: 'orders'),
   // The «الإدارة» tab (the owner's cards; the staff's products)
   menu(Icons.dashboard_outlined, 'tab_admin', ownerOnly: true, group: 'shop'),
-  products(Icons.diamond_outlined, 'card_products', ownerOnly: true, group: 'shop'),
+  products(Icons.local_cafe_outlined, 'card_products', ownerOnly: true, group: 'shop'),
   categories(Icons.category_outlined, 'categories', ownerOnly: true, group: 'shop'),
   tables(Icons.qr_code_2, 'sec_tables', ownerOnly: true, group: 'shop'),
   customers(Icons.people_alt_outlined, 'sec_customers', ownerOnly: true, group: 'shop'),

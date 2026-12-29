@@ -442,6 +442,12 @@ const _strings = <String, Map<String, String>>{
   'branch_lat': {'ar': 'خط العرض (الموقع)', 'en': 'Latitude (location)'},
   'branch_lng': {'ar': 'خط الطول (الموقع)', 'en': 'Longitude (location)'},
   'branch_pin_example': {'ar': 'من خرائط Google: اضغط مطوّلاً على موقع الفرع وانسخ الرقمين. مثال: 32.5382', 'en': 'In Google Maps: long-press the place and copy the two numbers. Example: 32.5382'},
+  'branch_map': {'ar': 'رابط الموقع على الخريطة', 'en': 'Map link'},
+  'branch_map_example': {
+    'ar': 'من خرائط Google: افتح موقع الفرع، واضغط «مشاركة» ثم «نسخ الرابط». مثال: https://maps.app.goo.gl/…',
+    'en': 'From Google Maps: open the branch, tap "Share", then "Copy link". Example: https://maps.app.goo.gl/…',
+  },
+  'branch_map_bad': {'ar': 'أدخل رابطاً كاملاً يبدأ بـ https://', 'en': 'Enter a full link starting with https://'},
   'branch_photo': {'ar': 'صورة الفرع (اختياري)', 'en': 'Branch picture (optional)'},
   'branch_active': {'ar': 'ظاهر على الموقع', 'en': 'Shown on the site'},
   'branch_active_help': {'ar': 'عطّله ليختفي الفرع من الموقع دون حذفه', 'en': 'Switch off to take it off the site without deleting it'},

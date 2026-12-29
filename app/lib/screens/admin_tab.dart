@@ -42,7 +42,7 @@ class AdminTab extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
       children: [
         AdminCard(
-          icon: Icons.diamond_outlined,
+          icon: Icons.local_cafe_outlined,
           title: tr(context, 'card_products'),
           subtitle: tr(context, 'card_products_hint'),
           onTap: () => _push(context, const ProductsScreen()),

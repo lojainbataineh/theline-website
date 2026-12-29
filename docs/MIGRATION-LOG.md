@@ -27,6 +27,7 @@ What changes from one shop to the next, in the placeholders of Baianati's migrat
 | {DATA_LAW} | Jordan's Personal Data Protection Law No. 24 of 2023 |
 | {RETURNS_POLICY} | No returns or exchanges after receiving, except an item different from the order or faulty (BRIEF 8.13) |
 | {ORDERS_PER_MONTH} | 11 in 30 days (105.50 JOD, average 9.59 JOD); 69 since 21 Jun 2026 |
+| {PRODUCTS_ICON} | A coffee cup (coffee house) |
 | {PACKAGE_ID} | com.baianati.theline.dashboard |
 | {SENDER_AND_KEYS} | Firebase: done (app file in place; FIREBASE_CREDENTIALS line in .env). GitHub private repo: done. Release signing key: done. Google Cloud key (Maps JS, Places New, Routes), WhatsApp sender, domain: open |
 
@@ -2226,3 +2227,22 @@ them» (orders kept 5 years, contact messages 1 year). The pasted prompt:
 
 ### Reusable prompt (template)
 > In {SHOP_NAME}'s dashboard app, put every section the owner can edit in the side menu, grouped (orders, shop, site content with each page, settings including delivery), staff keeping the orders only. Write every team-facing text (app, web admin, live screen, pushes) in formal Arabic, update the tests for the wording, then install on the emulator and the phone.
+
+## Protocol Step 7 follow-up — filled content boxes, branch map link, products icon
+- Date: 2026-12-29 · Branch: `admin-sections` (not merged)
+
+### Prompt (in full)
+> عدل في نبذة عنا بدي تعبي البوكسات كامله حسب المعلومات الموحوده بالويبسايت واحذف الكلام يلي تحت البوكسات.......في خانة فروعنا استبدل خط الطول وخط العرض برابط الموقع يبدا ب https..........وبدنا نعدل لوغو المنتجات بلوغو يتناسب مع منتجات ذا لاين
+
+### What was produced
+- Content pages: every box opens with what the site shows now (the shop's text, else the site's wording), in the app and the web admin, and the line under each box is gone. `SiteContent::prepare` saves a text equal to the site's wording as empty, so an unchanged box keeps following the site (as the terms already did). Applies to all six content pages, «نبذة عنا» included.
+- Branches: one «رابط الموقع على الخريطة» field (`map_url`, a full `https://` link as Google Maps shares it) replaces latitude and longitude, in the app form, the web admin and the API. Migration `replace_branch_pin_with_map_link` turns the Irbid branch's pin into a Google Maps link and drops `lat` / `lng`. The site's «الخريطة» button opens the link.
+- The products icon is a coffee cup (`Icons.local_cafe_outlined`) in the «الإدارة» card, the side menu and the product thumbnails, instead of a diamond.
+- Tests: a new test for the filled boxes and unchanged saves; the branches test uses the link and refuses non-https. Site 390 passed; app analyze clean, 56 tests passed. Checked on the emulator; installed on the phone.
+
+### For the next shop's migration
+- Open edit boxes filled with the live text, never empty with a hint under them; treat an unchanged text as "the site's own".
+- Ask the shop for a map link, not coordinates, wherever only a "open in maps" button needs it (delivery distance still needs the pin).
+
+### Reusable prompt (template)
+> In {SHOP_NAME}'s dashboard app and web admin, open every site-content box filled with the text the site shows now and remove the hints under the boxes; replace a branch's latitude and longitude with one https map link; use an icon that fits the shop's products ({PRODUCTS_ICON}).

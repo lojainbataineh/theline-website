@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages\Settings;
 
+use App\Shop\ShopSettings;
 use App\Shop\SiteContent;
 use BackedEnum;
 use Filament\Forms\Components\Textarea;
@@ -9,10 +10,11 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Illuminate\Support\Arr;
 
 /**
  * One page of «محتوى الموقع» (App\Shop\SiteContent): the group's switches, then each text in Arabic and English with
- * the site's own wording as the placeholder. An empty box keeps the site's wording.
+ * the site's wording already in the box. A box saved unchanged (or empty) keeps the site's wording.
  */
 abstract class ContentPage extends SettingsPage
 {
@@ -51,6 +53,21 @@ abstract class ContentPage extends SettingsPage
         return SiteContent::keys(static::group());
     }
 
+    /**
+     * The boxes open filled with what the site shows now: the shop's own text, else the site's wording.
+     */
+    public function mount(): void
+    {
+        $saved = Arr::only(ShopSettings::current(), static::keys());
+        foreach (SiteContent::defaults(static::group()) as $key => $wording) {
+            if (blank($saved[$key] ?? null)) {
+                $saved[$key] = $wording;
+            }
+        }
+
+        $this->form->fill(Arr::undot($saved));
+    }
+
     public static function prepareValues(array $values): array
     {
         return SiteContent::prepare($values);
@@ -74,7 +91,6 @@ abstract class ContentPage extends SettingsPage
             $sections[] = Section::make(__("admin.content.fields.{$group}.{$field}"))->columns(2)->schema(array_map(
                 fn (string $locale) => ($max > 120 ? Textarea::make("content.{$group}.{$field}.{$locale}")->rows(3) : TextInput::make("content.{$group}.{$field}.{$locale}"))
                     ->label(__('admin.content.in_'.$locale))
-                    ->placeholder(__($langKey, [], $locale))
                     ->extraInputAttributes(['dir' => $locale === 'ar' ? 'rtl' : 'ltr'])
                     ->maxLength($max),
                 SiteContent::LOCALES,

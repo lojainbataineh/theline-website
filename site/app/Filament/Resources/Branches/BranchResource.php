@@ -59,8 +59,7 @@ class BranchResource extends Resource
             TextInput::make('hours_en')->label(__('admin.branch.hours_en'))->placeholder('10:00 – 22:00')->maxLength(120),
             TextInput::make('phone')->label(__('admin.branch.phone'))->tel()->maxLength(20)->rules($rules['phone']),
             TextInput::make('sort')->label(__('admin.common.sort'))->integer()->minValue(0)->maxValue(9999)->default(fn (): int => (int) Branch::max('sort') + 1),
-            TextInput::make('lat')->label(__('admin.branch.lat'))->helperText(__('admin.branch.pin_help'))->numeric()->rules($rules['lat']),
-            TextInput::make('lng')->label(__('admin.branch.lng'))->numeric()->rules($rules['lng']),
+            TextInput::make('map_url')->label(__('admin.branch.map_url'))->helperText(__('admin.branch.map_url_help'))->url()->prefixIcon('heroicon-o-map-pin')->extraInputAttributes(['dir' => 'ltr'])->rules($rules['map_url'])->columnSpanFull(),
             FileUpload::make('image')->label(__('admin.common.image'))
                 ->disk('site_images')->directory('images/uploads/branches')->visibility('public')
                 ->image()->maxSize(4096)->imageResizeMode('contain')->imageResizeTargetWidth('1280'),

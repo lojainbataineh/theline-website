@@ -163,8 +163,7 @@ class _BranchFormScreenState extends State<BranchFormScreen> {
   late final _hoursAr = TextEditingController(text: _b['hours_ar'] ?? '');
   late final _hoursEn = TextEditingController(text: _b['hours_en'] ?? '');
   late final _phone = TextEditingController(text: _b['phone'] ?? '');
-  late final _lat = TextEditingController(text: _b['lat']?.toString() ?? '');
-  late final _lng = TextEditingController(text: _b['lng']?.toString() ?? '');
+  late final _map = TextEditingController(text: _b['map_url'] ?? '');
   late bool _active = _b['active'] ?? true;
   Uint8List? _photo;
   String _photoName = 'branch.jpg';
@@ -180,8 +179,7 @@ class _BranchFormScreenState extends State<BranchFormScreen> {
       _hoursAr,
       _hoursEn,
       _phone,
-      _lat,
-      _lng,
+      _map,
     ]) {
       c.dispose();
     }
@@ -191,14 +189,12 @@ class _BranchFormScreenState extends State<BranchFormScreen> {
   String? _text(TextEditingController c) =>
       c.text.trim().isEmpty ? null : c.text.trim();
 
-  String? _coordinate(String? v, double max) {
+  /// Empty, or a full https link (as Google Maps shares it).
+  String? _link(String? v) {
     final raw = (v ?? '').trim();
-    final other = max == 90.0 ? _lng.text.trim() : _lat.text.trim();
-    if (raw.isEmpty) {
-      return other.isEmpty ? null : tr(context, 'required_field');
-    }
-    final n = double.tryParse(raw);
-    return n == null || n.abs() > max ? tr(context, 'bad_number') : null;
+    if (raw.isEmpty) return null;
+    final uri = Uri.tryParse(raw);
+    return uri == null || uri.scheme != 'https' || uri.host.isEmpty ? tr(context, 'branch_map_bad') : null;
   }
 
   Future<void> _save() async {
@@ -212,8 +208,7 @@ class _BranchFormScreenState extends State<BranchFormScreen> {
       'hours_ar': _text(_hoursAr),
       'hours_en': _text(_hoursEn),
       'phone': _text(_phone),
-      'lat': double.tryParse(_lat.text.trim()),
-      'lng': double.tryParse(_lng.text.trim()),
+      'map_url': _text(_map),
       'active': _active,
     };
     setState(() => _saving = true);
@@ -385,26 +380,12 @@ class _BranchFormScreenState extends State<BranchFormScreen> {
                   : null,
             ),
             BigField(
-              label: tr(context, 'branch_lat'),
-              controller: _lat,
-              number: true,
-              decimal: true,
-              signed: true,
+              label: tr(context, 'branch_map'),
+              controller: _map,
               ltr: true,
-              example: tr(context, 'branch_pin_example'),
+              example: tr(context, 'branch_map_example'),
               enabled: !_saving,
-              validator: (v) => _coordinate(v, 90.0),
-            ),
-            BigField(
-              label: tr(context, 'branch_lng'),
-              controller: _lng,
-              number: true,
-              decimal: true,
-              signed: true,
-              ltr: true,
-              example: tr(context, 'branch_pin_example'),
-              enabled: !_saving,
-              validator: (v) => _coordinate(v, 180.0),
+              validator: _link,
             ),
             FieldLabel(tr(context, 'branch_photo')),
             Row(

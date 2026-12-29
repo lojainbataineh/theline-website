@@ -20,8 +20,7 @@ class BranchFactory extends Factory
             'hours_ar' => '10:00 – 22:00',
             'hours_en' => '10:00 – 22:00',
             'phone' => '0790000000',
-            'lat' => 32.53,
-            'lng' => 35.86,
+            'map_url' => 'https://maps.app.goo.gl/example',
             'sort' => fake()->numberBetween(2, 50),
             'active' => true,
         ];

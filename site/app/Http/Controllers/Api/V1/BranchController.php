@@ -79,8 +79,6 @@ class BranchController extends Controller
             'hours_ar' => $b->hours_ar,
             'hours_en' => $b->hours_en,
             'phone' => $b->phone,
-            'lat' => $b->lat,
-            'lng' => $b->lng,
             'map_url' => $b->mapUrl(),
             'image_url' => $b->imageUrl() ? url($b->imageUrl()) : null,
             'sort' => $b->sort,

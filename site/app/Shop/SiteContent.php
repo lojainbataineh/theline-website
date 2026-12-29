@@ -161,10 +161,22 @@ final class SiteContent
      */
     public static function prepare(array $values): array
     {
+        $defaults = [];
         foreach ($values as $key => $value) {
-            $values[$key] = str_ends_with($key, '.ar') || str_ends_with($key, '.en')
-                ? trim((string) $value)
-                : (bool) $value;
+            if (! str_ends_with($key, '.ar') && ! str_ends_with($key, '.en')) {
+                $values[$key] = (bool) $value;
+
+                continue;
+            }
+            $values[$key] = trim((string) $value);
+            $group = explode('.', $key)[1] ?? '';
+            if ($group !== 'legal' && isset(self::GROUPS[$group])) {
+                $defaults[$group] ??= self::defaults($group);
+                // The boxes open filled with the site's wording: saved unchanged, it stays the site's own (empty).
+                if ($values[$key] === trim((string) ($defaults[$group][$key] ?? ''))) {
+                    $values[$key] = '';
+                }
+            }
         }
 
         return $values;

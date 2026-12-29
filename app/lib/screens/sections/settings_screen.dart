@@ -196,7 +196,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
         _dirty = false;
         for (final field in widget.fields.where((f) => f.kind == 'text' || f.kind == 'number')) {
           final value = readPath(data, field.key);
-          (_text[field.key] ??= TextEditingController()).text = value == null ? '' : '$value';
+          // Content pages: an empty box opens with the site's current wording, ready to edit.
+          final shown = (value == null || '$value'.isEmpty) ? (_defaults[field.key] ?? '') : value;
+          (_text[field.key] ??= TextEditingController()).text = '$shown';
         }
       });
     } on ApiException catch (e) {
@@ -326,9 +328,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             inputFormatters: field.kind == 'number' ? [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))] : null,
             decoration: InputDecoration(
               labelText: tr(context, field.label),
-              helperText: field.hint != null
-                  ? tr(context, field.hint!)
-                  : (_defaults[field.key] != null ? '${tr(context, 'site_wording_now')}: ${_defaults[field.key]}' : null),
+              helperText: field.hint != null ? tr(context, field.hint!) : null,
               helperMaxLines: 4,
             ),
             onChanged: (_) {

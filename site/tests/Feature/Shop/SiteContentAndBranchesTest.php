@@ -63,6 +63,23 @@ class SiteContentAndBranchesTest extends TestCase
         $this->putJson('/api/v1/settings/content_about', Arr::undot($values))->assertUnprocessable();
     }
 
+    public function test_the_boxes_open_filled_with_the_sites_text_and_saving_them_unchanged_keeps_it_automatic(): void
+    {
+        $owner = User::factory()->owner()->create();
+        $defaults = SiteContent::defaults('about');
+
+        $this->actingAs($owner, 'web');
+        Livewire::test(AboutContent::class)->assertSet('data.content.about.headline.ar', $defaults['content.about.headline.ar']);
+
+        Sanctum::actingAs($owner);
+        $values = collect(AboutContent::keys())->mapWithKeys(fn (string $k): array => [$k => $defaults[$k] ?? true])->all();
+        $values['content.about.kicker.ar'] = 'قهوة مختصة';
+        $this->putJson('/api/v1/settings/content_about', Arr::undot($values))->assertOk();
+
+        $this->assertSame('', ShopSettings::current()['content.about.headline.ar']);
+        $this->assertSame('قهوة مختصة', ShopSettings::current()['content.about.kicker.ar']);
+    }
+
     public function test_the_header_texts_and_branches_link_follow_the_settings(): void
     {
         $this->get('/menu')->assertSee(route('branches'), false)->assertSee(__('shop.nav_branches', [], 'ar'));
@@ -89,10 +106,11 @@ class SiteContentAndBranchesTest extends TestCase
         $this->getJson('/api/v1/branches')->assertForbidden();
 
         Sanctum::actingAs(User::factory()->owner()->create());
-        $id = $this->postJson('/api/v1/branches', ['name_ar' => 'فرع الجامعة', 'address_ar' => 'شارع الجامعة', 'phone' => '0790000000', 'lat' => 32.5, 'lng' => 35.8])
-            ->assertCreated()->assertJsonPath('data.active', true)->json('data.id');
+        $id = $this->postJson('/api/v1/branches', ['name_ar' => 'فرع الجامعة', 'address_ar' => 'شارع الجامعة', 'phone' => '0790000000', 'map_url' => 'https://maps.app.goo.gl/abc123'])
+            ->assertCreated()->assertJsonPath('data.active', true)->assertJsonPath('data.map_url', 'https://maps.app.goo.gl/abc123')->json('data.id');
         $this->postJson('/api/v1/branches', ['name_ar' => 'بدون عنوان'])->assertUnprocessable()->assertJsonValidationErrors('address_ar');
-        $this->postJson('/api/v1/branches', ['name_ar' => 'x', 'address_ar' => 'y', 'lat' => 32.5])->assertJsonValidationErrors('lng');
+        $this->postJson('/api/v1/branches', ['name_ar' => 'x', 'address_ar' => 'y', 'map_url' => 'maps.google.com/x'])->assertJsonValidationErrors('map_url');
+        $this->postJson('/api/v1/branches', ['name_ar' => 'x', 'address_ar' => 'y', 'map_url' => 'http://maps.google.com/x'])->assertJsonValidationErrors('map_url');
 
         $this->patchJson("/api/v1/branches/{$id}", ['name_ar' => 'فرع الجامعة الجديد', 'address_ar' => 'شارع الجامعة'])->assertOk()->assertJsonPath('data.name_ar', 'فرع الجامعة الجديد');
         $this->putJson("/api/v1/branches/{$id}/active", ['active' => false])->assertOk()->assertJsonPath('data.active', false);
@@ -148,7 +166,7 @@ class SiteContentAndBranchesTest extends TestCase
         $this->get(OrderRatingResource::getUrl('index'))->assertOk()
             ->assertSee(__('admin.rating.tabs.pending', [], 'ar'))->assertSee(__('admin.rating.approve', [], 'ar'));
         $this->get(BranchResource::getUrl('index'))->assertOk()->assertSee(Branch::first()->name_ar);
-        $this->get(AboutContent::getUrl())->assertOk()->assertSee(__('pages.about.intro', [], 'ar'));
+        $this->get(AboutContent::getUrl())->assertOk()->assertSee(__('admin.content.fields.about.intro', [], 'ar'));
 
         $this->actingAs(User::factory()->staff()->create());
         $this->get(BranchResource::getUrl('index'))->assertForbidden();
