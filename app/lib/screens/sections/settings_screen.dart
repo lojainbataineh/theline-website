@@ -46,6 +46,14 @@ const deliveryFields = [
   SettingField.text('delivery.origin.address', 'dl_origin_address'),
 ];
 
+/// Order times (protocol Step 10, item 12), the web admin's «أوقات الطلبات» page.
+const timesFields = [
+  SettingField.heading('times_settings'),
+  SettingField.number('times.item_minutes', 'item_minutes', hint: 'item_minutes_hint'),
+  SettingField.number('times.minutes_per_km', 'minutes_per_km', hint: 'minutes_per_km_hint'),
+  SettingField.number('times.handover_minutes', 'handover_minutes', hint: 'handover_minutes_hint'),
+];
+
 const storefrontFields = [
   SettingField.heading('st_tables'),
   SettingField.toggle('sales_units.call_waiter', 'call_waiter_on'),

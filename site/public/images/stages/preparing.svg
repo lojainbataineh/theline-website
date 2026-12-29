@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none" stroke="#141212" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><title>Preparing: a coffee machine with steam</title><circle cx="80" cy="80" r="74" fill="#F4F2EE" stroke="none"/>
+<rect x="42" y="38" width="76" height="22" rx="5" fill="#fff"/>
+<path d="M50 60v58M110 60v58M42 118h76"/>
+<path d="M66 60v10h28V60"/>
+<path d="M72 70v8M88 70v8"/>
+<path d="M66 96h28l-3 20H69z" fill="#fff"/>
+<path d="M94 100h4a5 5 0 0 1 0 10h-5"/>
+<circle cx="102" cy="49" r="3.5" fill="#CE1126" stroke="none"/>
+<path d="M56 49h26"/>
+<path d="M74 92c-3-4 3-6 0-10M86 92c-3-4 3-6 0-10" stroke="#007A3D" class="steam"/>
+</svg>

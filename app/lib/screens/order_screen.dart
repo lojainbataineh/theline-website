@@ -197,6 +197,15 @@ class _OrderScreenState extends State<OrderScreen> {
         if (order.discount > 0) _Row(tr(context, 'discount'), money(context, order.discount)),
         _Row(tr(context, 'total'), money(context, order.total), strong: true),
         if (order.prepMinutes != null) _Row(tr(context, 'prep'), '${order.prepMinutes} ${tr(context, 'min')}'),
+        if (order.time?.estimateMinutes != null)
+          _Row(
+            tr(context, 'estimate_time'),
+            [
+              '${order.time!.estimateMinutes} ${tr(context, 'min')}',
+              if (order.time!.driveMinutes != null) tr(context, 'drive_time').replaceAll(':n', '${order.time!.driveMinutes}'),
+            ].join(' · '),
+          ),
+        if (order.time?.promisedAt != null && order.isOpen) _Row(tr(context, 'promised_time'), order.time!.promisedClock ?? clock(order.time!.promisedAt)),
       ]),
       // Loyalty points and the reward (FEATURE-REVIEW item 13); hidden for orders placed while points were off
       if (order.loyalty != null)
@@ -233,7 +242,9 @@ class _OrderScreenState extends State<OrderScreen> {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Chip2(change.label, color: statusColor(change.status), icon: statusIcon(change.status)),
+                  change.isTimeChange
+                      ? Chip2(change.label, color: Brand.ash, icon: Icons.timer_outlined)
+                      : Chip2(change.label, color: statusColor(change.status), icon: statusIcon(change.status)),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(

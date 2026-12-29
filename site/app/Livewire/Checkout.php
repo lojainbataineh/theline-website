@@ -16,6 +16,7 @@ use App\Shop\Loyalty\Rewards;
 use App\Shop\Loyalty\Rule as LoyaltyRule;
 use App\Shop\Maps\DrivingDistance;
 use App\Shop\Money;
+use App\Shop\OrderTimes;
 use App\Shop\PlaceOrder;
 use App\Shop\ShopStatus;
 use App\Shop\TableSession;
@@ -436,10 +437,11 @@ class Checkout extends Component
         $personFee = $channel === 'table' ? (float) $session?->personFee() : 0.0;
 
         $quote = $this->loyalty['quote'];
-        $prep = $cart->prepMinutes() + ShopStatus::current()->extraMinutes;
-        $eta = $channel === 'delivery'
-            ? ($this->savedAddress ? __('checkout.eta_drive', ['p' => $prep]) : __('checkout.eta_need_addr'))
-            : $prep.' '.__('shop.min');
+        // The order time (protocol Step 10, item 12), as the order will get it when placed
+        $times = OrderTimes::quote($cart->lines()->map(fn ($line) => $line->product), $channel, $channel === 'delivery' ? $this->savedAddress : null);
+        $eta = $channel === 'delivery' && ! $this->savedAddress
+            ? __('checkout.eta_need_addr')
+            : __($channel === 'delivery' ? 'orders.times.estimate_arrive' : 'orders.times.estimate_ready', ['n' => $times['total']]);
 
         return [
             'subtotal' => $subtotal,
@@ -535,7 +537,7 @@ class Checkout extends Component
     /**
      * The fee for the distance shown in the address sheet (demo distance until the Google key is set).
      */
-    /** @return array{km: float, estimated: bool, origin: string} */
+    /** @return array{km: float, estimated: bool, minutes: int|null, origin: string} */
     private function measureFrom(float $lat, float $lng): array
     {
         return [...app(DrivingDistance::class)->measure($lat, $lng), 'origin' => self::originKey()];

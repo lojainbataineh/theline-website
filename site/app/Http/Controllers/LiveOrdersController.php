@@ -6,6 +6,7 @@ use App\Enums\OrderStatus;
 use App\Models\Order;
 use App\Shop\CustomerSession;
 use App\Shop\Loyalty\Rule;
+use App\Shop\OrderTimes;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -48,6 +49,9 @@ class LiveOrdersController extends Controller
                 ? __('loyalty.toast_added', ['n' => (int) $o->loyalty_points]) : null,
             'url' => route('orders.show', $o),
             'stamp' => implode('|', [$o->status->value, $o->payment_status->value, $o->statusChanges->count(), $o->updated_at?->timestamp]),
+            // Order times (protocol Step 10, item 12): the line at the top of the order page, the promised time, and
+            // a second stamp that changes as the minutes pass, so the page redraws quietly (no toast) when it changes.
+            ...$this->times($o),
         ])->values();
 
         return response()->json([
@@ -55,5 +59,20 @@ class LiveOrdersController extends Controller
             // Keep asking while an order is open; the page stops when this is null.
             'poll_seconds' => $data->contains('open', true) ? (int) config('shop.orders.live_poll_seconds', 4) : null,
         ])->header('Cache-Control', 'no-store');
+    }
+
+    /**
+     * @return array{time_line: ?string, time_late: bool, promised_clock: ?string, time_stamp: string}
+     */
+    private function times(Order $order): array
+    {
+        $headline = OrderTimes::headline($order);
+
+        return [
+            'time_line' => $headline['when'],
+            'time_late' => $headline['late'],
+            'promised_clock' => $order->promised_at ? OrderTimes::clock($order->promised_at) : null,
+            'time_stamp' => implode('|', [$headline['when'], $headline['late'] ? 'late' : '', $order->promised_at?->timestamp]),
+        ];
     }
 }

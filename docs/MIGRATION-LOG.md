@@ -21,7 +21,7 @@ What changes from one shop to the next, in the placeholders of Baianati's migrat
 | {QR_PERSON_FEE} | 0.50 JOD per person on table orders, people count asked in the QR pop-up (new placeholder: JO LION has it OFF) |
 | {DELIVERY_BANDS} | None (delivery OFF at launch); shop pin 32.538234, 35.865936 |
 | {HOURS} | 09:00 to 02:00 daily, from the Instagram bio; last order open; confirm with the shop |
-| {TIMES} | 5 minutes on every product today; per km, handover and busy mode open (decided with Step 10) |
+| {TIMES} | 5 minutes on every product today; default item time 5, 3 minutes per km, handover 5 (settings «أوقات الطلبات»); busy mode adds its minutes |
 | {LOYALTY} | Points by amount paid, every 5 JOD = 1 point by default, OFF at launch (BRIEF 8.12) |
 | {LEGAL_KEEP} | Orders 5 years, contact messages 1 year, sessions 2 hours idle (BRIEF 8.13) |
 | {DATA_LAW} | Jordan's Personal Data Protection Law No. 24 of 2023 |
@@ -2269,3 +2269,114 @@ them» (orders kept 5 years, contact messages 1 year). The pasted prompt:
 
 ### Reusable prompt (template)
 > Give every order status in {SHOP_NAME}'s app, live screen and customer tracker its own icon (preparing and ready first), the same idea everywhere.
+
+## Protocol Step 10 (item 12) — order times and the tracking page with a picture per stage
+- Date: 2026-12-29 · Branch: `order-tracking` (from master 0a5ef9f; not merged, not pushed)
+
+### Prompt (in full)
+> Order times and the tracking page with a picture per stage, for The Line
+> (theline). Protocol Step 10, item 12 (docs: baianati-reference and the JO LION
+> protocol). Read CLAUDE.md, docs/MIGRATION-LOG.md, docs/BRIEF.md, docs/DESIGN.md
+> and docs/API.md first.
+>
+> Check that git is clean and which branch you are on; work on a new branch
+> order-tracking made from master. Check what exists already: the order page
+> (Livewire OrderTracker, live through orders-live.js), prep_minutes on orders,
+> the shop status open / busy / paused with its extra minutes (ShopStatus), the
+> live screen /ops and the staff app. Reuse them; never build a second busy mode.
+> Then show me a short plan in simple Arabic and wait for my OK.
+>
+> 1. Times
+> - An order takes as long as its slowest item (prep_time_min; an item without a
+> time uses a default setting, 5 minutes to start, as every item has today). A
+> delivery adds the driving time from Google's Routes API (the key is in .env;
+> otherwise distance × minutes per km) and a handover margin. The shop's busy
+> extra minutes are added, as today.
+> - Show the estimate before ordering (cart and checkout) and after.
+> - The team accepts with the computed minutes or changes them with large −5 / +5
+> buttons, on /ops, in /admin and in the staff app; the team can move the time
+> later the same way. Every change reaches the customer's page live (the
+> existing orders-live.js, under 5 seconds) and goes into the order's history.
+> - Every value is a setting in the web admin and in the app (default item
+> time, minutes per km, handover), with the starting values listed in the report.
+>
+> 2. The tracking page (the customer's order page)
+> - Follow the big delivery apps: on top the time as a clock time or a short
+> range ("جاهز تقريباً الساعة 9:45" / "خلال 5–10 دقايق") and one friendly
+> sentence; then the picture of the stage; then a few steps with their times,
+> worded per channel (table: "بنجيبلك طلبك عالطاولة"; pickup: "جاهز
+> للاستلام"; delivery: "بالطريق"); at the bottom a short summary, call,
+> WhatsApp, and only the actions that apply now (the customer's cancel while
+> pending, rating when completed, order again when ended).
+> - Never a negative countdown: once late, a calm note ("بنخلّصه بأقرب وقت")
+> beside an unchanged status. Reduced motion respected; no layout jump when the
+> status changes. Arabic and English, phone first, in the current Option C look.
+>
+> 3. The pictures, one per stage
+> - Stages: received, preparing, ready, on the way (delivery only), delivered,
+> cancelled; plus empty lists and the error pages if it fits.
+> - Build them now as simple line icons in the brand's colours (docs/DESIGN.md:
+> ink, red #CE1126, green #007A3D, paper): a ticket, a coffee machine with steam,
+> a cup on a tray, a scooter, a cup with a heart, a spilled cup. One file per
+> stage in site/public/images/stages/, swappable without code; a missing file
+> shows the logo.
+> - Leave a short note in docs/DESIGN.md on how to replace them later with a
+> character drawn in the logo's style (the protocol's character rule: look at
+> the logo first, describe its style, three flat brand colours, a grown-up
+> character with a job, never cute; any flag laid over as exact shapes).
+>
+> 4. Staff side: the time and its changes on the order in /ops, /admin and the
+> app; the app's −5 / +5 buttons as big as the other order buttons.
+>
+> 5. Tests: the slowest item decides; the default for an item without a time;
+> busy minutes added; delivery with the Routes answer faked and without a key;
+> accept with changed minutes; −5 / +5 later and the history; a late order shows
+> no negative time; each channel's wording; the API fields for the app. Keep the
+> current API fields working for older app builds. Run all older site and app
+> tests, npm run build before php artisan test.
+>
+> 6. Check the page in the browser at 375 and 1280 px in Arabic and English for
+> each stage, and guide me on my real Android phone: accept an order with +5,
+> move it later, and watch the customer's page change.
+>
+> 7. Commit on the branch order-tracking, and update docs/API.md, docs/BRIEF.md,
+> docs/DESIGN.md and docs/MIGRATION-LOG.md (with the reusable prompt). Do not
+> push to GitHub unless I ask. Do not merge until I approve. Do not deploy
+> anything, and never send anything to theline.baianati.com.
+>
+> At the end, tell me in simple Arabic what is done, what is not, and how the
+> team changes an order's time from the app.
+>
+> (Plan answer: "Approve, merge first".)
+
+### What was produced
+- **Times** (`site/app/Shop/OrderTimes.php`):
+  - the slowest item decides; an item without a time takes `shop.times.item_minutes` (5);
+  - the busy minutes are added (ShopStatus, as before);
+  - delivery adds Google Routes' duration (the field mask now asks `routes.distanceMeters,routes.duration`), or km × `shop.times.minutes_per_km` (3) without an answer, plus `shop.times.handover_minutes` (5);
+  - the order keeps `estimate_minutes`, `drive_minutes` and `promised_at` (migration `add_order_times`); history rows gain `minutes` and `promised_at`.
+- **Before ordering:** the cart and checkout show «جاهز خلال 5 د تقريباً» / «بيوصل خلال … د تقريباً».
+- **The team** accepts with the worked-out minutes or changes them with −5 / +5, then moves the promised time with −5 / +5 until handover:
+  - live screen (`/ops`): a big stepper on each card;
+  - web admin: an accept dialog with the minutes, «أبكر 5 د» / «أبطأ 5 د» buttons, the time and its changes in the order view;
+  - app: a stepper above the order buttons, as tall as they are (52), on the cards and the order screen;
+  - API: `POST /orders/{order}/accept` takes optional `minutes`; new `POST /orders/{order}/time` (`change` ±5); a `time` block on every order; `kind` / `minutes` in the history. Old fields unchanged.
+- **The customer's page** (`order-tracker.blade.php`): time first (a range up to 20 minutes, else a clock time), one friendly sentence, the stage picture, the steps with times worded per channel, then summary, call, WhatsApp and only the actions that apply now. Late = a calm note, never a negative time. The live JSON carries `time_line`, `promised_clock` and a quiet `time_stamp`; a time change toasts «طلبك #n: الموعد الجديد …».
+- **Pictures:** `site/public/images/stages/` (six stages + `empty.svg`), line drawings in the brand colours; the logo when a file is missing. DESIGN.md §11 has the character note.
+- **Settings:** «أوقات الطلبات» in the web admin and the app's side menu; `times` settings API group. Starting values: default item 5 min, 3 min per km, handover 5 min.
+- Tests: site 406 passed (15 new in `OrderTimesTest`; DrivingDistance and tracker tests updated), app 60 passed (4 new). `npm run build` ran before the tests.
+- Checked in the browser at 375 and 1280 px, Arabic and English: received, preparing, ready (table), on the way (delivery), delivered with rating, cancelled with order again. On the emulator: accepted order #1030 with +5 (10 minutes); the customer's page showed the promised time. Both APKs installed (phone over Wi-Fi, emulator).
+
+### Problems and fixes
+- `moveTo()` saved no minutes at first: the new `$minutes` was not passed into the transaction's closure (`use (...)`). The tests caught it.
+- A 5-minute order showed «خلال 5–10 دقايق»; the range now starts from (minutes left − 1), so 1–5 minutes reads «خلال 5 دقايق».
+- The first cancelled picture read as a bag; redrawn as a tipped cup with a spill.
+
+### For the next shop's migration
+- Build order times together with the order page in Step 6, not after: the accept button, the history and the live JSON all need the time, and adding it later touches every one of them.
+- Ask Routes for `routes.duration` from the start, next to the distance.
+- Keep the stage pictures as files named by stage, so a later character is a file swap.
+
+### Reusable prompt (template)
+> Order times and the tracking page with a picture per stage, for {SHOP_NAME}. An order takes as long as its slowest item ({TIMES}; an item without a time uses a default setting); delivery adds Google Routes' driving time (else distance × minutes per km) and a handover margin; busy minutes are added. Show the estimate before and after ordering. The team accepts with the computed minutes or changes them with big −5 / +5 buttons on the live screen, the web admin and the app, and can move the time later the same way; every change goes into the order history and reaches the customer's page live. Every value is a setting in the web admin and the app. The tracking page shows the time (a clock time or a short range) and one friendly sentence, then the stage picture, the steps with their times worded per channel ({CHANNELS}), then a summary, call, WhatsApp and only the actions that apply now; never a negative countdown. One simple line picture per stage in {BRAND_COLOURS}, one file each in `site/public/images/stages/`, the logo when missing, and a DESIGN.md note on a later {CHARACTER}. Tests for each rule; keep older app builds working. Check at 375 and 1280 px in both {LANGUAGES}, then on a real phone. Commit on a branch; do not push, merge or deploy.
+

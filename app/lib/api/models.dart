@@ -86,13 +86,44 @@ class StatusChange {
       label = json['status_label'] ?? '',
       at = DateTime.tryParse(json['at'] ?? '')?.toLocal(),
       by = json['by'],
-      reason = json['reason'];
+      reason = json['reason'],
+      isTimeChange = json['kind'] == 'time',
+      minutes = (json['minutes'] as num?)?.toInt();
 
   final String status;
   final String label;
   final DateTime? at;
   final String? by;
   final String? reason;
+
+  /// A −5 / +5 change of the promised time: the status stays as it was (protocol Step 10, item 12).
+  final bool isTimeChange;
+  final int? minutes;
+}
+
+/// The order's time (protocol Step 10, item 12): the minutes worked out at ordering, the promised time, and whether
+/// the team may still move it. Null fields on an older server.
+class OrderTime {
+  OrderTime.fromJson(Map<String, dynamic> json)
+    : estimateMinutes = (json['estimate_minutes'] as num?)?.toInt(),
+      driveMinutes = (json['drive_minutes'] as num?)?.toInt(),
+      acceptMinutes = (json['accept_minutes'] as num?)?.toInt(),
+      promisedAt = _date(json['promised_at']),
+      promisedClock = json['promised_clock'],
+      minutesLeft = (json['minutes_left'] as num?)?.toInt(),
+      late = json['late'] == true,
+      canChange = json['can_change'] == true,
+      step = (json['step'] as num?)?.toInt() ?? 5;
+
+  final int? estimateMinutes;
+  final int? driveMinutes;
+  final int? acceptMinutes;
+  final DateTime? promisedAt;
+  final String? promisedClock;
+  final int? minutesLeft;
+  final bool late;
+  final bool canChange;
+  final int step;
 }
 
 class Order {
@@ -123,6 +154,7 @@ class Order {
       lines = ((json['lines'] as List?) ?? []).map((l) => OrderLine.fromJson(l)).toList(),
       notes = json['notes'],
       prepMinutes = json['prep_minutes'],
+      time = json['time'] is Map ? OrderTime.fromJson((json['time'] as Map).cast<String, dynamic>()) : null,
       subtotal = _num(json['totals']?['subtotal']),
       deliveryFee = _num(json['totals']?['delivery_fee']),
       discount = _num(json['totals']?['discount']),
@@ -160,6 +192,7 @@ class Order {
   final List<OrderLine> lines;
   final String? notes;
   final int? prepMinutes;
+  final OrderTime? time;
   final double subtotal;
   final double deliveryFee;
   final double discount;

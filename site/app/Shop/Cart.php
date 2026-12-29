@@ -182,11 +182,11 @@ class Cart
     }
 
     /**
-     * The longest preparation time of the items in the cart, in minutes.
+     * The longest preparation time of the items in the cart, in minutes (an item without a time takes the default).
      */
     public function prepMinutes(): int
     {
-        return (int) $this->lines()->max(fn (CartLine $line): int => (int) $line->product->prep_time_min);
+        return OrderTimes::slowest($this->lines()->map(fn (CartLine $line) => $line->product));
     }
 
     /**

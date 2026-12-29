@@ -6,6 +6,7 @@ use App\Enums\OrderChannel;
 use App\Enums\OrderStatus;
 use App\Models\Order;
 use App\Models\OrderStatusChange;
+use App\Shop\OrderTimes;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -63,6 +64,18 @@ class OrderResource extends JsonResource
                 'accepted_at' => $this->terms_accepted_at?->toIso8601String(),
             ] : null,
             'prep_minutes' => $this->prep_minutes,
+            // Order times (protocol Step 10, item 12). New keys only; older app builds keep reading prep_minutes.
+            'time' => [
+                'estimate_minutes' => $this->estimate_minutes,
+                'drive_minutes' => $this->drive_minutes,
+                'accept_minutes' => OrderTimes::acceptMinutes($this->resource),
+                'promised_at' => $this->promised_at?->toIso8601String(),
+                'promised_clock' => $this->promised_at ? OrderTimes::clock($this->promised_at) : null,
+                'minutes_left' => OrderTimes::minutesLeft($this->resource),
+                'late' => OrderTimes::isLate($this->resource),
+                'can_change' => OrderTimes::canChange($this->resource) && $this->promised_at !== null,
+                'step' => OrderTimes::STEP,
+            ],
             'totals' => [
                 'subtotal' => (float) $this->subtotal,
                 'delivery_fee' => (float) $this->delivery_fee,
@@ -103,7 +116,11 @@ class OrderResource extends JsonResource
             ]),
             'history' => $this->whenLoaded('statusChanges', fn () => $this->statusChanges->map(fn (OrderStatusChange $change): array => [
                 'status' => $change->to_status->value,
-                'status_label' => $change->to_status->label(),
+                // A time change keeps the status and carries its words here ("الوقت +5 د · الموعد الجديد 9:45 م")
+                'status_label' => $change->label(),
+                'kind' => $change->isTimeChange() ? 'time' : 'status',
+                'minutes' => $change->minutes,
+                'promised_at' => $change->promised_at?->toIso8601String(),
                 'at' => $change->created_at->toIso8601String(),
                 'by' => $change->user?->name,
                 'reason' => $change->reason,

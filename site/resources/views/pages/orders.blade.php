@@ -9,7 +9,7 @@
   @if (! $customer)
     <div class="co-empty"><p>{{ __('orders.signin_first') }}</p><a class="btn primary" href="{{ route('checkout') }}">{{ __('checkout.title') }}</a></div>
   @elseif ($orders->isEmpty())
-    <div class="co-empty"><p>{{ __('orders.none') }}</p><a class="btn primary" href="{{ route('menu') }}">{{ __('checkout.browse') }}</a></div>
+    <div class="co-empty">@if ($pic = \App\Shop\OrderTimes::picture('empty'))<img class="empty-pic" src="{{ $pic }}" width="120" height="120" alt="">@endif<p>{{ __('orders.none') }}</p><a class="btn primary" href="{{ route('menu') }}">{{ __('checkout.browse') }}</a></div>
   @else
     <p class="hint">{{ __('orders.mine_l') }}</p>
     <ul class="ord-list">

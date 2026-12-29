@@ -458,6 +458,19 @@ Asked by Baianati on 2026-12-29 with screenshots of the Karamish dashboard app; 
 | Loyalty | Rule and rewards | Also «سجل التعديلات» (manual changes) and «نقاط ولاء العملاء» (balances, opening the customer's record) | The request |
 | Products card text | Karamish: «مخزون» | «توفّر» | The Line has no stock counts, only availability |
 
+### 8.15 Order times and the tracking page with a picture per stage (protocol Step 10, item 12; from / to / why)
+
+| Decision | From | To | Why |
+|---|---|---|---|
+| How long an order takes | The slowest item + busy minutes, one number (`prep_minutes`) | The slowest item (an item without a time takes «الوقت الافتراضي للمنتج», 5), + busy minutes, + for delivery the driving minutes (Google Routes' duration, or km × «دقائق لكل كيلومتر», 3) and «وقت التسليم» (5). Kept on the order as `estimate_minutes` and `drive_minutes` | The brief. Starting values: every product has 5 minutes today; 3 min/km is city driving in Irbid; 5 minutes to pack and hand over |
+| The time the customer sees | «وقت التحضير المتوقع: 5 د» | A promised time (`promised_at`): up to 20 minutes away a short range («خلال 5–10 دقايق»), further a clock time («جاهز تقريباً الساعة 9:45 م», «بيوصلك…» for delivery). Shown in the cart, at checkout and on the order page | The brief; a range is honest for short waits |
+| Accepting | One tap, no time | The team accepts with the worked-out minutes or changes them with −5 / +5 first (live screen, web admin's accept dialog, app). Older app builds still accept with one tap | The brief |
+| Moving the time later | Not possible | −5 / +5 on an accepted order until it is handed over (ready table and pickup orders are with the customer already). Each change is in the order history and reaches the customer's page within about 5 seconds, with a toast | The brief |
+| Late | — | Never a negative countdown: the status stays and a calm «بنخلّصه بأقرب وقت» shows; the live screen marks the order «متأخر» | The brief |
+| The order page | Steps and a facts list | Time first, one friendly sentence, the stage picture, the steps with their times worded per channel («بنجيبلك طلبك عالطاولة», «جاهز للاستلام», «بالطريق»), then the summary, call and WhatsApp, and only the actions that apply now (cancel while pending, rating when completed, order again when ended). Two columns on desktop | The brief |
+| Stage pictures | None | Six line pictures in the brand colours, one file per stage in `site/public/images/stages/` (received, preparing, ready, on-the-way, delivered, cancelled), plus `empty.svg` for «طلباتي» with no orders. A missing file shows the logo (DESIGN.md §11) | The brief |
+| Settings | — | «أوقات الطلبات» in the web admin (Shop) and in the app's side menu (Settings); the busy minutes stay on the shop status | Every value the shop may change is a setting (CLAUDE.md, protocol Step 10) |
+
 ## 9. Before launch
 Things that must be done before the site goes live (kept here so none is forgotten):
 1. WhatsApp code sign-in (FEATURE-REVIEW item 1): production refuses sign-in until it exists.

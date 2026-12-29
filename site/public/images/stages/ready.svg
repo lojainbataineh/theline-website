@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none" stroke="#141212" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><title>Ready: a cup on a tray</title><circle cx="80" cy="80" r="74" fill="#F4F2EE" stroke="none"/>
+<path d="M34 108h92" />
+<path d="M40 108l6 10h68l6-10" fill="#fff"/>
+<path d="M56 66h44l-5 38H61z" fill="#fff"/>
+<path d="M100 74h6a8 8 0 0 1 0 16h-8"/>
+<path d="M56 66h44" stroke="#CE1126"/>
+<path d="M70 56c-3-5 3-7 0-12M86 56c-3-5 3-7 0-12" stroke="#007A3D"/>
+</svg>

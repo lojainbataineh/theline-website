@@ -4,6 +4,7 @@
     use App\Enums\OrderStatus;
     use App\Enums\PaymentMethod;
     use App\Shop\Money;
+    use App\Shop\OrderTimes;
     $age = function ($time): string {
         $m = (int) $time->diffInMinutes(now(), true);
         return $m < 1 ? __('ops.age_now') : __('ops.age_min', ['m' => $m]);
@@ -63,6 +64,21 @@
             @if ($o->notes)<p class="note">📝 {{ $o->notes }}</p>@endif
             @if ($o->reward)<p class="note">🎁 {{ $o->rewardName('ar') }} · {{ __('loyalty.points', ['n' => $o->reward_points], 'ar') }}</p>@endif
             <p class="tot">{{ Money::format((float) $o->total) }}</p>
+            {{-- Order time (protocol Step 10, item 12): the minutes to accept with, or the promised time to move --}}
+            @if ($o->status === OrderStatus::Pending)
+              @php($mins = $acceptMinutes[$o->id] ?? OrderTimes::acceptMinutes($o))
+              <div class="ops-time" role="group" aria-label="{{ __('ops.time.accept_with') }}">
+                <button type="button" class="t-step" wire:click="stepAccept({{ $o->id }}, -1)" @disabled($mins <= 0) aria-label="{{ __('ops.time.sooner') }}">−5</button>
+                <span class="t-val"><small>{{ __('ops.time.accept_with') }}</small><b>{{ __('ops.time.minutes', ['n' => $mins]) }}</b></span>
+                <button type="button" class="t-step" wire:click="stepAccept({{ $o->id }}, 1)" aria-label="{{ __('ops.time.later') }}">+5</button>
+              </div>
+            @elseif (OrderTimes::canChange($o) && $o->promised_at)
+              <div @class(['ops-time', 'late' => OrderTimes::isLate($o)]) role="group" aria-label="{{ __('ops.time.promised') }}">
+                <button type="button" class="t-step" wire:click="shiftTime({{ $o->id }}, -1)" aria-label="{{ __('ops.time.sooner') }}">−5</button>
+                <span class="t-val"><small>{{ OrderTimes::isLate($o) ? __('ops.time.late') : __('ops.time.left', ['n' => OrderTimes::minutesLeft($o)]) }}</small><b>{{ OrderTimes::clock($o->promised_at, 'ar') }}</b></span>
+                <button type="button" class="t-step" wire:click="shiftTime({{ $o->id }}, 1)" aria-label="{{ __('ops.time.later') }}">+5</button>
+              </div>
+            @endif
             <footer>
               @if ($o->status === OrderStatus::Pending)
                 <button type="button" class="btn primary sm" wire:click="accept({{ $o->id }})">{{ __('ops.accept') }}</button>
@@ -148,7 +164,7 @@
         <h3>{{ __('ops.history') }}</h3>
         <ol class="det-history">
           @foreach ($d->statusChanges as $change)
-            <li><bdi>{{ $change->created_at->format('H:i') }}</bdi> — {{ $change->to_status->label() }} · {{ $change->user?->name ?? __('ops.by_customer') }}@if ($change->reason) — {{ $change->reason }}@endif</li>
+            <li><bdi>{{ $change->created_at->format('H:i') }}</bdi> — {{ $change->label() }} · {{ $change->user?->name ?? __('ops.by_customer') }}@if ($change->reason) — {{ $change->reason }}@endif</li>
           @endforeach
         </ol>
         <div class="btn-row no-print">

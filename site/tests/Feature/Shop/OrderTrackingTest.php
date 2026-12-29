@@ -65,8 +65,8 @@ class OrderTrackingTest extends TestCase
         $pickup = Order::factory()->create(['customer_id' => $delivery->customer_id]);
         session(['customer_id' => $delivery->customer_id]);
 
-        Livewire::test(OrderTracker::class, ['order' => $delivery])->assertSee(OrderStatus::OnTheWay->label());
-        Livewire::test(OrderTracker::class, ['order' => $pickup])->assertDontSee(OrderStatus::OnTheWay->label());
+        Livewire::test(OrderTracker::class, ['order' => $delivery])->assertSee(__('orders.times.step.on_the_way'));
+        Livewire::test(OrderTracker::class, ['order' => $pickup])->assertDontSee(__('orders.times.step.on_the_way'));
     }
 
     public function test_a_table_order_shows_the_table_and_the_per_person_fee(): void

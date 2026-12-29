@@ -157,7 +157,23 @@ Fields that depend on the order:
 - **`car`** appears for street orders only: `type` and `color`.
 - **`history`** appears only in `GET /orders/{reference}` and in the answers to the order buttons. Each entry
   has `status`, `status_label`, `at`, `by` (the team member's name, or `null` for the customer) and `reason`
-  (the cancel reason).
+  (the cancel reason). From the order-times step it also has `kind` (`status`, or `time` for a −5 / +5 change,
+  whose `status` stays the order's status), `minutes` (the minutes accepted with, or the change: `5` / `-5`) and
+  `promised_at`. A time change's `status_label` reads «الوقت +5 د · الموعد الجديد 9:45 م».
+- **`time`** (protocol Step 10, item 12; older apps ignore it and keep reading `prep_minutes`):
+  ```json
+  { "estimate_minutes": 21, "drive_minutes": 11, "accept_minutes": 21, "promised_at": "2026-12-29T18:45:00+03:00",
+    "promised_clock": "6:45 م", "minutes_left": 12, "late": false, "can_change": true, "step": 5 }
+  ```
+  - `estimate_minutes`: worked out when the order was placed: the slowest item (an item without a time takes the
+    «الوقت الافتراضي للمنتج» setting), the busy minutes, and for delivery the driving minutes (`drive_minutes`,
+    from Google's Routes API, or the distance × «دقائق لكل كيلومتر») and the handover. `null` on older orders.
+  - `accept_minutes`: the minutes the accept button starts from (the app's −5 / +5 change it before accepting).
+  - `promised_at` / `promised_clock`: the time the customer sees (ready for table and pickup, arriving for
+    delivery). Until accepted it is the order time + `estimate_minutes`.
+  - `minutes_left` never goes below 0; `late` is `true` past the promised time while the shop still works on it.
+  - `can_change`: the −5 / +5 buttons show (accepted and not yet handed over).
+  - `prep_minutes` follows the team: the minutes accepted with, then each −5 / +5.
 - **`payment.status`:** `unpaid`, `awaiting_review` (CliQ receipt uploaded), `paid` or `rejected`.
   - CliQ receipts are confirmed or rejected in the web admin (Orders → CliQ to review). The app only shows them.
   - CliQ is off today.
@@ -223,7 +239,24 @@ Every order since midnight (shop time), newest first, in every status. For the "
 
 ### POST /orders/{order}/accept
 
-No body. Moves `pending` → `confirmed` and records who did it. `200` `{ "data": {Order} }`, or `409`.
+```json
+{ "minutes": 15 }
+```
+
+Moves `pending` → `confirmed` and records who did it. `minutes` (optional, 0–240) is the time the team chose; the
+customer is promised now + those minutes, and the history entry keeps them. Without a body (older app builds) the
+order's `time.accept_minutes` is used. `200` `{ "data": {Order} }`, or `409`.
+
+### POST /orders/{order}/time
+
+```json
+{ "change": 5 }
+```
+
+Moves an accepted order's promised time 5 minutes later (`5`) or sooner (`-5`); nothing else is accepted (`422`).
+From a late order the step counts from now, and the time never goes before now. Writes a `kind: time` history entry,
+and the customer's order page shows the new time within about 5 seconds. Staff may use it. `200` `{ "data": {Order} }`,
+or `409` when the order can no longer change time (still pending, handed over or closed).
 
 ### POST /orders/{order}/status
 
@@ -753,6 +786,7 @@ on the field path (for example `payments.cliq.alias`). Any other group answers `
 | `content_footer` | `content.footer.line.ar/en` (≤ 80), `rights` (≤ 120). |
 | `content_legal` | «الشروط والأحكام»: `content.legal.terms.ar/en` and `content.legal.privacy.ar/en` (≤ 20000), plain text: `## title {#id}` starts a section, `- ` a point. A text equal to the automatic one is saved empty (stays automatic); changed terms set `legal.terms_version` to today. |
 | `delivery` | `delivery.enabled`, `pickup.enabled`, `delivery.bands` (`[{ "from", "to", "fee" }]`, in order, not overlapping; at least one band to switch delivery on), `delivery.origin.lat/lng`, `delivery.origin.address`. The map pin (`contact.map`) follows the origin. |
+| `times` | «أوقات الطلبات» (protocol Step 10, item 12): `times.item_minutes` (whole minutes 0–120, today 5), `times.minutes_per_km` (0.5–15, today 3), `times.handover_minutes` (whole minutes 0–60, today 5). |
 
 The app never changes a value the owner did not edit: it sends the page's current values back with the edits.
 The `content_*` groups also answer `defaults`: `{ "content.about.intro.ar": "…" }`, the site's own wording (for

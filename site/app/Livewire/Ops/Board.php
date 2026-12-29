@@ -8,6 +8,7 @@ use App\Models\Order;
 use App\Models\User;
 use App\Models\WaiterCall;
 use App\Shop\LiveOrders;
+use App\Shop\OrderTimes;
 use App\Shop\ShopStatus;
 use Illuminate\Contracts\View\View;
 use Illuminate\Validation\Rule;
@@ -40,9 +41,37 @@ class Board extends Component
 
     public string $busyFor = '60';
 
+    /**
+     * The minutes each pending order will be accepted with, changed with −5 / +5 before accepting (protocol Step 10,
+     * item 12). Missing = the minutes worked out when it was placed.
+     *
+     * @var array<int, int>
+     */
+    public array $acceptMinutes = [];
+
     public function accept(int $id): void
     {
-        $this->move($id, OrderStatus::Confirmed);
+        $order = Order::findOrFail($id);
+        $this->move($id, OrderStatus::Confirmed, minutes: $this->acceptMinutes[$id] ?? OrderTimes::acceptMinutes($order));
+        unset($this->acceptMinutes[$id]);
+    }
+
+    /** −5 / +5 on a pending order: the minutes it will be accepted with. */
+    public function stepAccept(int $id, int $change): void
+    {
+        $this->staff();
+        $order = Order::findOrFail($id);
+        $current = $this->acceptMinutes[$id] ?? OrderTimes::acceptMinutes($order);
+        $this->acceptMinutes[$id] = max(0, min(OrderTimes::MAX, $current + ($change > 0 ? OrderTimes::STEP : -OrderTimes::STEP)));
+    }
+
+    /** −5 / +5 on an accepted order: moves the promised time; the customer's page follows within seconds. */
+    public function shiftTime(int $id, int $change): void
+    {
+        $order = Order::findOrFail($id);
+        if (! $order->shiftTime($change > 0 ? OrderTimes::STEP : -OrderTimes::STEP, $this->staff())) {
+            $this->flash = __('ops.stale', ['n' => $order->number]);
+        }
     }
 
     /**
@@ -167,12 +196,12 @@ class Board extends Component
         ])->extends('layouts.ops', ['title' => __('ops.title')])->section('content');
     }
 
-    private function move(int $id, OrderStatus $to, ?string $reason = null): void
+    private function move(int $id, OrderStatus $to, ?string $reason = null, ?int $minutes = null): void
     {
         $order = Order::findOrFail($id);
 
         try {
-            $order->moveTo($to, $this->staff(), $reason);
+            $order->moveTo($to, $this->staff(), $reason, $minutes);
             $this->flash = '';
         } catch (InvalidArgumentException) {
             $this->flash = __('ops.stale', ['n' => $order->number]);

@@ -178,7 +178,7 @@
               @else {{ $money($totals['fee']) }}
               @endif
             </span></div>
-            <div class="sum"><span>{{ $channel === 'delivery' ? __('checkout.eta') : __('checkout.prep_eta') }}</span><span>{{ $totals['eta'] }}</span></div>
+            <div class="sum"><span>{{ __('orders.times.estimate') }}</span><span>{{ $totals['eta'] }}</span></div>
             <div class="sum total"><span>{{ $loyalty['reward'] ? __('loyalty.new_total') : __('checkout.due') }}</span><span>{{ $money($totals['due']) }}</span></div>
             @if ($loyalty['reward'] && $loyalty['quote']->itemDiscountFils > 0 && $loyalty['quote']->itemDiscountFils < (int) $loyalty['reward']->discount_fils)
               <p class="hint">{{ __('loyalty.capped') }}</p>

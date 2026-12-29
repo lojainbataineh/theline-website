@@ -12,6 +12,7 @@ use App\Filament\Pages\Settings\LegalContent;
 use App\Filament\Pages\Settings\PaymentSettings;
 use App\Filament\Pages\Settings\SettingsPage;
 use App\Filament\Pages\Settings\StorefrontSettings;
+use App\Filament\Pages\Settings\TimesSettings;
 use App\Http\Controllers\Controller;
 use App\Shop\ShopSettings;
 use App\Shop\SiteContent;
@@ -30,13 +31,14 @@ use Illuminate\Validation\ValidationException;
 class SettingsController extends Controller
 {
     /** @var list<string> */
-    public const GROUPS = ['payments', 'storefront', 'delivery', 'content_header', 'content_home', 'content_about', 'content_branches', 'content_footer', 'content_legal'];
+    public const GROUPS = ['payments', 'storefront', 'delivery', 'times', 'content_header', 'content_home', 'content_about', 'content_branches', 'content_footer', 'content_legal'];
 
     /** @var array<string, class-string<SettingsPage>> */
     private const PAGES = [
         'payments' => PaymentSettings::class,
         'storefront' => StorefrontSettings::class,
         'delivery' => DeliverySettings::class,
+        'times' => TimesSettings::class,
         'content_header' => HeaderContent::class,
         'content_home' => HomeContent::class,
         'content_about' => AboutContent::class,
@@ -91,6 +93,10 @@ class SettingsController extends Controller
     {
         if (str_starts_with($group, 'content_')) {
             return SiteContent::rules(Str::after($group, 'content_'));
+        }
+
+        if ($group === 'times') {
+            return TimesSettings::RULES;
         }
 
         return match ($group) {

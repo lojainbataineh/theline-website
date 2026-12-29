@@ -390,7 +390,7 @@ class CheckoutTest extends TestCase
 
         Http::assertSent(fn ($request): bool => $request->url() === DrivingDistance::ENDPOINT
             && $request->hasHeader('X-Goog-Api-Key', 'server-test-key')
-            && $request->hasHeader('X-Goog-FieldMask', 'routes.distanceMeters')
+            && $request->hasHeader('X-Goog-FieldMask', 'routes.distanceMeters,routes.duration')
             && $request['travelMode'] === 'DRIVE'
             && $request['destination']['location']['latLng']['latitude'] === self::PIN['lat']);
     }

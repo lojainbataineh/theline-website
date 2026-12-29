@@ -75,8 +75,10 @@ class PlaceOrder
         // Checked before the receipt is stored; checked again below with the customer's row locked
         Rewards::quote($customer, $lines, $channel->value, (float) $fee, (float) $personFee, $reward, $rewardValues);
         $receiptPath = $receipt?->store('receipts', 'local');
+        // The order time (protocol Step 10, item 12): slowest item + busy minutes, + driving and handover for delivery
+        $times = OrderTimes::quote($lines->map(fn ($line) => $line->product), $channel, $channel === OrderChannel::Delivery ? $address : null);
 
-        $order = DB::transaction(function () use ($customer, $channel, $payment, $address, $unit, $session, $people, $personFee, $carType, $carColor, $notes, $receiptPath, $lines, $fee, $subtotal, $reward, $rewardValues, $termsVersion): Order {
+        $order = DB::transaction(function () use ($customer, $channel, $payment, $address, $unit, $session, $people, $personFee, $carType, $carColor, $notes, $receiptPath, $lines, $fee, $subtotal, $reward, $rewardValues, $termsVersion, $times): Order {
             if ($reward) {
                 Customer::whereKey($customer->id)->lockForUpdate()->first();
             }
@@ -94,7 +96,7 @@ class PlaceOrder
                 'sales_unit_name' => $unit?->name,
                 // The code as it was scanned, as the platform keeps it ("TABLE 7", "table-7", …)
                 'table_code' => $unit ? ($session->scannedCode ?: $unit->code) : null,
-                'address' => $channel === OrderChannel::Delivery ? collect($address)->except(['km', 'origin'])->all() : null,
+                'address' => $channel === OrderChannel::Delivery ? collect($address)->except(['km', 'origin', 'minutes'])->all() : null,
                 'distance_km' => $channel === OrderChannel::Delivery ? $address['km'] : null,
                 'car_type' => $channel === OrderChannel::Street ? $carType : null,
                 'car_color' => $channel === OrderChannel::Street ? $carColor : null,
@@ -123,7 +125,11 @@ class PlaceOrder
                 'terms_accepted_at' => $termsVersion !== null ? now() : null,
                 'terms_version' => $termsVersion,
                 // A busy shop adds its extra wait to the time the customer is told (read again here, at the server).
-                'prep_minutes' => $this->cart->prepMinutes() + ShopStatus::current()->extraMinutes,
+                'prep_minutes' => $times['kitchen'] + $times['busy'],
+                'estimate_minutes' => $times['total'],
+                'drive_minutes' => $times['drive'],
+                // Until the team accepts, the customer sees this as a short range ("خلال 10–15 دقايق").
+                'promised_at' => now()->addMinutes($times['total']),
                 'status' => OrderStatus::Pending,
                 'locale' => app()->getLocale(),
             ]);

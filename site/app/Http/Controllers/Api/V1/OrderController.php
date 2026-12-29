@@ -8,6 +8,7 @@ use App\Enums\PaymentMethod;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\V1\OrderResource;
 use App\Models\Order;
+use App\Shop\OrderTimes;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -86,9 +87,32 @@ class OrderController extends Controller
         return new OrderResource($this->loaded($order));
     }
 
+    /**
+     * Accept, with the minutes the team chose (optional: without them the worked-out minutes are used, as older app
+     * builds send nothing).
+     */
     public function accept(Request $request, Order $order): JsonResponse
     {
-        return $this->move($request, $order, OrderStatus::Confirmed);
+        $data = $request->validate(['minutes' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:'.OrderTimes::MAX]]);
+
+        return $this->move($request, $order, OrderStatus::Confirmed, minutes: isset($data['minutes']) ? (int) $data['minutes'] : null);
+    }
+
+    /**
+     * −5 / +5 on an accepted order: moves the promised time and writes it into the history (protocol Step 10, item 12).
+     */
+    public function time(Request $request, Order $order): JsonResponse
+    {
+        $data = $request->validate(['change' => ['required', 'integer', Rule::in([-OrderTimes::STEP, OrderTimes::STEP])]]);
+
+        if (! $order->shiftTime((int) $data['change'], $request->user())) {
+            return response()->json([
+                'message' => __('admin.order.stale', ['n' => $order->number]),
+                'order' => new OrderResource($this->loaded($order->refresh())),
+            ], 409);
+        }
+
+        return (new OrderResource($this->loaded($order)))->response();
     }
 
     public function cancel(Request $request, Order $order): JsonResponse
@@ -114,10 +138,10 @@ class OrderController extends Controller
         return Storage::disk('local')->response($order->receipt_path);
     }
 
-    private function move(Request $request, Order $order, OrderStatus $to, ?string $reason = null): JsonResponse
+    private function move(Request $request, Order $order, OrderStatus $to, ?string $reason = null, ?int $minutes = null): JsonResponse
     {
         try {
-            $order->moveTo($to, $request->user(), $reason);
+            $order->moveTo($to, $request->user(), $reason, $minutes);
         } catch (InvalidArgumentException) {
             return response()->json([
                 'message' => __('admin.order.stale', ['n' => $order->number]),

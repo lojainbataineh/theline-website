@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none" stroke="#141212" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><title>On the way: a delivery scooter</title><circle cx="80" cy="80" r="74" fill="#F4F2EE" stroke="none"/>
+<circle cx="52" cy="108" r="12" fill="#fff"/>
+<circle cx="112" cy="108" r="12" fill="#fff"/>
+<path d="M64 108h30l10-26h-8"/>
+<path d="M104 82l8 26"/>
+<path d="M96 62h12"/>
+<path d="M102 62l2 20"/>
+<rect x="38" y="66" width="30" height="26" rx="4" fill="#fff" stroke="#CE1126"/>
+<path d="M44 96h26l8 12"/>
+<path d="M18 74h12M14 88h14M20 102h10" stroke="#007A3D"/>
+</svg>

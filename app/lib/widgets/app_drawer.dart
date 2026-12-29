@@ -35,7 +35,9 @@ enum AdminSection {
   legal(Icons.gavel_outlined, 'cg_legal', ownerOnly: true, group: 'content'),
   payment(Icons.payments_outlined, 'sec_payment', ownerOnly: true, group: 'settings'),
   store(Icons.storefront_outlined, 'sec_store', ownerOnly: true, group: 'settings'),
-  delivery(Icons.delivery_dining_outlined, 'sec_delivery', ownerOnly: true, group: 'settings');
+  delivery(Icons.delivery_dining_outlined, 'sec_delivery', ownerOnly: true, group: 'settings'),
+  // Order times (protocol Step 10, item 12): default item time, minutes per km, handover
+  times(Icons.timer_outlined, 'times_settings', ownerOnly: true, group: 'settings');
 
   const AdminSection(this.icon, this.label, {required this.ownerOnly, required this.group});
 

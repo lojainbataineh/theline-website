@@ -97,3 +97,25 @@ Arabic first (RTL), English second (LTR) with the EN / ع switch. Focus ring 2 p
 - Opens https://baianati.com in a new tab, or in the phone's browser from the app. Not printed on receipts.
 - Files: `assets/baianati/baianati-wordmark.png` is the company's published file (214 × 82 px). `docs/tools/baianati-logo.py` makes the two site files at three times that size; never edit them by hand. An official SVG or white version replaces them as soon as there is one.
 - Code: `site/resources/views/components/powered-by.blade.php` (`on` = dark, light or auto), `app/lib/widgets/powered_by.dart`.
+
+## 11. Order stage pictures (protocol Step 10, item 12)
+- One picture per stage of an order, shown on the customer's order page between the time and the steps:
+  - `received.svg`: a ticket with a green tick;
+  - `preparing.svg`: a coffee machine with steam;
+  - `ready.svg`: a cup on a tray;
+  - `on-the-way.svg`: a delivery scooter (delivery only);
+  - `delivered.svg`: a cup with a red heart;
+  - `cancelled.svg`: a spilled cup with a red cross;
+  - `empty.svg`: an empty cup, for «طلباتي» with no orders.
+- Style: simple line drawings, 4 px ink (#141212) strokes with round ends, on a paper (#F4F2EE) disc; red (#CE1126) and green (#007A3D) only for one accent each. They sit on the dark Option C cards as light medallions, 168 px square.
+- Files live in `site/public/images/stages/`. Swap a file to change a picture: no code change. The page takes the first of `.svg`, `.webp` or `.png` with the stage's name; a missing file shows the logo (`brand-mark.png`).
+- The picture floats gently (3.2 s up and down) while the order is open; still with `prefers-reduced-motion`. Its box has a fixed size, so the page never jumps when it changes.
+
+### Replacing them later with a character
+If the shop gets a character (protocol Step 10's character rule):
+1. Look at the logo first and describe its style in words: the thin crossing line, the clean wordmark, the flat red and green on ink and paper.
+2. Draw in that style with three flat brand colours (ink, red, green on paper); no gradients, no outlines thicker than the logo's.
+3. A grown-up character with a job (a barista), never cute: no big eyes, no baby proportions.
+4. One file per pose, named as the stages above, so the swap needs no code. Never redraw approved art to add something small: lay it over.
+5. If a flag is ever added, lay it over as exact shapes in the flag's own colours, never redrawn by hand.
+

@@ -37,6 +37,7 @@ Route::prefix('v1')->name('api.v1.')->middleware('api.locale')->group(function (
         Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
         Route::post('/orders/{order}/accept', [OrderController::class, 'accept'])->name('orders.accept');
         Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
+        Route::post('/orders/{order}/time', [OrderController::class, 'time'])->name('orders.time');
         Route::post('/orders/{order}/status', [OrderController::class, 'status'])->name('orders.status');
         Route::get('/orders/{order}/receipt', [OrderController::class, 'receipt'])->name('orders.receipt');
 

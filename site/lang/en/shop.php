@@ -25,6 +25,7 @@ return [
     'terms' => 'Terms & Conditions',
     'privacy' => 'Privacy Policy',
     'rights' => 'All rights reserved.',
+    'live_time' => 'Your order #:n: new time :time',
     'live_toast' => 'Your order #:n: :status',
     'jod' => 'JOD',
     'min' => 'min',

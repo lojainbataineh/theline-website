@@ -8,6 +8,7 @@ use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Shop\Loyalty\Points;
 use App\Shop\Loyalty\Rule;
+use App\Shop\OrderTimes;
 use Database\Factories\OrderFactory;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -28,7 +29,7 @@ class Order extends Model
         'number', 'reference', 'customer_id', 'customer_name', 'customer_phone', 'channel', 'delivery_method',
         'sales_unit_id', 'sales_unit_name', 'table_code', 'address', 'distance_km', 'car_type', 'car_color', 'people',
         'subtotal', 'delivery_fee', 'person_fee', 'discount', 'total', 'payment_method', 'payment_status', 'receipt_path',
-        'payment_reference', 'payment_note', 'payment_reviewed_at', 'payment_reviewed_by', 'notes', 'prep_minutes', 'status', 'locale',
+        'payment_reference', 'payment_note', 'payment_reviewed_at', 'payment_reviewed_by', 'notes', 'prep_minutes', 'estimate_minutes', 'drive_minutes', 'promised_at', 'status', 'locale',
         'loyalty_points', 'loyalty_rule', 'reward_id', 'reward', 'reward_points', 'reward_value',
         'terms_accepted_at', 'terms_version',
     ];
@@ -51,6 +52,9 @@ class Order extends Model
             'discount' => 'decimal:2',
             'total' => 'decimal:2',
             'prep_minutes' => 'integer',
+            'estimate_minutes' => 'integer',
+            'drive_minutes' => 'integer',
+            'promised_at' => 'datetime',
             'loyalty_points' => 'integer',
             'loyalty_rule' => 'array',
             'reward' => 'array',
@@ -77,14 +81,16 @@ class Order extends Model
     /**
      * Moves the order on and records the change. Only the next step (or Cancelled, with a reason) is allowed. The row
      * is locked and read again first, so when two devices tap at the same moment only one move happens.
+     * Accepting may carry the minutes the team chose (protocol Step 10, item 12): the promised time becomes now + those
+     * minutes and the history row keeps them. Without minutes, accepting keeps the minutes worked out at ordering.
      */
-    public function moveTo(OrderStatus $to, ?User $by = null, ?string $reason = null): void
+    public function moveTo(OrderStatus $to, ?User $by = null, ?string $reason = null, ?int $minutes = null): void
     {
         if ($to === OrderStatus::Cancelled && blank($reason)) {
             throw new InvalidArgumentException('A cancelled order needs a reason.');
         }
 
-        DB::transaction(function () use ($to, $by, $reason): void {
+        DB::transaction(function () use ($to, $by, $reason, $minutes): void {
             $from = self::whereKey($this->getKey())->lockForUpdate()->value('status');
             $from = $from instanceof OrderStatus ? $from : OrderStatus::from($from);
             $this->status = $from;
@@ -94,16 +100,66 @@ class Order extends Model
                 throw new InvalidArgumentException("Order {$this->number} cannot move from {$from->value} to {$to->value}.");
             }
 
-            $this->update(['status' => $to]);
+            $timed = [];
+            if ($to === OrderStatus::Confirmed) {
+                $minutes = max(0, min(OrderTimes::MAX, $minutes ?? OrderTimes::acceptMinutes($this)));
+                $timed = ['minutes' => $minutes, 'promised_at' => now()->addMinutes($minutes)];
+                // Older app builds read prep_minutes: it follows the team's choice.
+                $this->update(['status' => $to, 'promised_at' => $timed['promised_at'], 'prep_minutes' => $minutes]);
+            } else {
+                $this->update(['status' => $to]);
+            }
             $this->statusChanges()->create([
                 'from_status' => $from->value,
                 'to_status' => $to->value,
                 'user_id' => $by?->id,
                 'reason' => $reason,
+                ...$timed,
             ]);
 
             // Points earned, spent, released or taken back in the same transaction (FEATURE-REVIEW item 13)
             Points::orderMoved($this, $from, $to);
+        });
+    }
+
+    /**
+     * The team moves the promised time by [$change] minutes (−5 / +5) after accepting. From a late order the step
+     * counts from now, and the time never goes before now. The row is locked first; the change goes into the history
+     * and reaches the customer's page live. Returns false when the order can no longer change time.
+     */
+    public function shiftTime(int $change, ?User $by = null): bool
+    {
+        return DB::transaction(function () use ($change, $by): bool {
+            $fresh = self::whereKey($this->getKey())->lockForUpdate()->first();
+            $this->setRawAttributes($fresh->getAttributes(), true);
+
+            if ($change === 0 || ! OrderTimes::canChange($this)) {
+                return false;
+            }
+
+            $base = $this->promised_at && $this->promised_at->isFuture() ? $this->promised_at : now();
+            $promised = $base->copy()->addMinutes($change);
+            if ($promised->isPast()) {
+                $promised = now();
+            }
+            if ($promised->gt(now()->addMinutes(OrderTimes::MAX))) {
+                $promised = now()->addMinutes(OrderTimes::MAX);
+            }
+
+            $this->update([
+                'promised_at' => $promised,
+                'prep_minutes' => max(0, (int) $this->prep_minutes + $change),
+            ]);
+            $this->statusChanges()->create([
+                'from_status' => $this->status->value,
+                'to_status' => $this->status->value,
+                'user_id' => $by?->id,
+                'minutes' => $change,
+                'promised_at' => $promised,
+            ]);
+            $this->unsetRelation('statusChanges');
+
+            return true;
         });
     }
 
@@ -215,7 +271,7 @@ class Order extends Model
 
     public function cancelReason(): ?string
     {
-        return $this->statusChanges->firstWhere('to_status', OrderStatus::Cancelled->value)?->reason;
+        return $this->statusChanges->first(fn (OrderStatusChange $c): bool => $c->to_status === OrderStatus::Cancelled && ! $c->isTimeChange())?->reason;
     }
 
     public function paymentReviewer(): BelongsTo

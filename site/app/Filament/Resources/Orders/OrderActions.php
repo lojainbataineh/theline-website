@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Orders;
 use App\Enums\OrderStatus;
 use App\Models\Order;
 use App\Models\User;
+use App\Shop\OrderTimes;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -23,7 +24,7 @@ final class OrderActions
      */
     public static function all(): array
     {
-        return [self::accept(), self::advance(), self::confirmPayment(), self::rejectPayment(), self::cancel(), self::print()];
+        return [self::accept(), self::advance(), self::sooner(), self::later(), self::confirmPayment(), self::rejectPayment(), self::cancel(), self::print()];
     }
 
     public static function accept(): Action
@@ -34,7 +35,45 @@ final class OrderActions
             ->color('success')
             ->visible(fn (Order $record): bool => $record->status === OrderStatus::Pending)
             ->authorize(fn (Order $record): bool => self::user()->can('work', $record))
-            ->action(fn (Order $record) => self::move($record, OrderStatus::Confirmed));
+            // The team accepts with the worked-out minutes or changes them in steps of 5 (protocol Step 10, item 12)
+            ->modalHeading(fn (Order $record): string => __('admin.order.accept').' #'.$record->number)
+            ->modalDescription(__('admin.order.accept_time_help'))
+            ->modalSubmitActionLabel(__('admin.order.accept'))
+            ->fillForm(fn (Order $record): array => ['minutes' => OrderTimes::acceptMinutes($record)])
+            ->schema([
+                TextInput::make('minutes')->label(__('admin.order.accept_minutes'))->integer()->step(OrderTimes::STEP)
+                    ->minValue(0)->maxValue(OrderTimes::MAX)->suffix(__('admin.settings.min'))->required(),
+            ])
+            ->action(fn (Order $record, array $data) => self::move($record, OrderStatus::Confirmed, minutes: (int) $data['minutes']));
+    }
+
+    /** −5: the promised time moves 5 minutes sooner; the customer's page follows within seconds. */
+    public static function sooner(): Action
+    {
+        return self::shift('sooner', -OrderTimes::STEP, Heroicon::OutlinedMinusCircle);
+    }
+
+    /** +5: the promised time moves 5 minutes later. */
+    public static function later(): Action
+    {
+        return self::shift('later', OrderTimes::STEP, Heroicon::OutlinedPlusCircle);
+    }
+
+    private static function shift(string $name, int $change, Heroicon $icon): Action
+    {
+        return Action::make($name)
+            ->label(__('admin.order.time_'.$name))
+            ->icon($icon)
+            ->color('gray')
+            ->visible(fn (Order $record): bool => OrderTimes::canChange($record) && $record->promised_at !== null)
+            ->authorize(fn (Order $record): bool => self::user()->can('work', $record))
+            ->action(function (Order $record) use ($change): void {
+                if ($record->shiftTime($change, self::user())) {
+                    Notification::make()->success()->title(__('admin.order.time_moved', ['n' => $record->number, 't' => OrderTimes::clock($record->promised_at)]))->send();
+                } else {
+                    Notification::make()->danger()->title(__('admin.order.stale', ['n' => $record->number]))->send();
+                }
+            });
     }
 
     public static function advance(): Action
@@ -110,9 +149,9 @@ final class OrderActions
             ->url(fn (Order $record): string => route('ops.print', $record), shouldOpenInNewTab: true);
     }
 
-    private static function move(Order $record, OrderStatus $to, ?string $reason = null): void
+    private static function move(Order $record, OrderStatus $to, ?string $reason = null, ?int $minutes = null): void
     {
-        if (! self::guard($record, fn () => $record->moveTo($to, self::user(), $reason))) {
+        if (! self::guard($record, fn () => $record->moveTo($to, self::user(), $reason, $minutes))) {
             return;
         }
 

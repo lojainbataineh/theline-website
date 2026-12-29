@@ -9,66 +9,62 @@
     $stepIndex = array_search($o->status, $steps, true);
 @endphp
 <main class="co track" data-live-order="{{ $o->reference }}">
-  @if ($justPlaced)
-    <div class="co-done">
-      <div class="ok-ic">✅</div>
-      <h1 class="d-m">{{ __('orders.placed_title') }}</h1>
-      <p class="hint">{{ __('orders.placed_l') }}</p>
-      <div class="co-box">
-        <p>{{ __('orders.number') }}: <b>#{{ $o->number }}</b></p>
-        <p>{{ __('orders.reference') }}: <b dir="ltr">{{ strtoupper($o->reference) }}</b></p>
-        <p>{{ __('orders.prep') }}: <b>{{ $o->prep_minutes }} {{ __('shop.min') }}</b></p>
-      </div>
-      <div class="btn-row center"><a class="btn outline" href="{{ route('orders.index') }}">{{ __('orders.track_all') }}</a></div>
-    </div>
-  @endif
-
-  <section class="trk-card">
+  {{-- Order times and the stage picture (protocol Step 10, item 12): the time first, then one friendly sentence, the
+       picture of the stage, the steps with their times, and at the bottom the summary, contact and the actions that
+       apply now. Fixed sizes keep the page from jumping when orders-live.js redraws it. --}}
+  <section class="trk-card trk-hero">
+    @if ($justPlaced)
+      <p class="trk-placed" role="status">✅ {{ __('orders.placed_title') }}</p>
+    @endif
     <div class="trk-head">
       <h1 class="co-h">{{ __('orders.order') }} #{{ $o->number }}</h1>
       <span @class(['st-pill', 'st-'.$o->status->value])><span aria-hidden="true">{{ $o->status->icon() }}</span> {{ $o->status->label() }}</span>
     </div>
-    <p class="hint">{{ __('orders.placed_at') }}: <bdi>{{ $o->created_at->timezone(config('app.timezone'))->format('Y-m-d H:i') }}</bdi></p>
+
+    <div class="trk-eta" aria-live="polite">
+      @if ($headline['when'])
+        <p class="trk-when">{{ $headline['when'] }}</p>
+      @elseif ($headline['late'])
+        {{-- Never a negative countdown: a calm note beside the unchanged status --}}
+        <p class="trk-when calm">{{ __('orders.times.late') }}</p>
+      @endif
+      <p class="trk-say">{{ $headline['line'] }}</p>
+    </div>
+
+    <figure @class(['trk-stage', 'stage-'.$stageName, 'live' => $o->status->isOpen()])>
+      <img src="{{ $stage }}" width="168" height="168" alt="{{ __('orders.times.stage_alt.'.$stageName) }}" onerror="this.onerror=null;this.src='{{ asset('images/brand-mark.png') }}'">
+    </figure>
 
     @if ($cancelled)
       <div class="closed-note">{{ __('orders.cancelled_l') }} @if ($o->cancelReason()) {{ __('orders.reason') }}: {{ $o->cancelReason() }} @endif</div>
     @else
+      @php($promisedStep = App\Shop\OrderTimes::promisedStep($o))
       <ol class="trk-steps" aria-label="{{ __('orders.status.'.$o->status->value) }}">
         @foreach ($steps as $i => $step)
           <li @class(['done' => $i < $stepIndex, 'on' => $i === $stepIndex])>
             <span class="dot" aria-hidden="true">{{ $i < $stepIndex ? '✓' : $step->icon() }}</span>
-            <b>{{ $step->label() }}</b>
-            @if ($reached->has($step->value))<small><bdi>{{ $reached[$step->value]->timezone(config('app.timezone'))->format('H:i') }}</bdi></small>@endif
+            <b>{{ App\Shop\OrderTimes::stepLabel($step, $o->channel) }}</b>
+            @if ($reached->has($step->value))
+              <small><bdi>{{ App\Shop\OrderTimes::clock($reached[$step->value]) }}</bdi></small>
+            @elseif ($step === $promisedStep && $o->promised_at && ! $headline['late'])
+              <small class="soon"><bdi>~ {{ App\Shop\OrderTimes::clock($o->promised_at) }}</bdi></small>
+            @endif
           </li>
         @endforeach
       </ol>
       <p class="hint">{{ __('orders.auto') }}</p>
-      {{-- The customer's own cancel, only while the shop has not accepted (FEATURE-REVIEW item 7) --}}
-      @if ($cancelNotice)<p class="closed-note" role="status">{{ $cancelNotice }}</p>@endif
-      @if ($o->status === OrderStatus::Pending)
-        @if ($cancelOpen)
-          <div class="cancel-self" role="group" aria-label="{{ __('orders.cancel_self.button') }}">
-            <p><b>{{ __('orders.cancel_self.confirm') }}</b></p>
-            <label class="field"><span>{{ __('orders.cancel_self.reason') }}</span><input wire:model="cancelReason" maxlength="300"></label>
-            <div class="btn-row">
-              <button type="button" class="btn primary" wire:click="cancel" wire:loading.attr="disabled">{{ __('orders.cancel_self.yes') }}</button>
-              <button type="button" class="btn outline" wire:click="$set('cancelOpen', false)">{{ __('orders.cancel_self.keep') }}</button>
-            </div>
-          </div>
-        @else
-          <button type="button" class="btn outline sm cancel-self-btn" wire:click="$set('cancelOpen', true)">{{ __('orders.cancel_self.button') }}</button>
-          <p class="hint">{{ __('orders.cancel_self.hint') }}</p>
-        @endif
-      @endif
     @endif
+  </section>
 
+  <section class="trk-card trk-sum">
+    <h2 class="co-h2">{{ __('orders.times.summary') }}</h2>
     <dl class="trk-facts">
       <div><dt>{{ __('orders.where') }}</dt><dd>{{ $o->channel->label() }}@if ($o->channel !== OrderChannel::Pickup) — <bdi>{{ $o->placeLabel() }}</bdi>@endif</dd></div>
       <div><dt>{{ __('orders.payment') }}</dt><dd>{{ $o->payment_method->label() }}@if ($o->payment_status !== \App\Enums\PaymentStatus::Unpaid) · {{ $o->payment_status->label() }}@endif@if ($o->payment_note) <small class="muted">— {{ $o->payment_note }}</small>@endif</dd></div>
-      <div><dt>{{ __('orders.prep') }}</dt><dd>{{ $o->prep_minutes }} {{ __('shop.min') }}</dd></div>
+      <div><dt>{{ __('orders.placed_at') }}</dt><dd><bdi>{{ $o->created_at->timezone(config('app.timezone'))->format('Y-m-d') }} · {{ App\Shop\OrderTimes::clock($o->created_at) }}</bdi></dd></div>
+      <div><dt>{{ __('orders.reference') }}</dt><dd><b dir="ltr">{{ strtoupper($o->reference) }}</b></dd></div>
     </dl>
 
-    <h2 class="co-h2">{{ __('orders.items') }}</h2>
     @foreach ($o->lines as $line)
       @php($extra = collect([$line->reward ? '🎁 '.__('loyalty.reward_row') : null, $line->optionsText(), $line->note])->filter()->implode(' — '))
       <div class="trk-line"><span class="q">{{ $line->qty }}×</span><span class="n"><b>{{ $line->tr('name') }}</b>@if ($extra)<small>{{ $extra }}</small>@endif</span><span class="p">{{ Money::format((float) $line->total) }}</span></div>
@@ -85,10 +81,37 @@
       @include('partials.loyalty-invoice', ['inv' => $inv])
       <p class="hint"><a href="{{ route('points') }}">{{ __('loyalty.title') }}</a></p>
     @endif
+
+    <div class="trk-contact">
+      <a class="btn outline" href="tel:{{ config('shop.contact.phone') }}">📞 {{ __('orders.times.call') }}</a>
+      @if (config('shop.contact.whatsapp'))
+        <a class="btn outline" href="{{ config('shop.contact.whatsapp') }}" target="_blank" rel="noopener">💬 {{ __('orders.times.whatsapp') }}</a>
+      @endif
+    </div>
+
+    {{-- Only the actions that apply now: cancel while pending (FEATURE-REVIEW item 7), order again once ended (item 10) --}}
+    @if ($cancelNotice)<p class="closed-note" role="status">{{ $cancelNotice }}</p>@endif
+    @if ($o->status === OrderStatus::Pending)
+      @if ($cancelOpen)
+        <div class="cancel-self" role="group" aria-label="{{ __('orders.cancel_self.button') }}">
+          <p><b>{{ __('orders.cancel_self.confirm') }}</b></p>
+          <label class="field"><span>{{ __('orders.cancel_self.reason') }}</span><input wire:model="cancelReason" maxlength="300"></label>
+          <div class="btn-row">
+            <button type="button" class="btn primary" wire:click="cancel" wire:loading.attr="disabled">{{ __('orders.cancel_self.yes') }}</button>
+            <button type="button" class="btn outline" wire:click="$set('cancelOpen', false)">{{ __('orders.cancel_self.keep') }}</button>
+          </div>
+        </div>
+      @else
+        <button type="button" class="btn outline sm cancel-self-btn" wire:click="$set('cancelOpen', true)">{{ __('orders.cancel_self.button') }}</button>
+        <p class="hint">{{ __('orders.cancel_self.hint') }}</p>
+      @endif
+    @endif
     @unless ($o->status->isOpen())
-      {{-- "Order again" (FEATURE-REVIEW item 10): today's prices, the customer checks out --}}
       <button type="button" class="btn outline block again-btn" wire:click="orderAgain" wire:loading.attr="disabled">↻ {{ __('orders.again.button') }}</button>
     @endunless
+    @if ($justPlaced)
+      <p class="hint center"><a href="{{ route('orders.index') }}">{{ __('orders.track_all') }}</a></p>
+    @endif
   </section>
 
   {{-- "Rate your order" (FEATURE-REVIEW item 4): one rating per completed order, for the shop only --}}

@@ -9,6 +9,7 @@ use App\Models\Order;
 use App\Models\OrderLine;
 use App\Models\OrderStatusChange;
 use App\Shop\Money;
+use App\Shop\OrderTimes;
 use Filament\Infolists\Components\ImageEntry;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\RepeatableEntry\TableColumn;
@@ -42,6 +43,11 @@ class OrderInfolist
                     TextEntry::make('table_code')->label(__('admin.order.table_code'))->visible(fn (Order $record): bool => filled($record->table_code)),
                     TextEntry::make('people')->label(__('admin.order.people'))->visible(fn (Order $record): bool => $record->people > 0),
                     TextEntry::make('prep_minutes')->label(__('admin.order.prep'))->formatStateUsing(fn (int $state): string => __('admin.order.minutes', ['n' => $state])),
+                    TextEntry::make('estimate_minutes')->label(__('admin.order.estimate'))->placeholder('—')
+                        ->formatStateUsing(fn (?int $state, Order $record): string => __('admin.order.minutes', ['n' => $state])
+                            .($record->drive_minutes !== null ? ' · '.__('admin.order.drive', ['n' => $record->drive_minutes]) : '')),
+                    TextEntry::make('promised_at')->label(__('admin.order.promised'))->placeholder('—')
+                        ->formatStateUsing(fn ($state, Order $record): string => OrderTimes::clock($record->promised_at).(OrderTimes::isLate($record) ? ' · '.__('ops.time.late') : '')),
                     TextEntry::make('reference')->label(__('admin.order.reference'))->copyable()->fontFamily('mono'),
                 ]),
 
@@ -148,6 +154,7 @@ class OrderInfolist
                 Section::make(__('admin.order.history'))->schema([
                     RepeatableEntry::make('statusChanges')->hiddenLabel()->contained(false)->schema([
                         TextEntry::make('to_status')->hiddenLabel()->badge()
+                            ->formatStateUsing(fn (OrderStatusChange $record): string => $record->label())
                             ->helperText(fn (OrderStatusChange $record): string => $record->created_at->format('Y-m-d H:i').' · '
                                 .($record->user?->name ?? __('admin.order.customer_self'))
                                 .($record->reason ? ' — '.$record->reason : '')),

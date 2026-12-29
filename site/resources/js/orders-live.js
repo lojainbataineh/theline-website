@@ -45,9 +45,11 @@ if (url) {
   }
 
   function announce(o, before) {
+    // Same status and payment, new promised time (the team's −5 / +5): say the new time.
+    const timeOnly = before.status === o.status && before.payment === o.payment_status && before.promised !== o.promised_clock;
     // Same status, new payment review (a CliQ receipt confirmed or rejected): say the payment instead.
     const what = before.status === o.status ? o.payment_label : o.status_label;
-    let msg = tf("live_toast", { n: o.number, status: what });
+    let msg = timeOnly && o.promised_clock ? tf("live_time", { n: o.number, time: o.promised_clock }) : tf("live_toast", { n: o.number, status: what });
     if (o.status === "cancelled" && o.cancel_reason) msg += ` — ${o.cancel_reason}`;
     if (o.status === "completed" && before.status !== o.status && o.points_added) msg += ` · ${o.points_added}`;
     toast(msg);
@@ -68,9 +70,11 @@ if (url) {
           for (const o of orders) {
             const before = known.get(o.reference);
             if (before && before.stamp !== o.stamp) announce(o, before);
+            // The minutes passed (the range or the late note changed): redraw the order page quietly.
+            else if (before && before.time !== o.time_stamp && o.reference === onOrderPage() && window.Livewire) window.Livewire.dispatch("order-changed");
           }
         }
-        known = new Map(orders.map(o => [o.reference, { stamp: o.stamp, status: o.status }]));
+        known = new Map(orders.map(o => [o.reference, { stamp: o.stamp, status: o.status, payment: o.payment_status, promised: o.promised_clock, time: o.time_stamp }]));
         paintChip(orders);
         paintMyOrders(orders);
         next = data.poll_seconds;

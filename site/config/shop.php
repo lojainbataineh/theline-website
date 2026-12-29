@@ -59,6 +59,18 @@ return [
     'pickup' => ['enabled' => true],
 
     /*
+    | Order times (protocol Step 10, item 12). An order takes as long as its slowest item; an item without a time
+    | takes item_minutes (every item has 5 today). Delivery adds the driving time (Google Routes, or the distance ×
+    | minutes_per_km when Google does not answer) and handover_minutes. A busy shop's extra minutes are added on top.
+    | The team accepts with that number or changes it with −5 / +5.
+    */
+    'times' => [
+        'item_minutes' => 5,
+        'minutes_per_km' => 3,
+        'handover_minutes' => 5,
+    ],
+
+    /*
     | Table QR sales units: links carry ?table=…&source=qr. Each table is its own
     | sales unit (tables 1–22, code "TABLE <n>", unit name "طاولة <n> (#<n>)").
     | A session lasts 30 minutes. No street (car) units are set up; the channel

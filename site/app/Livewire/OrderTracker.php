@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\OrderRating;
 use App\Shop\CustomerSession;
 use App\Shop\OrderAgain;
+use App\Shop\OrderTimes;
 use App\Shop\Push\StaffPush;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -120,9 +121,15 @@ class OrderTracker extends Component
     {
         $this->order->refresh()->load(['lines', 'statusChanges', 'salesUnit', 'rating']);
 
+        // The first time each status was reached (a time change repeats the status and is left out)
+        $reached = $this->order->statusChanges->reject->isTimeChange()->unique(fn ($c) => $c->to_status->value)->pluck('created_at', 'to_status.value');
+
         return view('livewire.order-tracker', [
             'steps' => OrderStatus::track($this->order->channel),
-            'reached' => $this->order->statusChanges->pluck('created_at', 'to_status.value'),
+            'reached' => $reached,
+            'headline' => OrderTimes::headline($this->order),
+            'stage' => OrderTimes::stageImage($this->order) ?? asset('images/brand-mark.png'),
+            'stageName' => OrderTimes::stageName($this->order),
             'canRate' => $this->order->canBeRatedBy(CustomerSession::current()),
         ])->extends('layouts.shop', ['title' => __('orders.order').' #'.$this->order->number, 'page' => 'orders'])->section('content');
     }

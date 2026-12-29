@@ -9,4 +9,13 @@ return [
     'owner_only' => 'Only the owner can use this.',
     'estimated' => 'estimate',
     'open_map' => 'Open the map',
+    'time' => [
+        'accept_with' => 'Accept with',
+        'minutes' => ':n min',
+        'sooner' => '5 minutes sooner',
+        'later' => '5 minutes later',
+        'promised' => 'Promised time',
+        'left' => ':n min left',
+        'late' => 'Late — finish it as soon as you can',
+    ],
 ];
