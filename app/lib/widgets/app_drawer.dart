@@ -19,6 +19,8 @@ enum AdminSection {
   customers(Icons.people_alt_outlined, 'sec_customers', ownerOnly: true, group: 'shop'),
   messages(Icons.mail_outline, 'sec_messages', ownerOnly: true, group: 'shop'),
   ratings(Icons.star_outline, 'sec_ratings', ownerOnly: true, group: 'shop'),
+  // Loyalty points (FEATURE-REVIEW item 13): an owner with the "manage loyalty" permission only
+  loyalty(Icons.stars_outlined, 'sec_loyalty', ownerOnly: true, group: 'shop'),
   reports(Icons.bar_chart, 'sec_reports', ownerOnly: true, group: 'shop'),
   payment(Icons.payments_outlined, 'sec_payment', ownerOnly: true, group: 'settings'),
   store(Icons.storefront_outlined, 'sec_store', ownerOnly: true, group: 'settings');
@@ -32,7 +34,10 @@ enum AdminSection {
 
   /// The sections a team member may open, in drawer order.
   static List<AdminSection> visibleTo(TeamUser? user) =>
-      values.where((s) => !s.ownerOnly || (user?.isOwner ?? false)).toList();
+      values
+          .where((s) => !s.ownerOnly || (user?.isOwner ?? false))
+          .where((s) => s != AdminSection.loyalty || (user?.manageLoyalty ?? false))
+          .toList();
 }
 
 /// The side menu, opened by ☰ in the app bar. In Arabic it opens from the right (the app's start side).

@@ -164,6 +164,7 @@ class _OrderScreenState extends State<OrderScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(line.name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+                      if (line.reward) Text('🎁 ${tr(context, 'reward_item')}', style: const TextStyle(color: Brand.cheddar, fontWeight: FontWeight.w700)),
                       for (final option in line.options) Text('${option.group}: ${option.name}', style: const TextStyle(color: Brand.ash)),
                       if (line.note != null) Text('✎ ${line.note}', style: const TextStyle(color: Brand.cheddar)),
                     ],
@@ -187,6 +188,15 @@ class _OrderScreenState extends State<OrderScreen> {
         _Row(tr(context, 'total'), money(context, order.total), strong: true),
         if (order.prepMinutes != null) _Row(tr(context, 'prep'), '${order.prepMinutes} ${tr(context, 'min')}'),
       ]),
+      // Loyalty points and the reward (FEATURE-REVIEW item 13); hidden for orders placed while points were off
+      if (order.loyalty != null)
+        _Section(tr(context, 'loyalty_order'), [
+          _Row(tr(context, 'loyalty_points_order'), '${order.loyalty!.points} ${tr(context, 'points_word')} · ${tr(context, 'loyalty_state_${order.loyalty!.state}')}'),
+          if (order.loyalty!.hasReward) ...[
+            _Row('🎁 ${order.loyalty!.rewardName}', '${order.loyalty!.rewardPoints} ${tr(context, 'points_word')}'),
+            _Row(tr(context, 'reward_value'), money(context, order.loyalty!.rewardValue)),
+          ],
+        ]),
       _Section(tr(context, 'payment'), [
         _Row(order.paymentMethodLabel, order.paymentStatusLabel),
         if (order.paymentReference != null) _Row(tr(context, 'transfer_ref'), order.paymentReference!),

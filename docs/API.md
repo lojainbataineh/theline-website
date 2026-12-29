@@ -137,7 +137,8 @@ A QR table order, the shop's main channel:
   ],
   "notes": null,
   "prep_minutes": 5,
-  "totals": { "subtotal": 5, "delivery_fee": 0, "person_fee": 1, "discount": 0, "total": 6 }
+  "totals": { "subtotal": 5, "delivery_fee": 0, "person_fee": 1, "discount": 0, "total": 6 },
+  "loyalty": null
 }
 ```
 
@@ -160,6 +161,12 @@ Fields that depend on the order:
 - **`payment.status`:** `unpaid`, `awaiting_review` (CliQ receipt uploaded), `paid` or `rejected`.
   - CliQ receipts are confirmed or rejected in the web admin (Orders → CliQ to review). The app only shows them.
   - CliQ is off today.
+- **`loyalty`** (from the loyalty step): `null` while points are off and on orders placed before or without them.
+  Otherwise `{ "points": 2, "state": "pending|added|none", "reward": null | { "name", "type", "points", "value" } }`.
+  `points` were counted after offers and the reward, never on the per-person fee (nor delivery, unless the shop
+  turns that on); `state` is `added` once the order is completed and `none` when it was cancelled.
+- **Lines** also carry `reward` (`true` on a free reward item, priced 0.00) and `list_price` (the price before an
+  offer or a reward; `null` on older lines). `totals.discount` holds the reward's JOD discount.
 
 ### WaiterCall
 
@@ -502,6 +509,10 @@ cancelled orders are left out of sales.
 
 `top_products` holds the 5 best sellers of the last 30 days by quantity.
 
+From the loyalty step, `today` and `last_30_days` also carry `offer_discounts` (sale prices: original price minus
+paid price on the lines), `reward_discounts` (the value of points rewards used) and `rewards_used`. Older apps
+ignore them.
+
 ---
 
 ## Waiter calls
@@ -671,6 +682,39 @@ Read only, as on the web.
 (labels), `comment`, `created_at` and `order` (`number`, `reference`, `customer_name`, `customer_phone`). The answer
 also has `last_30_days` (`average` or `null`, `count`, `low`). Customers rate a completed order once, on its page;
 ratings are never shown on the site.
+
+### Loyalty points (FEATURE-REVIEW item 13)
+
+Every route below except the customer's read needs an owner whose team account has **«إدارة نقاط الولاء»**
+(`users.manage_loyalty`, off by default; the owner turns it on per account in the web admin's Users page; staff
+never hold it). Anyone else gets `403`. `/me` and every team user carry `manage_loyalty` (missing on older sites:
+read it as `false`). Points are a ledger: the balance is always the sum of its rows, which are never edited.
+
+- `GET /loyalty/settings`: `{ "data": { "loyalty": { "enabled", "earn": { "amount", "points" }, "include_delivery" } },
+  "example": "5.00 د.أ ← 1 نقطة · …", "delivery_enabled": false }`.
+- `PUT /loyalty/settings`: the same `data` shape. `amount` 0.10–1000 JOD, `points` 1–1000. Answers like GET.
+  A change applies to new orders only: each order keeps the rule it was placed under.
+- `GET /loyalty/example?amount=5&points=1`: `{ "data": { "text": "…" } }`, the example line for 5, 9.60, 12.50 and
+  30 JOD, counted as orders are.
+- `GET /loyalty/rewards`: in order. `{ "data": [ {Reward} ], "types": [ { "value", "label" } ] }`. `free_delivery`
+  is in `types` only while home delivery is on.
+- `{Reward}`: `{ "id", "type": "discount|free_item|free_delivery", "type_label", "points", "name_ar", "name_en",
+  "text_ar", "text_en", "discount_jod", "product_id", "product_name", "ends_on": "2027-01-31", "per_customer_limit",
+  "active", "ended", "sort", "image_url", "times_used", "can_delete" }`.
+- `GET /loyalty/products`: items a free item may be (available and listed): `[ { "id", "name", "price" } ]`.
+- `POST /loyalty/rewards` (`201`) and `PATCH /loyalty/rewards/{id}`: the fields of `{Reward}` that are not computed.
+  `discount_jod` is needed for `discount` (0.05–1000, two decimals); `product_id` for `free_item`;
+  `per_customer_limit` and `ends_on` are optional.
+- `PUT /loyalty/rewards/{id}/active` `{ "active": false }`: the row's quick switch.
+- `PUT /loyalty/rewards/order` `{ "ids": [3, 1, 2] }`: the new order.
+- `POST /loyalty/rewards/{id}/image` (multipart `image`, ≤ 4 MB).
+- `DELETE /loyalty/rewards/{id}`: `204`; `409` when an order used it (switch it off instead).
+- `GET /customers/{id}/loyalty` (any owner): `{ "data": { "balance", "pending", "can_adjust", "history": [ { "id",
+  "type": "earn|reserve|spend|release|reverse|adjust", "type_label", "points", "order_number", "reason", "by",
+  "at" } ] } }`. `pending` is the points of the customer's open orders.
+- `POST /customers/{id}/loyalty/adjust` `{ "points": -5, "reason": "…", "key": "<uuid v4>" }`: a manual change,
+  with the permission. `points` ≠ 0, `reason` required (≤ 300). The same `key` twice counts once. A change may not
+  take the balance below zero (`422`).
 
 ### Settings
 

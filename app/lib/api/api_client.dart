@@ -201,6 +201,13 @@ class ApiClient {
     return body is Map ? body.cast<String, dynamic>() : null;
   }
 
+  /// A multipart upload (a picture) to an admin section.
+  Future<Map<String, dynamic>?> sendForm(String path, FormData form) async {
+    final body = await _send(() => _dio.post(path, data: form));
+
+    return body is Map ? body.cast<String, dynamic>() : null;
+  }
+
   Future<dynamic> _send(Future<Response<dynamic>> Function() request) async {
     try {
       return (await request()).data;

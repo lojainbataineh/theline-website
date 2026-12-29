@@ -405,3 +405,23 @@ Picked by Baianati on 2026-12-28 from docs/FEATURE-REVIEW.md («موافق بل�
 | 10. Order again | An ended order's items go back in the cart at today's prices; what is gone or changed is named; nothing is ordered. Order lines keep their option ids from now on; older lines are matched by option name | |
 | 11. Offers | The sale price (with an optional start and end) shows struck through on the menu, the item sheet and the cart, with a badge; an "Offers" section fills itself at the top of the menu and disappears when none runs. Order lines keep the original price beside the price paid | The platform's hidden "offers" category stays unused: no upkeep |
 
+### 8.12 Loyalty points by amount paid (FEATURE-REVIEW item 13, from / to / why)
+Asked by Baianati on 2026-12-29; replaces any per-product points plan. **Off at launch**; the shop switches it on.
+
+| Decision | From | To | Why |
+|---|---|---|---|
+| Earning | No points (the platform has none here) | "Every [amount] JOD = [points] points" on the items paid after offers and the reward, in full steps per order, counted in whole fils. Delivery only with its switch (off); never the per-person fee. All channels the same | One rule a café employee can explain |
+| Rule snapshot | — | Each order keeps its points and the rule it was placed under; a later change never touches old orders. Orders placed before this step earn nothing | Customers are never surprised backwards |
+| When points count | — | Pending while the order is open; added at completion; nothing on cancel (the customer's too). A completed order cancelled later takes its points back once | Today a completed order cannot be cancelled, so the take-back is built and tested but not reachable from the screens |
+| Pending | — | Computed from the customer's open orders, not ledger rows | A rule change would otherwise leave stale rows |
+| Ledger | — | `loyalty_entries`: earn, reserve, spend (0 points: the reserve already took them), release, reverse, adjust. One row per event with a unique key; rows are never edited or deleted; balance = sum | No double spend; a retried request counts once |
+| Rewards | — | JOD discount, free menu item, free delivery (offered only while delivery is on). Points, Arabic and English name and text, picture, optional end date and per-customer limit; ordered and switched off from the list | Item 13 |
+| Using a reward | — | One per order, chosen at checkout. Points reserved when the order is saved, spent at completion, returned once on cancel. A JOD discount never goes below zero, never touches the per-person or delivery fee, gives no change | Item 13 |
+| Free item | — | Added at 0.00 with its required options chosen (optional extras are not offered on it). It must be available and listed, and counts against stock | A free item stays simple at the counter |
+| A used reward | — | Can be switched off, not deleted | Old invoices keep naming it (they also keep a snapshot) |
+| Permission | — | «إدارة نقاط الولاء» per owner account, off by default, set in the web admin's Users page; staff never hold it; checked on every API request and admin page | The app has no team accounts screen |
+| Invoice | — | The order page and the 80 mm receipt show this invoice's points (with "added when the order is completed" while open), the reward and points spent, the balance and what is left to the next reward. With the system off they stay as before | Item 13 |
+| Reports | One "discount" | Offer discounts (from the lines' original price) and reward discounts shown apart | Item 13 |
+| Sign-in | — | Points belong to the phone-number account. Until the WhatsApp code (item 1) exists, points are only as safe as that sign-in | Recorded for launch |
+| Terms | — | A draft «شروط النقاط» page in Arabic and English, linked from نقاطي and checkout, marked "draft" until Baianati approves it | The request's item 8 arrived cut off; this is the default used |
+

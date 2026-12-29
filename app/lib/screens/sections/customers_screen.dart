@@ -11,6 +11,7 @@ import '../../theme.dart';
 import '../../widgets/common.dart';
 import '../../widgets/list_states.dart';
 import '../order_screen.dart';
+import 'loyalty_screen.dart';
 import 'orders_screen.dart';
 import 'paged_list.dart';
 import '../../widgets/powered_by.dart';
@@ -139,6 +140,9 @@ class _CustomerScreenState extends State<CustomerScreen> {
               child: Text('${tr(context, 'last_order')}: ${day(last.toLocal())}', style: const TextStyle(color: Brand.ash)),
             ),
           const SizedBox(height: 14),
+          // Loyalty points (FEATURE-REVIEW item 13): balance and history; changes for the permission holder
+          CustomerPoints(customerId: widget.id),
+          const SizedBox(height: 10),
           for (final order in orders)
             Card(
               margin: const EdgeInsets.only(bottom: 8),

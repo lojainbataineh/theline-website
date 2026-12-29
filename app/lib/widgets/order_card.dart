@@ -74,9 +74,18 @@ class OrderCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text('${line.qty}× ${line.name}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                      if (line.reward) Text('🎁 ${tr(context, 'reward_item')}', style: const TextStyle(color: Brand.green, fontWeight: FontWeight.w700)),
                       if (line.optionsText.isNotEmpty) Text(line.optionsText, style: const TextStyle(color: Brand.ash)),
                       if (line.note != null) Text('✎ ${line.note}', style: const TextStyle(color: Brand.cheddar)),
                     ],
+                  ),
+                ),
+              if (order.loyalty?.hasReward ?? false)
+                Padding(
+                  padding: const EdgeInsets.only(top: 2, bottom: 4),
+                  child: Text(
+                    '🎁 ${order.loyalty!.rewardName} · ${order.loyalty!.rewardPoints} ${tr(context, 'points_word')}',
+                    style: const TextStyle(color: Brand.green, fontWeight: FontWeight.w700),
                   ),
                 ),
               if (order.notes != null && order.notes!.isNotEmpty)

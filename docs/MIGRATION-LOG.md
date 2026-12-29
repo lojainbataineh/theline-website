@@ -22,7 +22,7 @@ What changes from one shop to the next, in the placeholders of Baianati's migrat
 | {DELIVERY_BANDS} | None (delivery OFF at launch); shop pin 32.538234, 35.865936 |
 | {HOURS} | 09:00 to 02:00 daily, from the Instagram bio; last order open; confirm with the shop |
 | {TIMES} | 5 minutes on every product today; per km, handover and busy mode open (decided with Step 10) |
-| {LOYALTY} | Open (asked with the Step 10 list) |
+| {LOYALTY} | Points by amount paid, every 5 JOD = 1 point by default, OFF at launch (BRIEF 8.12) |
 | {ORDERS_PER_MONTH} | 11 in 30 days (105.50 JOD, average 9.59 JOD); 69 since 21 Jun 2026 |
 | {PACKAGE_ID} | com.baianati.theline.dashboard |
 | {SENDER_AND_KEYS} | Firebase: done (app file in place; FIREBASE_CREDENTIALS line in .env). GitHub private repo: done. Release signing key: done. Google Cloud key (Maps JS, Places New, Routes), WhatsApp sender, domain: open |
@@ -1807,3 +1807,166 @@ The protocol's Step 8 reusable prompt, points 1 and 2 (and the tests of point 4 
 
 ### Not checked yet
 - The new screens by hand: the rating form and the admin's Ratings page, the customer's cancel with the team's quiet notice on a phone, order again, the Offers section with a real offer, the privacy page, the app's Ratings screen and the offer dates in its product form.
+
+
+## Step 10 — loyalty points by amount paid (FEATURE-REVIEW item 13)
+- Date: 2026-12-29 · Branch: `loyalty` (from master after committing Step 10 as `ffddd1f`)
+
+### Prompt (in full, as it arrived; it was cut off in item 8)
+> Task (from the session that started this one):
+> Background (from the session that started this one):
+> Project: The Line coffee house migration (Baianati) in /Users/MacBook/Desktop/TheLine-website on macOS; follow CLAUDE.md strictly (talk to the user in simple Jordanian Arabic, code/docs/commits in English, one step at a time, plan first and wait for OK). The repo's main branch is `master` (CLAUDE.md says main), clean and pushed at 444111e (checkout pin-map height fix). A branch `backup/motion-effects` and one stash hold a rejected motion/image experiment: leave them alone. Local services: MySQL in Docker `theline-mysql` (127.0.0.1:3308), `php artisan serve` on 0.0.0.0:8000 (emulator, browser) and on 0.0.0.0:8001 (phone APK, Mac LAN IP 192.168.1.144); Android emulator `emulator-5554` runs the dashboard app 1.0.2+3; the user's real phone (ZTE) is on Wi-Fi adb at 192.168.1.157:34997 when awake. After any app change, rebuild both the phone APK (`--dart-define=API_BASE=http://<LAN IP>:8001`, saved as theline-dashboard-lan-debug.apk) and the emulator APK, and install. Settings live in `shop_settings` via `App\Shop\ShopSettings`; sessions are JSON in the database; local test customer is name "طلب تجريبي", phone 0790000000 (dev sign-in needs no code). Home delivery was briefly turned on locally for a test and is off again; it must stay off at launch. Push alerts, waiter chime and live order status were all verified on the emulator and the real phone today.
+>
+> Task:
+> The user's request, verbatim (it arrived cut off in the middle of item 8; ask the user for the rest of item 8 and anything after it when you show the plan):
+>
+> Loyalty points by amount paid, for The Line (theline). Read CLAUDE.md,
+> docs/MIGRATION-LOG.md, docs/BRIEF.md, docs/DESIGN.md, docs/API.md and
+> docs/FEATURE-REVIEW.md (item 13) first.
+>
+> This replaces any earlier plan that gave points per product. Check that git is
+> clean, whether any loyalty work already exists, that the phone app's admin
+> side menu is finished, and how customers sign in now (name + phone in local and
+> test builds; the WhatsApp code is deferred, FEATURE-REVIEW item 1). If
+> per-product points were already built, change that work instead of building a
+> second system, and remove the per-product points. If the admin side menu is
+> missing, stop and tell me. Then show me a short plan in simple Arabic and wait
+> for my OK. Work on the branch loyalty; create it from master if it does not
+> exist.
+>
+> 1. Admin controls, in the phone app's side menu ("نقاط الولاء") and in /admin
+> - Turn the system on or off. It starts off.
+> - Earning rule: "كل [amount] دينار = [number] نقطة". Example: every 5 JOD = 1
+> point. Both numbers are set by the admin. Show a live example under it for
+> orders of 5, 12.50 and 30 JOD (the shop's average order is about 9.60 JOD).
+> - Rewards: when the customer reaches a number of points, they can take a
+> reward. Create, edit, order and stop rewards: points needed, name and text in
+> Arabic and English, picture, type, optional end date and optional limit per
+> customer. Types: fixed discount in JOD, or a free item from the menu (for
+> example a free coffee). Free delivery is a third type that shows only while
+> home delivery is switched on (it is OFF at launch, BRIEF 8.2).
+> - See a customer's balance and history. Only an owner with the permission
+> below can add or remove points by hand, with a required reason.
+> - One permission, "إدارة نقاط الولاء", off by default, for the rule and the
+> rewards; the owner turns it on per team account. Staff never get it. The
+> server checks it on every API request and on every /admin page.
+>
+> 2. Calculating
+> - Count the amount paid for items after any offer price or reward discount,
+> without the delivery fee and never the per-person fee of table orders. Add a
+> switch to include the delivery fee, off by default.
+> - Count full steps only, per order: with 5 JOD = 1 point, 12.50 JOD gives 2
+> points and 4.50 JOD gives 0. Calculate money in whole fils, never with
+> rounding errors.
+> - Save the rule and the points on the order when it is placed. Changing the
+> rule later never changes old orders.
+> - Points are pending until the order is completed, then they are added. A
+> cancelled order gives nothing, also when the customer cancelled it before
+> acceptance (FEATURE-REVIEW item 7). If a completed order is later cancelled,
+> take its points back once. Give no points for orders placed before this step.
+> - Table QR orders (most of the shop's orders), pickup, street units and
+> delivery all earn the same way.
+>
+> 3. Customer invoice: the printed receipt (/ops print, 80 mm) and the customer's
+> order page both show
+> - "نقاط هذه الفاتورة: X", with "تُضاف عند اكتمال الطلب" while pending;
+> - the reward used and the points spent, if any;
+> - "رصيدك الحالي: X نقطة" and how many points are left to the next reward.
+> If the system is off, the receipt and the order page stay exactly as they are
+> now.
+>
+> 4. Using a reward
+> - At checkout the customer chooses one available reward per order. Show the
+> points to be spent and the new total before they confirm.
+> - Reserve the points when the order is saved, spend them when it is completed,
+> and return them once if it is cancelled.
+> - A discount never makes the total less than zero and gives no cash back. The
+> per-person fee and the delivery fee are never discounted by a JOD reward.
+> - A free item is added to the order at 0.00 with its required options chosen
+> by the customer (sugar level, milk, size…), counts against its stock if the
+> item has one, and must be available and listed on the menu.
+> - The server calculates everything. Never trust points or prices sent by the
+> browser or the app.
+>
+> 5. Points record: every earn, reserve, spend, return and manual change is its
+> own row that is never edited, with the order, date and account. The balance
+> comes from these rows. Two orders at once must not spend the same points, and
+> a repeated request must not count twice.
+>
+> 6. Website, Arabic and English, in the current Option C design
+> - Cart and checkout: "هذا الطلب بيعطيك X نقطة" (neutral wording, the shop's
+> customers are men and women).
+> - Account page "نقاطي", linked from "طلباتي": balance, pending points,
+> history, rewards, and a bar to the next reward.
+> - A visitor who is not signed in sees that they must sign in to collect
+> points. Points belong to the customer account of the phone number. Say in the
+> plan that points are only as safe as the sign-in: real protection needs the
+> WhatsApp code (item 1), which is deferred.
+> - The live order status on every page (orders-live.js) keeps working; a
+> completed order's toast may mention the points added.
+>
+> 7. Staff see the points and the reward on the order in the phone app, /ops and
+> /admin. Sales reports show reward discounts separately from offer discounts.
+> Keep current API fields working for older app builds.
+>
+> 8. Write a short "شروط النقاط" draft in Arabic and English for me to approve,
+> linked from "نقاطي" and
+
+Follow-ups from Baianati: «Commit it, then plan OK», then «complete» (twice).
+
+### What was produced (decisions in BRIEF 8.12)
+- **Site** (part 1, commit `b98e49c`): tables `loyalty_rewards`, `loyalty_entries`, loyalty columns on `orders`,
+  `order_lines.reward`, `users.manage_loyalty`; `App\Shop\Loyalty\` (Fils, Rule, Points, Quote, Rewards,
+  RewardRules); `PlaceOrder` quotes the reward twice (before saving the receipt and again after locking the
+  customer row) and reserves points; `Order::moveTo` moves points with the status inside its transaction.
+- **Settings** `shop.loyalty.*` in config/shop.php, ShopSettings, the web page «نقاط الولاء» and the API. Off.
+- **Web admin:** rule page with the live example (5, 9.60, 12.50, 30 JOD), rewards (reorder, quick switch, no
+  delete once used), the customer's points tab and «تعديل النقاط» action, the Users toggle, the order's loyalty
+  section, offer and reward discounts apart on the sales summary.
+- **Storefront:** reward picker and earn line at checkout, «نقاطي» page and draft «شروط النقاط» (Arabic and
+  English), link from «طلباتي», the invoice block on the order page and the 80 mm receipt, marks on /ops, points in
+  the completed toast.
+- **API:** `/loyalty/*`, `/customers/{id}/loyalty(/adjust)`, order `loyalty`, line `reward` and `list_price`,
+  report fields (docs/API.md). Older app builds keep working: only fields were added.
+- **App** (1.0.2+3): side-menu section «نقاط الولاء» (only for an owner with the permission), the rule form,
+  rewards list with switches and order arrows, the reward form with every web field (type chips, item picker
+  with search, date picker, photo), the customer's points card and «تعديل النقاط» form (one request key per form),
+  🎁 on order cards and the order screen's points section. Shared `widgets/form_fields.dart` (BigField,
+  FieldLabel, ChoiceChips, newRequestKey).
+
+### Checked
+- `php artisan test`: 372 passed (33 new loyalty tests: points, API, site, admin). `npm run build` OK.
+- `flutter analyze`: no issues; `flutter test`: 53 passed.
+- Emulator against the local site: the section appears only after the permission is on; a free-item reward was
+  created; the rule form's live example follows the typing; the customer got +25 by hand and the site's «نقاطي»
+  showed it; a table order with the free Americano showed 0.00 «🎁», points spent 20, balance 5 and "15 to the next
+  reward" on the order page, and the reward on the app's order card and screen. Points switched back OFF after.
+- Phone APK (LAN 192.168.1.144:8001) installed on the ZTE.
+
+### Problems and fixes
+- `Illuminate\Validation\Rule` clashed with the loyalty `Rule` in Checkout: imported it as `LoyaltyRule`.
+- MySQL reorders JSON keys: the rule-snapshot test compares arrays, not strings.
+- A Filament test called an action twice after a validation error: split into two tests.
+- The order card did not show a free item: added the 🎁 line and the reward line.
+
+### Not checked yet
+- Printing the 80 mm receipt on paper; English pages by hand; a completed order's toast with points on a phone.
+- Taking points back from a completed order that is later cancelled: built and tested, but no screen allows it.
+
+### For the next shop's migration
+- Ask for the per-person fee and delivery rule before writing the quote: the reward must know what it may discount.
+- Put the permission in the Users page from the start; the app has no team screen to carry it.
+- Keep pending points computed from open orders, not ledger rows; rows only for real movements.
+
+### Reusable prompt (template)
+> Build loyalty points by amount paid for {SHOP_NAME} ({OLD_URL}) on a branch of its own, off at launch.
+> Owner controls in /admin and the app's side menu behind one permission per owner account: on/off, "every
+> [amount] {CURRENCY} = [n] points" with a live example around {ORDERS_PER_MONTH}'s average order, rewards (discount,
+> free menu item, free delivery only while delivery is on) with names in {LANGUAGES}, picture, end date, limit,
+> order and stop; a customer's balance and history and a manual change with a reason. Count the items paid after
+> offers and the reward in whole minor units, never {QR_PERSON_FEE}, delivery only with its switch; keep the rule
+> on the order; pending until completed, nothing on cancel, taken back once. One reward per order, reserved at save,
+> spent at completion, returned on cancel; a free item at 0.00 with its required options, counted against stock.
+> A ledger of rows never edited, balance = sum, each event keyed once. Show points on checkout, a «My points» page,
+> the order page and the receipt; reports split offer and reward discounts; keep older API fields. Draft the points
+> terms for approval. Say that points are only as safe as the customer sign-in.

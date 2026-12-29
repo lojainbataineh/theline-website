@@ -4,7 +4,7 @@ library;
 double _num(dynamic value) => value is num ? value.toDouble() : double.tryParse('$value') ?? 0;
 
 class TeamUser {
-  TeamUser({required this.name, required this.email, required this.role, required this.roleLabel, required this.locale});
+  TeamUser({required this.name, required this.email, required this.role, required this.roleLabel, required this.locale, this.manageLoyalty = false});
 
   factory TeamUser.fromJson(Map<String, dynamic> json) => TeamUser(
     name: json['name'] ?? '',
@@ -12,6 +12,7 @@ class TeamUser {
     role: json['role'] ?? 'staff',
     roleLabel: json['role_label'] ?? '',
     locale: json['locale'] ?? 'ar',
+    manageLoyalty: json['manage_loyalty'] == true,
   );
 
   final String name;
@@ -19,6 +20,9 @@ class TeamUser {
   final String role;
   final String roleLabel;
   final String locale;
+
+  /// "إدارة نقاط الولاء": the loyalty section in the side menu. False from an older site that does not send it.
+  final bool manageLoyalty;
 
   /// The owner also sees the sales summary (same rule as the web admin).
   bool get isOwner => role == 'owner';
@@ -39,7 +43,9 @@ class OrderLine {
       options = ((json['options'] as List?) ?? []).map((o) => OrderOption(o['group'] ?? '', o['name'] ?? '', _num(o['price']))).toList(),
       optionsText = json['options_text'] ?? '',
       note = json['note'],
-      total = _num(json['total']);
+      total = _num(json['total']),
+      reward = json['reward'] == true,
+      listPrice = json['list_price'] == null ? null : _num(json['list_price']);
 
   final int qty;
   final String name;
@@ -47,6 +53,31 @@ class OrderLine {
   final String optionsText;
   final String? note;
   final double total;
+
+  /// The free item of a loyalty reward (at 0.00); [listPrice] is its menu price.
+  final bool reward;
+  final double? listPrice;
+}
+
+/// An order's loyalty points and reward (FEATURE-REVIEW item 13). Null for orders placed while points were off and
+/// from an older site.
+class OrderLoyalty {
+  OrderLoyalty.fromJson(Map<String, dynamic> json)
+    : points = (json['points'] as num?)?.toInt() ?? 0,
+      state = json['state'] ?? 'pending',
+      rewardName = json['reward']?['name'],
+      rewardPoints = (json['reward']?['points'] as num?)?.toInt() ?? 0,
+      rewardValue = _num(json['reward']?['value']);
+
+  final int points;
+
+  /// pending (until completed), added, or none (cancelled).
+  final String state;
+  final String? rewardName;
+  final int rewardPoints;
+  final double rewardValue;
+
+  bool get hasReward => rewardName != null;
 }
 
 class StatusChange {
@@ -96,6 +127,7 @@ class Order {
       deliveryFee = _num(json['totals']?['delivery_fee']),
       discount = _num(json['totals']?['discount']),
       total = _num(json['totals']?['total']),
+      loyalty = json['loyalty'] is Map ? OrderLoyalty.fromJson((json['loyalty'] as Map).cast<String, dynamic>()) : null,
       address = (json['address'] as Map?)?.cast<String, dynamic>(),
       car = (json['car'] as Map?)?.cast<String, dynamic>(),
       history = ((json['history'] as List?) ?? []).map((h) => StatusChange.fromJson(h)).toList();
@@ -132,6 +164,7 @@ class Order {
   final double deliveryFee;
   final double discount;
   final double total;
+  final OrderLoyalty? loyalty;
   final Map<String, dynamic>? address;
   final Map<String, dynamic>? car;
   final List<StatusChange> history;
