@@ -3189,3 +3189,36 @@ Not a protocol step. Asked by Baianati on 2026-12-30 in two messages: first the 
 
 ### Reusable prompt (template)
 > Merge {BRANCH} into master with --no-ff. Before merging, check git and stop if there is unfinished work. After merging run npm run build, php artisan migrate (local database only), php artisan test, then in app/ flutter pub get, flutter analyze and flutter test; if anything fails, stop and do not push. When everything passes, push master (this is my clear request to push), list the branches merged into master and ask before deleting any with git branch -d (never -D). Then prepare to make {GITHUB_REPO} public, changing nothing on GitHub first: (1) scan the whole history of every ref for secrets with gitleaks (install it) and with a search of your own over every commit and the stash, by file name and by pattern, never printing a value; (2) scan for personal data in source/, data/, docs/, tests, seeders and the guide's screenshots (look at them as images), and for personal emails and paths, the commit author's email included; (3) check the README and the LICENSE and say what is missing, adding no licence unless I choose one; (4) show me the results in simple Arabic and wait for my clear OK; if a secret is in the history, do not go public: say which keys to rotate and how to clean the history; (5) only after my OK, gh repo edit {GITHUB_REPO} --visibility public --accept-visibility-change-consequences and confirm with gh repo view. Never send anything to {OLD_URL}.
+
+## User guides — the owner's guide brought up to date with ratings and customers' messages
+
+Not a protocol step. Asked by Baianati on 2026-12-30, after the repository went public.
+
+### Prompt (in full)
+> تاكدت اذا ال user guide معدل بعد كل التعديلات
+
+(Did you check that the user guide is updated after all the changes?) The check found the text right and the pictures old, with three small gaps. Then:
+
+> كمّل النواقص
+
+(Finish what is missing.)
+
+### What was produced
+- **The check.** The owner's guide already described the ratings and the customers' messages; the copies in `site/resources/guide` and `app/assets/guide` matched `docs/user-guide`; the PDFs were newer than the text. The staff guide and the customer guide needed nothing: staff get neither the new sound nor the two sections, and the customer guide already says a rating may be published under the first name.
+- **Pictures.** `admin-ratings-{ar,en}.jpg` taken again from the local admin (the new order, and the numbers next to «التقييمات» and «رسائل العملاء» in the side menu). New, from the emulator, in both languages: `app-drawer-counts` (the numbers in the app's side menu), `app-message-reply` (an open message with «رد واتساب» and «رد إيميل»), `app-message-replied` (the question «هل تم الرد؟»). Test data only: one more test message sent through the local contact form.
+- **Text, Arabic and English.** Section 2: what the numbers in the side menu mean, and who sees which. Section 11 and the customers' messages part of section 13: a tap on the notification opens that section. Section 16: the short sound follows the phone's notification volume, not the alarm volume.
+- **Build.** Six PDFs rebuilt (the owner's guide is now 37 pages); pages 5, 28 and 29 looked at as images in both languages. The guide tests pass (12).
+- **App.** No code change; the guide is inside the APK, so the phone APK (`theline-dashboard-lan-debug.apk`) and the emulator build were rebuilt and installed on both.
+
+### Problems and fixes
+- Filament's side menu, opened in a narrow window, leaves a dark layer over the page, and the screenshot comes out dimmed. Fix: hide `.fi-sidebar-close-overlay` with a style before the screenshot, and wait a second after the page loads.
+- A phone picture in the guide sits beside the text before it. A list followed by two pictures would have put both beside one block. Fix: the list is cut in two, each part followed by its own picture.
+- Opening a message to photograph it marks it read, so the list could not be photographed after it. Fix: photograph the list first, or set `read_at` back to null on the local test row.
+
+### For the next shop's migration
+- A feature is not finished until the guide's pictures are taken again: check the guide's images in the same step as the text, and list in the log which pictures a feature touches.
+- When a new alert uses a different Android usage (notification, not alarm), say in the guide's troubleshooting section which volume it follows.
+- Keep one test message unread and one replied in the local database: the guide's pictures need both states.
+
+### Reusable prompt (template)
+> Check that {SHOP_NAME}'s user guides ({LANGUAGES}) match the app and the admin as they are now, after {FEATURE}: the text of every section it touches, every picture that shows a changed screen, the copies in site/resources/guide and app/assets/guide, and the PDFs' dates. Tell me in simple Arabic what is up to date and what is missing, and wait. On my yes: take the pictures again from the local site and the emulator with test data only (both languages), fix the text, rebuild the PDFs with docs/tools/make-user-guides.py, look at the changed pages as images, run the guide tests, rebuild and install the app on the emulator and the phone (the guide is inside the APK), and add the log entry. Local commit only.

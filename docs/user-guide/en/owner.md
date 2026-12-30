@@ -54,6 +54,10 @@ At the bottom of the app there are four tabs: **Orders**, **Waiter**, **Today** 
 
 ![The side menu in the app](../images/app-drawer-en.jpg)
 
+**The numbers in the menu:** the red circle next to a section is how many things wait for you there: new orders nobody answered yet next to **Live orders**, open calls next to **Waiter calls**, ratings that wait for your approval next to **Ratings**, and unread messages next to **Customer messages**. The number goes away when nothing is left. The numbers on Ratings and Customer messages show for the owner only.
+
+![The numbers next to Ratings and Customer messages](../images/app-drawer-counts-en.jpg)
+
 > Five wrong passwords lock sign-in for a quarter of an hour.
 
 ## 3. Products, categories and options
@@ -344,7 +348,7 @@ After an order is completed, the customer can rate it once: 1 to 5 stars, with o
 
 **On the site:** after **Approve and publish** the rating shows on the About page at once, and the rating you approved last comes first. After **Hide** it is gone at once. The page shows the last 6 ratings you approved.
 
-**New rating alert:** when a new rating arrives, the owner's phone gets a notification with a short, soft sound, and a number shows next to **Ratings** in the app's side menu and in the admin panel. The number is how many ratings wait for your approval, and it goes away when none are left. This alert is for the owner only; staff never get it.
+**New rating alert:** when a new rating arrives, the owner's phone gets a notification with a short, soft sound, and a number shows next to **Ratings** in the app's side menu and in the admin panel. The number is how many ratings wait for your approval, and it goes away when none are left. Tap the notification and the app opens on **Ratings**. This alert is for the owner only; staff never get it.
 
 A published rating shows the customer's first name only, and only while **Show approved customers' ratings** is on in the About page content. Ratings cannot be edited or deleted.
 
@@ -400,8 +404,13 @@ Sales and order figures for any period you choose, and the customers' messages.
 - **Reading:** opening a message marks it as read. In the panel you can also tap **Mark as read**.
 - **Replying:** open the message and tap **Reply on WhatsApp** or **Reply by email**. The WhatsApp button shows when the customer gave a phone number, and the email button when they gave an email.
 - **Who sends the reply:** you do. The button opens WhatsApp on the customer's number with a greeting that has their name, or opens the mail app with the subject "رد من ذا لاين | Reply from The Line". Write your reply and send it there. The app and the panel send nothing.
+
+![A message open in the app: Reply on WhatsApp and Reply by email](../images/app-message-reply-en.jpg)
+
 - **"Did you reply?":** back in the app, it asks you this. Tap **Yes, I replied** only if you sent the reply, and the message moves to **Replied**. In the panel, tap **Replied** and choose WhatsApp or email.
-- **Alert:** when a new message arrives, the owner's phone gets a notification with a short, soft sound, and the number of unread messages shows next to **Customer messages**. This alert is for the owner only.
+- **Alert:** when a new message arrives, the owner's phone gets a notification with a short, soft sound, and the number of unread messages shows next to **Customer messages**. Tap the notification and the app opens on **Customer messages**. This alert is for the owner only.
+
+![The "Did you reply?" question, back in the app](../images/app-message-replied-en.jpg)
 
 > The estimated margin counts only the items that have a cost price.
 
@@ -489,7 +498,7 @@ Seven steps in order, simplest first: the internet, then the shop status, then t
 2. Make sure the shop status is **Open**, the **Receiving orders** switch is on, and you are within the working hours.
 3. If a bar says notifications are off for this app, open the phone's Settings → Apps → The Line → Notifications, and turn them all on.
 4. In the phone's settings, set The Line's battery use to **Unrestricted** (the name differs between phones).
-5. Turn up the phone's **alarm volume**: the new-order alarm rings on it.
+5. Turn up the phone's **alarm volume**: the new-order alarm rings on it. The short sound for messages and ratings follows the **notification volume**, so turn that up too.
 6. Close the app and open it again. If that does not help, tap ☰ → **Sign out** and sign in again.
 7. Meanwhile, open the **Live orders screen** from the admin panel on a computer or tablet and tap the sound button to turn the sound on, so you miss no orders.
 
