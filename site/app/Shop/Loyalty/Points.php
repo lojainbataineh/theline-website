@@ -61,6 +61,11 @@ final class Points
 
         Customer::whereKey($order->customer_id)->lockForUpdate()->first();
 
+        // A repeated request for the same order holds its points once
+        if (self::has("reserve:order:{$order->id}")) {
+            return;
+        }
+
         if (self::balance($order->customer_id) < $points) {
             throw ValidationException::withMessages(['reward' => __('loyalty.not_enough')]);
         }
@@ -81,14 +86,15 @@ final class Points
             if ((int) $order->loyalty_points > 0) {
                 self::record($order->customer_id, LoyaltyEntryType::Earn, (int) $order->loyalty_points, "earn:order:{$order->id}", $order->id);
             }
-            if ((int) $order->reward_points > 0 && self::has("reserve:order:{$order->id}")) {
+            if (self::heldBy($order) > 0 && self::has("reserve:order:{$order->id}")) {
                 self::record($order->customer_id, LoyaltyEntryType::Spend, 0, "spend:order:{$order->id}", $order->id);
             }
         }
 
         if ($to === OrderStatus::Cancelled) {
-            if ((int) $order->reward_points > 0 && self::has("reserve:order:{$order->id}")) {
-                self::record($order->customer_id, LoyaltyEntryType::Release, (int) $order->reward_points, "release:order:{$order->id}", $order->id);
+            // Held points come back once, also when the order is cancelled after completion (they were spent)
+            if (self::heldBy($order) > 0 && self::has("reserve:order:{$order->id}")) {
+                self::record($order->customer_id, LoyaltyEntryType::Release, self::heldBy($order), "release:order:{$order->id}", $order->id);
             }
             $earned = LoyaltyEntry::where('key', "earn:order:{$order->id}")->value('points');
             if ($from === OrderStatus::Completed && $earned) {
@@ -121,6 +127,12 @@ final class Points
 
             return self::record($customer->id, LoyaltyEntryType::Adjust, $points, 'adjust:'.$key, null, trim($reason), $by->id);
         });
+    }
+
+    /** Points the order took from the balance: its reward's or its points discount's (one per order). */
+    public static function heldBy(Order $order): int
+    {
+        return (int) $order->reward_points + (int) $order->points_redeemed;
     }
 
     private static function has(string $key): bool

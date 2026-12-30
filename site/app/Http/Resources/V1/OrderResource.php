@@ -6,6 +6,7 @@ use App\Enums\OrderChannel;
 use App\Enums\OrderStatus;
 use App\Models\Order;
 use App\Models\OrderStatusChange;
+use App\Shop\Loyalty\Points;
 use App\Shop\OrderTimes;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -81,10 +82,13 @@ class OrderResource extends JsonResource
                 'delivery_fee' => (float) $this->delivery_fee,
                 'person_fee' => (float) $this->person_fee,
                 'discount' => (float) $this->discount,
+                // «تبديل النقاط»: part of `discount`, shown on its own line (new keys; older builds read `discount`)
+                'points_discount' => (float) $this->points_discount,
+                'other_discount' => $this->otherDiscount(),
                 'total' => (float) $this->total,
             ],
             // Loyalty (FEATURE-REVIEW item 13). New keys only, so older app builds keep working; null while points were off.
-            'loyalty' => $this->hasLoyalty() || $this->reward !== null ? [
+            'loyalty' => $this->hasLoyalty() || $this->reward !== null || (int) $this->points_redeemed > 0 ? [
                 'points' => (int) $this->loyalty_points,
                 'state' => match (true) {
                     $this->status === OrderStatus::Completed => 'added',
@@ -97,6 +101,15 @@ class OrderResource extends JsonResource
                     'points' => (int) $this->reward_points,
                     'value' => (float) $this->reward_value,
                 ] : null,
+                'redeem' => (int) $this->points_redeemed > 0 ? [
+                    'points' => (int) $this->points_redeemed,
+                    'discount' => (float) $this->points_discount,
+                    'label' => $this->pointsDiscountLabel(),
+                    'mode' => $this->points_redeem['mode'] ?? null,
+                    'returned' => $this->status === OrderStatus::Cancelled,
+                ] : null,
+                // The balance on one order's page only, so order lists stay one query
+                'balance' => $this->customer_id && $request->routeIs('api.v1.orders.show') ? Points::balance($this->customer_id) : null,
             ] : null,
             'address' => $this->when($this->channel === OrderChannel::Delivery, fn (): array => [
                 'building' => $this->address['building'] ?? null,

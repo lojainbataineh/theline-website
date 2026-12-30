@@ -78,7 +78,8 @@
     <tr><td>{{ __('orders.subtotal', [], 'ar') }}</td><td class="n">{{ Money::format((float) $o->subtotal, 'ar') }}</td></tr>
     @if ((float) $o->person_fee > 0)<tr><td>{{ __('orders.person_fee', [], 'ar') }} ({{ $o->people }})</td><td class="n">{{ Money::format((float) $o->person_fee, 'ar') }}</td></tr>@endif
     @if ((float) $o->delivery_fee > 0)<tr><td>{{ __('orders.fee', [], 'ar') }}</td><td class="n">{{ Money::format((float) $o->delivery_fee, 'ar') }}</td></tr>@endif
-    @if ((float) $o->discount > 0)<tr><td>{{ __('checkout.discounts', [], 'ar') }}</td><td class="n">−{{ Money::format((float) $o->discount, 'ar') }}</td></tr>@endif
+    @if ($o->otherDiscount() > 0)<tr><td>{{ __('checkout.discounts', [], 'ar') }}</td><td class="n">−{{ Money::format($o->otherDiscount(), 'ar') }}</td></tr>@endif
+    @if ($o->pointsDiscountLabel())<tr><td>{{ $o->pointsDiscountLabel('ar') }}</td><td class="n">−{{ Money::format((float) $o->points_discount, 'ar') }}</td></tr>@endif
     <tr class="tot"><td>{{ __('orders.total', [], 'ar') }}</td><td class="n">{{ Money::format((float) $o->total, 'ar') }}</td></tr>
   </table>
   @if ($inv = $o->loyaltyInvoice('ar'))

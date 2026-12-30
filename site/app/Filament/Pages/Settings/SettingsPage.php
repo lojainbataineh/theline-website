@@ -98,8 +98,18 @@ abstract class SettingsPage extends Page
             return;
         }
 
+        $before = Arr::only(ShopSettings::current(), static::keys());
         ShopSettings::setMany($values);
+        static::saved($before, $values, 'admin');
 
         Notification::make()->success()->title(__('admin.common.saved'))->send();
     }
+
+    /**
+     * After a save, with the values before and after (a page may log them).
+     *
+     * @param  array<string, mixed>  $before
+     * @param  array<string, mixed>  $after
+     */
+    public static function saved(array $before, array $after, string $source): void {}
 }

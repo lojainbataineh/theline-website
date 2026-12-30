@@ -67,9 +67,23 @@ class OrderLoyalty {
       state = json['state'] ?? 'pending',
       rewardName = json['reward']?['name'],
       rewardPoints = (json['reward']?['points'] as num?)?.toInt() ?? 0,
-      rewardValue = _num(json['reward']?['value']);
+      rewardValue = _num(json['reward']?['value']),
+      redeemPoints = (json['redeem']?['points'] as num?)?.toInt() ?? 0,
+      redeemDiscount = _num(json['redeem']?['discount']),
+      redeemLabel = json['redeem']?['label'],
+      balance = (json['balance'] as num?)?.toInt();
 
   final int points;
+
+  /// «تبديل النقاط»: the points used for a discount on the items, its value and the receipt's line.
+  final int redeemPoints;
+  final double redeemDiscount;
+  final String? redeemLabel;
+
+  /// The customer's points balance now (null for a guest).
+  final int? balance;
+
+  bool get hasRedeem => redeemPoints > 0;
 
   /// pending (until completed), added, or none (cancelled).
   final String state;
@@ -158,6 +172,7 @@ class Order {
       subtotal = _num(json['totals']?['subtotal']),
       deliveryFee = _num(json['totals']?['delivery_fee']),
       discount = _num(json['totals']?['discount']),
+      pointsDiscount = _num(json['totals']?['points_discount']),
       total = _num(json['totals']?['total']),
       loyalty = json['loyalty'] is Map ? OrderLoyalty.fromJson((json['loyalty'] as Map).cast<String, dynamic>()) : null,
       address = (json['address'] as Map?)?.cast<String, dynamic>(),
@@ -196,6 +211,9 @@ class Order {
   final double subtotal;
   final double deliveryFee;
   final double discount;
+
+  /// The part of [discount] paid with points («تبديل النقاط»).
+  final double pointsDiscount;
   final double total;
   final OrderLoyalty? loyalty;
   final Map<String, dynamic>? address;

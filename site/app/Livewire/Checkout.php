@@ -12,6 +12,7 @@ use App\Shop\DeliveryPricing;
 use App\Shop\Loyalty\Fils;
 use App\Shop\Loyalty\Points;
 use App\Shop\Loyalty\Quote;
+use App\Shop\Loyalty\Redeem;
 use App\Shop\Loyalty\Rewards;
 use App\Shop\Loyalty\Rule as LoyaltyRule;
 use App\Shop\Maps\DrivingDistance;
@@ -88,6 +89,17 @@ class Checkout extends Component
 
     /** The loyalty reward picked for this order (one per order), FEATURE-REVIEW item 13 */
     public ?int $rewardId = null;
+
+    /** «تبديل النقاط»: nothing is used until the customer opens «استخدم نقاطك» and picks */
+    public bool $usePoints = false;
+
+    /** The value way: 'all' the points or 'some' (pointsCount) */
+    public string $pointsWay = 'all';
+
+    public ?int $pointsCount = null;
+
+    /** The steps way: the points of the step picked */
+    public ?int $pointsStep = null;
 
     /** @var array<int|string, int|string|list<int|string>> The free item's required options, by option group id */
     public array $rewardOptions = [];
@@ -203,9 +215,58 @@ class Checkout extends Component
 
     public function updatedRewardId(): void
     {
+        // One points discount or one reward per order
+        if ($this->rewardId) {
+            $this->usePoints = false;
+        }
         $this->rewardOptions = [];
         $this->resetValidation(['reward', 'rewardOptions']);
         unset($this->totals, $this->loyalty);
+    }
+
+    public function updatedUsePoints(): void
+    {
+        if ($this->usePoints) {
+            $this->rewardId = null;
+            $this->rewardOptions = [];
+        }
+        $this->resetValidation(['points', 'reward']);
+        unset($this->totals, $this->loyalty);
+    }
+
+    public function updatedPointsWay(): void
+    {
+        $this->resetValidation('points');
+        unset($this->totals, $this->loyalty);
+    }
+
+    public function updatedPointsCount(): void
+    {
+        $this->resetValidation('points');
+        unset($this->totals, $this->loyalty);
+    }
+
+    public function updatedPointsStep(): void
+    {
+        $this->resetValidation('points');
+        unset($this->totals, $this->loyalty);
+    }
+
+    /**
+     * The customer's points choice for the server (Redeem::apply), or null when points are not used.
+     *
+     * @return array{points?: int, step?: int}|null
+     */
+    private function redeemChoice(): ?array
+    {
+        if (! $this->usePoints || ! Redeem::enabled()) {
+            return null;
+        }
+        if (Redeem::current()->mode === 'steps') {
+            return $this->pointsStep ? ['step' => (int) $this->pointsStep] : null;
+        }
+
+        return ['points' => $this->pointsWay === 'some' ? max(0, (int) $this->pointsCount) : 0];
     }
 
     public function updatedRewardOptions(): void
@@ -379,8 +440,9 @@ class Checkout extends Component
             carColor: trim($this->carColor),
             notes: trim($this->notes),
             receipt: $payment === PaymentMethod::Cliq ? $this->receipt : null,
-            reward: $this->chosenReward(),
-            rewardValues: $this->rewardValueIds(),
+            reward: $this->usePoints ? null : $this->chosenReward(),
+            rewardValues: $this->usePoints ? [] : $this->rewardValueIds(),
+            redeem: $this->redeemChoice(),
             termsVersion: (string) config('shop.legal.terms_version'),
         );
 
@@ -455,6 +517,8 @@ class Checkout extends Component
             'people' => $people,
             'person_fee' => $personFee,
             'discount' => $quote->discount(),
+            'points_discount' => Fils::toJod($quote->redeemDiscountFils),
+            'other_discount' => Fils::toJod($quote->discountFils() - $quote->redeemDiscountFils),
             'due' => Money::round(Fils::toJod(Fils::of($subtotal) + Fils::of($fee ?? 0) + Fils::of($personFee) - $quote->discountFils())),
             'eta' => $eta,
         ];
@@ -477,8 +541,19 @@ class Checkout extends Component
         $fee = $channel === 'delivery' && $this->savedAddress ? (float) app(DeliveryPricing::class)->feeFor((float) $this->savedAddress['km']) : 0.0;
         $personFee = $channel === 'table' ? (float) $session?->personFee() : 0.0;
         $on = LoyaltyRule::enabled();
-        $reward = $on && $customer ? $this->chosenReward() : null;
+        $reward = $on && $customer && ! $this->usePoints ? $this->chosenReward() : null;
         $quote = Rewards::quote($customer, $cart->lines(), $channel, $fee, $personFee);
+
+        // «تبديل النقاط»: worked out on the server from the customer's choice; a choice that does not fit is shown
+        $redeemOn = $customer && Redeem::enabled();
+        $choice = $redeemOn ? $this->redeemChoice() : null;
+        if ($choice !== null) {
+            try {
+                $quote = Rewards::quote($customer, $cart->lines(), $channel, $fee, $personFee, null, [], $choice);
+            } catch (ValidationException $e) {
+                $this->addError('points', collect($e->errors())->flatten()->first());
+            }
+        }
 
         if ($reward) {
             try {
@@ -502,6 +577,31 @@ class Checkout extends Component
             'options' => $on && $customer ? Rewards::options($customer, $cart->lines(), $channel, $fee) : collect(),
             'reward' => $reward,
             'rule' => $on ? LoyaltyRule::current() : null,
+            'redeem' => $redeemOn ? $this->redeemInfo(Points::balance($customer), $quote) : null,
+        ];
+    }
+
+    /**
+     * What the points panel shows: the way, the steps with whether each is reached, and the points left after.
+     *
+     * @return array{mode: string, balance: int, steps: list<array{points: int, label: string, reached: bool, left: int}>, left_after: int, items_only: bool, min: int|null}
+     */
+    private function redeemInfo(int $balance, Quote $quote): array
+    {
+        $rule = Redeem::current();
+
+        return [
+            'mode' => $rule->mode,
+            'balance' => $balance,
+            'steps' => collect($rule->steps)->map(fn (array $step): array => [
+                'points' => $step['points'],
+                'label' => Redeem::stepLabel($step),
+                'reached' => $balance >= $step['points'] && (! $rule->minPoints || $step['points'] >= $rule->minPoints),
+                'left' => max(0, $step['points'] - $balance),
+            ])->all(),
+            'value_label' => $rule->mode === 'value' ? __('loyalty.redeem.step_line', ['n' => $rule->valuePoints, 'what' => __('loyalty.redeem.amount_off', ['v' => Money::format(Fils::toJod($rule->valueFils))])]) : null,
+            'left_after' => $balance - $quote->redeemPoints,
+            'min' => $rule->minPoints,
         ];
     }
 

@@ -23,6 +23,7 @@ What changes from one shop to the next, in the placeholders of Baianati's migrat
 | {HOURS} | 09:00 to 02:00 every day (the end runs past midnight), Asia/Amman, stop orders 0 minutes before closing; from the Instagram bio, **not confirmed by the shop**; set in «ساعات العمل» |
 | {TIMES} | 5 minutes on every product today; default item time 5, 3 minutes per km, handover 5 (settings «أوقات الطلبات»); busy mode adds its minutes |
 | {LOYALTY} | Points by amount paid, every 5 JOD = 1 point by default, OFF at launch (BRIEF 8.12) |
+| {POINTS_REDEEM} | «تبديل النقاط» OFF at first; default way every 1 point = 0.250 JOD, no limits; rewards stay on (BRIEF 8.17) |
 | {LEGAL_KEEP} | Orders 5 years, contact messages 1 year, sessions 2 hours idle (BRIEF 8.13) |
 | {DATA_LAW} | Jordan's Personal Data Protection Law No. 24 of 2023 |
 | {RETURNS_POLICY} | No returns or exchanges after receiving, except an item different from the order or faulty (BRIEF 8.13) |
@@ -2448,3 +2449,125 @@ them» (orders kept 5 years, contact messages 1 year). The pasted prompt:
 > **Calories and allergens.** Two optional product fields: calories, and allergens from a fixed list (milk, eggs, nuts, peanuts, gluten, soy, sesame, fish, shellfish, mustard). The item sheet shows each only when filled in. In the web admin's product form, the API and the app's product form (chips). Never fill them in for the shop.
 
 > **Home screen and customers' notifications.** A manifest with icons made from {LOGO} with PHP GD, a service worker that keeps only static files and one offline page ("no connection", never "the site is down"; never prices, pages or orders), and an install card after the first order or on the second visit, closed for good once closed. Standard Web Push with the site's own keys from a command that writes `.env` without printing them; permission asked only by a tap on the page of an open order. Send after the response on accepted (with the time), ready (worded per {CHANNELS}), cancelled by the shop (with the reason) and a changed time; known push services only; delete a subscription reported gone. Tests with the push service faked, decrypting what was sent. Say that it needs HTTPS and that an iPhone needs the site on the home screen.
+
+## Loyalty follow-up — points exchange «تبديل النقاط»
+- Date: 2026-12-30 · Branch: `loyalty-redeem` (from master 7ca5376; local commit only, not merged, not pushed). Branch `step10-rest` is separate; merging both later may touch the same lines in `ShopSettings`, `config/shop.php`, `OrderResource`, the lang files and these docs.
+- Local database backed up first: `~/baianati-backups/theline/theline-before-loyalty-redeem-20261230-1104.sql` (outside the repo).
+
+### Prompt (in full)
+> Add "تبديل النقاط" inside the existing "نقاط الولاء" section of The Line
+> (theline): the staff app's side menu and /admin. Do not create a new page, menu
+> item or second loyalty system. Points are never exchanged for cash. If an
+> earlier version added a cash option, remove it safely.
+>
+> The project: ~/Desktop/TheLine-website (site/ and app/), on this Mac.
+>
+> Order of work
+> 1. Read CLAUDE.md, docs/API.md, docs/BRIEF.md (8.11 and the loyalty section)
+> and docs/MIGRATION-LOG.md. Check git; if there is unfinished work, stop and
+> tell me. Check what loyalty has now (app/Shop/Loyalty: Rule, Points, Rewards,
+> Quote, RewardRules; LoyaltyReward with the types discount, free_item,
+> free_delivery; LoyaltyEntry): extend it, do not repeat it.
+> 2. Show me a short plan in simple Arabic and wait for my OK. Work on a local
+> branch loyalty-redeem made from master; continue on it if it exists.
+> 3. Only add fields or tables; never delete or change existing points, orders,
+> rewards or customers. Back up the local database (a mysqldump of the project's
+> own container) before the first migration.
+>
+> What the admin sets, in the same section, under the present earning rule
+> (every 5 JOD = 1 point today)
+> 4. A switch "تشغيل تبديل النقاط", off at first.
+> 5. "طريقة الخصم": the admin chooses one of two:
+> a) "قيمة لكل نقطة": كل [1] نقطة = [0.250] دينار خصم على الفاتورة. Any value
+> works. Live example under it: "20 نقطة = خصم 5 دنانير".
+> b) "خصم عند عدد نقاط": a list of steps the admin adds, edits and deletes, such
+> as "20 نقطة = خصم 2 دينار" or "40 نقطة = خصم 20%". Each step is a fixed amount
+> or a percentage; a percentage has a largest discount in JOD.
+> Show only the fields of the chosen way. Changing the way keeps the other one's
+> settings saved.
+> 6. Limits, both optional: the smallest number of points to use, and the largest
+> part of an invoice that points can pay.
+> 7. "الجوائز": keep the present rewards (discount, free item, free delivery) as
+> a separate on/off option, as they work now.
+> 8. Show what it costs, with the present earning rule: "كل 100 دينار مشتريات
+> بترجع للزبون بقيمة X دينار (X%)", with a warning above 10%. For steps, show it
+> for each step.
+>
+> What the customer sees, on the website (Arabic and English, neutral wording:
+> the shop's customers are men and women; the current Option C look)
+> 9. "نقاطي" page: the balance and what it gives now, such as "رصيدك 20 نقطة =
+> خصم 5 دنانير", or how many points are left to the next step or reward.
+> 10. Checkout: a clear button "استخدم نقاطك" / "Use your points". With way (a)
+> the customer uses all their points or a number they pick; with way (b) they
+> pick a step they have reached. They see the discount, the points left and the
+> new total before confirming. Nothing is used unless they choose it.
+> 11. One points discount or one reward per order. Points discount items only:
+> never the delivery fee and never the per-person fee of table orders. The total
+> never goes below zero, and unused points stay in the balance.
+> 12. The receipt (/ops print, 80 mm) and the customer's order page show a line
+> such as "خصم نقاط الولاء (20 نقطة): -5.00 د.أ", then the total and the
+> remaining points. Show the same in /ops, /admin and the app's order page.
+>
+> Rules on the server
+> 13. Calculate in whole fils. Never trust points, values or totals sent by the
+> app or browser. The same points can never be used twice (lock the customer's
+> points while they move; a repeated request counts once).
+> 14. Reserve the points when the order is saved, spend them when it is
+> completed, and return them once if it is cancelled, also when the customer
+> cancels before acceptance. New points are earned only on the amount really
+> paid for items, after the points discount.
+> 15. Save the way and the value used on the order. A later change by the admin
+> affects new orders only.
+> 16. Use the present "إدارة نقاط الولاء" permission, and record admin changes in
+> the present loyalty change log. Show points discounts separately from offer
+> and reward discounts in the sales reports. Older app builds must keep working
+> (keep the present API fields).
+>
+> Tests, on the test database only
+> 17. 20 points at 0.250 JOD on a 12 JOD order and on a 3 JOD order; 10 points at
+> 0.500 JOD; a fixed step and a percentage step with its largest discount; not
+> enough points; both limits; switching between the two ways; a reward still
+> working; a table order with the per-person fee; cancelling before acceptance,
+> before completion and after completion; two orders at once; a repeated request;
+> a changed value with an old order; an account without the permission by API
+> and /admin. Orders without points keep exactly the same totals. Run all older
+> site and app tests (npm run build before php artisan test), then guide me on
+> my real Android phone, one check at a time.
+>
+> Do not change the side menu, Baianati's credit line or other pages. Local
+> commits only. Do not push to GitHub, merge or deploy unless I clearly ask in
+> this chat, and never send anything to theline.baianati.com.
+>
+> At the end, tell me in simple Arabic what was added and how to set each option
+> from the app.
+>
+> (Plan answer: "OK, start", with the two recommendations: a new settings-change log table, and the branch from master.)
+
+### What was produced
+- **Settings** (`config/shop.php` `loyalty.rewards_enabled`, `loyalty.redeem.*`; `ShopSettings::EDITABLE`; the web page «نقاط الولاء» in `LoyaltySettings`; the settings API; the app's rule form):
+  - «تشغيل تبديل النقاط» (off), «طريقة الخصم» (value per point or steps), only the chosen way's fields, a live example ("20 نقطة = خصم 5.00 د.أ"), the steps editor (amount or percentage with its largest discount), the two optional limits, the cost per 100 JOD under the earning rule with a warning above 10 %, and «تشغيل الجوائز» (on).
+  - Switching ways keeps the other way's settings.
+- **Server** (`app/Shop/Loyalty/Redeem.php`, `Rewards::quote`, `Quote`, `Points`, `PlaceOrder`): whole fils; only the customer's choice comes in; the customer's row is locked; one points discount or one reward; items only; never below zero; reserve / spend / release once through the present ledger (`Points::heldBy` = reward + redeemed points); a repeated reserve counts once; new points only on what is paid for the items.
+- **Orders** gain `points_redeemed`, `points_discount`, `points_redeem` (migration `add_points_redeem_to_orders`; only added columns). New table `loyalty_setting_changes` with `LoyaltySettingChange::record()` from the web page (`SettingsPage::saved` hook) and the API.
+- **Customer pages** (Arabic and English, neutral wording): checkout «استخدم نقاطك» (all points or a number for way a, a reached step for way b; the discount, points left and new total before confirming; nothing used unless chosen); «نقاطي» shows "رصيدك 20 نقطة = خصم 5.00 د.أ" and the points to the next step.
+- **Invoice lines**: "خصم نقاط الولاء (20 نقطة): −5.00 د.أ" apart from other discounts on the 80 mm receipt, the customer's order page, /ops, the /admin order view and the app's order page, with the points used and the balance.
+- **Reports**: points discounts apart in the sales summary (web widget and `ReportController`).
+- **App**: the rule form gains the whole section (chips for the way and each step's type, big fields with examples, a delete confirmation per step, the cost card from `POST /loyalty/redeem-preview`); the loyalty card shows the exchange on / off and its way; «سجل تغييرات الإعدادات» in the loyalty section; the order page's points line.
+- **Tests**: `tests/Feature/Loyalty/PointsRedeemTest.php` (20 tests: every case of item 17); full site suite and app tests passed; `flutter analyze` clean.
+- **Checks**: browser at 375 px (checkout with 20 points on a 2.50 order: 10 used, 10 left, total 0.00; the «نقاطي» line); emulator: the form, the steps way, a save from the app (logged as `app`), the log screen. Both APKs built, the emulator copy installed; the phone was not connected.
+- Local data added for the check (additive only): a test customer 0790000099 with a +20 adjustment. Local loyalty settings were put back to off.
+
+### Problems and fixes
+- A hidden Filament field sends nothing, so switching ways would have wiped the other way: `prepareValues` now falls back to the saved value for a missing or null key.
+- The settings PUT would have reset the new keys for an older app build: only the keys a request sends (plus the earning rule) are saved.
+- Value way rounding: points are used in whole groups (`intdiv`), so a 3 JOD order with 20 points at 0.250 uses 12 and keeps 8.
+- The app's example card first reused the earning rule's heading («متوسط طلب المحل»); it has its own now. The checkout total said «بعد المكافأة» with points; it says «المجموع الجديد» now.
+- In tests, the checkout signs in through `signIn` (the session key is private), and the admin page's permission is checked with `Livewire::test(...)->assertForbidden()` (a plain GET redirects to the admin sign-in).
+
+### For the next shop's migration
+- Build the loyalty settings with "keys a request leaves out keep their saved value" from the start; older app builds then survive every new setting.
+- Keep one ledger and one "held points" helper for everything that spends points (rewards, exchange): reserve / spend / release need no new code per feature.
+- Log settings changes in their own table from the first loyalty step.
+
+### Reusable prompt (template)
+> Add «تبديل النقاط» inside the existing «نقاط الولاء» section of {SHOP_NAME} (web admin and the app), never a second loyalty system and never cash. Under the earning rule ({LOYALTY}): a switch (off), the way — value per point (every [1] point = [0.250] JOD, live example) or steps ([20] points = an amount, or a percentage with a largest JOD discount) — showing only the chosen way's fields and keeping the other's settings, two optional limits (fewest points, largest share of an invoice), what it costs per 100 JOD with a warning above 10 % (per step), and a separate switch for the present rewards ({POINTS_REDEEM}). Customers ({LANGUAGES}, neutral wording) see on «نقاطي» what their balance gives and how far the next step is, and at checkout a clear «استخدم نقاطك» with the discount, points left and new total before confirming; nothing is used unless chosen. One points discount or one reward per order, items only (never delivery or the per-person fee {QR_PERSON_FEE}), never below zero. Server: whole fils, only the choice comes in, lock the customer while points move, reserve on save / spend on completion / return once on any cancel, new points only on what is paid, snapshot the way and value on the order. Show the points line on the receipt, the order page, the live screen, the web admin, the app and apart in reports. Use the present loyalty permission; log settings changes; keep older app builds working. Only add columns or tables; back up the local database first. Tests for every rule on the test database; run all site and app tests; check on a real phone. Local commits only.

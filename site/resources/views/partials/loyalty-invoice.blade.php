@@ -9,6 +9,10 @@
     <p>{{ __('loyalty.invoice_reward', ['name' => $inv['reward']], $locale) }} · {{ __('loyalty.invoice_spent', ['n' => $inv['reward_points']], $locale) }}</p>
     @if ($inv['returned'])<p><small>{{ __('loyalty.invoice_returned', [], $locale) }}</small></p>@endif
   @endif
+  @if ($inv['redeemed'] > 0)
+    <p>{{ __('loyalty.redeem.invoice_spent', ['n' => $inv['redeemed']], $locale) }}</p>
+    @if ($inv['returned'])<p><small>{{ __('loyalty.invoice_returned', [], $locale) }}</small></p>@endif
+  @endif
   @if ($inv['balance'] !== null)
     <p>{{ __('loyalty.invoice_balance', ['n' => $inv['balance']], $locale) }}</p>
     @if ($inv['next'])<p><small>{{ __('loyalty.invoice_next', ['n' => $inv['next']['left'], 'name' => $inv['next']['name']], $locale) }}</small></p>@endif

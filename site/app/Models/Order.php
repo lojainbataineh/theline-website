@@ -31,7 +31,7 @@ class Order extends Model
         'sales_unit_id', 'sales_unit_name', 'table_code', 'address', 'distance_km', 'car_type', 'car_color', 'people',
         'subtotal', 'delivery_fee', 'person_fee', 'discount', 'total', 'payment_method', 'payment_status', 'receipt_path',
         'payment_reference', 'payment_note', 'payment_reviewed_at', 'payment_reviewed_by', 'notes', 'prep_minutes', 'estimate_minutes', 'drive_minutes', 'promised_at', 'status', 'locale',
-        'loyalty_points', 'loyalty_rule', 'reward_id', 'reward', 'reward_points', 'reward_value',
+        'loyalty_points', 'loyalty_rule', 'reward_id', 'reward', 'reward_points', 'reward_value', 'points_redeemed', 'points_discount', 'points_redeem',
         'terms_accepted_at', 'terms_version',
     ];
 
@@ -61,6 +61,9 @@ class Order extends Model
             'reward' => 'array',
             'reward_points' => 'integer',
             'reward_value' => 'decimal:2',
+            'points_redeemed' => 'integer',
+            'points_discount' => 'decimal:2',
+            'points_redeem' => 'array',
             'terms_accepted_at' => 'datetime',
         ];
     }
@@ -346,7 +349,7 @@ class Order extends Model
      */
     public function loyaltyInvoice(?string $locale = null): ?array
     {
-        if (! Rule::enabled() || (! $this->hasLoyalty() && $this->reward === null)) {
+        if (! Rule::enabled() || (! $this->hasLoyalty() && $this->reward === null && ! $this->points_redeemed)) {
             return null;
         }
 
@@ -359,10 +362,23 @@ class Order extends Model
             'cancelled' => $this->status === OrderStatus::Cancelled,
             'reward' => $this->rewardName($locale),
             'reward_points' => (int) $this->reward_points,
-            'returned' => $this->status === OrderStatus::Cancelled && (int) $this->reward_points > 0,
+            'returned' => $this->status === OrderStatus::Cancelled && Points::heldBy($this) > 0,
+            'redeemed' => (int) $this->points_redeemed,
             'balance' => $balance,
             'next' => $next ? ['left' => $next['left'], 'name' => $next['reward']->name($locale)] : null,
         ];
+    }
+
+    /** Discounts other than the points discount: the reward's JOD or free delivery (FEATURE-REVIEW item 13). */
+    public function otherDiscount(): float
+    {
+        return round(max(0, (float) $this->discount - (float) $this->points_discount), 2);
+    }
+
+    /** "خصم نقاط الولاء (20 نقطة)" for the invoice line of «تبديل النقاط»; null without one. */
+    public function pointsDiscountLabel(?string $locale = null): ?string
+    {
+        return (int) $this->points_redeemed > 0 ? __('loyalty.redeem.invoice_line', ['n' => (int) $this->points_redeemed], $locale) : null;
     }
 
     /** Offer savings on the paid lines: (price before the offer − price paid) × qty. Reward lines are not offers. */

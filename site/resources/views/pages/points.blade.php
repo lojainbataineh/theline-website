@@ -26,6 +26,11 @@
         @if ($pending > 0)
           <div class="pts-row"><span>{{ __('loyalty.pending') }}</span><b>{{ __('loyalty.points', ['n' => $pending]) }}</b></div>
         @endif
+        @if ($redeem)
+          {{-- «تبديل النقاط»: what the balance gives now, and the points left to the next discount --}}
+          @if ($redeem['worth'])<p class="pts-worth"><b>{{ $redeem['worth'] }}</b></p>@endif
+          @if ($redeem['left'])<p class="hint">{{ $redeem['left'] }}</p>@endif
+        @endif
         @if ($next)
           @php($pct = max(4, min(100, (int) floor($balance * 100 / max(1, $next['reward']->points)))))
           <div class="pts-bar" role="progressbar" aria-valuemin="0" aria-valuemax="{{ $next['reward']->points }}" aria-valuenow="{{ $balance }}"><i style="width: {{ $pct }}%"></i></div>
@@ -36,6 +41,7 @@
       </div>
     @endif
 
+    @if (\App\Shop\Loyalty\Redeem::rewardsEnabled())
     <section class="pts-card">
       <h2>{{ __('loyalty.rewards') }}</h2>
       @if ($rewards->isEmpty())
@@ -58,6 +64,7 @@
         </div>
       @endif
     </section>
+    @endif
 
     @if ($customer)
       <section class="pts-card">

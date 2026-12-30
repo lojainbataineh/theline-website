@@ -44,6 +44,31 @@ void main() {
     expect(o.lines.first.listPrice, isNull);
   });
 
+  test('a points discount («تبديل النقاط») comes with its line, points and the balance; older sites send none', () {
+    final o = Order.fromJson({
+      ...order(loyalty: {
+        'points': 1,
+        'state': 'pending',
+        'reward': null,
+        'redeem': {'points': 20, 'discount': 5.0, 'label': 'خصم نقاط الولاء (20 نقطة)', 'mode': 'value', 'returned': false},
+        'balance': 0,
+      }),
+      'totals': {'subtotal': 12, 'delivery_fee': 0, 'discount': 5, 'points_discount': 5, 'other_discount': 0, 'total': 7},
+    });
+
+    expect(o.loyalty!.hasRedeem, isTrue);
+    expect(o.loyalty!.redeemPoints, 20);
+    expect(o.loyalty!.redeemLabel, 'خصم نقاط الولاء (20 نقطة)');
+    expect(o.loyalty!.balance, 0);
+    expect(o.pointsDiscount, 5);
+    expect(o.discount, 5);
+
+    final old = Order.fromJson(order(loyalty: {'points': 2, 'state': 'pending'}));
+    expect(old.loyalty!.hasRedeem, isFalse);
+    expect(old.pointsDiscount, 0);
+    expect(old.loyalty!.balance, isNull);
+  });
+
   test('the team account says whether it manages loyalty; older sites say no', () {
     expect(TeamUser.fromJson({'role': 'owner', 'manage_loyalty': true}).manageLoyalty, isTrue);
     expect(TeamUser.fromJson({'role': 'owner'}).manageLoyalty, isFalse);

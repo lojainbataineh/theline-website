@@ -46,6 +46,7 @@ class PlaceOrder
         ?UploadedFile $receipt = null,
         ?LoyaltyReward $reward = null,
         array $rewardValues = [],
+        ?array $redeem = null,
         ?string $termsVersion = null,
     ): Order {
         $lines = $this->cart->lines();
@@ -73,16 +74,20 @@ class PlaceOrder
         $personFee = $channel === OrderChannel::Table ? $session->personFee() : 0.0;
         $subtotal = $this->cart->subtotal();
         // Checked before the receipt is stored; checked again below with the customer's row locked
-        Rewards::quote($customer, $lines, $channel->value, (float) $fee, (float) $personFee, $reward, $rewardValues);
+        Rewards::quote($customer, $lines, $channel->value, (float) $fee, (float) $personFee, $reward, $rewardValues, $redeem);
         $receiptPath = $receipt?->store('receipts', 'local');
         // The order time (protocol Step 10, item 12): slowest item + busy minutes, + driving and handover for delivery
         $times = OrderTimes::quote($lines->map(fn ($line) => $line->product), $channel, $channel === OrderChannel::Delivery ? $address : null);
 
-        $order = DB::transaction(function () use ($customer, $channel, $payment, $address, $unit, $session, $people, $personFee, $carType, $carColor, $notes, $receiptPath, $lines, $fee, $subtotal, $reward, $rewardValues, $termsVersion, $times): Order {
+        $order = DB::transaction(function () use ($customer, $channel, $payment, $address, $unit, $session, $people, $personFee, $carType, $carColor, $notes, $receiptPath, $lines, $fee, $subtotal, $reward, $rewardValues, $redeem, $termsVersion, $times): Order {
             if ($reward) {
                 Customer::whereKey($customer->id)->lockForUpdate()->first();
             }
-            $quote = Rewards::quote($customer, $lines, $channel->value, (float) $fee, (float) $personFee, $reward, $rewardValues);
+            if ($redeem !== null && $customer) {
+                // The balance is read again after the customer's row is locked: the same points cannot go twice
+                Customer::whereKey($customer->id)->lockForUpdate()->first();
+            }
+            $quote = Rewards::quote($customer, $lines, $channel->value, (float) $fee, (float) $personFee, $reward, $rewardValues, $redeem);
 
             $order = Order::create([
                 'number' => $this->nextNumber(),
@@ -117,6 +122,9 @@ class PlaceOrder
                 ] : null,
                 'reward_points' => $quote->rewardPoints,
                 'reward_value' => Fils::toJod($quote->rewardValueFils),
+                'points_redeemed' => $quote->redeemPoints,
+                'points_discount' => Fils::toJod($quote->redeemDiscountFils),
+                'points_redeem' => $quote->redeem,
                 'payment_method' => $payment,
                 'payment_status' => $payment->initialPaymentStatus(),
                 'receipt_path' => $receiptPath,
@@ -180,7 +188,7 @@ class PlaceOrder
                 ]);
             }
 
-            Points::reserve($order, $quote->rewardPoints);
+            Points::reserve($order, $quote->pointsUsed());
 
             $order->statusChanges()->create(['from_status' => null, 'to_status' => OrderStatus::Pending->value]);
 

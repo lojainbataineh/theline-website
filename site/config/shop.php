@@ -132,6 +132,19 @@ return [
         'enabled' => false,
         'earn' => ['amount' => 5, 'points' => 1],
         'include_delivery' => false,
+        // The present rewards (discount, free item, free delivery) as their own on / off option
+        'rewards_enabled' => true,
+        // «تبديل النقاط»: points become a discount on the items of an order; never cash. Off at first.
+        'redeem' => [
+            'enabled' => false,
+            // value: every [points] points = [jod] off · steps: a list of "[points] points = [amount JOD | percent %]"
+            'mode' => 'value',
+            'value' => ['points' => 1, 'jod' => 0.25],
+            'steps' => [],
+            // Optional limits: the fewest points a customer may use, and the largest share (%) of the items points pay
+            'min_points' => null,
+            'max_share' => null,
+        ],
     ],
 
     'note_max_length' => 250,

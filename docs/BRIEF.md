@@ -484,6 +484,29 @@ Asked by Baianati on 2026-12-29 with screenshots of the Karamish dashboard app; 
 | Customers' notifications | Live status on the open page only | Standard Web Push with the site's own keys (`php artisan push:keys`). Asked only on the page of an open order, by a tap; sent on accepted (with the time), ready (per channel), cancelled by the shop (with the reason) and a changed time, after the response | FEATURE-REVIEW item 14. **Needs HTTPS on the real site; on an iPhone it works only once the site is added to the home screen** |
 | Web Push library | `minishlink/web-push` (in the plan) | Written on PHP's openssl (RFC 8291 + RFC 8292, `app/Shop/Push/WebPush.php`), no new package | Composer refused to add any package: the locked Livewire, email-validator and openspout versions have security advisories (see 9.6). Turning the audit off was not an option |
 
+### 8.17 Points exchange «تبديل النقاط» (from / to / why)
+Asked by Baianati on 2026-12-30. Numbered 8.17 because branch `step10-rest` adds 8.16. Inside the present «نقاط الولاء» section (web admin and the app), never a second loyalty system. **Off at first.** Points are never exchanged for cash; no cash option ever existed in the code, so none was removed.
+
+| Decision | From | To | Why |
+|---|---|---|---|
+| What points buy | Rewards only (discount, free item, free delivery) | Also a discount on the invoice's items, switched on with «تشغيل تبديل النقاط» | Asked |
+| Way a: «قيمة لكل نقطة» | — | Every [1] point = [0.250] JOD off (any value, to 3 decimals). The customer uses all their points or a number they pick; points are used in whole groups, so a rounding never wastes points | Asked; whole groups keep the maths in whole fils |
+| Way b: «خصم عند عدد نقاط» | — | Steps the admin adds, edits and deletes: [20] points = a fixed amount, or a percentage with a required largest discount in JOD. The customer picks a step they have reached; a step costs its full points even when the discount is capped by the items | Asked |
+| Switching ways | — | The way not shown keeps its saved settings (web: a hidden field falls back to the saved value; app: both ways are always sent) | Asked |
+| Limits | — | Fewest points to use, and the largest share of an invoice points may pay (both optional) | Asked |
+| Rewards | Always offered while points are on | A separate «تشغيل الجوائز» switch (on, so nothing changes) | Asked |
+| What it costs | — | Under the earning rule: "كل 100 دينار مشتريات بترجع للزبون بقيمة X دينار (X%)", one line per step ("up to" for a percentage step, from its largest discount), red above 10 % | Asked |
+| One per order | — | One points discount or one reward per order. Items only: never the delivery fee or the per-person fee; the total never goes below zero; unused points stay | Asked |
+| Server rules | — | Whole fils; the browser and the app send only the choice (`points` or `step`), never a value or total. The customer's row is locked while points move; reserve on save, spend on completion, release once on any cancel (also the customer's own before acceptance); a repeated reserve counts once | Asked; the present ledger already worked this way for rewards |
+| Earning after a points discount | — | New points only on what is really paid for the items (after offers, the reward and the points discount) | Asked |
+| Snapshot | — | The order keeps `points_redeemed`, `points_discount` and `points_redeem` (way and value or step). A later change affects new orders only | Asked |
+| Invoice lines | One "discount" line | "خصم نقاط الولاء (20 نقطة): −5.00 د.أ" apart from other discounts on the receipt, the customer's order page, /ops, /admin and the app's order page, with the remaining points | Asked |
+| Reports | Offer and reward discounts | Points discounts shown apart (amount, orders, points) | Asked |
+| Settings log | Manual point changes only | New table `loyalty_setting_changes` (who, web or app, each key from → to), shown in the web page and as «سجل تغييرات الإعدادات» in the app's loyalty section | Approved plan |
+| Permission | — | The present «إدارة نقاط الولاء» | Asked |
+| Older app builds | — | The settings API takes the new keys as optional; an older build saving the earning rule leaves points exchange as it was. Order JSON keeps `totals.discount` and adds `points_discount`, `other_discount` and `loyalty.redeem` | Asked |
+
+
 ## 9. Before launch
 Things that must be done before the site goes live (kept here so none is forgotten):
 1. WhatsApp code sign-in (FEATURE-REVIEW item 1): production refuses sign-in until it exists.

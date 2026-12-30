@@ -26,6 +26,8 @@ class SalesSummary extends StatsOverviewWidget
             Stat::make(__('admin.reports.offer_discounts'), Money::format($summary['offer_discounts']))->description(__('admin.reports.offer_discounts_help')),
             Stat::make(__('admin.reports.reward_discounts'), Money::format($summary['reward_discounts']))
                 ->description(__('admin.reports.reward_discounts_help', ['n' => $summary['rewards_used']])),
+            Stat::make(__('loyalty.redeem.report'), Money::format($summary['points_discounts']))
+                ->description(__('loyalty.redeem.report_help', ['n' => $summary['points_orders'], 'p' => $summary['points_redeemed']])),
             Stat::make(__('admin.reports.cancelled'), $summary['cancelled'])->color('danger'),
             Stat::make(__('admin.reports.margin'), $summary['margin'] === null ? '—' : Money::format($summary['margin']))
                 ->description($summary['margin'] === null
