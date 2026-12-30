@@ -309,6 +309,12 @@ web admin dashboard shows the latest changes.
 {
   "status": "busy",
   "accepts_orders": true,
+  "takes_orders": true,
+  "closed_by": null,
+  "hours_open": true,
+  "opens_at": null,
+  "opens_label": null,
+  "closes_at": "2026-12-27T02:00:00+03:00",
   "extra_minutes": 20,
   "ends_at": "2026-12-26T12:55:00+03:00",
   "changed_by": "The Line staff",
@@ -316,6 +322,13 @@ web admin dashboard shows the latest changes.
 }
 ```
 
+- `accepts_orders` is the team's switch only (not paused); older app builds read it, and `/live`'s `receiving`
+  stays as before.
+- Working hours (protocol Step 10, item 10): `takes_orders` says whether the site takes orders right now;
+  `closed_by` is `"pause"` (the team's pause, which wins), `"hours"` (outside the weekly hours or inside the
+  "stop before closing" minutes) or `null`. `hours_open` is whether the doors are open by the schedule (waiter calls
+  follow it). While the hours close the shop, `opens_at` / `opens_label` («بنفتح بكرا الساعة 9:00 ص») say when it
+  opens; `closes_at` is the end of today's hours while open.
 - `extra_minutes` is `0` unless the status is `busy`.
 - `changed_by` is the name of who made the last change; `null` for the value carried over from the old switch.
 - Time left: `ends_at - server_time` (from `/live`); show it in whole minutes.
@@ -429,6 +442,7 @@ A product:
   "id": 7, "name": "إسبريسو", "name_ar": "إسبريسو", "name_en": "Espresso",
   "description_ar": "شوت قهوة قوي ومركز", "description_en": "A strong, concentrated shot",
   "category_id": 2, "price": 2.0, "sale_price": null, "cost_price": null, "prep_time_min": 5,
+  "calories": null, "allergens": [],
   "image_url": "https://<shop domain>/images/products/espresso.webp", "has_image": true,
   "available": true, "listed_on_menu": true, "stock_qty": null,
   "option_groups": [
@@ -457,6 +471,8 @@ The fields and limits below are the web admin's product form. Options have their
 | `sale_price` | 0 to 999, lower than `price`, or `null` |
 | `cost_price` | 0 to 999, or `null`. For the reports' margin only |
 | `prep_time_min` | 0 to 240, or `null` |
+| `calories` | 0 to 5000, or `null` (protocol Step 10, item 33). Shown on the item sheet only when filled in |
+| `allergens` | A list from `milk`, `eggs`, `nuts`, `peanuts`, `gluten`, `soy`, `sesame`, `fish`, `shellfish`, `mustard` (no repeats), or `[]` / `null` for none. Saved in that order. Shown only when some are set. Older app builds send neither field and nothing changes |
 | `stock_qty` | 0 to 100000, or `null` for no limit |
 | `available`, `listed_on_menu` | Boolean. Both `true` by default when adding |
 
@@ -618,6 +634,33 @@ the team (`owner` or `staff`). It sends them after the customer's response, so t
   keep the token.
 - **Credentials:** the server reads the service-account file from `FIREBASE_CREDENTIALS` in `.env`. When it is
   empty, no pushes are sent and everything else works.
+
+## Customers' order notifications (Web Push, protocol Step 10, item 30)
+
+Not part of the app's API; documented here so the whole notification picture is in one place.
+
+- **Keys:** the site's own VAPID keys in `.env` (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, optional `VAPID_SUBJECT`,
+  else `mailto:` the shop's email), made once by `php artisan push:keys`, which writes them without printing them
+  and keeps keys already there (`--force` only for a site with none in use). Never change them on a live site.
+- **Subscribe:** `POST /orders/{reference}/push` (web route, session and CSRF) with the browser's
+  `PushSubscription.toJSON()` (`endpoint`, `keys.p256dh`, `keys.auth`). Only the order's own customer, only while
+  the order is open (`422` otherwise, `404` for someone else's order), only an https address on a known push service
+  (`fcm.googleapis.com`, `*.push.apple.com`, `*.push.services.mozilla.com`, `*.notify.windows.com`; `422` for any
+  other). One row per browser (`push_subscriptions`, by the address' hash), kept with the customer and the page's
+  language. Throttled to 10 a minute.
+- **Sent** after the response, encrypted `aes128gcm` (RFC 8291) and signed with VAPID (RFC 8292), TTL 1 hour,
+  urgency high, to every browser of the order's customer:
+
+  | `type` | When | Body |
+  |---|---|---|
+  | `accepted` | The team accepts | «بيكون جاهز تقريباً الساعة 5:15 م» |
+  | `ready` | The order is ready | per channel: table «بنجيبلك إياه عالطاولة هلأ», pickup «تفضّل استلمه من المحل», delivery «رح يطلع مع السائق بأقرب وقت», street «بنجيبلك إياه عالسيارة» |
+  | `cancelled` | The shop cancels (never the customer's own cancel) | «السبب: …» |
+  | `time` | The team moves the time −5 / +5 | «صار جاهز تقريباً الساعة …» |
+
+  The payload is `{ title, body, url (the order page), tag ("order-<reference>"), type }`; `public/sw.js` shows it
+  and opens the order on a tap. A `404` / `410` answer deletes the subscription; other errors keep it. Without keys
+  nothing is sent and the team's action works as before.
 
 ---
 
@@ -786,6 +829,7 @@ on the field path (for example `payments.cliq.alias`). Any other group answers `
 | `content_footer` | `content.footer.line.ar/en` (≤ 80), `rights` (≤ 120). |
 | `content_legal` | «الشروط والأحكام»: `content.legal.terms.ar/en` and `content.legal.privacy.ar/en` (≤ 20000), plain text: `## title {#id}` starts a section, `- ` a point. A text equal to the automatic one is saved empty (stays automatic); changed terms set `legal.terms_version` to today. |
 | `delivery` | `delivery.enabled`, `pickup.enabled`, `delivery.bands` (`[{ "from", "to", "fee" }]`, in order, not overlapping; at least one band to switch delivery on), `delivery.origin.lat/lng`, `delivery.origin.address`. The map pin (`contact.map`) follows the origin. |
+| `hours` | «ساعات العمل» (protocol Step 10, item 10): `hours.days`, always 7 rows `{ "day": "sat"…"fri", "open": bool, "from": "HH:MM", "until": "HH:MM" }` (the end may be before the start: it runs past midnight, Asia/Amman), and `hours.stop_before_minutes` (whole minutes 0–180, today 0). Today 09:00–02:00 every day (Instagram bio, not confirmed by the shop). |
 | `times` | «أوقات الطلبات» (protocol Step 10, item 12): `times.item_minutes` (whole minutes 0–120, today 5), `times.minutes_per_km` (0.5–15, today 3), `times.handover_minutes` (whole minutes 0–60, today 5). |
 
 The app never changes a value the owner did not edit: it sends the page's current values back with the edits.
