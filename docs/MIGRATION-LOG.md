@@ -28,6 +28,7 @@ What changes from one shop to the next, in the placeholders of Baianati's migrat
 | {DATA_LAW} | Jordan's Personal Data Protection Law No. 24 of 2023 |
 | {RETURNS_POLICY} | No returns or exchanges after receiving, except an item different from the order or faulty (BRIEF 8.13) |
 | {ORDERS_PER_MONTH} | 11 in 30 days (105.50 JOD, average 9.59 JOD); 69 since 21 Jun 2026 |
+| {SITE_URL} | https://theline.baianati.com (the shop keeps this address for now; the website QR code holds it) |
 | {PRODUCTS_ICON} | A coffee cup (coffee house) |
 | {PACKAGE_ID} | com.baianati.theline.dashboard |
 | {SENDER_AND_KEYS} | Firebase: done (app file in place; FIREBASE_CREDENTIALS line in .env). GitHub private repo: done. Release signing key: done. Google Cloud key (Maps JS, Places New, Routes), WhatsApp sender, domain: open |
@@ -2571,3 +2572,71 @@ them» (orders kept 5 years, contact messages 1 year). The pasted prompt:
 
 ### Reusable prompt (template)
 > Add «تبديل النقاط» inside the existing «نقاط الولاء» section of {SHOP_NAME} (web admin and the app), never a second loyalty system and never cash. Under the earning rule ({LOYALTY}): a switch (off), the way — value per point (every [1] point = [0.250] JOD, live example) or steps ([20] points = an amount, or a percentage with a largest JOD discount) — showing only the chosen way's fields and keeping the other's settings, two optional limits (fewest points, largest share of an invoice), what it costs per 100 JOD with a warning above 10 % (per step), and a separate switch for the present rewards ({POINTS_REDEEM}). Customers ({LANGUAGES}, neutral wording) see on «نقاطي» what their balance gives and how far the next step is, and at checkout a clear «استخدم نقاطك» with the discount, points left and new total before confirming; nothing is used unless chosen. One points discount or one reward per order, items only (never delivery or the per-person fee {QR_PERSON_FEE}), never below zero. Server: whole fils, only the choice comes in, lock the customer while points move, reserve on save / spend on completion / return once on any cancel, new points only on what is paid, snapshot the way and value on the order. Show the points line on the receipt, the order page, the live screen, the web admin, the app and apart in reports. Use the present loyalty permission; log settings changes; keep older app builds working. Only add columns or tables; back up the local database first. Tests for every rule on the test database; run all site and app tests; check on a real phone. Local commits only.
+
+## Protocol Step 7 follow-up — the website's QR code in the app's side menu
+- Date: 2026-12-30 · Branch: `website-qr` (from master 7ca5376; not merged, not pushed)
+
+### Prompt (in full)
+> Add a "رمز QR للموقع | Website QR code" option to the side menu of The Line's staff app (Flutter, `app/` in ~/Desktop/TheLine-website), so the shop can share or print it. Customers scan it and order from the website, not from the app.
+>
+> Work only in app/. Do not change the website, API or database. Only add this option and its tests, plus its entry in docs/MIGRATION-LOG.md.
+>
+> The QR code opens exactly: https://theline.baianati.com (the shop keeps this address; the domain and server are not changing now). Never use a local or test address. Do not send any request to that site; only put its address in the code.
+>
+> Before changing anything
+> 1. Read CLAUDE.md and docs/MIGRATION-LOG.md. Check git; if there is unfinished work, stop and tell me. Make a local branch, website-qr, from master. Show me a short plan in simple Arabic and wait for my OK.
+>
+> Menu
+> 2. Put the item in the side menu's "المحل" group, right after "الطاولات ورموز QR" (AdminSection in app/lib/widgets/app_drawer.dart). Use a QR icon in the same style as the others. Every signed-in team account can open it (staff too). Keep the other items and Baianati's credit line as they are.
+>
+> The page
+> 3. One tap opens a page with a large QR code, The Line's logo above it (app/assets/images/logo.png), the website address below it, and two large buttons: "مشاركة" and "طباعة". The page ends with Baianati's credit line like every other screen.
+> 4. Make the code on the phone itself, so it works without internet and without any outside QR service. Black on white, with a clear white border, at the highest error-correction level. Do not put a logo inside the code.
+> 5. "مشاركة": opens the phone's normal share window with a sharp picture (at least 2000 px) and the website address, for WhatsApp, email or saving.
+> 6. "طباعة": first choose the size: A4 poster, A5 for the counter, table stickers (8 × 8 cm, 6 on an A4 page) or small cards (8 on an A4 page). Show a preview, then open the phone's normal print window, where it can also be saved as PDF.
+> 7. The printed design: white background to save ink, The Line's logo, then Arabic "امسح الرمز واطلب من موقعنا" and English "Scan to order from our website", the large code, then the address theline.baianati.com. Nothing cut or stretched, and Arabic letters joined correctly (embed an Arabic font in the PDF; never rely on the printer's fonts).
+> 8. If sharing or printing fails or there is no printer, show a simple message in Arabic or English and suggest saving as PDF.
+> 9. The page works in Arabic (right to left) and English (left to right).
+>
+> Use small, well-known packages only if needed (for example a QR package, a share package and a PDF / print package), and tell me their names and versions in the plan before adding them. Ask for no unneeded phone permissions.
+>
+> Check
+> 10. Read the code back by program from the shared picture and from each PDF size: it must give exactly https://theline.baianati.com.
+> 11. Test at 320, 360, 390 and 430 px, in both languages, and without internet. Run flutter analyze and all older app tests, and check on the emulator that a new local order still arrives with its sound while the app is closed.
+> 12. Build the debug app with API_BASE=http://192.168.1.214:8001 and install it over the present app on my phone (adb install -r), keeping its data and login. Then guide me: share the code, save the PDF, and scan it with another phone.
+>
+> Local commits only. Do not push anything to GitHub, merge or deploy unless I clearly ask in this chat, and never send anything to theline.baianati.com.
+>
+> At the end, show me the page and the print sizes, and tell me in simple Arabic how to print.
+>
+> → After the plan: "OK, start"
+
+### What was produced
+- **Side menu**: «رمز QR للموقع» / "Website QR code" (`AdminSection.websiteQr`, `Icons.qr_code_scanner`) in «المحل», right after «الطاولات وبطاقات QR». Every team account sees it, staff included (`ownerOnly: false`); the other items and the credit line are unchanged.
+- **The page** (`app/lib/screens/website_qr_screen.dart`): a white card with the logo (the app's white logo drawn black), a large code and `https://theline.baianati.com` under it; two big buttons «مشاركة» and «طباعة»; Baianati's credit line at the end. Arabic RTL and English LTR.
+- **The code** (`app/lib/services/website_qr.dart`): made on the phone with the `qr` package, level H, a 4-module white border, black on white, nothing inside it. The address is `AppConfig.websiteUrl`, a constant (never a build setting), so no build can carry a local or test address.
+- **Share**: a 2400 × 3200 px PNG (logo, «امسح الرمز واطلب من موقعنا», "Scan to order from our website", the code, the address) and the address as text, through the phone's own share window (`share_plus`).
+- **Print**: the size as big chips (A4 poster; A5 for the counter; table stickers 8 × 8 cm, 6 on A4; small cards 9 × 6.5 cm, 8 on A4), a preview of the real PDF page (`Printing.raster`), then the phone's print window (`printing`), where "Save as PDF" is offered too. A «حفظ كملف PDF» button shares the PDF file. White pages; the code drawn as vector squares; IBM Plex Sans Arabic (Regular and Bold, OFL, `app/assets/fonts/`, the font the site uses) embedded in every PDF; each block scales down to fit its box, never stretched or cut; light grey cut lines around stickers and cards.
+- **Failures**: share or print errors, or no print service, show a short message in the app's language that suggests saving as PDF (with the button).
+- **Packages**: `qr` 3.0.3 (4.0.1 was planned, but `pdf` needs qr 3.x through `barcode`), `share_plus` 13.3.1, `pdf` 3.14.0, `printing` 6.0.0. No new Android permission (the two packages add only their own file providers).
+- **Tests**: `test/website_qr_test.dart`: the exact address and no local address; level H, border, same modules as the `qr` package; the share PNG (≥ 2000 px) and the four PDFs are made and written to `app/build/website_qr/`; the page at 320, 360, 390 and 430 px in Arabic and English (no overflow, logo above, address below, buttons ≥ 56 px, «مشاركة» first in reading order, credit line); «طباعة» opens the four sizes. `test/drawer_sections_test.dart`: staff see the item; it sits right after the tables.
+- **Read back** (`app/tool/check_website_qr.sh`, zbar + poppler): share.png 1 code, poster 1, counter 1, stickers 6, cards 8, every one exactly `https://theline.baianati.com`; every PDF embeds IBM Plex Sans Arabic (Bold and Regular), no printer font. The picture shared on the emulator (pulled from the app's cache, 2400 × 3200) reads the same.
+- **Checks**: `flutter analyze` clean; all 73 app tests passed. Emulator with Wi-Fi and data off: the page, the share window (picture + address), the stickers preview and the print window (ISO A4) all work. English page checked. App process killed and screen off: a local pickup order (#1032) started the app through the push and rang `theline_alarm` (USAGE_ALARM) on `theline_orders`. The debug build with `API_BASE=http://192.168.1.214:8001` was installed over the phone's app (`adb install -r`; first install date kept, so data and sign-in stay); the emulator has the plain build.
+- **Checked on the phone by Baianati** (2026-12-30): sharing the picture, saving the PDF and scanning the code with a second phone all worked.
+- **Installed on this Mac**: zbar 0.23.95 and poppler 26.12.0 (Homebrew), for the read-back check only.
+- Local data added for the check: orders #1031 and #1032 (pickup, test customer) in the local database only.
+
+### Problems and fixes
+- `qr` 4.0.1 conflicts with `pdf` (qr ^3 through `barcode`): used qr 3.0.3, the same encoder the PDF package relies on.
+- The app's logo is white (for the dark app), so on white paper it would vanish: it is tinted black and trimmed to its drawing on the phone (`QrArtAssets.blackLogo`), for the screen, the picture and the PDFs.
+- The key `qr_print_hint` already existed (the tables screen): the new hint is `wqr_print_hint`.
+- Adjacent module squares can show hairline seams in some viewers: each row's dark modules are drawn as one rectangle per run.
+
+### For the next shop's migration
+- Keep the public site address as a constant beside the API base, not a build setting, so a QR code can never carry a dev address.
+- Check the shop's logo colour before laying it on white: app logos are often white for dark screens.
+- Pick the QR package version that the PDF package already depends on.
+- A shell check with `zbarimg` and `pdffonts` reads every printed code back and proves the font is embedded; run it after any change to the design.
+
+### Reusable prompt (template)
+> Add a «رمز QR للموقع» / "Website QR code" item to {SHOP_NAME}'s dashboard app side menu (group «المحل», right after the tables), open to every team account. The page shows {LOGO} above a large QR code for {SITE_URL} made on the phone (level H, white border, black on white, nothing inside), the address under it, and big «مشاركة» (a ≥ 2000 px picture + the address through the phone's share window) and «طباعة» buttons: choose A4 poster, A5 counter, table stickers 8 × 8 cm (6 per A4) or small cards (8 per A4), see a preview, then the phone's print window (also Save as PDF). Printed design: white, logo, «امسح الرمز واطلب من موقعنا» / "Scan to order from our website", the code, the address; an Arabic font embedded; nothing cut or stretched. Failures suggest saving as PDF. {LANGUAGES}, RTL and LTR. Small well-known packages only (names and versions in the plan), no new permissions. Read the code back by program from the picture and every PDF; test 320–430 px in both languages and offline; run all app tests; check an order alarm with the app closed; install over the phone's app keeping its data. App only; local commits only; never contact {SITE_URL}.

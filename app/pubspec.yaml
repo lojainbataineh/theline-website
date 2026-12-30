@@ -46,6 +46,10 @@ dependencies:
   wakelock_plus: ^1.8.2
   image_picker: ^1.2.4
   flutter_inappwebview: 6.2.0-beta.3
+  qr: ^3.0.2
+  share_plus: ^13.3.1
+  pdf: ^3.14.0
+  printing: ^6.0.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -73,6 +77,14 @@ flutter:
     - assets/images/baianati-white.png
     - assets/sounds/alarm_loop.wav
     - assets/sounds/waiter_chime.wav
+
+  # The website QR code's share picture and PDFs (Arabic letters joined on any printer). OFL: assets/fonts/OFL.txt
+  fonts:
+    - family: IBMPlexSansArabic
+      fonts:
+        - asset: assets/fonts/IBMPlexSansArabic-Regular.ttf
+        - asset: assets/fonts/IBMPlexSansArabic-Bold.ttf
+          weight: 700
 
   # To add assets to your application, add an assets section, like this:
   # assets:
