@@ -40,6 +40,8 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
   late final _stock = TextEditingController(text: widget.product?.stockQty?.toString() ?? '');
   late final _calories = TextEditingController(text: widget.product?.calories?.toString() ?? '');
   late final Set<String> _allergens = {...?widget.product?.allergens};
+  late final _allergyNoteAr = TextEditingController(text: widget.product?.allergyNoteAr ?? '');
+  late final _allergyNoteEn = TextEditingController(text: widget.product?.allergyNoteEn ?? '');
   late int? _categoryId = widget.product?.categoryId;
   /// The categories to choose from; one added here with "+ New category" joins them and is chosen.
   late final List<CategoryOption> _categories = [...widget.categories];
@@ -61,7 +63,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
 
   @override
   void dispose() {
-    for (final field in [_nameAr, _nameEn, _descriptionAr, _descriptionEn, _price, _salePrice, _saleStarts, _saleEnds, _costPrice, _prep, _stock, _calories]) {
+    for (final field in [_nameAr, _nameEn, _descriptionAr, _descriptionEn, _price, _salePrice, _saleStarts, _saleEnds, _costPrice, _prep, _stock, _calories, _allergyNoteAr, _allergyNoteEn]) {
       field.dispose();
     }
     super.dispose();
@@ -101,6 +103,8 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
       'stock_qty': whole(_stock),
       'calories': whole(_calories),
       'allergens': [for (final key in ProductItem.allergenKeys) if (_allergens.contains(key)) key],
+      'allergy_note_ar': text(_allergyNoteAr),
+      'allergy_note_en': text(_allergyNoteEn),
       'available': _available,
       'listed_on_menu': _listed,
     };
@@ -311,7 +315,13 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
             _field(_stock, 'stock', number: true, helper: tr(context, 'stock_hint'), validator: (v) => _wholeCheck(v, 100000)),
             // Calories and allergens (protocol Step 10, item 33): optional, shown to customers only when filled in
             _field(_calories, 'calories', number: true, helper: tr(context, 'calories_hint'), validator: (v) => _wholeCheck(v, 5000)),
-            const SizedBox(height: 4),
+            // «معلومات الحساسية»: the allergens and a free-text note, all optional; the shop answers for them
+            const Divider(height: 28, color: Brand.char2),
+            Text(tr(context, 'allergy_section'), key: const Key('allergy_section'), style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: Brand.cream)),
+            Padding(
+              padding: const EdgeInsets.only(top: 4, bottom: 14),
+              child: Text(tr(context, 'allergy_section_help'), style: const TextStyle(color: Brand.ash, fontSize: 14, height: 1.45)),
+            ),
             FieldLabel(tr(context, 'allergens')),
             Wrap(
               spacing: 8,
@@ -329,6 +339,10 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
               padding: const EdgeInsetsDirectional.only(start: 4, top: 6, bottom: 8),
               child: Text(tr(context, 'allergens_hint'), style: const TextStyle(color: Brand.ash, fontSize: 13.5)),
             ),
+            const SizedBox(height: 8),
+            _field(_allergyNoteAr, 'allergy_note_ar', lines: 2, max: 300, helper: tr(context, 'allergy_note_hint')),
+            _field(_allergyNoteEn, 'allergy_note_en', lines: 2, max: 300, rtl: false, helper: tr(context, 'allergy_note_hint_en')),
+            const Divider(height: 20, color: Brand.char2),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               value: _available,

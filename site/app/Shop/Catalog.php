@@ -98,6 +98,8 @@ class Catalog
                 // Calories and allergens (protocol Step 10, item 33): null / empty when not filled in, and then not shown
                 'kcal' => $product->calories ?: null,
                 'allergens' => Allergens::labels($product->allergens),
+                // The free-text allergy note in the site's language (the other one when empty); null when both are
+                'allergy' => $product->allergyNote() ?: null,
                 'available' => $product->isOrderable(),
                 'listed' => $product->listed_on_menu,
                 'stock' => $product->stockLimit(),
