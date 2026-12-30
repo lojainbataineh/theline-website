@@ -2939,7 +2939,8 @@ Branch `delivery-fixes` from master a61d6c8. Not a protocol step: fixes to proto
 - **Tests**: `DeliveryFixesTest` (17), 5 more in `SettingsAdminTest`, 2 more in `AdminSectionsApiTest`; app `delivery_bands_test.dart` (6). Site 496 passed, app analyze clean and all tests passed, `npm run build` clean.
 - **Browser** (local site, a fresh session on `localhost:8000`, 360 and 430 px, Arabic and English): out-of-area address (pin 41 km away, measured by the server) and an order below a temporary 5 JOD minimum; no sideways scroll. The temporary minimum was removed afterwards.
 - **Docs**: BRIEF 8.19 and "Before launch" item 9, API.md (the `delivery` group and `warnings`), owner guides §9 in both languages, the PDFs and the site and app copies rebuilt.
-- **Not checked by eye**: the web admin's warning notice and the app's warning box (covered by tests only).
+- **App**: phone APK (`theline-dashboard-lan-debug.apk`, API 192.168.1.176:8001) and the emulator build installed. Checked on the emulator: «التوصيل والاستلام» shows the two test bands, the new «الحد الأدنى لطلب التوصيل» box with its example, and the warning box when the first band is removed (left without saving).
+- **Not checked by eye**: the web admin's warning notice (covered by tests only).
 
 ### Problems and fixes
 - The browser pane's session on `127.0.0.1:8000` was a table session (no delivery choice): the check used `localhost:8000`, which has its own cookies, instead of clearing the first one.
