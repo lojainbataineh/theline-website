@@ -195,7 +195,8 @@ class SiteContentAndBranchesTest extends TestCase
         $owner = User::factory()->owner()->create();
         Sanctum::actingAs($owner);
         $defaults = $this->getJson('/api/v1/settings/content_legal')->assertOk()->json('defaults');
-        $this->assertStringContainsString('{#returns}', $defaults['content.legal.terms.ar']);
+        $this->assertStringContainsString('{#refunds}', $defaults['content.legal.terms.ar']);
+        $this->assertStringContainsString('{COMPLAINT_TIME}', $defaults['content.legal.refunds.ar']);
 
         // Sent back untouched: nothing changes, the version stays.
         $version = config('shop.legal.terms_version');
@@ -205,7 +206,7 @@ class SiteContentAndBranchesTest extends TestCase
         ]]])->assertOk()->assertJsonPath('data.content.legal.terms.ar', '');
         $this->assertSame($version, config('shop.legal.terms_version'));
 
-        $own = str_replace('{#returns}', '{#returns}'."\n".'- لا إرجاع ولا استبدال بعد الدفع، حسب قرار المحل.', $defaults['content.legal.terms.ar']);
+        $own = str_replace('{#refunds}', '{#refunds}'."\n".'- نقطة كتبها المحل بنفسه.', $defaults['content.legal.terms.ar']);
         $this->putJson('/api/v1/settings/content_legal', ['content' => ['legal' => [
             'terms' => ['ar' => $own, 'en' => ''],
             'privacy' => ['ar' => '', 'en' => ''],
@@ -213,8 +214,8 @@ class SiteContentAndBranchesTest extends TestCase
         $this->assertSame(now()->toDateString(), config('shop.legal.terms_version'));
 
         app()->setLocale('ar');
-        $this->get('/terms')->assertOk()->assertSee('لا إرجاع ولا استبدال بعد الدفع، حسب قرار المحل.')
-            ->assertSee('id="returns"', false)->assertSee('legal-key', false);
+        $this->get('/terms')->assertOk()->assertSee('نقطة كتبها المحل بنفسه.')
+            ->assertSee('id="refunds"', false)->assertSee('legal-key', false);
         $this->get('/privacy')->assertOk()->assertSee(__('legal.privacy.intro', [], 'ar'));
 
         Filament::setCurrentPanel('admin');

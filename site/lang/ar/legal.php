@@ -1,7 +1,8 @@
 <?php
 
 /*
-| Privacy policy and terms (Arabic), approved by Baianati on 2026-12-29 (docs/LEGAL-DRAFT.md). Written for what
+| Privacy policy, terms and the cancellation and refund policy (Arabic), approved by Baianati on 2026-12-29; the
+| refund policy replaced the no-returns rule on 2026-12-30 (docs/LEGAL-DRAFT.md). Written for what
 | the site really does. An item or section with 'when' shows only while that feature is on (App\Shop\LegalText).
 | :phone, :whatsapp, :email, :address, :fee and :minutes come from the shop's settings. A lawyer still has to
 | approve these texts before launch (BRIEF before-launch list). A change to the terms needs a new
@@ -9,7 +10,7 @@
 */
 
 return [
-    'updated' => 'آخر تحديث: 29 كانون الأول 2026',
+    'updated' => 'آخر تحديث: 30 كانون الأول 2026',
     'version' => 'الإصدار :version',
 
     'privacy' => [
@@ -102,7 +103,7 @@ return [
                 ['text' => 'تستطيع إلغاء طلبك بنفسك من صفحة الطلب ما دام «قيد الانتظار»، أي قبل أن يقبله المحل.'],
                 ['text' => 'بعد القبول، تواصل مع المحل بالهاتف أو واتساب. يستطيع الفريق إلغاء الطلب إن لم يبدأ تحضيره بعد.'],
             ]],
-            ['id' => 'returns', 'title' => 'الإرجاع والاستبدال', 'text' => 'جميع الطلبات نهائية، ولا يوجد إرجاع أو استبدال بعد استلام الطلب، بما في ذلك تغيير الرأي أو اختيار صنف أو حجم أو خيار غير مناسب. يُستثنى من ذلك وصول صنف مختلف عن الطلب أو فيه عيب واضح، ويُرجى إبلاغ الفريق فور ملاحظة ذلك وقبل تناوله. لا تنتقص هذه الشروط من أي حق يمنحه القانون الأردني للمستهلك.', 'highlight' => true],
+            ['id' => 'refunds', 'title' => 'الإلغاء والاسترجاع', 'text' => 'متى تستطيع إلغاء طلبك، وماذا تفعل إذا وصلك صنف خاطئ أو ناقص أو فيه عيب، وكيف نُرجع المبلغ: كل ذلك في سياسة الإلغاء والاسترجاع، وهي جزء من هذه الشروط.', 'highlight' => true, 'link' => ['route' => 'refunds', 'label' => 'سياسة الإلغاء والاسترجاع']],
             ['id' => 'points', 'when' => 'loyalty', 'title' => 'نقاط الولاء', 'text' => 'تربح نقاطاً على طلباتك المكتملة وتستبدلها بمكافآت عند الطلب، وفق شروط النقاط. النقاط ليس لها قيمة نقدية ولا تُحوَّل إلى مال.', 'link' => ['route' => 'points.terms', 'label' => 'شروط النقاط']],
             ['id' => 'general', 'title' => 'أحكام عامة', 'items' => [
                 ['lead' => 'التقييمات:', 'text' => 'تقييمك يصل إلى المحل أولاً، وقد يُنشر في صفحة «نبذة عنا» بعد موافقة المحل، مع اسمك الأول فقط. للمحل أن يخفي أي تقييم، ولا يعدّل كلامك. اكتب بأدب، ودون معلومات شخصية عن غيرك.'],
@@ -111,6 +112,29 @@ return [
                 ['lead' => 'تغيير الشروط:', 'text' => 'ننشر أي تغيير في هذه الصفحة مع تاريخ آخر تحديث. يخضع كل طلب للشروط المعمول بها وقت تأكيده.'],
                 ['lead' => 'القانون:', 'text' => 'تخضع هذه الشروط للقوانين الأردنية، وتختص بالنظر في أي خلاف المحاكم الأردنية المختصة.'],
             ]],
+        ],
+    ],
+
+    /*
+    | «سياسة الإلغاء والاسترجاع» (/refund-policy). {COMPLAINT_TIME} and {REFUND_DAYS} are the shop's to decide: it
+    | fills them in the admin («الشروط والأحكام»), which saves its own text in place of this one.
+    */
+    'refunds' => [
+        'title' => 'سياسة الإلغاء والاسترجاع',
+        'intro' => 'متى تستطيع إلغاء طلبك من ذا لاين كوفي هاوس، وماذا يحدث إذا وصلك صنف خاطئ أو ناقص أو فيه عيب، وكيف نُرجع المبلغ.',
+        'sections' => [
+            ['id' => 'cancel', 'title' => 'إلغاء الطلب', 'items' => [
+                ['text' => 'تستطيع إلغاء طلبك مجاناً من صفحة الطلب قبل أن يقبله المحل، أي ما دام «قيد الانتظار».'],
+                ['text' => 'بعد أن يقبل المحل الطلب، تواصل معنا بالهاتف أو واتساب.'],
+            ]],
+            ['id' => 'wrong', 'title' => 'صنف خاطئ أو ناقص أو فيه عيب', 'text' => 'أخبرنا خلال {COMPLAINT_TIME} من استلام طلبك، على واتساب أو بالهاتف أو على الكاونتر، فنستبدل الصنف أو نُرجع ثمنه.', 'contact' => true],
+            ['id' => 'shop-cancel', 'title' => 'الطلبات التي يلغيها المحل', 'text' => 'إذا ألغى المحل طلبك، نُرجع لك المبلغ كاملاً.'],
+            ['id' => 'how', 'title' => 'كيف نُرجع المبلغ', 'items' => [
+                ['lead' => 'الطلبات المدفوعة نقداً:', 'text' => 'نُرجع المبلغ نقداً في المحل.'],
+                ['lead' => 'الطلبات المدفوعة بالبطاقة', 'text' => '(عند تفعيل الدفع بالبطاقة): يعود المبلغ إلى نفس البطاقة خلال {REFUND_DAYS} أيام عمل.'],
+            ]],
+            ['id' => 'mind', 'title' => 'تغيير الرأي', 'text' => 'لا نُرجع ثمن الطلب إذا تغيّر رأيك بعد تحضيره، لأننا نحضّر الطعام والمشروبات طازجة لكل طلب.'],
+            ['id' => 'law', 'title' => 'حقوقك في القانون', 'text' => 'لا تنتقص هذه السياسة من أي حق يمنحه القانون الأردني للمستهلك.'],
         ],
     ],
 
@@ -126,11 +150,10 @@ return [
         'email' => 'البريد الإلكتروني:',
     ],
 
-    // The short no-returns line (item sheet, bag, checkout, receipt) and the checkout box
-    'no_returns' => 'لا يوجد إرجاع أو استبدال، إلا للصنف المختلف عن الطلب أو المعيب',
-    'no_returns_more' => 'التفاصيل',
-    'accept' => 'قرأتُ :terms و:returns وأوافق عليها',
+    // The short link to the refund policy (item sheet, bag, checkout, receipt) and the checkout box
+    'refunds_link' => 'سياسة الإلغاء والاسترجاع',
+    'accept' => 'قرأتُ :terms و:refunds وأوافق عليها',
     'accept_terms' => 'الشروط والأحكام',
-    'accept_returns' => 'سياسة عدم الإرجاع',
-    'accept_required' => 'لازم توافق على الشروط والأحكام وسياسة عدم الإرجاع قبل تأكيد الطلب.',
+    'accept_refunds' => 'سياسة الإلغاء والاسترجاع',
+    'accept_required' => 'لازم توافق على الشروط والأحكام وسياسة الإلغاء والاسترجاع قبل تأكيد الطلب.',
 ];

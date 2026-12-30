@@ -118,7 +118,7 @@
 @php
     $tlConfig = [
         'locale' => app()->getLocale(),
-        'strings' => __('shop') + ['no_returns' => __('legal.no_returns'), 'no_returns_more' => __('legal.no_returns_more')],
+        'strings' => __('shop') + ['refunds_link' => __('legal.refunds_link')],
         'cart' => $cart,
         'routes' => [
             'lines' => route('cart.lines.store'),
@@ -126,7 +126,7 @@
             'decrement' => url('/cart/products'),
             'menu' => route('menu'),
             'checkout' => route('checkout'),
-            'returns' => route('terms').'#returns',
+            'refunds' => route('refunds'),
             'order' => url('/order'),
             'people' => route('table.people'),
             'waiter' => route('waiter.store'),

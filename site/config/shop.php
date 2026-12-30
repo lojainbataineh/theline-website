@@ -185,11 +185,11 @@ return [
 
     /*
     | Legal pages (approved 2026-12-29; a lawyer still has to approve them before launch). The checkout box saves
-    | terms_version on every order: change it whenever the terms text changes. Keeping periods are the ones the
+    | terms_version on every order: change it whenever the terms text (or the refund policy, part of it) changes. Keeping periods are the ones the
     | privacy policy states; `php artisan shop:prune` (daily) deletes what is older.
     */
     'legal' => [
-        'terms_version' => '2026-12-29',
+        'terms_version' => '2026-12-30',
         'keep_orders_years' => 5,
         'keep_messages_months' => 12,
     ],

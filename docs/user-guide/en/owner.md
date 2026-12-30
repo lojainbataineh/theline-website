@@ -342,12 +342,19 @@ Orders cannot be edited or deleted, so the record stays true.
    - **About us**: the big headline, about the shop, and whether ratings show.
    - **Branches page texts**.
    - **Foot of the site**.
-   - **Terms and conditions** and the privacy policy.
+   - **Terms and conditions**: the terms, the privacy policy and the **Cancellation and refund policy**.
 3. Change the text in Arabic and English.
 4. **An empty box keeps the site's own wording** (shown in light text inside the box).
 5. Tap **Save**.
 
-**Terms and conditions:** a line starting with `## ` is a section title, and a line starting with `- ` is a point. Changing the terms saves a new version dated today.
+**Terms and conditions:** a line starting with `## ` is a section title, and a line starting with `- ` is a point. Changing the terms or the cancellation and refund policy saves a new version dated today.
+
+**Before launch: fill in the cancellation and refund policy.** It has two values for the shop to decide, written in braces:
+
+- `{COMPLAINT_TIME}`: how long after receiving an order a customer can tell you about a wrong, missing or faulty item. Example: "2 hours".
+- `{REFUND_DAYS}`: how many working days a card refund takes, once card payment is on. Example: "7".
+
+Copy the original text from the box (the light text), replace the two values in Arabic and English, then tap **Save**. The policy's link shows on every item sheet, in the cart, in the box the customer ticks before ordering, and at the foot of the printed receipt.
 
 ![Editing the home page content](../images/admin-content-en.jpg)
 
