@@ -43,6 +43,7 @@ What changes from one shop to the next, in the placeholders of Baianati's migrat
 | {INBOX_CHANNEL}, {INBOX_SOUND} | `theline_inbox`, `theline_inbox.wav`: E6 then A6, 1.0 s, level 0.55, made by `docs/tools/make-inbox-sound.py`; owners only (new placeholder) |
 | {REPLY_SUBJECT}, {REPLY_GREETING} | "رد من ذا لاين \| Reply from The Line"; «مرحباً {name}، معك ذا لاين كوفي هاوس.» / "Hello {name}, this is The Line Coffee House." (new placeholder) |
 | {RATINGS_ON_ABOUT} | 6: how many approved ratings «نبذة عنا» shows, the ones approved last (new placeholder) |
+| {GITHUB_REPO} | lojainbataineh/theline-website, branch master; public since 2026-12-30 (new placeholder) |
 
 Step map, this log's numbering → the protocol's: 1–3 → 1 and 1.5 · 4 → 2 (2b, 2c) · 5 → 3 · 6 → 4a · 7 → 4b · 8, 9 → 5 · "New UI: Option C" → 6 · the app's side menu → 7. Still to do: 10b, 8, 9, 10, Local running.
 
@@ -3120,3 +3121,71 @@ Branch `ratings-messages` from `guide-template` (55f0ebe), on Baianati's yes: ma
 
 ### Reusable prompt (template)
 > Ratings and customers' messages for {SHOP_NAME}'s staff app and web admin. Make a local branch, show a short plan and wait for my OK. (1) «نبذة عنا» shows the {RATINGS_ON_ABOUT} ratings the owner approved last, the last approved first, read on every request: an approval shows at once (also for an old rating) and a hidden one is gone at once; first name only. (2) A customer's new contact message (not spam) and a new rating send a data-only push to the owners' devices only, on the Android channel {INBOX_CHANNEL} with {INBOX_SOUND} made by a script in docs/tools (about 1 second, softer than the order alarm and the waiter chime); with the app open the sound plays once; a tap opens the section; no sound on the team's live web screen. (3) One call, GET /api/v1/counts, keyed by the app's section names: new orders and open waiter calls for every team account, unread messages and pending ratings for the owner only; badges in the app's side menu and Filament's navigation, none when 0; refreshed with the app's present refresh, on each push and after the owner acts, never on a new loop. (4) Ratings list: pending first, then the others; messages list: unread, then read, then replied; newest first in each; in the API and as the web admin's default order. Messages get replied_at and replied_via (whatsapp, email); opening a message marks it read. (5) «رد واتساب» (wa.me, the number as App\Shop\WhatsApp writes it, {REPLY_GREETING}) and «رد إيميل» (mailto: with the subject {REPLY_SUBJECT}), each only when the message has a phone or an email, links built on the server; the app and the site send nothing; then «هل تم الرد؟» and replied only on yes. (6) «رسائل العملاء» directly under «التقييمات» in the app and the web admin. Tests for each point; npm run build, php artisan test, flutter analyze, flutter test; on the emulator with the app closed and the screen off, two alerts in a row each play the sound (check the system log), the badges appear and clear, the reply buttons open WhatsApp and mail; test data only. Never run dart format on the whole app. Update docs/API.md, docs/BRIEF.md, the owner guide and its PDFs, rebuild and reinstall the APKs after the guide, and add a log entry. Local commits only.
+
+## Repository — three branches merged into master, and the GitHub repository made public
+
+Not a protocol step. Asked by Baianati on 2026-12-30 in two messages: first the merge and the push, then the prompt below (the merge was already done when it arrived, so its checks were run again on master).
+
+### Prompt (in full)
+> Merge ratings-messages into master with --no-ff. It already contains
+> delivery-fixes and guide-template, so this one merge brings all three.
+>
+> Before merging, check git: if there is unfinished work, stop and tell me.
+> After merging, run npm run build, php artisan migrate (local database only),
+> php artisan test, then in app/ flutter pub get, flutter analyze and flutter
+> test. If anything fails, stop and tell me; do not push.
+>
+> When everything passes, push master to GitHub (this is my clear request to
+> push). Then list the branches already merged into master and ask me before
+> deleting any of them with git branch -d (never -D). Keep
+> backup/motion-effects.
+>
+> Then prepare to make the GitHub repository lojainbataineh/theline-website
+> public. Before changing anything on GitHub:
+> 1. Scan the whole history of every branch, not only the present files, for
+>    secrets: .env files, API keys (AIza..., FCM / Firebase service-account
+>    JSON, private keys), passwords, tokens, keystores (*.jks, *.keystore,
+>    key.properties), google-services.json, signing files, and anything in
+>    .gitignore that was committed before it was ignored. Use gitleaks or
+>    trufflehog if you can install them; otherwise a careful git log -p
+>    search. Never print a secret's value; name the file, commit and type.
+> 2. Scan for personal data: real customer names, phone numbers, emails or
+>    addresses (source/, data/, docs/, tests, seeders, screenshots in
+>    docs/user-guide/images), and personal paths or emails that should not
+>    be public.
+> 3. Check that the README says what the project is, and tell me there is no
+>    LICENSE file (without one, the code is public to read but not free to
+>    reuse); do not add a licence unless I choose one.
+> 4. Show me the results in simple Arabic and wait for my clear OK.
+>    If anything secret is in the history, do not make the repo public:
+>    tell me which keys must be changed (rotated) first and how to clean the
+>    history, and wait.
+> 5. Only after my OK: gh repo edit lojainbataineh/theline-website
+>    --visibility public --accept-visibility-change-consequences, then
+>    confirm with gh repo view that it is public.
+>
+> Never send anything to theline.baianati.com. At the end, tell me in simple
+> Arabic what was merged, the test results, that master on GitHub matches the
+> Mac, and the repository's visibility.
+
+### What was produced
+- **Merge.** `ratings-messages` into master with `--no-ff` (merge commit 1689235); it carried `delivery-fixes` and `guide-template`. No conflicts; origin/master had nothing new.
+- **Checks on master.** `npm run build` clean; `php artisan migrate` on the local database: nothing to migrate; `php artisan test` 507 passed; `flutter pub get`; `flutter analyze` clean; `flutter test` 97 passed. Then master was pushed, and the local and the remote commit are the same.
+- **Branches merged into master** (listed, none deleted: Baianati has not answered): admin-sections, allergy-info, delivery-fixes, guide-in-app, guide-pdf, guide-template, legal-pages, loyalty, loyalty-redeem, ops-phone-width, order-tracking, ratings-messages, refund-policy, step10-rest, user-guides, website-qr. `backup/motion-effects` is not merged and stays, with the old stash.
+- **Secrets scan, whole history of every ref.** Installed `gitleaks` 8.30.1 with Homebrew: `gitleaks git --log-opts="--all" --redact=100`, 0 findings in the 63 commits it reads. Added a search of our own over all 75 commits and the stash (`git log --all --reflog -p` and `--name-only`): no `.env`, `google-services.json`, service-account JSON, keystore, `key.properties`, APK or private key was ever committed, and no Google key, token or password value is in any patch. `site/.env.example` has every secret value empty. The password hits are test values and translations. The saved platform pages in `source/platform-pages` carry "REMOVED" in place of their tokens.
+- **Personal data scan.** No real customer's name, phone or address: `source/admin-audit.md` has none by its own rule, `source/products.xlsx` holds products only, the tests and factories use test numbers, and the guide screenshots that show orders and accounts were looked at as images (test customer and `.test` accounts only). Present and already public: the shop's own phone and email. Told to Baianati before the change: every commit carries a personal email address as author, and the log names local network addresses and a home folder path.
+- **README and licence.** No README at the repository's root and no LICENSE file; Baianati was told what that means and chose to go public as it is. No licence was added.
+- **Visibility.** After Baianati's clear yes: `gh repo edit {GITHUB_REPO} --visibility public --accept-visibility-change-consequences`; `gh repo view` answers `"visibility":"PUBLIC"`. On GitHub: master and three older branches (admin-sections, legal-pages, loyalty).
+
+### Problems and fixes
+- `gitleaks` reported 63 commits scanned of 75 (it skips merge commits and the stash's helper commits). Fix: a second search of our own over every commit, by file name and by pattern, with values masked.
+- A value could have been printed by a careless search. Fix: every search printed the file, the commit and the kind of value only (its length or "placeholder"), never the value.
+
+### For the next shop's migration
+- Scan the whole history before a repository changes visibility, with a tool and with a search of your own; report file, commit and type, never the value.
+- Set the commit email to a company address (or GitHub's no-reply address) before the first commit: changing it later means rewriting the whole history.
+- Write a root README and decide the licence before the repository is public.
+- Keep network addresses, device names and home folder paths out of the log from the start.
+
+### Reusable prompt (template)
+> Merge {BRANCH} into master with --no-ff. Before merging, check git and stop if there is unfinished work. After merging run npm run build, php artisan migrate (local database only), php artisan test, then in app/ flutter pub get, flutter analyze and flutter test; if anything fails, stop and do not push. When everything passes, push master (this is my clear request to push), list the branches merged into master and ask before deleting any with git branch -d (never -D). Then prepare to make {GITHUB_REPO} public, changing nothing on GitHub first: (1) scan the whole history of every ref for secrets with gitleaks (install it) and with a search of your own over every commit and the stash, by file name and by pattern, never printing a value; (2) scan for personal data in source/, data/, docs/, tests, seeders and the guide's screenshots (look at them as images), and for personal emails and paths, the commit author's email included; (3) check the README and the LICENSE and say what is missing, adding no licence unless I choose one; (4) show me the results in simple Arabic and wait for my clear OK; if a secret is in the history, do not go public: say which keys to rotate and how to clean the history; (5) only after my OK, gh repo edit {GITHUB_REPO} --visibility public --accept-visibility-change-consequences and confirm with gh repo view. Never send anything to {OLD_URL}.
