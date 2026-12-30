@@ -358,6 +358,8 @@ class ProductItem {
       prepMinutes = json['prep_time_min'],
       calories = (json['calories'] as num?)?.toInt(),
       allergens = ((json['allergens'] as List?) ?? []).whereType<String>().toList(),
+      allergyNoteAr = json['allergy_note_ar'],
+      allergyNoteEn = json['allergy_note_en'],
       imageUrl = json['image_url'],
       hasImage = json['has_image'] == true,
       available = json['available'] == true,
@@ -388,6 +390,10 @@ class ProductItem {
   /// Calories and allergens (protocol Step 10, item 33): optional; empty from an older server.
   final int? calories;
   final List<String> allergens;
+
+  /// The optional free-text allergy note («ملاحظة الحساسية»), Arabic and English; null when empty.
+  final String? allergyNoteAr;
+  final String? allergyNoteEn;
   final String? imageUrl;
   final bool hasImage;
 

@@ -447,7 +447,7 @@ A product:
   "id": 7, "name": "إسبريسو", "name_ar": "إسبريسو", "name_en": "Espresso",
   "description_ar": "شوت قهوة قوي ومركز", "description_en": "A strong, concentrated shot",
   "category_id": 2, "price": 2.0, "sale_price": null, "cost_price": null, "prep_time_min": 5,
-  "calories": null, "allergens": [],
+  "calories": null, "allergens": [], "allergy_note_ar": null, "allergy_note_en": null,
   "image_url": "https://<shop domain>/images/products/espresso.webp", "has_image": true,
   "available": true, "listed_on_menu": true, "stock_qty": null,
   "option_groups": [
@@ -478,6 +478,7 @@ The fields and limits below are the web admin's product form. Options have their
 | `prep_time_min` | 0 to 240, or `null` |
 | `calories` | 0 to 5000, or `null` (protocol Step 10, item 33). Shown on the item sheet only when filled in |
 | `allergens` | A list from `milk`, `eggs`, `nuts`, `peanuts`, `gluten`, `soy`, `sesame`, `fish`, `shellfish`, `mustard` (no repeats), or `[]` / `null` for none. Saved in that order. Shown only when some are set. Older app builds send neither field and nothing changes |
+| `allergy_note_ar`, `allergy_note_en` | The optional free-text allergy note («ملاحظة الحساسية», e.g. «قد يحتوي على آثار مكسرات»), up to 300 characters each, or `null` / `""` to clear (trimmed; empty is saved as `null`). The item sheet shows it under «يحتوي على» in the site's language, the other language when that one is empty. Owner only, like every product field. A request without these keys leaves them as they are, so older app builds never erase them |
 | `stock_qty` | 0 to 100000, or `null` for no limit |
 | `available`, `listed_on_menu` | Boolean. Both `true` by default when adding |
 

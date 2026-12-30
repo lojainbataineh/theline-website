@@ -2640,3 +2640,80 @@ them» (orders kept 5 years, contact messages 1 year). The pasted prompt:
 
 ### Reusable prompt (template)
 > Add a «رمز QR للموقع» / "Website QR code" item to {SHOP_NAME}'s dashboard app side menu (group «المحل», right after the tables), open to every team account. The page shows {LOGO} above a large QR code for {SITE_URL} made on the phone (level H, white border, black on white, nothing inside), the address under it, and big «مشاركة» (a ≥ 2000 px picture + the address through the phone's share window) and «طباعة» buttons: choose A4 poster, A5 counter, table stickers 8 × 8 cm (6 per A4) or small cards (8 per A4), see a preview, then the phone's print window (also Save as PDF). Printed design: white, logo, «امسح الرمز واطلب من موقعنا» / "Scan to order from our website", the code, the address; an Arabic font embedded; nothing cut or stretched. Failures suggest saving as PDF. {LANGUAGES}, RTL and LTR. Small well-known packages only (names and versions in the plan), no new permissions. Read the code back by program from the picture and every PDF; test 320–430 px in both languages and offline; run all app tests; check an order alarm with the app closed; install over the phone's app keeping its data. App only; local commits only; never contact {SITE_URL}.
+
+## Protocol Step 10 follow-up (item 33) — allergy information: a free-text note and one heading
+- Date: 2026-12-30 · Branch: `allergy-info` (from master 965c3d4; local commit, not merged, not pushed)
+- Local database backed up first: `~/baianati-secrets/theline/db-backups/theline-before-allergy-note-20261230-1227.sql` (outside the repo).
+
+### Prompt (in full)
+> Add an optional free-text "Allergy information" field to products in The
+> Line, and group the allergen controls under one heading for the admin.
+>
+> The project: ~/Desktop/TheLine-website, on this Mac. Read CLAUDE.md first.
+> Check git: if there is unfinished work, stop and tell me. Make a local branch,
+> allergy-info, from master. Show me a short plan in simple Arabic and wait for
+> my OK.
+>
+> What exists now (protocol Step 10, item 33): products.calories and
+> products.allergens (10 fixed checkboxes, App\Shop\Allergens), shown on the
+> storefront item sheet only when filled in.
+>
+> 1. Database: one new nullable field on products for the allergy note, in
+>    Arabic and English, following the way the project already stores
+>    products' translated texts. Up to 300 characters per language. Empty by
+>    default for every product.
+> 2. Web admin product form: a section titled "معلومات الحساسية | Allergy
+>    information" holding the 10 allergen checkboxes and the new text field
+>    (label "ملاحظة الحساسية | Allergy note", placeholder e.g. "قد يحتوي على
+>    آثار مكسرات"). Keep calories where it is, outside this section. Under the
+>    section heading, one helper line: "اختياري. عبّيه فقط إذا متأكد من
+>    المكونات؛ المحل مسؤول عن صحة هذه المعلومات." Nothing in the section is
+>    required.
+> 3. Staff app product form: the same section, title and helper line, with the
+>    chips and the new text field, in both languages. Only accounts that can
+>    edit products today can edit it.
+> 4. API: add the field to the product resource and to the product
+>    create/update validation, nullable, max 300 per language. Older app
+>    versions that do not send it must not erase it.
+> 5. Storefront item sheet: if the note is filled in, show it under the
+>    "يحتوي على" line in the site's language (fall back to the other language
+>    only if the site's language is empty). If calories, allergens and the note
+>    are all empty, show nothing, as today. Escape the text; no HTML.
+> 6. Clear the test values I put on product #4 (لاتيه اللوتس): calories and
+>    allergens back to empty, on the local database only. No product should
+>    carry allergy data I did not get from the shop.
+> 7. Tests: the field saves and clears from the admin and the API, an old-app
+>    update without the field keeps it, the sheet shows it only when filled,
+>    both languages, and text is escaped. Run npm run build, php artisan test,
+>    flutter analyze and flutter test. Check the admin form and the item sheet
+>    in the browser at 360 and 430 px.
+> 8. Update docs/API.md, docs/BRIEF.md and docs/MIGRATION-LOG.md (with a
+>    reusable prompt).
+>
+> Local commits only. Do not push anything to GitHub, merge or deploy unless I
+> clearly ask in this chat, and never send anything to theline.baianati.com.
+> At the end, tell me in simple Arabic where the admin fills it and where the
+> customer sees it.
+>
+> → After the plan: "OK, start"
+
+### What was produced
+- **Database**: migration `add_allergy_note_to_products` adds `allergy_note_ar` and `allergy_note_en` (string 300, nullable, after `allergens`), like the products' other translated texts. Empty for every product. `Product::allergyNote()` gives the site language's note, else the other one.
+- **Web admin** (`ProductForm`): a new section «معلومات الحساسية» / "Allergy information" with the helper line as its description, the 10 allergen checkboxes (moved from the pricing section) and two notes («ملاحظة الحساسية (عربي)» with the placeholder «قد يحتوي على آثار مكسرات», and the English one, LTR). Calories stay in the pricing section. Nothing required; empty notes are saved as null.
+- **App** (`product_form_screen.dart`): the same section with its title, helper line, the chips and two big note fields with examples, in Arabic and English. Only the owner reaches the product form, as before.
+- **API**: `allergy_note_ar` / `allergy_note_en` in `ProductResource`; validation `sometimes|nullable|string|max:300`; trimmed, empty = null. A request without them keeps them.
+- **Item sheet**: the catalogue carries `allergy` (the note in the site's language, with the fallback); `shop.js` draws it under «يحتوي على» with `esc()`, full width; nothing when calories, allergens and the note are all empty.
+- **Data**: the test values on «لاتيه اللوتس» (#4, calories 280, milk / gluten / soy) were cleared in the local database; no product carries calories, allergens or a note now.
+- **Tests**: `tests/Feature/Shop/AllergyNoteTest.php` (8 tests: empty by default; admin saves, clears and limits; API saves, clears and limits; an older app's full update keeps the note; staff are refused; the sheet's language and fallback both ways; the page carries the note encoded, never as HTML). `app/test/allergy_note_test.dart` (the model reads the note; the form's section in Arabic and English). Site 457 passed; app analyze clean, 78 passed.
+- **Browser** (360 and 430 px): the admin section with its heading, helper line, checkboxes and notes; the item sheet in Arabic (a note holding `<b>` showed the tag as text) and in English. The temporary note was removed afterwards.
+
+### Problems and fixes
+- `HasTranslations::tr()` falls back from English to Arabic only; the note needs both ways, so it has its own `allergyNote()`.
+- The catalogue reaches the page through `Js::from` (inside `JSON.parse('…')`), so "<" arrives doubly escaped; the test checks for the encoded form and that `shop.js` draws the note with `esc()`.
+
+### For the next shop's migration
+- Build the allergens and a free-text note together, under one heading with a responsibility line, from the first allergens step.
+- Give every new product field `sometimes` validation so older app builds never erase it.
+
+### Reusable prompt (template)
+> Add an optional free-text allergy note to {SHOP_NAME}'s products in {LANGUAGES} (two nullable fields, 300 characters each, empty for every product) and group it with the fixed allergens under one heading «معلومات الحساسية | Allergy information» with the helper line «اختياري. عبّيه فقط إذا متأكد من المكونات؛ المحل مسؤول عن صحة هذه المعلومات.», in the web admin and the staff app (calories stay outside the section; nothing required; only those who edit products today). API: in the resource and the validation, nullable, max 300, kept when an older app leaves it out. Item sheet: under «يحتوي على», in the site's language with the other as fallback, escaped; nothing when calories, allergens and the note are empty. Clear any test allergy values on the local database; no product carries allergy data the shop did not give. Tests for admin, API, older app, sheet languages and escaping; check at 360 and 430 px; update API, BRIEF and the log. Local commits only.

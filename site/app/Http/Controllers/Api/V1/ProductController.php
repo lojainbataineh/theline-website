@@ -292,6 +292,9 @@ class ProductController extends Controller
             'calories' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:5000'],
             'allergens' => ['sometimes', 'nullable', 'array'],
             'allergens.*' => ['string', 'distinct', Rule::in(Allergens::ALL)],
+            // Optional allergy note; "sometimes": an older app build that does not send it leaves it as it is
+            'allergy_note_ar' => ['sometimes', 'nullable', 'string', 'max:300'],
+            'allergy_note_en' => ['sometimes', 'nullable', 'string', 'max:300'],
             'stock_qty' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:100000'],
             'available' => ['sometimes', 'boolean'],
             'listed_on_menu' => ['sometimes', 'boolean'],
@@ -308,6 +311,11 @@ class ProductController extends Controller
     {
         if (array_key_exists('allergens', $data)) {
             $data['allergens'] = Allergens::clean($data['allergens']) ?: null;
+        }
+        foreach (['allergy_note_ar', 'allergy_note_en'] as $key) {
+            if (array_key_exists($key, $data)) {
+                $data[$key] = filled($data[$key]) ? trim((string) $data[$key]) : null;
+            }
         }
 
         return $data;

@@ -109,13 +109,21 @@ class ProductForm
                     // Calories and allergens (protocol Step 10, item 33): optional; shown on the item sheet only when filled in
                     TextInput::make('calories')->label(__('admin.product.calories'))->helperText(__('admin.product.calories_help'))
                         ->integer()->minValue(0)->maxValue(5000)->suffix(__('admin.product.kcal')),
-                    CheckboxList::make('allergens')->label(__('admin.product.allergens'))->helperText(__('admin.product.allergens_help'))
-                        ->options(Allergens::options())->columns(2)->columnSpanFull()
-                        ->dehydrateStateUsing(fn (?array $state): ?array => Allergens::clean($state) ?: null),
                     TextInput::make('stock_qty')->label(__('admin.product.stock'))->integer()->minValue(0),
                     Toggle::make('available')->label(__('admin.product.available'))->default(true),
                     Toggle::make('listed_on_menu')->label(__('admin.product.listed'))->helperText(__('admin.product.listed_help'))->default(true),
                     TextInput::make('sort')->label(__('admin.common.sort'))->integer()->minValue(0)->maxValue(65535)->default(0),
+                ]),
+                // «معلومات الحساسية»: the allergens and a free-text note, all optional; the shop answers for them
+                Section::make(__('admin.product.allergy_section'))->description(__('admin.product.allergy_section_help'))->schema([
+                    CheckboxList::make('allergens')->label(__('admin.product.allergens'))->helperText(__('admin.product.allergens_help'))
+                        ->options(Allergens::options())->columns(2)->columnSpanFull()
+                        ->dehydrateStateUsing(fn (?array $state): ?array => Allergens::clean($state) ?: null),
+                    Textarea::make('allergy_note_ar')->label(__('admin.product.allergy_note_ar'))->placeholder('قد يحتوي على آثار مكسرات')
+                        ->rows(2)->maxLength(300)->dehydrateStateUsing(fn (?string $state): ?string => filled($state) ? trim($state) : null),
+                    Textarea::make('allergy_note_en')->label(__('admin.product.allergy_note_en'))->placeholder('May contain traces of nuts')
+                        ->rows(2)->maxLength(300)->extraInputAttributes(['dir' => 'ltr'])
+                        ->dehydrateStateUsing(fn (?string $state): ?string => filled($state) ? trim($state) : null),
                 ]),
                 Section::make(__('admin.common.image'))->schema([
                     FileUpload::make('image')->hiddenLabel()->helperText(__('admin.product.image_help'))

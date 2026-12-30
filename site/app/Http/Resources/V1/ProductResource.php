@@ -40,6 +40,8 @@ class ProductResource extends JsonResource
             // Calories and allergens (protocol Step 10, item 33); new keys, older app builds ignore them
             'calories' => $this->calories,
             'allergens' => Allergens::clean($this->allergens),
+            'allergy_note_ar' => $this->allergy_note_ar,
+            'allergy_note_en' => $this->allergy_note_en,
             'image_url' => $this->imageUrl(),
             'has_image' => filled($this->image),
             'available' => (bool) $this->available,

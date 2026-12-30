@@ -507,6 +507,17 @@ Asked by Baianati on 2026-12-30. Numbered 8.17 because branch `step10-rest` adds
 | Older app builds | — | The settings API takes the new keys as optional; an older build saving the earning rule leaves points exchange as it was. Order JSON keeps `totals.discount` and adds `points_discount`, `other_discount` and `loyalty.redeem` | Asked |
 
 
+### 8.18 Allergy information (from / to / why)
+Asked by Baianati on 2026-12-30.
+
+| Decision | From | To | Why |
+|---|---|---|---|
+| A free-text note | Allergens from the fixed list only | An optional «ملاحظة الحساسية» in Arabic and English (`allergy_note_ar`, `allergy_note_en`, up to 300 characters each), empty for every product | Some facts do not fit the list ("قد يحتوي على آثار مكسرات") |
+| One heading | Allergens among the pricing fields | Web admin and app: a section «معلومات الحساسية | Allergy information» with the helper line «اختياري. عبّيه فقط إذا متأكد من المكونات؛ المحل مسؤول عن صحة هذه المعلومات.», the 10 allergens and the note. Calories stay with the pricing fields. Nothing required | Asked; the shop answers for these facts |
+| Item sheet | Calories and «يحتوي على» | The note under «يحتوي على», in the site's language (the other one when empty), as plain text. Nothing shows when calories, allergens and the note are all empty | Asked |
+| Older app builds | — | The API saves the note only when a request sends it | They must never erase it |
+| Starting data | Test values on «لاتيه اللوتس» (#4, local only) | Cleared; no product carries allergy data | Never invent menu facts |
+
 ## 9. Before launch
 Things that must be done before the site goes live (kept here so none is forgotten):
 1. WhatsApp code sign-in (FEATURE-REVIEW item 1): production refuses sign-in until it exists.

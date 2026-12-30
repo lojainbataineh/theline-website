@@ -19,7 +19,7 @@ class Product extends Model
 
     protected $fillable = [
         'id', 'sku', 'slug', 'category_id', 'name_ar', 'name_en', 'description_ar', 'description_en',
-        'price', 'sale_price', 'sale_starts_at', 'sale_ends_at', 'cost_price', 'prep_time_min', 'calories', 'allergens', 'image', 'available', 'listed_on_menu', 'stock_qty', 'sort',
+        'price', 'sale_price', 'sale_starts_at', 'sale_ends_at', 'cost_price', 'prep_time_min', 'calories', 'allergens', 'allergy_note_ar', 'allergy_note_en', 'image', 'available', 'listed_on_menu', 'stock_qty', 'sort',
     ];
 
     protected function casts(): array
@@ -79,6 +79,17 @@ class Product extends Model
      * Orderable right now. An available item that is not on the menu (#1 Latte) can still be ordered from its old
      * link, as on the platform (BRIEF 7.1).
      */
+    /**
+     * The allergy note in the given language, or the other language's when that one is empty; '' when both are.
+     */
+    public function allergyNote(?string $locale = null): string
+    {
+        $en = ($locale ?? app()->getLocale()) === 'en';
+        $first = trim((string) ($en ? $this->allergy_note_en : $this->allergy_note_ar));
+
+        return $first !== '' ? $first : trim((string) ($en ? $this->allergy_note_ar : $this->allergy_note_en));
+    }
+
     public function isOrderable(): bool
     {
         return (bool) $this->available;
