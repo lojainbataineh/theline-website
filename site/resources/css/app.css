@@ -619,6 +619,21 @@ body.ops{--o-bg:#141212;--o-card:#221E1E;--o-card2:#2E2929;--o-line:#3A3434;--o-
 .ops-col h2{display:flex;align-items:center;gap:10px;font-size:20px;margin:6px 0 10px}
 .ops-col .pill-n{background:var(--o-card2);border-radius:999px;padding:2px 10px;font-size:15px}
 .ops-empty{color:var(--o-muted);background:var(--o-card);border-radius:16px;padding:18px;text-align:center}
+/* Home screen card and order notifications (protocol Step 10, item 30) */
+.install-card{position:fixed;inset-inline:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;border-radius:18px;background:#251812;color:#f5e6d0;box-shadow:0 12px 36px rgba(0,0,0,.45);max-width:520px;margin-inline:auto}
+html.has-cart .install-card{bottom:calc(88px + env(safe-area-inset-bottom))}
+.install-card img{border-radius:12px;flex:none}
+.install-card .ic-text{flex:1;display:flex;flex-direction:column;gap:2px;line-height:1.45}
+.install-card .ic-text small{color:#bfa78e;font-size:13px}
+.install-card .ic-add{flex:none;padding:10px 18px}
+.install-card .ic-x{flex:none;width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:#bfa78e;font-size:16px;cursor:pointer}
+.push-card{display:flex;gap:12px;align-items:flex-start}
+.push-card[hidden]{display:none}
+.push-card .pc-bell{font-size:26px;line-height:1}
+.push-card .pc-body{flex:1}
+.push-card .pc-title{margin:0 0 4px;font-size:17px}
+.push-card .pc-text{margin:0;line-height:1.6;opacity:.85}
+.push-card .pc-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:10px}
 /* Calories and allergens on the item sheet (protocol Step 10, item 33) */
 .is-facts{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0 4px;font-size:14px;color:var(--stone)}
 .is-facts .allergens b{font-weight:700}

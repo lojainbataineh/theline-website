@@ -9,6 +9,7 @@
 return [
     // layout
     'brand' => 'ذا لاين كوفي هاوس',
+    'brand_short' => 'ذا لاين',
     'nav_home' => 'الرئيسية',
     'nav_menu' => 'المنيو',
     'nav_order_ways' => 'طرق الطلب',

@@ -32,6 +32,10 @@
 <meta name="theme-color" content="#100c09">
 <link rel="icon" href="{{ asset('favicon.png') }}">
 <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
+{{-- Home screen (protocol Step 10, item 30) --}}
+<link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="{{ __('shop.brand_short') }}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=Anton&family=Archivo+Black&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -139,6 +143,11 @@
             'busy_extra' => $shopStatus->activeExtraMinutes(),
         ],
         'catalog' => $catalog ?? null,
+        // Home screen and order notifications (resources/js/pwa.js, protocol Step 10, item 30)
+        'pwa' => [
+            'push_key' => config('services.webpush.public_key') ?: null,
+            'strings' => __('customer_push'),
+        ],
     ];
 @endphp
 <script>window.TL_CONFIG = {{ Js::from($tlConfig) }};</script>

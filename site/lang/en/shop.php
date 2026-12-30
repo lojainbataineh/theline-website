@@ -8,6 +8,7 @@
 return [
     // layout
     'brand' => 'The Line Coffee House',
+    'brand_short' => 'The Line',
     'nav_home' => 'Home',
     'nav_menu' => 'Menu',
     'nav_order_ways' => 'How to order',

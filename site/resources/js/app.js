@@ -2,3 +2,4 @@
    story.js) are loaded by their own views. Livewire brings Alpine.js. */
 import './shop';
 import './orders-live';
+import './pwa';
