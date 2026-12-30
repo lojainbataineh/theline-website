@@ -73,6 +73,16 @@ Revokes this device's token only. `204`. Call `DELETE /devices` first, so the ph
 
 `200`: `{ "data": {User} }`. Use it when the app starts, to check the saved token.
 
+### GET /guide-link?lang=ar|en
+
+The side menu's «دليل الاستخدام» (User guide). Staff and owner. `lang` is optional (`ar` or `en`; default: the request's language); another value is `422`.
+
+`200`: `{ "guide": "owner"|"staff", "url": "…/guide/owner?lang=ar&who=owner&expires=…&signature=…", "expires_in": 7200 }`
+
+- The owner gets the owner's guide, staff the staff guide. The page is the site's own (`/guide/{guide}`, its own layout, ending with Baianati's credit line) and needs no web session: the link is signed and lasts two hours. Its images are signed links too.
+- The owner's page has tabs to both guides; a staff link (`who=staff`) to the owner's guide is `403`. A changed, missing or expired signature is `403`: ask for a new link.
+- The page is `noindex` and `Cache-Control: private, no-store`. The guides are the Markdown in `docs/user-guide/{ar,en}/{owner,staff}.md`, copied to `site/resources/guide/` by `docs/tools/make-user-guides.py`; a test fails when the copies differ.
+
 ---
 
 ## Live screen

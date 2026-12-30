@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\LanguageController;
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\GuideController;
 use App\Http\Controllers\LegacyRedirectController;
 use App\Http\Controllers\LiveOrdersController;
 use App\Http\Controllers\LocaleController;
@@ -102,6 +103,12 @@ Route::prefix('ops')->name('ops.')->middleware('ops.arabic')->group(function ():
         Route::get('/orders/{order}/receipt', ReceiptController::class)->name('receipt');
         Route::get('/orders/{order}/print', PrintOrderController::class)->name('print');
     });
+});
+
+// «دليل الاستخدام»: the team's user guide, opened from the app with a signed link (UserGuide)
+Route::middleware('signed')->group(function (): void {
+    Route::get('/guide/images/{file}', [GuideController::class, 'image'])->where('file', '[a-z0-9-]+\.jpg')->name('guide.image');
+    Route::get('/guide/{guide}', [GuideController::class, 'show'])->whereIn('guide', ['owner', 'staff'])->name('guide.show');
 });
 
 // Web admin (Filament, /admin): Arabic / English switch from the user menu

@@ -5,6 +5,9 @@ Reads docs/user-guide/{ar,en}/{owner,staff,customer}.md and writes six PDFs to d
 a cover with the shop's logo, the guide, and Baianati's credit line ("Powered by" + logo) at the end.
 Arabic pages are right-to-left with IBM Plex Sans Arabic embedded, so the letters join correctly.
 
+It also copies the team's guides (owner, staff) and their screenshots into site/resources/guide, where the site
+shows them in the dashboard app («دليل الاستخدام», App\\Shop\\UserGuide); the site deploys without docs/.
+
 Needs: Python "markdown" (pip install markdown) and the WeasyPrint command (brew install weasyprint).
 Run from anywhere:  python3 docs/tools/make-user-guides.py
 """
@@ -13,6 +16,7 @@ from __future__ import annotations
 
 import html
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -27,6 +31,8 @@ FONTS = ROOT / "app" / "assets" / "fonts"
 SHOP_LOGO = ROOT / "site" / "public" / "images" / "logo-wordmark-512.png"
 CREDIT_LOGO = ROOT / "site" / "public" / "images" / "baianati.png"
 CREDIT_URL = "https://baianati.com"
+SITE_GUIDES = ROOT / "site" / "resources" / "guide"
+TEAM_GUIDES = ("owner", "staff")
 
 SHOP_NAME = {"ar": "ذا لاين كوفي هاوس", "en": "The Line Coffee House"}
 VERSION_LINE = {"ar": "الإصدار: ديسمبر 2026", "en": "Version: December 2026"}
@@ -162,6 +168,24 @@ def page(lang: str, meta: dict[str, str], body: str) -> str:
 </body></html>"""
 
 
+def sync_to_site() -> None:
+    """Copy the team's guides and only the screenshots they use into the site (stale copies removed)."""
+    used: set[str] = set()
+    for lang in ("ar", "en"):
+        (SITE_GUIDES / lang).mkdir(parents=True, exist_ok=True)
+        for guide in TEAM_GUIDES:
+            source = GUIDES / lang / f"{guide}.md"
+            shutil.copyfile(source, SITE_GUIDES / lang / source.name)
+            used.update(Path(m).name for m in re.findall(r"\]\(\.\./images/([^)]+)\)", source.read_text(encoding="utf-8")))
+    images = SITE_GUIDES / "images"
+    images.mkdir(parents=True, exist_ok=True)
+    for old in images.glob("*.jpg"):
+        if old.name not in used:
+            old.unlink()
+    for name in sorted(used):
+        shutil.copyfile(GUIDES / "images" / name, images / name)
+
+
 def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     built = []
@@ -182,8 +206,10 @@ def main() -> int:
                     check=True,
                 )
                 built.append(target)
+    sync_to_site()
     for target in built:
         print(target.relative_to(ROOT))
+    print(SITE_GUIDES.relative_to(ROOT))
     return 0
 
 

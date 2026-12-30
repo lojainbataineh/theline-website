@@ -26,6 +26,7 @@ import 'sections/reports_screen.dart';
 import 'sections/settings_screen.dart';
 import 'sections/tables_screen.dart';
 import 'today_tab.dart';
+import 'guide_screen.dart';
 import 'website_qr_screen.dart';
 import '../widgets/powered_by.dart';
 
@@ -116,6 +117,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _openAdminPanel() => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const AdminPanelScreen()));
 
+  void _openGuide() => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const GuideScreen()));
+
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
@@ -125,7 +128,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (!isOwner && _tab == 3) _tab = 0;
 
     return Scaffold(
-      drawer: AppDrawer(current: _currentSection, onOpen: _open, onAdminPanel: _openAdminPanel),
+      drawer: AppDrawer(current: _currentSection, onOpen: _open, onAdminPanel: _openAdminPanel, onGuide: _openGuide),
       appBar: AppBar(
         leading: Builder(
           builder: (context) => IconButton(

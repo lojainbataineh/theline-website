@@ -211,6 +211,8 @@ const _strings = <String, Map<String, String>>{
   'c_hours_ar': {'ar': 'ساعات العمل (بالعربية)', 'en': 'Opening hours (Arabic)'},
   'c_hours_en': {'ar': 'ساعات العمل (بالإنجليزية)', 'en': 'Opening hours (English)'},
   'admin_panel': {'ar': 'لوحة الإدارة', 'en': 'Admin panel'},
+  'user_guide': {'ar': 'دليل الاستخدام', 'en': 'User guide'},
+  'guide_failed': {'ar': 'تعذّر فتح الدليل. حاول مرة أخرى.', 'en': 'The guide did not open. Try again.'},
   'admin_panel_loading': {'ar': 'جارٍ فتح لوحة الإدارة…', 'en': 'Opening the admin panel…'},
   'admin_panel_closing': {'ar': 'جارٍ إغلاق لوحة الإدارة…', 'en': 'Closing the admin panel…'},
   'admin_panel_idle': {'ar': 'مرّت 15 دقيقة دون استخدام، يرجى تسجيل الدخول من جديد', 'en': '15 minutes without use: sign in again'},
