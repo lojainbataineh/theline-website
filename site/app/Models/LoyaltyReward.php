@@ -46,6 +46,8 @@ class LoyaltyReward extends Model
     protected function offered(Builder $query): void
     {
         $query->where('active', true)
+            // Free delivery is never offered while the shop has home delivery off
+            ->when(! config('shop.delivery.enabled'), fn (Builder $q) => $q->where('type', '!=', RewardType::FreeDelivery->value))
             ->where(fn (Builder $q) => $q->whereNull('ends_on')->orWhereDate('ends_on', '>=', today()))
             ->orderBy('sort')->orderBy('points')->orderBy('id');
     }

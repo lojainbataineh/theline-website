@@ -42,6 +42,8 @@ const deliveryFields = [
   SettingField.toggle('delivery.enabled', 'dl_delivery'),
   SettingField.heading('dl_bands'),
   SettingField.bands('delivery.bands', 'dl_bands', hint: 'dl_bands_hint'),
+  SettingField.heading('dl_min_h'),
+  SettingField.number('delivery.min_order', 'dl_min', hint: 'dl_min_hint'),
   SettingField.heading('dl_origin'),
   SettingField.number('delivery.origin.lat', 'branch_lat', hint: 'branch_pin_example'),
   SettingField.number('delivery.origin.lng', 'branch_lng', hint: 'branch_pin_example'),
@@ -387,6 +389,26 @@ void writePath(Map<String, dynamic> data, String key, dynamic value) {
   node[parts.last] = value;
 }
 
+/// The distances no delivery band covers before the last band ends: a first band that does not start at 0 and any gap
+/// between two bands, as (from, to) in km. Rows still being typed (no number yet) are skipped. The site saves such
+/// bands and gives the same warning (DeliveryPricing::gaps).
+List<(double, double)> bandGaps(List<Map<String, dynamic>> bands) {
+  final rows = [
+    for (final b in bands)
+      if (b['from'] is num && b['to'] is num) ((b['from'] as num).toDouble(), (b['to'] as num).toDouble()),
+  ]..sort((a, b) => a.$1.compareTo(b.$1));
+  final gaps = <(double, double)>[];
+  var covered = 0.0;
+  for (final (from, to) in rows) {
+    if (from > covered) gaps.add((covered, from));
+    if (to > covered) covered = to;
+  }
+  return gaps;
+}
+
+/// 3.0 as "3", 1.5 as "1.5".
+String kmText(double km) => km == km.roundToDouble() ? km.toStringAsFixed(0) : km.toString();
+
 /// The delivery distance bands: each row "from km, to km, fee JOD", in order, with a button to add one and a delete
 /// button per row. The site checks they are in order and do not overlap.
 class _Bands extends StatelessWidget {
@@ -435,6 +457,29 @@ class _Bands extends StatelessWidget {
                 ),
               ],
             ),
+          ),
+        ),
+      for (final (from, to) in bandGaps(bands))
+        Container(
+          margin: const EdgeInsets.only(bottom: 8),
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: Brand.red.withValues(alpha: 0.14),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: Brand.red),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Icon(Icons.warning_amber_rounded, color: Brand.red),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  tr(context, 'dl_gap').replaceFirst('{from}', kmText(from)).replaceFirst('{to}', kmText(to)),
+                  style: const TextStyle(color: Brand.cream, fontSize: 15, fontWeight: FontWeight.w700),
+                ),
+              ),
+            ],
           ),
         ),
       OutlinedButton.icon(

@@ -54,6 +54,17 @@ abstract class SettingsPage extends Page
         return [];
     }
 
+    /**
+     * Things the owner should know about values that are saved as they are (a gap between delivery bands).
+     *
+     * @param  array<string, mixed>  $values
+     * @return list<string>
+     */
+    public static function warnings(array $values): array
+    {
+        return [];
+    }
+
     public static function canAccess(): bool
     {
         return (bool) auth()->user()?->isOwner();
@@ -103,6 +114,10 @@ abstract class SettingsPage extends Page
         static::saved($before, $values, 'admin');
 
         Notification::make()->success()->title(__('admin.common.saved'))->send();
+
+        foreach (static::warnings($values) as $warning) {
+            Notification::make()->warning()->title($warning)->persistent()->send();
+        }
     }
 
     /**

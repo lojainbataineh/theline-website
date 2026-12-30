@@ -230,6 +230,27 @@ The code is made on the phone and needs no internet. Staff see this section too.
 
 **Not active yet.** Pickup from the shop and table orders work.
 
+When delivery is switched on later, all its settings are in one place: in the side menu **Settings** → **Delivery** (in the web admin and in the app).
+
+**Delivery bands:** each band has **From (km)**, **To (km)** and **Fee (JOD)**. Example: 0 to 3 km for 1 JOD, and 3 to 7 km for 2 JOD. Past the last band there is no delivery.
+
+- Start each band where the one before ends, and the first one at 0.
+- If you leave a gap between two bands (for example 0–3 then 5–7), or the first band starts after 0, the bands are saved and a warning names the gap: **"Warning: addresses between 3 and 5 km will get no delivery."** If the gap is not meant, correct the numbers and save again.
+
+**Minimum order for delivery** (optional):
+
+1. Open **Settings** → **Delivery**.
+2. In **Minimum order for delivery (JOD)** type the amount. Example: 3. Leave it empty or type 0 for no minimum. The highest value is 100.
+3. Tap **Save**.
+
+- The minimum counts the **items' total after offers**, before the delivery fee and before any reward or points discount.
+- An order below it: the customer sees **"Minimum for delivery is 3.00 JOD, add 1.00 JOD"** and cannot confirm the order until they add items or choose pickup from the branch.
+- **Pickup and table orders are never affected.**
+
+**An address outside the delivery area:** under the address the customer sees **"This address is outside the delivery area. Change the address or choose pickup from the branch."**, no time and no amount are shown, and the order cannot be confirmed.
+
+**The "free delivery" reward:** it is never shown to the customer or applied while delivery is off, or on a pickup or table order.
+
 ## 10. Loyalty points, rewards and the points exchange
 
 Points are **off** at the start. Your account needs the **Manage loyalty points** permission to see these sections.

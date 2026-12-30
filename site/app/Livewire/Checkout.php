@@ -405,6 +405,10 @@ class Checkout extends Component
             if (! app(DeliveryPricing::class)->isDeliverable((float) $this->savedAddress['km'])) {
                 throw ValidationException::withMessages(['savedAddress' => __('checkout.out_range')]);
             }
+            // The shop's minimum for delivery; PlaceOrder checks it again
+            if ($this->totals['min_short'] > 0) {
+                throw ValidationException::withMessages(['minimum' => $this->minimumMessage()]);
+            }
         }
 
         $this->validate([
@@ -482,7 +486,7 @@ class Checkout extends Component
     }
 
     /**
-     * @return array{subtotal: float, fee: float|null, blocked: bool, people: int, person_fee: float, due: float, eta: string}
+     * @return array{subtotal: float, fee: float|null, blocked: bool, out_of_area: bool, min_order: float, min_short: float, people: int, person_fee: float, due: float, eta: string}
      */
     #[Computed]
     public function totals(): array
@@ -499,6 +503,10 @@ class Checkout extends Component
             $fee = $this->savedAddress ? $pricing->feeFor((float) $this->savedAddress['km']) : null;
             $blocked = ! $pricing->hasBands() || ($this->savedAddress && $fee === null);
         }
+        // The saved address is past the last band or in a gap between bands: no time and no total are shown
+        $outOfArea = $channel === 'delivery' && $this->savedAddress && $fee === null;
+        // The minimum counts the items after offers, before the fee and any reward; delivery orders only
+        $minShort = $channel === 'delivery' ? $pricing->shortOfMinimum($subtotal) : 0.0;
 
         $people = $channel === 'table' ? (int) $session?->peopleCount() : 0;
         $personFee = $channel === 'table' ? (float) $session?->personFee() : 0.0;
@@ -506,14 +514,17 @@ class Checkout extends Component
         $quote = $this->loyalty['quote'];
         // The order time (protocol Step 10, item 12), as the order will get it when placed
         $times = OrderTimes::quote($cart->lines()->map(fn ($line) => $line->product), $channel, $channel === 'delivery' ? $this->savedAddress : null);
-        $eta = $channel === 'delivery' && ! $this->savedAddress
+        $eta = $blocked ? '—' : ($channel === 'delivery' && ! $this->savedAddress
             ? __('checkout.eta_need_addr')
-            : __($channel === 'delivery' ? 'orders.times.estimate_arrive' : 'orders.times.estimate_ready', ['n' => $times['total']]);
+            : __($channel === 'delivery' ? 'orders.times.estimate_arrive' : 'orders.times.estimate_ready', ['n' => $times['total']]));
 
         return [
             'subtotal' => $subtotal,
             'fee' => $fee,
             'blocked' => $blocked,
+            'out_of_area' => $outOfArea,
+            'min_order' => $pricing->minimumOrder(),
+            'min_short' => $minShort,
             'people' => $people,
             'person_fee' => $personFee,
             'discount' => $quote->discount(),
@@ -522,6 +533,14 @@ class Checkout extends Component
             'due' => Money::round(Fils::toJod(Fils::of($subtotal) + Fils::of($fee ?? 0) + Fils::of($personFee) - $quote->discountFils())),
             'eta' => $eta,
         ];
+    }
+
+    /**
+     * "الحد الأدنى للتوصيل X د.أ، أضف Y د.أ": shown while a delivery order is below the shop's minimum.
+     */
+    public function minimumMessage(): string
+    {
+        return __('checkout.min_order', ['min' => Money::format($this->totals['min_order']), 'more' => Money::format($this->totals['min_short'])]);
     }
 
     /**

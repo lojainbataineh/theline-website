@@ -415,7 +415,7 @@ Asked by Baianati on 2026-12-29; replaces any per-product points plan. **Off at 
 | When points count | — | Pending while the order is open; added at completion; nothing on cancel (the customer's too). A completed order cancelled later takes its points back once | Today a completed order cannot be cancelled, so the take-back is built and tested but not reachable from the screens |
 | Pending | — | Computed from the customer's open orders, not ledger rows | A rule change would otherwise leave stale rows |
 | Ledger | — | `loyalty_entries`: earn, reserve, spend (0 points: the reserve already took them), release, reverse, adjust. One row per event with a unique key; rows are never edited or deleted; balance = sum | No double spend; a retried request counts once |
-| Rewards | — | JOD discount, free menu item, free delivery (offered only while delivery is on). Points, Arabic and English name and text, picture, optional end date and per-customer limit; ordered and switched off from the list | Item 13 |
+| Rewards | — | JOD discount, free menu item, free delivery (offered only while delivery is on, and at checkout only on a delivery order; 8.19). Points, Arabic and English name and text, picture, optional end date and per-customer limit; ordered and switched off from the list | Item 13 |
 | Using a reward | — | One per order, chosen at checkout. Points reserved when the order is saved, spent at completion, returned once on cancel. A JOD discount never goes below zero, never touches the per-person or delivery fee, gives no change | Item 13 |
 | Free item | — | Added at 0.00 with its required options chosen (optional extras are not offered on it). It must be available and listed, and counts against stock | A free item stays simple at the counter |
 | A used reward | — | Can be switched off, not deleted | Old invoices keep naming it (they also keep a snapshot) |
@@ -519,6 +519,18 @@ Asked by Baianati on 2026-12-30.
 | Older app builds | — | The API saves the note only when a request sends it | They must never erase it |
 | Starting data | Test values on «لاتيه اللوتس» (#4, local only) | Cleared; no product carries allergy data | Never invent menu facts |
 
+### 8.19 Delivery fixes after a full delivery test (from / to / why)
+Asked by Baianati on 2026-12-30, branch `delivery-fixes`. Home delivery stays OFF at launch (8.2); these apply once the shop switches it on.
+
+| Decision | From | To | Why |
+|---|---|---|---|
+| Address outside the bands, checkout summary | «الوقت المتوقع» showed a time (e.g. 97 min) and the total showed the items without a fee | Time and due total show «—»; «خارج منطقة التوصيل» stays on the fee row; one line under the address: «العنوان خارج منطقة التوصيل. غيّر العنوان أو اختر الاستلام من الفرع.» / "This address is outside the delivery area. Change the address or choose pickup from the branch." The confirm button stays off and the server refuses, as before | A time and a total for an order that cannot be placed mislead the customer |
+| Minimum order for delivery | None | Optional setting `delivery.min_order` in «الإعدادات ← التوصيل» (web admin, app, API): JOD 0–100, empty or 0 = none, default none | Asked |
+| What the minimum counts | — | The items' total after offers, before the delivery fee and before any reward or points discount (the checkout's «المجموع الفرعي») | Asked, and kept: it is the number the customer sees, and using points never locks a customer out of delivery |
+| Below the minimum | — | «الحد الأدنى للتوصيل X د.أ، أضف Y د.أ» / "Minimum for delivery is X JOD, add Y JOD" above the confirm button, the button off, and `PlaceOrder` refuses on the server. Pickup, table and street orders never have a minimum | Asked |
+| Bands with a gap | Saved silently; addresses in the gap were refused at checkout | Still saved, with a warning naming each gap: «تنبيه: العناوين بين 3 و5 كم لن يتوفر لها توصيل.» Also a first band that does not start at 0 (gap from 0). Web admin: a notice that stays after the save; API: `warnings`; app: a live box under the band editor | A gap may be meant (a river, a highway), so it is not an error; the owner must know |
+| Free-delivery reward | Hidden while delivery is off in the checkout and «نقاطي»; the bar to the next reward on «نقاطي» and the order page could still name it; with delivery on it was listed (greyed) on pickup and table orders | Never offered while delivery is off (the `offered` scope: checkout, «نقاطي», next-reward bar); at checkout listed only on a delivery order; the server refuses it on any other channel or with delivery off, as before. «تبديل النقاط» never pays a fee (unchanged, now tested) | Asked: never offered or applied while delivery is off or the order is not a delivery |
+
 ## 9. Before launch
 Things that must be done before the site goes live (kept here so none is forgotten):
 1. WhatsApp code sign-in (FEATURE-REVIEW item 1): production refuses sign-in until it exists.
@@ -529,3 +541,4 @@ Things that must be done before the site goes live (kept here so none is forgott
 6. Update the PHP packages that have security advisories (Composer blocks new packages until then): Livewire 4.4.x, egulias/email-validator 4.0.x, openspout 4.x (through Filament). Run the full tests after.
 7. Confirm the opening hours with the shop and set them in «ساعات العمل» (today 09:00–02:00 every day, from the Instagram bio).
 8. Run `php artisan push:keys` once on the server (HTTPS) and never again: new keys silence every customer's notifications.
+9. Replace the test delivery bands (0–3 km 1 JOD, 3–7 km 2 JOD, on the local database since 2026-12-30) with the shop's real ones, or switch delivery off (8.2: OFF at launch).

@@ -109,6 +109,69 @@ class SettingsAdminTest extends AdminTestCase
         $this->assertNull($pricing->feeFor(12));
     }
 
+    public function test_bands_with_a_gap_are_saved_with_a_warning_that_names_the_gap(): void
+    {
+        $this->asOwner();
+
+        Livewire::test(DeliverySettings::class)
+            ->set('data.delivery.bands', [
+                ['from' => 0, 'to' => 3, 'fee' => 1],
+                ['from' => 5, 'to' => 7, 'fee' => 2],
+            ])
+            ->call('save')
+            ->assertHasNoErrors()
+            ->assertNotified('تنبيه: العناوين بين 3 و5 كم لن يتوفر لها توصيل.');
+
+        $this->assertEquals([['from' => 0, 'to' => 3, 'fee' => 1], ['from' => 5, 'to' => 7, 'fee' => 2]], ShopSettings::get('delivery.bands'));
+        $this->assertNull(app(DeliveryPricing::class)->feeFor(4));
+    }
+
+    public function test_a_first_band_that_does_not_start_at_zero_is_saved_with_a_warning(): void
+    {
+        $this->asOwner();
+
+        Livewire::test(DeliverySettings::class)
+            ->set('data.delivery.bands', [['from' => 1.5, 'to' => 4, 'fee' => 1]])
+            ->call('save')
+            ->assertHasNoErrors()
+            ->assertNotified('تنبيه: العناوين بين 0 و1.5 كم لن يتوفر لها توصيل.');
+
+        $this->assertEquals([['from' => 1.5, 'to' => 4, 'fee' => 1]], ShopSettings::get('delivery.bands'));
+    }
+
+    public function test_bands_without_a_gap_give_no_warning(): void
+    {
+        $bands = [['from' => 0, 'to' => 3, 'fee' => 1], ['from' => 3, 'to' => 7, 'fee' => 2]];
+
+        $this->assertSame([], DeliverySettings::warnings(['delivery.bands' => $bands]));
+        $this->assertSame([], DeliverySettings::warnings(['delivery.bands' => []]));
+        $this->assertCount(1, DeliverySettings::warnings(['delivery.bands' => [$bands[1]]]));
+    }
+
+    public function test_the_minimum_order_for_delivery_is_optional_and_between_0_and_100(): void
+    {
+        $this->asOwner();
+
+        Livewire::test(DeliverySettings::class)->assertSchemaStateSet(['delivery.min_order' => null], 'form');
+        $this->assertSame(0.0, app(DeliveryPricing::class)->minimumOrder());
+
+        Livewire::test(DeliverySettings::class)->fillForm(['delivery.min_order' => '3.5'])->call('save')->assertHasNoErrors();
+        $this->assertSame(3.5, ShopSettings::get('delivery.min_order'));
+        $this->assertSame(3.5, app(DeliveryPricing::class)->minimumOrder());
+
+        Livewire::test(DeliverySettings::class)->fillForm(['delivery.min_order' => '101'])->call('save')->assertHasFormErrors(['delivery.min_order']);
+        Livewire::test(DeliverySettings::class)->fillForm(['delivery.min_order' => '-1'])->call('save')->assertHasFormErrors(['delivery.min_order']);
+        $this->assertSame(3.5, ShopSettings::get('delivery.min_order'));
+
+        // 0 or an empty box: no minimum
+        Livewire::test(DeliverySettings::class)->fillForm(['delivery.min_order' => '0'])->call('save')->assertHasNoErrors();
+        $this->assertNull(ShopSettings::get('delivery.min_order'));
+        Livewire::test(DeliverySettings::class)->fillForm(['delivery.min_order' => '4'])->call('save');
+        Livewire::test(DeliverySettings::class)->fillForm(['delivery.min_order' => null])->call('save')->assertHasNoErrors();
+        $this->assertNull(ShopSettings::get('delivery.min_order'));
+        $this->assertSame(0.0, app(DeliveryPricing::class)->minimumOrder());
+    }
+
     public function test_bands_cannot_overlap(): void
     {
         $this->asOwner();

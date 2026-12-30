@@ -20,6 +20,8 @@ What changes from one shop to the next, in the placeholders of Baianati's migrat
 | {PAYMENTS} | Cash only. Card, Visa on delivery and CliQ built but OFF, as on the platform |
 | {QR_PERSON_FEE} | 0.50 JOD per person on table orders, people count asked in the QR pop-up (new placeholder: JO LION has it OFF) |
 | {DELIVERY_BANDS} | None (delivery OFF at launch); shop pin 32.538234, 35.865936 |
+| {DELIVERY_MIN_ORDER} | None (optional setting «الحد الأدنى لطلب التوصيل», JOD 0–100; counts the items after offers, before the fee and rewards) (new placeholder) |
+| {TEST_BANDS} | 0–3 km 1 JOD, 3–7 km 2 JOD: on the local database only, for testing; not the shop's (new placeholder) |
 | {HOURS} | 09:00 to 02:00 every day (the end runs past midnight), Asia/Amman, stop orders 0 minutes before closing; from the Instagram bio, **not confirmed by the shop**; set in «ساعات العمل» |
 | {TIMES} | 5 minutes on every product today; default item time 5, 3 minutes per km, handover 5 (settings «أوقات الطلبات»); busy mode adds its minutes |
 | {LOYALTY} | Points by amount paid, every 5 JOD = 1 point by default, OFF at launch (BRIEF 8.12) |
@@ -2901,3 +2903,53 @@ Branch `guide-pdf` from master a5bc800. Not a protocol step: it changes how the 
 
 ### Reusable prompt (template)
 > In {SHOP_NAME}'s dashboard app, make «دليل الاستخدام» open the user guide's PDF from the APK (not the web) in the phone's own PDF reader: copy the team's guides' PDFs into the app's assets with the guide script, open the reader's guide (owner or staff, the app's language), show a message when the phone has no PDF reader, remove permissions the plugin adds that the app does not need, test that the app's copies match the docs, and check on the emulator.
+
+## Delivery follow-up — small delivery fixes found in a full delivery test
+
+Branch `delivery-fixes` from master a61d6c8. Not a protocol step: fixes to protocol Step 8's delivery (BRIEF 8.19). Local commits only; nothing pushed, merged or deployed.
+
+**Before launch: replace the test delivery bands with the shop's real ones, or switch delivery off.** (The local database has delivery ON with the test bands 0–3 km 1 JOD and 3–7 km 2 JOD, and the shop's pin as it was; no minimum order is set.)
+
+### Prompt (in full)
+> Small delivery fixes for The Line, found in a full delivery test.
+>
+> The project: ~/Desktop/TheLine-website, on this Mac. Read CLAUDE.md first. Check git: if there is unfinished work, stop and tell me. Make a local branch, delivery-fixes, from master. Show me a short plan in simple Arabic and wait for my OK.
+>
+> 1. Out of the delivery area: when the saved address is outside the bands, the checkout summary still shows "الوقت المتوقع" (e.g. 97 min) and a total without a delivery fee. Hide the time and the due total there (show "—"), keep the "خارج منطقة التوصيل" message, and show one short line under the address: "العنوان خارج منطقة التوصيل. غيّر العنوان أو اختر الاستلام من الفرع." with the English. The confirm button stays disabled and the server keeps refusing, as now.
+>
+> 2. Minimum order for delivery: a new optional setting in the admin's delivery settings, "الحد الأدنى لطلب التوصيل | Minimum order for delivery" (JOD, empty or 0 = none, default none). It counts the items' total after offers and before the delivery fee and rewards (say in the plan if you think another base is better). Below it, the checkout shows "الحد الأدنى للتوصيل X د.أ، أضف Y د.أ" with the English, the confirm button is disabled, and PlaceOrder refuses on the server. Pickup and table orders are never affected. Add it to the app's delivery settings screen and to the API settings, with validation (0–100).
+>
+> 3. Gaps between bands: when the admin saves bands with a gap (e.g. 0–3 then 5–7), save them but show a clear warning naming the gap: "تنبيه: العناوين بين 3 و5 كم لن يتوفر لها توصيل." Also a first band that does not start at 0. Same warning in the app if it edits bands.
+>
+> 4. The "free delivery" reward: check that while delivery is off, or the order is not a delivery, a free-delivery reward is never offered or applied, in the checkout, My points, the points exchange and the API. If something shows it, fix it; if not, add a test that proves it.
+>
+> Tests for each point: out-of-area summary, minimum order below/at/above (and not for pickup or table), a tampered request below the minimum refused by the server, gap and non-zero-start warnings, and the reward. Run npm run build, php artisan test, flutter analyze and flutter test. Check the checkout in the browser at 360 and 430 px in both languages, using test bands on the local database only, and leave delivery on with the test bands (0–3 km 1 JOD, 3–7 km 2 JOD) on the local database, keeping the shop's pin as it is. Add a line to docs/MIGRATION-LOG.md: "Before launch: replace the test delivery bands with the shop's real ones, or switch delivery off."
+>
+> Update docs/BRIEF.md, docs/API.md, the owner guide in docs/user-guide (and rebuild its PDFs) and docs/MIGRATION-LOG.md with a reusable prompt.
+>
+> Local commits only. Do not push anything to GitHub, merge or deploy unless I clearly ask in this chat, and never send anything to theline.baianati.com. At the end, tell me in simple Arabic what changed and where the owner sets the minimum.
+>
+> → Plan shown in Arabic; Baianati: «موافق، ابدأ». The base for the minimum was kept as asked (items after offers, before the fee and rewards).
+
+### What was produced
+- **Out of the area** (`Checkout::totals`, `checkout.blade.php`): `totals` gains `out_of_area`; while the order is blocked the time and the due total are «—»; `checkout.out_range_help` under the address row. The button and the server refusal are unchanged.
+- **Minimum order** (`config shop.delivery.min_order`, `ShopSettings::EDITABLE`, `DeliverySettings`, `SettingsController`, the app's `deliveryFields`): `DeliveryPricing::minimumOrder()` and `shortOfMinimum()`; the checkout shows `checkout.min_order` above the confirm button and turns it off; `Checkout::placeOrder` and `PlaceOrder::handle` both refuse (`minimum`). Empty or 0 is saved as null.
+- **Gaps** (`DeliveryPricing::gaps` / `gapWarnings`): a new `SettingsPage::warnings()` hook; the web page sends a persistent warning notice after the save, the API answers `warnings`, the app shows a live box under the band editor (`bandGaps`, same rule in Dart).
+- **Free delivery**: two things showed it and were fixed. (1) `Points::nextReward` (the bar on «نقاطي» and the order page's points block) could name a free-delivery reward while delivery was off: the `LoyaltyReward::offered` scope now leaves it out, which covers the checkout, «نقاطي» and the bar in one place. (2) With delivery on, the checkout listed it greyed out on pickup and table orders: `Rewards::options` now lists it on a delivery order only. Applying it was already refused by `Rewards::whyNot`; «تبديل النقاط» never touched a fee. All of it is now tested.
+- **Tests**: `DeliveryFixesTest` (17), 5 more in `SettingsAdminTest`, 2 more in `AdminSectionsApiTest`; app `delivery_bands_test.dart` (6). Site 496 passed, app analyze clean and all tests passed, `npm run build` clean.
+- **Browser** (local site, a fresh session on `localhost:8000`, 360 and 430 px, Arabic and English): out-of-area address (pin 41 km away, measured by the server) and an order below a temporary 5 JOD minimum; no sideways scroll. The temporary minimum was removed afterwards.
+- **Docs**: BRIEF 8.19 and "Before launch" item 9, API.md (the `delivery` group and `warnings`), owner guides §9 in both languages, the PDFs and the site and app copies rebuilt.
+- **Not checked by eye**: the web admin's warning notice and the app's warning box (covered by tests only).
+
+### Problems and fixes
+- The browser pane's session on `127.0.0.1:8000` was a table session (no delivery choice): the check used `localhost:8000`, which has its own cookies, instead of clearing the first one.
+- Filament's `assertNotified('title')` looks at the last notice only: the test asserts the warning, not «تم الحفظ» before it.
+- With delivery on, the checkout opens on «توصيل سريع», so pickup tests must pick pickup first.
+
+### For the next shop's migration
+- Build these into protocol Step 8 from the start: «—» for the time and total of an order that cannot be placed, the minimum order setting, the gap warning, and free delivery left out of every "offered" list while delivery is off.
+- Put "what is offered" in one query scope, so a new place that lists rewards cannot forget a rule.
+- Keep a second local host name for browser checks that need a clean session.
+
+### Reusable prompt (template)
+> Small delivery fixes for {SHOP_NAME}. Make a local branch from the default branch, show a short plan and wait for my OK. (1) When the saved address is outside the delivery bands, the checkout summary shows «—» for the time and the due total, keeps the out-of-area message, and shows under the address: "العنوان خارج منطقة التوصيل. غيّر العنوان أو اختر الاستلام من الفرع." with the English; the confirm button stays off and the server keeps refusing. (2) Add an optional "minimum order for delivery" setting ({DELIVERY_MIN_ORDER}; {CURRENCY}, 0–100, empty or 0 = none) to the web admin, the app and the settings API: it counts the items after offers, before the delivery fee and rewards; below it the checkout says "الحد الأدنى للتوصيل X، أضف Y", the button is off and PlaceOrder refuses; pickup and table orders are never affected. (3) Bands with a gap, or a first band that does not start at 0, are saved with a warning that names the gap, in the web admin, the API and the app. (4) Prove with tests, and fix if needed, that a free-delivery reward is never offered or applied while delivery is off or the order is not a delivery (checkout, My points, points exchange, API). Add tests for each point, including a tampered request below the minimum; run the site's and the app's builds and tests; check the checkout at 360 and 430 px in {LANGUAGES} with test bands ({TEST_BANDS}) on the local database only and note in the log to replace them before launch. Update the brief, the API document, the owner guide and its PDFs, and the log. Local commits only.

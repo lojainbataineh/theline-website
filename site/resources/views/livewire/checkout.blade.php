@@ -80,7 +80,11 @@
                   </small></span>
                   <span class="link-btn">{{ $savedAddress ? __('checkout.change') : '+' }}</span>
                 </button>
-                @error('savedAddress') <p class="field-err">{{ $message }}</p> @enderror
+                @if ($totals['out_of_area'])
+                  <p class="field-err" data-out-of-area>{{ __('checkout.out_range_help') }}</p>
+                @else
+                  @error('savedAddress') <p class="field-err">{{ $message }}</p> @enderror
+                @endif
               @endif
             @endif
 
@@ -225,7 +229,7 @@
               @endif
             </span></div>
             <div class="sum"><span>{{ __('orders.times.estimate') }}</span><span>{{ $totals['eta'] }}</span></div>
-            <div class="sum total"><span>{{ $loyalty['quote']->redeemPoints > 0 ? __('loyalty.redeem.new_total') : ($loyalty['reward'] ? __('loyalty.new_total') : __('checkout.due')) }}</span><span>{{ $money($totals['due']) }}</span></div>
+            <div class="sum total"><span>{{ $loyalty['quote']->redeemPoints > 0 ? __('loyalty.redeem.new_total') : ($loyalty['reward'] ? __('loyalty.new_total') : __('checkout.due')) }}</span><span data-due>{{ $totals['blocked'] ? '—' : $money($totals['due']) }}</span></div>
             @if ($loyalty['reward'] && $loyalty['quote']->itemDiscountFils > 0 && $loyalty['quote']->itemDiscountFils < (int) $loyalty['reward']->discount_fils)
               <p class="hint">{{ __('loyalty.capped') }}</p>
             @endif
@@ -259,7 +263,13 @@
             </label>
             @error('acceptTerms') <p class="field-err">{{ $message }}</p> @enderror
             @error('closed') <p class="field-err">{{ $message }}</p> @enderror
-            <button type="button" class="btn primary block" wire:click="placeOrder" wire:loading.attr="disabled" @disabled($totals['blocked'] || ! $receiving)>{{ __('checkout.confirm_pay') }}</button>
+            {{-- The shop's minimum for delivery: the button stays off below it and the server refuses the order --}}
+            @if ($totals['min_short'] > 0)
+              <p class="field-err" data-min-order>{{ $this->minimumMessage() }}</p>
+            @else
+              @error('minimum') <p class="field-err">{{ $message }}</p> @enderror
+            @endif
+            <button type="button" class="btn primary block" wire:click="placeOrder" wire:loading.attr="disabled" @disabled($totals['blocked'] || $totals['min_short'] > 0 || ! $receiving)>{{ __('checkout.confirm_pay') }}</button>
             <button type="button" class="btn outline block" wire:click="backToCart">{{ __('checkout.back_cart') }}</button>
           @endif
         </aside>

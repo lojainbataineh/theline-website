@@ -402,6 +402,9 @@ return [
         'lat' => 'Latitude',
         'lng' => 'Longitude',
         'origin_address' => 'Location description',
+        'bands_gap' => 'Warning: addresses between :from and :to km will get no delivery.',
+        'min_order' => 'Minimum order for delivery (JOD)',
+        'min_order_help' => 'Optional. Leave empty or 0 for no minimum. It counts the items\' total after offers, before the delivery fee and rewards. Pickup and table orders are never affected.',
         'bands_needed' => 'Add at least one delivery band before switching delivery on, or every delivery order is refused.',
 
         'storefront' => 'Website settings',
