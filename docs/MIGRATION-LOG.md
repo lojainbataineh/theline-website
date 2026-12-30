@@ -28,6 +28,7 @@ What changes from one shop to the next, in the placeholders of Baianati's migrat
 | {DATA_LAW} | Jordan's Personal Data Protection Law No. 24 of 2023 |
 | {RETURNS_POLICY} | No returns or exchanges after receiving, except an item different from the order or faulty (BRIEF 8.13) |
 | {ORDERS_PER_MONTH} | 11 in 30 days (105.50 JOD, average 9.59 JOD); 69 since 21 Jun 2026 |
+| {NOT_ACTIVE_YET} | WhatsApp code sign-in, home delivery and the map, online payment, discount codes: the user guides mark them «غير مفعّل بعد» / "not active yet" (new placeholder) |
 | {SITE_URL} | https://theline.baianati.com (the shop keeps this address for now; the website QR code holds it) |
 | {PRODUCTS_ICON} | A coffee cup (coffee house) |
 | {PACKAGE_ID} | com.baianati.theline.dashboard |
@@ -2717,3 +2718,58 @@ them» (orders kept 5 years, contact messages 1 year). The pasted prompt:
 
 ### Reusable prompt (template)
 > Add an optional free-text allergy note to {SHOP_NAME}'s products in {LANGUAGES} (two nullable fields, 300 characters each, empty for every product) and group it with the fixed allergens under one heading «معلومات الحساسية | Allergy information» with the helper line «اختياري. عبّيه فقط إذا متأكد من المكونات؛ المحل مسؤول عن صحة هذه المعلومات.», in the web admin and the staff app (calories stay outside the section; nothing required; only those who edit products today). API: in the resource and the validation, nullable, max 300, kept when an older app leaves it out. Item sheet: under «يحتوي على», in the site's language with the other as fallback, escaped; nothing when calories, allergens and the note are empty. Clear any test allergy values on the local database; no product carries allergy data the shop did not give. Tests for admin, API, older app, sheet languages and escaping; check at 360 and 430 px; update API, BRIEF and the log. Local commits only.
+
+## Documentation — user guides for the owner, the team and customers (Arabic and English)
+
+Branch `user-guides` from master 4d43b1f. Not a protocol step: the hand-over documents for the shop.
+
+### Prompt (in full)
+> Write The Line's user guides: one for the shop owner (admin), one for the staff, one for customers. Arabic and English.
+>
+> The project: ~/Desktop/TheLine-website, on this Mac. Read CLAUDE.md, docs/BRIEF.md and docs/FEATURE-REVIEW.md first. Check git: if there is unfinished work, stop and tell me. Make a local branch, user-guides, from master. Show me a short plan in simple Arabic (the table of contents of each guide) and wait for my OK.
+>
+> Where: docs/user-guide/, with ar/ and en/ folders, one Markdown file per guide (owner.md, staff.md, customer.md) and their screenshots in docs/user-guide/images/. Then make a PDF of each guide in each language (6 PDFs) in docs/user-guide/pdf/, with The Line's logo on the cover, Baianati's credit line at the end, and Arabic joined correctly (embed an Arabic font).
+>
+> Write only what the code really does now. Read the code for each step; never describe a feature that does not exist. Mark deferred things (WhatsApp code sign-in, delivery while it is closed) as "not active yet" instead of explaining them.
+>
+> How to write
+> - Simple Arabic and simple English, short numbered steps, one action per step. Say what the person taps and what they will see.
+> - One real screenshot for each main step, from the local site at 127.0.0.1:8000 and the staff app on the emulator. Phone-size screenshots (390 px) for the customer and staff, desktop for the admin panel.
+> - Use demo data only. No real customer names or phone numbers, no keys, no passwords. Never open or screenshot theline.baianati.com.
+> - Each guide starts with "what you need" and ends with "common problems" and who to contact.
+>
+> 1. Owner (admin panel and the app's admin sections): signing in; products, categories and options; prices, offers and dates; calories and allergy information (the shop is responsible for them, and they show only when filled in); working hours and pausing orders; shop status; tables and their QR codes; the website QR code; delivery settings and the map (not active yet); loyalty points, rewards and the points exchange; ratings; customers; reports; site content, branches and legal pages; team accounts and roles; what to do if the app stops getting orders.
+> 2. Staff (the staff app and the live orders screen): signing in; the order alarm and waiter calls and what each sound means; accepting, preparing, ready, done and cancelling an order; printing; reward marks on orders; the shop status bar; keeping notifications on (battery saver, do not disturb), and what to do when sounds do not come.
+> 3. Customer (the website): opening the menu and ordering from home or from a table QR; the cart, notes and options; terms; tracking the order and its stages; cancelling before it is accepted; calling the waiter; rating; order again; offers; points and how to use them; installing the site on the phone and order notifications; contacting the shop on WhatsApp. Keep this one short: a customer reads one page at most.
+>
+> Check
+> - Open every PDF, check each page and the Arabic letters, and that every screenshot matches its step.
+> - Check every step against the running site and app once more.
+>
+> Local commits only. Do not push anything to GitHub, merge or deploy unless I clearly ask in this chat, and never send anything to theline.baianati.com. At the end, tell me where the PDFs are.
+>
+> → After the plan (owner 16 sections, staff 10, customer 10): "OK, start"
+
+### What was produced
+- **Guides** (`docs/user-guide/ar|en/owner.md, staff.md, customer.md`): short numbered steps with the exact labels the site and the app show (every Arabic and English label was looked up in `site/lang`, `app/lib/l10n.dart` or Filament's own translations before it went in). Each starts with "what you need" and ends with common problems and who to contact. Not active yet, named and not explained: WhatsApp code sign-in, home delivery and the map, online payment (the discount code box is left out: it accepts no code).
+- **Screenshots** (`docs/user-guide/images/`, 65 JPEGs): customer pages at 390 px in both languages, the live orders screen at 768 px (Arabic only, as the screen is), the app on the emulator in both languages (resized to 540 px wide with PHP GD), the admin panel at 1280×800 in both languages. Demo data only; the one phone number that could be real was replaced on the page by 0790000000 before the shot.
+- **PDFs** (`docs/user-guide/pdf/theline-{owner,staff,customer}-guide-{ar,en}.pdf`; owner 19 pages, staff 10, customer 7): a cover with the shop's wordmark, IBM Plex Sans Arabic embedded (RTL for Arabic), phone screenshots beside their steps, admin screenshots full width, and Baianati's credit line ("Powered by" + logo, linking to https://baianati.com) as the last thing.
+- **Script** `docs/tools/make-user-guides.py`: Markdown → HTML → WeasyPrint; stops when a guide points at a missing image. Run with `~/.venvs/theline-docs/bin/python docs/tools/make-user-guides.py`.
+- **Installed**: Homebrew `weasyprint` (WeasyPrint 70.0); a Python venv `~/.venvs/theline-docs` with `markdown` 3.11.5 (pip --user is refused by Homebrew's Python under PEP 668).
+- **Local state** used for the shots and put back: points switched on briefly (now off again), one demo waiter call (table 4, written straight into the database so no push reached the phone; handled), the admin and app languages switched and switched back.
+
+### Problems and fixes
+- The local-only "development" banner showed in the customer shots and widened the English page to 419 px at 390: hidden with injected CSS for the shots.
+- The live orders screen (`/ops`) is 428 px wide at 390 px (its top bar, board and nav overflow): a real layout bug, left for a follow-up; its shots were taken at 768 px.
+- Admin screenshots taken in the same batch as the navigation came out dim (the page was still fading in): wait, then screenshot in its own call.
+- WeasyPrint: a flex cover put the Arabic logo off the page (block layout instead); floats sent every section to a new page and table cells split from their pictures (a two-column table row kept whole, holding only the steps just before each picture, with the heading kept on its first row).
+- The app does not print and has no battery prompt: the staff guide says printing is from the live orders screen or the admin, and gives battery / do-not-disturb advice as Android settings.
+- The customer guide cannot be one page with real screenshots; it is 7 short pages (about two steps a page).
+
+### For the next shop's migration
+- Write the guides from the lang files, not from memory: grep each label before it goes in, including the framework's own button words.
+- Hide any environment banner before screenshots, and mask any phone number that is not a test number.
+- Fix the live orders screen at phone width before taking staff shots, or take them at tablet width.
+
+### Reusable prompt (template)
+> Write {SHOP_NAME}'s user guides in {LANGUAGES}: owner (admin panel and the app's admin sections), staff (the team app and the live orders screen) and customer (the website, short). Read the code for every step and use the exact labels from the lang files; describe nothing that does not exist, and mark {NOT_ACTIVE_YET} as "not active yet" without explaining them. Short numbered steps, one action each; each guide starts with "what you need" and ends with common problems and who to contact. One real screenshot per main step from the local site and the emulator (customer and staff at phone size, admin at desktop), demo data only, no real names or phones, never the live store {OLD_URL}. Markdown in docs/user-guide/ar|en, images in docs/user-guide/images, and six PDFs in docs/user-guide/pdf with {LOGO} on the cover, an embedded Arabic font and Baianati's credit line at the end (docs/tools/make-user-guides.py). Check every PDF page, the Arabic joining and each screenshot against its step; put back any local setting changed for the shots. Local commits only.
