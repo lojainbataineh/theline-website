@@ -2773,3 +2773,25 @@ Branch `user-guides` from master 4d43b1f. Not a protocol step: the hand-over doc
 
 ### Reusable prompt (template)
 > Write {SHOP_NAME}'s user guides in {LANGUAGES}: owner (admin panel and the app's admin sections), staff (the team app and the live orders screen) and customer (the website, short). Read the code for every step and use the exact labels from the lang files; describe nothing that does not exist, and mark {NOT_ACTIVE_YET} as "not active yet" without explaining them. Short numbered steps, one action each; each guide starts with "what you need" and ends with common problems and who to contact. One real screenshot per main step from the local site and the emulator (customer and staff at phone size, admin at desktop), demo data only, no real names or phones, never the live store {OLD_URL}. Markdown in docs/user-guide/ar|en, images in docs/user-guide/images, and six PDFs in docs/user-guide/pdf with {LOGO} on the cover, an embedded Arabic font and Baianati's credit line at the end (docs/tools/make-user-guides.py). Check every PDF page, the Arabic joining and each screenshot against its step; put back any local setting changed for the shots. Local commits only.
+
+## Fix — the live orders screen at phone width
+
+Branch `ops-phone-width` from master 3b7d79d. Found while taking the user guides' staff screenshots.
+
+### Prompt (in full)
+> Fix it here
+>
+> (The question it answers: "Should I fix the live orders screen at phone width here?" — /ops was 428 px wide on a 390 px phone.)
+
+### What was produced
+- `site/resources/css/app.css`: below 640 px the top nav of `/ops` (live orders, table QR codes, admin) may wrap onto a second line (`flex-wrap:wrap; min-width:0`). Its three links never wrap inside themselves (`white-space:nowrap`), so together they were 408 px wide and pushed the whole page sideways.
+- Checked in the browser: `/ops` at 360, 390 and 430 px and the order details window at 360 px are exactly the screen's width (no element outside it); `/ops/qr` at 360 px too; at 768 px the nav stays on one line as before.
+
+### Problems and fixes
+- No other element overflowed: the header, board and nav were only shifted by the nav's width.
+
+### For the next shop's migration
+- Check every staff page at 360 px for horizontal overflow (`scrollWidth` against `clientWidth`) when it is built, not only the customer pages.
+
+### Reusable prompt (template)
+> {SHOP_NAME}'s live orders screen (/ops) is wider than a phone. Find the element that sets the width at 360–430 px, fix it in the stylesheet without changing the tablet and desktop layout, and check /ops, its windows and /ops/qr at 360, 390, 430 and 768 px. Log entry; local commit only.
