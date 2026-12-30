@@ -34,7 +34,8 @@ class PagesTest extends TestCase
             'checkout' => ['/checkout', 'سلة التسوق', 'Shopping Cart'],
             'about' => ['/about', 'عن ذا لاين', 'About The Line'],
             'contact' => ['/contact', 'نحن هنا لمساعدتك. تواصل معنا في أي وقت.', 'We are here to help. Reach out anytime.'],
-            'terms' => ['/terms', 'الإرجاع والاستبدال', 'Returns and exchanges'],
+            'terms' => ['/terms', 'الإلغاء والاسترجاع', 'Cancellations and refunds'],
+            'refunds' => ['/refund-policy', 'سياسة الإلغاء والاسترجاع', 'Cancellation and refund policy'],
             'privacy' => ['/privacy', 'ملفات الارتباط (Cookies)', 'Cookies and browser storage'],
         ];
     }

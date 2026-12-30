@@ -253,7 +253,7 @@ return [
     'content' => [
         'intro' => "Edit the content on the website. An empty box keeps the site's own wording (shown in light text).",
         'switches' => 'Show and hide',
-        'legal_intro' => 'This is the text on the site now. A line starting with "## " is a section title, "- " is a point. An untouched box keeps following the shop\'s settings. Changing the terms gives them a new version dated today.',
+        'legal_intro' => 'This is the text on the site now. A line starting with "## " is a section title, "- " is a point. An untouched box keeps following the shop\'s settings. Changing the terms or the cancellation and refund policy gives the terms a new version dated today. In the refund policy, replace {COMPLAINT_TIME} and {REFUND_DAYS} with what the shop decides.',
         'in_ar' => 'Arabic',
         'in_en' => 'English',
         'groups' => [
@@ -301,6 +301,7 @@ return [
             'legal' => [
                 'terms' => 'Terms and conditions',
                 'privacy' => 'Privacy policy',
+                'refunds' => 'Cancellation and refund policy',
             ],
         ],
         'help' => [

@@ -105,7 +105,7 @@ class AdminCard extends StatelessWidget {
   );
 }
 
-/// «الشروط والأحكام»: the terms and privacy texts as the site shows them now, in Arabic and English. "## " starts a
+/// «الشروط والأحكام»: the terms, privacy and cancellation-and-refund texts as the site shows them now, in Arabic and English. "## " starts a
 /// section, "- " a point. A box sent back as the automatic text stays automatic on the site (it keeps following
 /// the shop's settings); «رجّع النص التلقائي» puts it back. One save button at the bottom.
 class LegalScreen extends StatefulWidget {
@@ -121,6 +121,8 @@ class _LegalScreenState extends State<LegalScreen> {
     'content.legal.terms.en',
     'content.legal.privacy.ar',
     'content.legal.privacy.en',
+    'content.legal.refunds.ar',
+    'content.legal.refunds.en',
   ];
 
   final Map<String, TextEditingController> _text = {
@@ -285,6 +287,16 @@ class _LegalScreenState extends State<LegalScreen> {
               const SizedBox(height: 6),
               _box('content.legal.privacy.ar', tr(context, 'in_ar'), false),
               _box('content.legal.privacy.en', tr(context, 'in_en'), true),
+              Text(
+                tr(context, 'legal_refunds'),
+                style: const TextStyle(
+                  fontSize: 19,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              const SizedBox(height: 6),
+              _box('content.legal.refunds.ar', tr(context, 'in_ar'), false),
+              _box('content.legal.refunds.en', tr(context, 'in_en'), true),
               const PoweredBy(),
             ],
           ),

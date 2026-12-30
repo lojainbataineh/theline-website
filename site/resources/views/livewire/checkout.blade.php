@@ -243,8 +243,8 @@
                 <a class="pts-terms" href="{{ route('points.terms') }}" target="_blank" rel="noopener">{{ __('loyalty.terms_link') }}</a>
               </p>
             @endif
-            {{-- No returns (terms section 7): the bag and the confirm step --}}
-            <p class="no-returns">{{ __('legal.no_returns') }}. <a href="{{ route('terms') }}#returns" target="_blank" rel="noopener">{{ __('legal.no_returns_more') }}</a></p>
+            {{-- The cancellation and refund policy (part of the terms): the bag and the confirm step --}}
+            <p class="policy-link"><a href="{{ route('refunds') }}" target="_blank" rel="noopener">{{ __('legal.refunds_link') }}</a></p>
           </div>
           @if ($step === 1)
             <button type="button" class="btn primary block" wire:click="proceed">{{ __('checkout.continue') }}</button>
@@ -254,7 +254,7 @@
               <input type="checkbox" wire:model="acceptTerms">
               <span>{!! __('legal.accept', [
                 'terms' => '<a href="'.e(route('terms')).'" target="_blank" rel="noopener">'.e(__('legal.accept_terms')).'</a>',
-                'returns' => '<a href="'.e(route('terms')).'#returns" target="_blank" rel="noopener">'.e(__('legal.accept_returns')).'</a>',
+                'refunds' => '<a href="'.e(route('refunds')).'" target="_blank" rel="noopener">'.e(__('legal.accept_refunds')).'</a>',
               ]) !!}</span>
             </label>
             @error('acceptTerms') <p class="field-err">{{ $message }}</p> @enderror

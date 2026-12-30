@@ -48,6 +48,8 @@ A table session lasts 30 minutes; under the table number you see **Session expir
 
 If the shop has filled in calories or allergy information, it shows on the item sheet under **Contains**.
 
+At the bottom of the item sheet is a **Cancellation and refund policy** link (see section 6).
+
 ![The item sheet and its options](../images/customer-item-en.jpg)
 
 ## 3. Finish the order and accept the terms
@@ -58,7 +60,7 @@ If the shop has filled in calories or allergy information, it shows on the item 
 4. Type your **Full name** and **Phone number**. (The WhatsApp verification code: not active yet.)
 5. On the **Confirm and pay** page, type any **Order notes (optional)**.
 6. Pick **Cash on delivery**: you pay in cash when you get your order. (Online payment: not active yet.)
-7. Tick **I have read and agree to the terms and conditions and the no-returns policy**. You can open the terms from the link and read them.
+7. Tick **I have read and agree to the terms and conditions and the cancellation and refund policy**. You can open and read each of them from its link. The **Cancellation and refund policy** link is also under **Amount due**.
 8. Tap **Confirm and pay**. You see **We got your order!** and the **Order number**.
 
 Keep the order number: if you talk to the shop about your order, give them the number.
@@ -90,7 +92,19 @@ After it is accepted the button goes away: talk to the shop's team.
 
 **If the shop cancels your order**, the order page shows the reason.
 
-## 6. Calling the waiter (at a table only)
+## 6. Cancellations and refunds
+
+The full **Cancellation and refund policy** is in the menu and at the foot of every page. In short:
+
+- **Cancelling:** free of charge before the shop accepts the order (section 5).
+- **A wrong, missing or faulty item:** tell the shop within the time the policy gives after you receive your order, on WhatsApp, by phone or at the counter. The shop replaces the item or refunds its price.
+- **If the shop cancels your order:** it refunds you in full.
+- **How the money comes back:** a cash order is refunded in cash at the shop. A card order (once card payment is on) goes back to the same card within the working days the policy gives.
+- **A change of mind after the order is prepared** is not refunded, because food and drinks are made fresh for each order.
+
+![The cancellation and refund policy page](../images/customer-refunds-en.jpg)
+
+## 7. Calling the waiter (at a table only)
 
 1. Tap **🔔 Call Waiter** at the top of the page.
 2. In **Note (optional)**, type what you need if you like, such as "water please".
@@ -101,7 +115,7 @@ You can call once every 5 minutes, during working hours. If you tap sooner, you 
 
 ![Calling the waiter](../images/customer-waiter-en.jpg)
 
-## 7. Rating and ordering again
+## 8. Rating and ordering again
 
 After the order is completed, on the order page:
 
@@ -110,7 +124,7 @@ After the order is completed, on the order page:
 
 ![Rating and Order the same again](../images/customer-rate-en.jpg)
 
-## 8. Offers and points
+## 9. Offers and points
 
 - **Offers:** when an offer is on, an **Offers** section shows at the top of the menu. The item has an **Offer** badge, with the old price crossed out beside the new one.
 - **Points** (when the shop turns them on):
@@ -121,14 +135,14 @@ After the order is completed, on the order page:
 
 ![The points page](../images/customer-points-en.jpg)
 
-## 9. Add the site to your phone and turn on notifications
+## 10. Add the site to your phone and turn on notifications
 
 - **On your home screen:** when the **Add The Line to your Home Screen** card shows, tap **Add**. The site gets an icon like an app. On iPhone: tap Share, then "Add to Home Screen".
 - **Notifications:** on your order page, when **Get a notification?** shows, tap **Turn on notifications**, then allow them on the phone. You are told when your order is confirmed and when it is ready, even if you closed the site.
 
 The site never asks for notifications on your first visit, and only sends news about your own orders.
 
-## 10. Contacting the shop
+## 11. Contacting the shop
 
 - Tap the green **WhatsApp** button at the bottom of the screen.
 - Or open the **Contact** page: type your name, your email or phone, and your message, then send it.
@@ -143,4 +157,5 @@ The site never asks for notifications on your first visit, and only sends news a
 | "The QR session has expired" | Scan the table's code again. |
 | I cannot add an item to the cart | Choose the required options first. If it says Not available, it has run out. |
 | I cannot cancel my order | The shop has accepted it. Message the team on WhatsApp. |
+| An item was wrong or missing | Tell the team on WhatsApp, by phone or at the counter, with your order number (section 6). |
 | I cannot see my orders | Sign in from the cart with your name and phone number, then open **My orders**. |

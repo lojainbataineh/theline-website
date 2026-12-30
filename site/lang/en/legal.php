@@ -1,12 +1,13 @@
 <?php
 
 /*
-| Privacy policy and terms (English), approved by Baianati on 2026-12-29 (docs/LEGAL-DRAFT.md). Same structure as
+| Privacy policy, terms and the cancellation and refund policy (English), approved by Baianati on 2026-12-29; the
+| refund policy replaced the no-returns rule on 2026-12-30 (docs/LEGAL-DRAFT.md). Same structure as
 | lang/ar/legal.php: an item or section with 'when' shows only while that feature is on (App\Shop\LegalText).
 */
 
 return [
-    'updated' => 'Last updated: 29 December 2026',
+    'updated' => 'Last updated: 30 December 2026',
     'version' => 'Version :version',
 
     'privacy' => [
@@ -99,7 +100,7 @@ return [
                 ['text' => 'You can cancel your order yourself on the order page while it is "pending", that is, before the shop accepts it.'],
                 ['text' => 'After that, contact the shop by phone or WhatsApp. The team can cancel the order if it has not started preparing it.'],
             ]],
-            ['id' => 'returns', 'title' => 'Returns and exchanges', 'text' => 'All orders are final. There are no returns or exchanges after you receive your order, including for a change of mind or an unsuitable item, size or option. The exception is an item that is different from your order or clearly faulty; please tell the team as soon as you notice, before you eat or drink it. These terms do not reduce any right given to consumers by Jordanian law.', 'highlight' => true],
+            ['id' => 'refunds', 'title' => 'Cancellations and refunds', 'text' => 'When you can cancel your order, what to do if an item is wrong, missing or faulty, and how we refund you: it is all in the cancellation and refund policy, which is part of these terms.', 'highlight' => true, 'link' => ['route' => 'refunds', 'label' => 'Cancellation and refund policy']],
             ['id' => 'points', 'when' => 'loyalty', 'title' => 'Loyalty points', 'text' => 'You earn points on your completed orders and use them for rewards when ordering, under the points terms. Points have no cash value and cannot be exchanged for money.', 'link' => ['route' => 'points.terms', 'label' => 'Points terms']],
             ['id' => 'general', 'title' => 'General', 'items' => [
                 ['lead' => 'Ratings:', 'text' => 'your rating reaches the shop first and may be published on the About page once the shop approves it, with your first name only. The shop may hide any rating and never edits your words. Please be polite and do not include other people\'s personal details.'],
@@ -108,6 +109,28 @@ return [
                 ['lead' => 'Changes:', 'text' => 'we publish any change on this page with the date of the last update. Each order follows the terms in force when it is confirmed.'],
                 ['lead' => 'Law:', 'text' => 'these terms are governed by Jordanian law, and the competent Jordanian courts decide any dispute.'],
             ]],
+        ],
+    ],
+
+    /*
+    | Cancellation and refund policy (/refund-policy). {COMPLAINT_TIME} and {REFUND_DAYS} are the shop's to decide.
+    */
+    'refunds' => [
+        'title' => 'Cancellation and refund policy',
+        'intro' => 'When you can cancel an order from The Line Coffee House, what happens if an item is wrong, missing or faulty, and how we refund you.',
+        'sections' => [
+            ['id' => 'cancel', 'title' => 'Cancelling an order', 'items' => [
+                ['text' => 'You can cancel your order free of charge on the order page before the shop accepts it, that is, while it is "pending".'],
+                ['text' => 'After the shop accepts it, contact us by phone or WhatsApp.'],
+            ]],
+            ['id' => 'wrong', 'title' => 'Wrong, missing or faulty items', 'text' => 'Tell us within {COMPLAINT_TIME} of receiving your order, on WhatsApp, by phone or at the counter, and we will replace the item or refund its price.', 'contact' => true],
+            ['id' => 'shop-cancel', 'title' => 'Orders the shop cancels', 'text' => 'If the shop cancels your order, we refund it in full.'],
+            ['id' => 'how', 'title' => 'How we refund', 'items' => [
+                ['lead' => 'Cash orders:', 'text' => 'refunded in cash at the shop.'],
+                ['lead' => 'Card orders', 'text' => '(when card payment is active): refunded to the same card within {REFUND_DAYS} working days.'],
+            ]],
+            ['id' => 'mind', 'title' => 'Change of mind', 'text' => 'We do not refund an order because of a change of mind after it is prepared, because food and drinks are made fresh for each order.'],
+            ['id' => 'law', 'title' => 'Your rights under the law', 'text' => 'This policy does not reduce any right given to consumers by Jordanian law.'],
         ],
     ],
 
@@ -123,10 +146,9 @@ return [
         'email' => 'Email:',
     ],
 
-    'no_returns' => 'No returns or exchanges, except for an item that is different from your order or faulty',
-    'no_returns_more' => 'Details',
-    'accept' => 'I have read and agree to the :terms and the :returns',
+    'refunds_link' => 'Cancellation and refund policy',
+    'accept' => 'I have read and agree to the :terms and the :refunds',
     'accept_terms' => 'terms and conditions',
-    'accept_returns' => 'no-returns policy',
-    'accept_required' => 'Please agree to the terms and conditions and the no-returns policy before confirming the order.',
+    'accept_refunds' => 'cancellation and refund policy',
+    'accept_required' => 'Please agree to the terms and conditions and the cancellation and refund policy before confirming the order.',
 ];

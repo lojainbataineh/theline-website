@@ -131,6 +131,12 @@ If an item ran out, tell the shop owner so they turn off **Available** on the pr
 
 ![The cancel reason window](../images/staff-ops-cancel.jpg)
 
+**Refunds (as the site's Cancellation and refund policy says):**
+
+- If the shop cancels an order, the customer gets the full amount back. A cash order is refunded in cash at the shop.
+- If a customer tells you about a wrong, missing or faulty item within the time the policy gives (on WhatsApp, by phone or at the counter): ask for the order number, then replace the item or refund its price.
+- A change of mind after the order is prepared is not refunded. If you are not sure, ask the shop owner.
+
 ## 8. Printing
 
 **Printing is only from the live orders screen or the admin panel. The app does not print.**

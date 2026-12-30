@@ -2,6 +2,8 @@
 
 **Approved by Baianati on 2026-12-29** («Approved, add them»), with orders kept 5 years and contact messages 1 year. The site's texts are in `site/lang/{ar,en}/legal.php`. One line changed after approval: the loyalty points record is not deleted after 5 years, because the balance is counted from it. It is kept while the account exists (this line shows only while points are on). A lawyer still has to approve the texts before launch (BRIEF section 9).
 
+**Changed on 2026-12-30 at Baianati's request:** the no-returns rule (terms section 7, the item sheet line, the checkout box, the receipt) is gone. In its place is a **cancellation and refund policy** on its own page, `/refund-policy` (section D below), linked from terms section 7, the item sheet, the bag, the checkout box, the receipt, the footer and the menus. `{COMPLAINT_TIME}` and `{REFUND_DAYS}` wait for the shop's decision; the shop fills them in the admin («الشروط والأحكام») or the app. The terms version moved to 2026-12-30.
+
 How to read it:
 - Lines marked **[only while …]** show on the site only while that feature is switched on in the admin. Today
   delivery, CliQ and loyalty points are off, so those lines stay hidden. This keeps the pages true when the shop
@@ -222,8 +224,8 @@ Phone: {0798109090} · WhatsApp: {962798109090} · Email: {thelinecoffeehouse@gm
 - تستطيع إلغاء طلبك بنفسك من صفحة الطلب ما دام «قيد الانتظار»، أي قبل أن يقبله المحل.
 - بعد القبول، تواصل مع المحل بالهاتف أو واتساب. يستطيع الفريق إلغاء الطلب إن لم يبدأ تحضيره بعد.
 
-### 7. الإرجاع والاستبدال
-جميع الطلبات نهائية، ولا يوجد إرجاع أو استبدال بعد استلام الطلب، بما في ذلك تغيير الرأي أو اختيار صنف أو حجم أو خيار غير مناسب. يُستثنى من ذلك وصول صنف مختلف عن الطلب أو فيه عيب واضح، ويُرجى إبلاغ الفريق فور ملاحظة ذلك وقبل تناوله. لا تنتقص هذه الشروط من أي حق يمنحه القانون الأردني للمستهلك.
+### 7. الإلغاء والاسترجاع
+متى تستطيع إلغاء طلبك، وماذا تفعل إذا وصلك صنف خاطئ أو ناقص أو فيه عيب، وكيف نُرجع المبلغ: كل ذلك في سياسة الإلغاء والاسترجاع، وهي جزء من هذه الشروط. (رابط إلى القسم D)
 
 ### 8. نقاط الولاء **[فقط عند تشغيلها]**
 تربح نقاطاً على طلباتك المكتملة وتستبدلها بمكافآت عند الطلب، وفق «شروط النقاط» (رابط). النقاط ليس لها قيمة نقدية ولا تُحوَّل إلى مال.
@@ -281,8 +283,8 @@ By using The Line Coffee House's website and ordering from it, you agree to thes
 - You can cancel your order yourself on the order page while it is "pending", that is, before the shop accepts it.
 - After that, contact the shop by phone or WhatsApp. The team can cancel the order if it has not started preparing it.
 
-### 7. Returns and exchanges
-All orders are final. There are no returns or exchanges after you receive your order, including for a change of mind or an unsuitable item, size or option. The exception is an item that is different from your order or clearly faulty; please tell the team as soon as you notice, before you eat or drink it. These terms do not reduce any right given to consumers by Jordanian law.
+### 7. Cancellations and refunds
+When you can cancel your order, what to do if an item is wrong, missing or faulty, and how we refund you: it is all in the cancellation and refund policy, which is part of these terms. (Link to section D)
 
 ### 8. Loyalty points **[only while they are on]**
 You earn points on your completed orders and use them for rewards when ordering, under the "Points terms" (link). Points have no cash value and cannot be exchanged for money.
@@ -302,6 +304,32 @@ Phone: {0798109090} · WhatsApp: {962798109090} · Email: {thelinecoffeehouse@gm
 
 ## C. Short lines for the site (after the OK)
 
-- **Item sheet and bag:** «لا يوجد إرجاع أو استبدال، إلا للصنف المختلف عن الطلب أو المعيب» / "No returns or exchanges, except for an item that is different from your order or faulty", linked to section 7 of the terms.
-- **Checkout box (unticked):** «قرأتُ الشروط والأحكام وسياسة عدم الإرجاع وأوافق عليها» / "I have read and agree to the terms and conditions and the no-returns policy", with links. The server refuses the order without it.
-- **Bottom of the printed receipt:** the same short line.
+- **Item sheet and bag:** a short link «سياسة الإلغاء والاسترجاع» / "Cancellation and refund policy" to /refund-policy. (Until 2026-12-30: a no-returns line.)
+- **Checkout box (unticked):** «قرأتُ الشروط والأحكام وسياسة الإلغاء والاسترجاع وأوافق عليها» / "I have read and agree to the terms and conditions and the cancellation and refund policy", with links. The server refuses the order without it.
+- **Bottom of the printed receipt:** «سياسة الإلغاء والاسترجاع: {the page's address}».
+
+---
+
+## D. Cancellation and refund policy (2026-12-30, page /refund-policy)
+
+Values in `{CAPITALS}` are for the shop to decide. The texts are in `site/lang/{ar,en}/legal.php` under `refunds`.
+
+### سياسة الإلغاء والاسترجاع
+متى تستطيع إلغاء طلبك من ذا لاين كوفي هاوس، وماذا يحدث إذا وصلك صنف خاطئ أو ناقص أو فيه عيب، وكيف نُرجع المبلغ.
+
+1. **إلغاء الطلب:** تستطيع إلغاء طلبك مجاناً من صفحة الطلب قبل أن يقبله المحل، أي ما دام «قيد الانتظار». بعد أن يقبل المحل الطلب، تواصل معنا بالهاتف أو واتساب.
+2. **صنف خاطئ أو ناقص أو فيه عيب:** أخبرنا خلال {COMPLAINT_TIME} من استلام طلبك، على واتساب أو بالهاتف أو على الكاونتر، فنستبدل الصنف أو نُرجع ثمنه. (مع أرقام التواصل)
+3. **الطلبات التي يلغيها المحل:** إذا ألغى المحل طلبك، نُرجع لك المبلغ كاملاً.
+4. **كيف نُرجع المبلغ:** الطلبات المدفوعة نقداً: نُرجع المبلغ نقداً في المحل. الطلبات المدفوعة بالبطاقة (عند تفعيل الدفع بالبطاقة): يعود المبلغ إلى نفس البطاقة خلال {REFUND_DAYS} أيام عمل.
+5. **تغيير الرأي:** لا نُرجع ثمن الطلب إذا تغيّر رأيك بعد تحضيره، لأننا نحضّر الطعام والمشروبات طازجة لكل طلب.
+6. **حقوقك في القانون:** لا تنتقص هذه السياسة من أي حق يمنحه القانون الأردني للمستهلك.
+
+### Cancellation and refund policy
+When you can cancel an order from The Line Coffee House, what happens if an item is wrong, missing or faulty, and how we refund you.
+
+1. **Cancelling an order:** you can cancel your order free of charge on the order page before the shop accepts it, that is, while it is "pending". After the shop accepts it, contact us by phone or WhatsApp.
+2. **Wrong, missing or faulty items:** tell us within {COMPLAINT_TIME} of receiving your order, on WhatsApp, by phone or at the counter, and we will replace the item or refund its price. (With the contact numbers)
+3. **Orders the shop cancels:** if the shop cancels your order, we refund it in full.
+4. **How we refund:** cash orders are refunded in cash at the shop. Card orders (when card payment is active) are refunded to the same card within {REFUND_DAYS} working days.
+5. **Change of mind:** we do not refund an order because of a change of mind after it is prepared, because food and drinks are made fresh for each order.
+6. **Your rights under the law:** this policy does not reduce any right given to consumers by Jordanian law.

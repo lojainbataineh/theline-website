@@ -39,6 +39,7 @@ Route::get('/contact', [PageController::class, 'contact'])->name('contact');
 Route::get('/branches', [PageController::class, 'branches'])->name('branches');
 Route::get('/terms', [PageController::class, 'terms'])->name('terms');
 Route::get('/privacy', [PageController::class, 'privacy'])->name('privacy');
+Route::get('/refund-policy', [PageController::class, 'refunds'])->name('refunds');
 
 // The customer's orders: "my orders" and one order's tracking page (success screen right after placing it)
 Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');

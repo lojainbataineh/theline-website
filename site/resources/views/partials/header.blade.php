@@ -55,5 +55,6 @@
     <a href="{{ route('orders.index') }}">{{ __('shop.my_orders') }}</a>
     <a href="{{ route('terms') }}">{{ __('shop.terms') }}</a>
     <a href="{{ route('privacy') }}">{{ __('shop.privacy') }}</a>
+    <a href="{{ route('refunds') }}">{{ __('legal.refunds_link') }}</a>
   </nav>
 </header>

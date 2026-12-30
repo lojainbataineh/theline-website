@@ -11,7 +11,7 @@ use Filament\Schemas\Schema;
 use Illuminate\Support\Arr;
 
 /**
- * «الشروط والأحكام»: the terms and the privacy policy as the site shows them, in Arabic and English, for the owner to
+ * «الشروط والأحكام»: the terms, the privacy policy and the cancellation and refund policy as the site shows them, in Arabic and English, for the owner to
  * edit. A box left as the automatic text stays automatic (it keeps following the shop's settings); an edited box is
  * shown instead. Changing the terms gives them a new version (the date), saved with every new order.
  */
@@ -44,7 +44,7 @@ class LegalContent extends ContentPage
     public function form(Schema $schema): Schema
     {
         $sections = [];
-        foreach (['terms', 'privacy'] as $page) {
+        foreach (['terms', 'privacy', 'refunds'] as $page) {
             $sections[] = Section::make(__('admin.content.fields.legal.'.$page))->columns(2)->schema(array_map(
                 fn (string $locale) => Textarea::make("content.legal.{$page}.{$locale}")
                     ->label(__('admin.content.in_'.$locale))
@@ -80,8 +80,9 @@ class LegalContent extends ContentPage
             }
         }
 
-        $termsChanged = collect(SiteContent::LOCALES)->contains(
-            fn (string $locale): bool => ($values["content.legal.terms.{$locale}"] ?? '') !== (string) config("shop.content.legal.terms.{$locale}"),
+        $termsChanged = collect(['terms', 'refunds'])->crossJoin(SiteContent::LOCALES)->contains(
+            fn (array $pair): bool => array_key_exists("content.legal.{$pair[0]}.{$pair[1]}", $values)
+                && $values["content.legal.{$pair[0]}.{$pair[1]}"] !== (string) config("shop.content.legal.{$pair[0]}.{$pair[1]}"),
         );
         if ($termsChanged) {
             $values['legal.terms_version'] = now()->toDateString();

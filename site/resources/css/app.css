@@ -488,9 +488,9 @@ a.c-row:hover{border-color:var(--red)}
 .legal-key{border:1px solid var(--red);border-radius:16px;padding:6px 16px 10px;margin-top:22px;background:var(--green-soft,transparent)}
 .legal-contact a{word-break:break-all}
 @media(max-width:600px){.legal{font-size:16px}.legal h2{font-size:18px}.legal-toc{padding:10px 12px}}
-/* the short no-returns line (item sheet, bag, checkout, receipt) */
-.no-returns{font-size:13px;color:var(--stone);line-height:1.6;margin:8px 0 0}
-.no-returns a{color:inherit;text-decoration:underline}
+/* the short link to the cancellation and refund policy (item sheet, bag, checkout) */
+.policy-link{font-size:13px;color:var(--stone);line-height:1.6;margin:8px 0 0}
+.policy-link a{color:inherit;text-decoration:underline}
 .terms-ok{display:flex;gap:10px;align-items:flex-start;margin:12px 0 4px;font-size:14.5px;line-height:1.6;cursor:pointer}
 .terms-ok input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--red)}
 .terms-ok a{text-decoration:underline}

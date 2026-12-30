@@ -54,6 +54,7 @@ final class SiteContent
         'legal' => [
             'terms' => ['legal.terms.title', 20000],
             'privacy' => ['legal.privacy.title', 20000],
+            'refunds' => ['legal.refunds.title', 20000],
         ],
     ];
 

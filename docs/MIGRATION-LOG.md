@@ -26,7 +26,10 @@ What changes from one shop to the next, in the placeholders of Baianati's migrat
 | {POINTS_REDEEM} | «تبديل النقاط» OFF at first; default way every 1 point = 0.250 JOD, no limits; rewards stay on (BRIEF 8.17) |
 | {LEGAL_KEEP} | Orders 5 years, contact messages 1 year, sessions 2 hours idle (BRIEF 8.13) |
 | {DATA_LAW} | Jordan's Personal Data Protection Law No. 24 of 2023 |
-| {RETURNS_POLICY} | No returns or exchanges after receiving, except an item different from the order or faulty (BRIEF 8.13) |
+| {RETURNS_POLICY} | Cancellation and refund policy on its own page (/refund-policy) since 2026-12-30: free cancel before acceptance; wrong, missing or faulty items replaced or refunded within {COMPLAINT_TIME}; shop cancellations refunded in full; cash refunds at the shop, card refunds within {REFUND_DAYS} working days; no refund for a change of mind after preparation (BRIEF 8.13). Until then: no returns or exchanges except a wrong or faulty item |
+| {COMPLAINT_TIME} | Not decided yet: how long after receiving an order the customer may report a wrong, missing or faulty item (the shop fills it in the admin) (new placeholder) |
+| {REFUND_DAYS} | Not decided yet: working days for a card refund, once card payment is active (the shop fills it in the admin) (new placeholder) |
+| {REFUNDS_LINK} | «سياسة الإلغاء والاسترجاع» / "Cancellation and refund policy" (new placeholder) |
 | {ORDERS_PER_MONTH} | 11 in 30 days (105.50 JOD, average 9.59 JOD); 69 since 21 Jun 2026 |
 | {NOT_ACTIVE_YET} | WhatsApp code sign-in, home delivery and the map, online payment, discount codes: the user guides mark them «غير مفعّل بعد» / "not active yet" (new placeholder) |
 | {SITE_URL} | https://theline.baianati.com (the shop keeps this address for now; the website QR code holds it) |
@@ -2826,3 +2829,46 @@ Branch `guide-in-app` from master 3b7d79d. Not a protocol step: it builds on the
 
 ### Reusable prompt (template)
 > Make {SHOP_NAME}'s user guides fuller (the same sections, more steps and explanation, every label and claim checked in the code) and put them in the team app: «دليل الاستخدام» in the side menu opens a site page that shows the owner's guide to the owner (with a tab to the staff guide) and the staff guide to staff, in the app's language, through a signed two-hour link from the API (no password). Copy the guides into the site so it deploys without docs/, test that the copies match, end the page with Baianati's credit line, document the API, rebuild the PDFs, and check on the emulator against the local site. Local commits only.
+
+## Legal follow-up — a cancellation and refund policy in place of the no-returns rule
+
+Branch `refund-policy` from master e45eb5c. Not a protocol step: it changes BRIEF 8.13 (the no-returns line) at Baianati's request, 2026-12-30.
+
+### Prompt (in full)
+> 2. Refund, return and cancellation policy, on its own page. Remove the "no returns" rule everywhere it appears: the terms, the item sheet line under each product, the checkout, the points terms, the app if it shows it, and the guides in docs/user-guide (rebuild the PDFs). Search the whole project for it in Arabic and English and show me every place. Replace it with this policy, in Arabic and English:
+> - Cancelling: the customer can cancel free of charge before the shop accepts the order (as the site already does).
+> - Wrong, missing or bad items: the customer tells the shop within {COMPLAINT_TIME} of receiving the order (WhatsApp, phone or at the counter); the shop replaces the item or refunds its price.
+> - Orders the shop cancels: refunded in full.
+> - Refunds: cash orders in cash at the shop; card orders (when card payment is active) back to the same card within {REFUND_DAYS} working days.
+> - Change of mind after the order is prepared is not refunded, because food and drinks are made fresh for each order.
+> Use {PLACEHOLDER}s for values the shop must decide and list them for me. On the item sheet and the checkout, replace the old line with a short link "سياسة الإلغاء والاسترجاع | Cancellation and refund policy".
+
+### Where the rule was (search in Arabic and English)
+- `site/lang/ar|en/legal.php`: terms section `returns` ("جميع الطلبات نهائية…" / "All orders are final…") and the keys `no_returns`, `no_returns_more`, `accept_returns`, `accept_required`.
+- `site/resources/js/shop.js` (item sheet line), `layouts/shop.blade.php` (its strings and `routes.returns`), `livewire/checkout.blade.php` (bag line and accept box), `ops/print.blade.php` (receipt), `app.css` (`.no-returns`).
+- Tests: `LegalPagesTest`, `PagesTest`, `SiteContentAndBranchesTest`.
+- Docs: `LEGAL-DRAFT.md` (§7 ar/en, section C), `BRIEF.md` 8.13, this log's `{RETURNS_POLICY}` row, the customer guides' checkbox label.
+- Not present: the points terms (`lang/*/loyalty.php`) and the app (its «لا يمكن استرجاعها» lines are delete dialogs, unrelated).
+
+### What was produced
+- **A third legal page `/refund-policy`** (`route('refunds')`, `PageController::refunds`, `pages/refunds.blade.php` on `partials.legal-page`), from `lang/*/legal.php` `refunds`: cancelling, wrong / missing / faulty items (with the contact numbers), orders the shop cancels, how we refund (cash; card "when card payment is active"), change of mind, rights under Jordanian law. `{COMPLAINT_TIME}` and `{REFUND_DAYS}` stand in the text as written.
+- **Terms section 7** is now «الإلغاء والاسترجاع» / "Cancellations and refunds" (id `refunds`), pointing to the policy as part of the terms.
+- **Short link** «سياسة الإلغاء والاسترجاع» / "Cancellation and refund policy" (`.policy-link`) on the item sheet and under the bag's amount due; the checkout box reads «قرأتُ الشروط والأحكام وسياسة الإلغاء والاسترجاع وأوافق عليها» with both links; the receipt prints the policy's name and address.
+- **Links** in the footer and the mobile menu. Not in the desktop top bar: at 1320 px a tenth link made every link wrap onto two lines.
+- **A setting**: the shop edits the policy in the web admin («الشروط والأحكام», `LegalContent`) and in the app (`LegalScreen`, a third section), through `content.legal.refunds.{ar,en}` and the settings API. Changing the terms or the policy gives a new terms version; the help text in both tells the shop to replace the two placeholders. `terms_version` → 2026-12-30.
+- **Docs**: LEGAL-DRAFT (§7, section C, a new section D with the policy), BRIEF 8.13 (from / to / why row), this log's signature sheet (`{RETURNS_POLICY}` updated, `{COMPLAINT_TIME}` and `{REFUND_DAYS}` added).
+- **Guides**: customer — the policy link on the item sheet and checkout, the new checkbox label, a new section 6 «الإلغاء والاسترجاع» with a screenshot, a common problem; owner §14 — the policy in the legal list and how to fill the two values; staff — how refunds work. Four screenshots retaken, two added; the six PDFs and the site copy rebuilt.
+- **Tests**: site — the policy page in both languages, the terms point to it, the shop fills it and the version changes, no lang file keeps the old wording, links in the menu, footer, item sheet, bag, accept box and receipt (473 tests: 472 passed on the full run; the one failure was a one-second timing race in `AdminAppLoginTest` that passes alone and is unrelated). App — `refund_policy_test.dart`; analyze clean, 82 passed.
+
+### Problems and fixes
+- The storefront config JSON escapes quotes as `\u0022`: the test asserts on the escaped form.
+- A settings API call leaves the test in English: set the locale back before reading the Arabic page.
+- The desktop top bar had no room for a third legal link; the policy stays reachable from the footer, the mobile menu, the terms and every ordering step.
+- The phone was not connected over adb at the end, so only the emulator got the new build; install `theline-dashboard-lan-debug.apk` on the phone when it is back.
+
+### For the next shop's migration
+- Ship the refund policy as its own legal page from the start, with the shop's open values as placeholders the admin can fill, rather than a one-line no-returns rule.
+- Any new header link: check the desktop bar at its narrowest desktop width before adding it.
+
+### Reusable prompt (template)
+> Replace {SHOP_NAME}'s no-returns rule with a cancellation and refund policy on its own page, in Arabic and English. Search the whole project (terms, item sheet, checkout, receipt, points terms, app, guides, docs) and list every place. Policy: free cancelling before the shop accepts; wrong, missing or faulty items reported within {COMPLAINT_TIME} are replaced or refunded; orders the shop cancels are refunded in full; cash refunds at the shop, card refunds to the same card within {REFUND_DAYS} working days; no refund for a change of mind after preparation. Make it a legal page the shop edits in the web admin and the app (a change gives a new terms version), point the terms to it, put a short "{REFUNDS_LINK}" link on the item sheet, the bag and the checkout box, print its address on the receipt, update the guides and rebuild the PDFs, add tests, and list the placeholders for the shop.

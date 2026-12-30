@@ -1,5 +1,5 @@
 {{-- A legal page from App\Shop\LegalText: numbered sections, each with a paragraph, a list and a closing note.
-     Section ids are anchors (/terms#returns). --}}
+     Section ids are anchors (/terms#refunds). --}}
 <main class="pg">
   <div class="wrap legal">
     <h1 class="d-m pg-title">{{ $legal['title'] }}</h1>

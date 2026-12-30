@@ -76,4 +76,12 @@ class PageController extends Controller
     {
         return view('pages.privacy', ['legal' => LegalText::page('privacy')]);
     }
+
+    /**
+     * «سياسة الإلغاء والاسترجاع»: part of the terms, on a page of its own so the item sheet and checkout can link it.
+     */
+    public function refunds(): View
+    {
+        return view('pages.refunds', ['legal' => LegalText::page('refunds')]);
+    }
 }

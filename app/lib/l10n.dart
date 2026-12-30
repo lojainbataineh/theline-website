@@ -508,10 +508,11 @@ const _strings = <String, Map<String, String>>{
   'cf_footer_rights': {'ar': 'سطر الحقوق', 'en': 'Rights line'},
   'legal_terms': {'ar': 'الشروط والأحكام', 'en': 'Terms and conditions'},
   'legal_privacy': {'ar': 'سياسة الخصوصية', 'en': 'Privacy policy'},
+  'legal_refunds': {'ar': 'سياسة الإلغاء والاسترجاع', 'en': 'Cancellation and refund policy'},
   'legal_reset': {'ar': 'استعادة النص التلقائي', 'en': 'Back to the automatic text'},
   'legal_help': {
-    'ar': 'هذا هو النص المعروض على الموقع حالياً. «## » في أول السطر = عنوان قسم، و«- » = نقطة. إذا لم تعدّل النص فإنه يتحدّث تلقائياً مع إعدادات المحل. تعديل الشروط يمنحها نسخة جديدة بتاريخ اليوم.',
-    'en': 'This is the text on the site now. "## " at the start of a line is a section title, "- " is a point. Untouched, it keeps following the shop\'s settings. Changing the terms gives them a new version dated today.',
+    'ar': 'هذا هو النص المعروض على الموقع حالياً. «## » في أول السطر = عنوان قسم، و«- » = نقطة. إذا لم تعدّل النص فإنه يتحدّث تلقائياً مع إعدادات المحل. تعديل الشروط أو سياسة الإلغاء والاسترجاع يمنح الشروط نسخة جديدة بتاريخ اليوم. في سياسة الإلغاء والاسترجاع، اكتب مكان {COMPLAINT_TIME} و{REFUND_DAYS} ما يقرره المحل.',
+    'en': 'This is the text on the site now. "## " at the start of a line is a section title, "- " is a point. Untouched, it keeps following the shop\'s settings. Changing the terms or the cancellation and refund policy gives the terms a new version dated today. In the refund policy, replace {COMPLAINT_TIME} and {REFUND_DAYS} with what the shop decides.',
   },
   'branch_add': {'ar': 'إضافة فرع', 'en': 'Add branch'},
   'branch_edit': {'ar': 'تعديل الفرع', 'en': 'Edit branch'},

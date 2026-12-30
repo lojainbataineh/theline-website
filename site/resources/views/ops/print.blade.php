@@ -87,8 +87,8 @@
     @include('partials.loyalty-invoice', ['inv' => $inv, 'locale' => 'ar'])
   @endif
   <p class="c" style="margin-top:10px">{{ strtoupper($o->reference) }}</p>
-  {{-- No returns (terms section 7), at the bottom of every receipt --}}
-  <p class="c" style="margin-top:6px;font-size:11px">{{ __('legal.no_returns', [], 'ar') }}</p>
+  {{-- The cancellation and refund policy's address, at the bottom of every receipt --}}
+  <p class="c" style="margin-top:6px;font-size:11px">{{ __('legal.refunds_link', [], 'ar') }}: <span dir="ltr">{{ route('refunds') }}</span></p>
   <div class="no-print"><button type="button" onclick="window.print()">{{ __('ops.print') }}</button></div>
 <x-powered-by on="light" />
 </body>
