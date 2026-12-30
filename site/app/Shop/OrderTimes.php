@@ -69,7 +69,7 @@ final class OrderTimes
     {
         $channel = $channel instanceof OrderChannel ? $channel : OrderChannel::tryFrom($channel);
         $kitchen = self::slowest($products);
-        $busy = ShopStatus::current()->extraMinutes;
+        $busy = ShopStatus::current()->activeExtraMinutes();
         $drive = null;
         $handover = 0;
 

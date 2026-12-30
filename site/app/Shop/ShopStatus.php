@@ -116,9 +116,35 @@ final readonly class ShopStatus
         return $receiving ? ShopState::Open : ShopState::Paused;
     }
 
+    /** The team's switch: false only while paused. The working hours are separate (closedBy). */
     public function acceptsOrders(): bool
     {
         return $this->state->acceptsOrders();
+    }
+
+    /**
+     * What closes ordering now: 'pause' (the team's pause wins while it is on), 'hours' (outside the working hours,
+     * or past "stop orders N minutes before closing"), or null when the site takes orders.
+     */
+    public function closedBy(): ?string
+    {
+        return match (true) {
+            ! $this->acceptsOrders() => 'pause',
+            ! OpeningHours::takesOrders() => 'hours',
+            default => null,
+        };
+    }
+
+    /** The site takes orders now: not paused and inside the hours. */
+    public function takesOrders(): bool
+    {
+        return $this->closedBy() === null;
+    }
+
+    /** The busy minutes, only while orders come in. */
+    public function activeExtraMinutes(): int
+    {
+        return $this->takesOrders() ? $this->extraMinutes : 0;
     }
 
     /**
@@ -132,13 +158,23 @@ final readonly class ShopStatus
     /**
      * What the API and the storefront scripts read.
      *
-     * @return array{status: string, accepts_orders: bool, extra_minutes: int, ends_at: ?string, changed_by: ?string, changed_at: ?string}
+     * `accepts_orders` stays the team's switch for older app builds; `takes_orders` and `closed_by` add the hours.
+     *
+     * @return array<string, mixed>
      */
     public function toArray(): array
     {
+        $closedBy = $this->closedBy();
+
         return [
             'status' => $this->state->value,
             'accepts_orders' => $this->acceptsOrders(),
+            'takes_orders' => $closedBy === null,
+            'closed_by' => $closedBy,
+            'hours_open' => OpeningHours::isOpen(),
+            'opens_at' => $closedBy === 'hours' ? OpeningHours::opensAt()?->toIso8601String() : null,
+            'opens_label' => $closedBy === 'hours' ? OpeningHours::opensLabel() : null,
+            'closes_at' => OpeningHours::closesAt()?->toIso8601String(),
             'extra_minutes' => $this->extraMinutes,
             'ends_at' => $this->endsAt?->toIso8601String(),
             'changed_by' => $this->changedBy,

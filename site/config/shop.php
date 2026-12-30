@@ -64,6 +64,25 @@ return [
     | minutes_per_km when Google does not answer) and handover_minutes. A busy shop's extra minutes are added on top.
     | The team accepts with that number or changes it with −5 / +5.
     */
+    /*
+    | Working hours (protocol Step 10, item 10), Asia/Amman. 09:00 to 02:00 every day, from the Instagram bio; the
+    | shop has not confirmed them. An end at or before the start runs past midnight. Orders stop
+    | stop_before_minutes before closing. Outside the hours the menu stays open and the server refuses orders and
+    | waiter calls; the team's pause still wins, and busy keeps working inside the hours.
+    */
+    'hours' => [
+        'days' => [
+            ['day' => 'sat', 'open' => true, 'from' => '09:00', 'until' => '02:00'],
+            ['day' => 'sun', 'open' => true, 'from' => '09:00', 'until' => '02:00'],
+            ['day' => 'mon', 'open' => true, 'from' => '09:00', 'until' => '02:00'],
+            ['day' => 'tue', 'open' => true, 'from' => '09:00', 'until' => '02:00'],
+            ['day' => 'wed', 'open' => true, 'from' => '09:00', 'until' => '02:00'],
+            ['day' => 'thu', 'open' => true, 'from' => '09:00', 'until' => '02:00'],
+            ['day' => 'fri', 'open' => true, 'from' => '09:00', 'until' => '02:00'],
+        ],
+        'stop_before_minutes' => 0,
+    ],
+
     'times' => [
         'item_minutes' => 5,
         'minutes_per_km' => 3,

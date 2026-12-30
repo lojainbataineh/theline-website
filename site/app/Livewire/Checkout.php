@@ -16,6 +16,7 @@ use App\Shop\Loyalty\Rewards;
 use App\Shop\Loyalty\Rule as LoyaltyRule;
 use App\Shop\Maps\DrivingDistance;
 use App\Shop\Money;
+use App\Shop\OpeningHours;
 use App\Shop\OrderTimes;
 use App\Shop\PlaceOrder;
 use App\Shop\ShopStatus;
@@ -308,8 +309,12 @@ class Checkout extends Component
 
         $status = ShopStatus::current();
 
-        if (! $status->acceptsOrders()) {
+        // The pause wins; outside the working hours the server refuses too (protocol Step 10, item 10)
+        if ($status->closedBy() === 'pause') {
             throw ValidationException::withMessages(['closed' => __('orders.closed')]);
+        }
+        if ($status->closedBy() === 'hours') {
+            throw ValidationException::withMessages(['closed' => __('hours.refused', ['when' => OpeningHours::opensLabel()])]);
         }
 
         if ($status->extraMinutes !== $this->busySeen) {
@@ -562,7 +567,12 @@ class Checkout extends Component
             'methods' => $this->methods(),
             'unit' => TableSession::current(),
             'pricing' => app(DeliveryPricing::class),
-            'receiving' => ($status = ShopStatus::current())->acceptsOrders(),
+            'receiving' => ($status = ShopStatus::current())->takesOrders(),
+            'closedNote' => match ($status->closedBy()) {
+                'pause' => __('orders.closed'),
+                'hours' => __('hours.refused', ['when' => OpeningHours::opensLabel()]),
+                default => null,
+            },
             'busyExtra' => $this->busySeen = $status->extraMinutes,
         ])->extends('layouts.shop', ['title' => __('checkout.title'), 'page' => 'checkout'])->section('content');
     }

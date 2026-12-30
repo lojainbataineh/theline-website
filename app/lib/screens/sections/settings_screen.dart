@@ -7,6 +7,7 @@ import '../../state/app_state.dart';
 import '../../theme.dart';
 import '../../widgets/common.dart';
 import '../../widgets/list_states.dart';
+import '../../widgets/form_fields.dart';
 import '../../widgets/powered_by.dart';
 
 /// One field of a settings page, by its dotted key (docs/API.md, "Settings").
@@ -16,6 +17,7 @@ class SettingField {
   const SettingField.number(this.key, this.label, {this.hint}) : kind = 'number', ltr = true, lines = 1;
   const SettingField.heading(this.label) : key = '', kind = 'heading', hint = null, ltr = false, lines = 1;
   const SettingField.bands(this.key, this.label, {this.hint}) : kind = 'bands', ltr = true, lines = 1;
+  const SettingField.hours(this.key, this.label, {this.hint}) : kind = 'hours', ltr = true, lines = 1;
 
   final String key;
   final String label;
@@ -44,6 +46,14 @@ const deliveryFields = [
   SettingField.number('delivery.origin.lat', 'branch_lat', hint: 'branch_pin_example'),
   SettingField.number('delivery.origin.lng', 'branch_lng', hint: 'branch_pin_example'),
   SettingField.text('delivery.origin.address', 'dl_origin_address'),
+];
+
+/// Working hours (protocol Step 10, item 10), the web admin's «ساعات العمل» page.
+const hoursFields = [
+  SettingField.heading('hours_week'),
+  SettingField.hours('hours.days', 'hours_week', hint: 'hours_hint'),
+  SettingField.heading('hours_stop_h'),
+  SettingField.number('hours.stop_before_minutes', 'hours_stop', hint: 'hours_stop_hint'),
 ];
 
 /// Order times (protocol Step 10, item 12), the web admin's «أوقات الطلبات» page.
@@ -312,6 +322,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
             _dirty = true;
           }),
         );
+      case 'hours':
+        return _Hours(
+          days: ((readPath(data, field.key) as List?) ?? const []).map((d) => (d as Map).cast<String, dynamic>()).toList(),
+          hint: field.hint == null ? null : tr(context, field.hint!),
+          onChanged: (days) => setState(() {
+            writePath(data, field.key, days);
+            _dirty = true;
+          }),
+        );
       case 'toggle':
         return Card(
           margin: const EdgeInsets.only(bottom: 8),
@@ -426,6 +445,78 @@ class _Bands extends StatelessWidget {
         icon: const Icon(Icons.add),
         label: Text(tr(context, 'dl_add_band')),
       ),
+    ],
+  );
+}
+
+/// The week's working hours: one card per day with «مفتوح» / «مغلق» chips and big «من» / «إلى» time buttons. An end
+/// before the start runs past midnight (09:00 to 02:00).
+class _Hours extends StatelessWidget {
+  const _Hours({required this.days, required this.onChanged, this.hint});
+
+  final List<Map<String, dynamic>> days;
+  final ValueChanged<List<Map<String, dynamic>>> onChanged;
+  final String? hint;
+
+  void _set(int index, String key, dynamic value) {
+    final next = [for (final d in days) {...d}];
+    next[index][key] = value;
+    onChanged(next);
+  }
+
+  Future<void> _pick(BuildContext context, int index, String key) async {
+    final parts = '${days[index][key] ?? '09:00'}'.split(':');
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: int.tryParse(parts.first) ?? 9, minute: int.tryParse(parts.last) ?? 0),
+      builder: (context, child) => MediaQuery(data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true), child: child!),
+    );
+    if (picked != null) _set(index, key, '${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}');
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      if (hint != null) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(hint!, style: const TextStyle(color: Brand.ash))),
+      for (final (index, day) in days.indexed)
+        Card(
+          margin: const EdgeInsets.only(bottom: 8),
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(child: Text(tr(context, 'day_${day['day']}'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800))),
+                    ChoiceChips<bool>(
+                      choices: [(true, tr(context, 'day_open')), (false, tr(context, 'day_closed'))],
+                      value: day['open'] == true,
+                      onChanged: (open) => _set(index, 'open', open),
+                    ),
+                  ],
+                ),
+                if (day['open'] == true) ...[
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      for (final (key, label) in [('from', 'day_from'), ('until', 'day_until')]) ...[
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: () => _pick(context, index, key),
+                            child: Text('${tr(context, label)}  ${day[key] ?? '--:--'}'),
+                          ),
+                        ),
+                        if (key == 'from') const SizedBox(width: 10),
+                      ],
+                    ],
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
     ],
   );
 }

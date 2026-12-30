@@ -23,7 +23,7 @@
     @endif
 
     @unless ($receiving)
-      <p class="closed-note" role="status">{{ __('orders.closed') }}</p>
+      <p class="closed-note" role="status">{{ $closedNote }}</p>
     @endunless
     @if ($receiving && $busyExtra > 0)
       <p class="busy-note" role="status">{{ __('status.busy_note', ['n' => $busyExtra]) }}</p>

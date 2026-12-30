@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\WaiterCall;
+use App\Shop\OpeningHours;
 use App\Shop\Push\StaffPush;
 use App\Shop\TableSession;
 use Illuminate\Http\JsonResponse;
@@ -19,7 +20,7 @@ class WaiterCallController extends Controller
         $session = $this->tableSession();
 
         return response()->json([
-            'policy_allows_waiter' => (bool) $session,
+            'policy_allows_waiter' => (bool) $session && OpeningHours::isOpen(),
             'cooldown_remaining_seconds' => $session ? $this->cooldown($request, $session) : 0,
         ]);
     }
@@ -29,6 +30,12 @@ class WaiterCallController extends Controller
         $session = $this->tableSession();
 
         abort_unless($session, 403);
+
+        // Outside the working hours nobody is there to come (protocol Step 10, item 10); the team's pause does not stop
+        // calls from guests already seated.
+        if (! OpeningHours::isOpen()) {
+            return response()->json(['message' => __('hours.waiter_refused')], 423);
+        }
 
         $data = $request->validate(['note' => ['nullable', 'string', 'max:1000']]);
         $wait = $this->cooldown($request, $session);
