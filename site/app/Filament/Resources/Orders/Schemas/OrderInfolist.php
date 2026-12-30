@@ -78,7 +78,7 @@ class OrderInfolist
 
                 // Loyalty points and the reward (FEATURE-REVIEW item 13); hidden for orders placed while points were off
                 Section::make(__('loyalty.admin.order_section'))->columns(3)
-                    ->visible(fn (Order $record): bool => $record->hasLoyalty() || $record->reward !== null)
+                    ->visible(fn (Order $record): bool => $record->hasLoyalty() || $record->reward !== null || (int) $record->points_redeemed > 0)
                     ->schema([
                         TextEntry::make('loyalty_points')->label(__('loyalty.admin.order_points'))
                             ->formatStateUsing(fn ($state, Order $record): string => __('loyalty.points', ['n' => (int) $state]).' — '.self::pointsState($record)),
@@ -87,6 +87,9 @@ class OrderInfolist
                         TextEntry::make('reward_points')->label(__('loyalty.admin.order_spent'))
                             ->formatStateUsing(fn ($state, Order $record): string => __('loyalty.points', ['n' => (int) $state]).' · '.Money::format((float) $record->reward_value))
                             ->visible(fn (Order $record): bool => $record->reward !== null),
+                        TextEntry::make('points_redeemed')->label(__('loyalty.redeem.admin_order'))
+                            ->formatStateUsing(fn ($state, Order $record): string => $record->pointsDiscountLabel().': −'.Money::format((float) $record->points_discount))
+                            ->visible(fn (Order $record): bool => (int) $record->points_redeemed > 0),
                     ]),
 
                 Section::make(__('admin.order.car'))->columns(2)
@@ -118,7 +121,8 @@ class OrderInfolist
                             ->visible(fn (Order $record): bool => $record->channel === OrderChannel::Delivery),
                         TextEntry::make('person_fee')->label(__('admin.order.person_fee'))->formatStateUsing($money)
                             ->visible(fn (Order $record): bool => (float) $record->person_fee > 0),
-                        TextEntry::make('discount')->label(__('admin.order.discount'))->formatStateUsing($money),
+                        TextEntry::make('discount')->label(__('admin.order.discount'))->formatStateUsing($money)
+                            ->helperText(fn (Order $record): ?string => (int) $record->points_redeemed > 0 ? $record->pointsDiscountLabel().': −'.Money::format((float) $record->points_discount) : null),
                         TextEntry::make('total')->label(__('admin.order.total'))->formatStateUsing($money)->weight('bold')->size('lg')->color('primary'),
                     ]),
                 ]),

@@ -181,6 +181,11 @@ Fields that depend on the order:
   Otherwise `{ "points": 2, "state": "pending|added|none", "reward": null | { "name", "type", "points", "value" } }`.
   `points` were counted after offers and the reward, never on the per-person fee (nor delivery, unless the shop
   turns that on); `state` is `added` once the order is completed and `none` when it was cancelled.
+  With «تبديل النقاط» it also carries `redeem`: `null` or `{ "points": 20, "discount": 5.0, "label": "خصم نقاط الولاء
+  (20 نقطة)", "mode": "value|steps", "returned": false }` (`returned` once cancelled), and `balance`: the
+  customer's points now, on `GET /orders/{order}` only (null in lists and for guests). `loyalty` is also present
+  when only points were used. `totals.discount` stays the whole discount; `totals.points_discount` is the points
+  part and `totals.other_discount` the rest.
 - **`terms`** (from the legal-pages step): `{ "version": "2026-12-29", "accepted_at": "…" }`, the terms version the
   customer agreed to at checkout, or `null` on older orders. Older apps ignore it.
 - **Lines** also carry `reward` (`true` on a free reward item, priced 0.00) and `list_price` (the price before an
@@ -545,7 +550,8 @@ cancelled orders are left out of sales.
 `top_products` holds the 5 best sellers of the last 30 days by quantity.
 
 From the loyalty step, `today` and `last_30_days` also carry `offer_discounts` (sale prices: original price minus
-paid price on the lines), `reward_discounts` (the value of points rewards used) and `rewards_used`. Older apps
+paid price on the lines), `reward_discounts` (the value of points rewards used) and `rewards_used`. From «تبديل
+النقاط» they also carry `points_discounts` (JOD), `points_redeemed` (points) and `points_orders`. Older apps
 ignore them.
 
 ---
@@ -742,6 +748,16 @@ read it as `false`). Points are a ledger: the balance is always the sum of its r
   "example": "5.00 د.أ ← 1 نقطة · …", "delivery_enabled": false }`.
 - `PUT /loyalty/settings`: the same `data` shape. `amount` 0.10–1000 JOD, `points` 1–1000. Answers like GET.
   A change applies to new orders only: each order keeps the rule it was placed under.
+- «تبديل النقاط» (BRIEF 8.17) in the same `loyalty` object, all optional in a PUT (an older build that leaves them out
+  changes nothing of them): `"rewards_enabled": true`, `"redeem": { "enabled": false, "mode": "value|steps",
+  "value": { "points": 1, "jod": 0.25 }, "steps": [ { "points": 20, "kind": "amount|percent", "amount": 2,
+  "percent": null, "max": null } ], "min_points": null, "max_share": null }`. `value.points` 1–1000, `value.jod`
+  0.001–100; a step's `points` 1–100000 and distinct, `amount` 0.05–1000, `percent` 1–100 with `max` 0.05–1000
+  required; `min_points` 1–100000 or null; `max_share` 1–100 or null; the steps way needs a step when switched on.
+  Errors come on the dotted key (`loyalty.redeem.steps.0.max`). GET also answers `redeem_example`, `redeem_costs`
+  (`[ { "label", "text", "warn" } ]`) and `redeem_warn` (text or null). Every save is logged with `source: app`.
+- `POST /loyalty/redeem-preview` `{ "earn_amount", "earn_points", "mode", "value_points", "value_jod", "steps" }`
+  (any left out = saved value): `{ "data": { "example", "costs", "warn" } }` for the values being typed; saves nothing.
 - `GET /loyalty/example?amount=5&points=1`: `{ "data": { "text": "…" } }`, the example line for 5, 9.60, 12.50 and
   30 JOD, counted as orders are.
 - `GET /loyalty/rewards`: in order. `{ "data": [ {Reward} ], "types": [ { "value", "label" } ] }`. `free_delivery`
@@ -761,7 +777,9 @@ read it as `false`). Points are a ledger: the balance is always the sum of its r
   "type": "earn|reserve|spend|release|reverse|adjust", "type_label", "points", "order_number", "reason", "by",
   "at" } ] } }`. `pending` is the points of the customer's open orders.
 - `GET /loyalty/adjustments` («سجل التعديلات»): manual changes, newest first, 30 a page: `{ "data": [ { "id",
-  "points", "reason", "by", "at", "customer": { "id", "name", "phone" } } ], "meta" }`.
+  "points", "reason", "by", "at", "customer": { "id", "name", "phone" } } ], "meta" }`. Page 1 also carries
+  `setting_changes` («سجل تغييرات الإعدادات», the last 30): `[ { "id", "by", "source": "admin|app", "at",
+  "changes": [ { "key", "from", "to" } ] } ]`.
 - `GET /loyalty/balances?q=` («نقاط ولاء العملاء»): customers with a points record, highest balance first, 30 a page:
   `{ "data": [ { "id", "name", "phone", "balance", "last_at" } ], "meta" }`; `q` searches the name or phone.
 - `POST /customers/{id}/loyalty/adjust` `{ "points": -5, "reason": "…", "key": "<uuid v4>" }`: a manual change,

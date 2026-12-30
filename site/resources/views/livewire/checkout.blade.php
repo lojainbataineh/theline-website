@@ -128,6 +128,49 @@
               </div>
             @endif
 
+            @if ($loyalty['redeem'] && $loyalty['redeem']['balance'] > 0)
+              {{-- «تبديل النقاط»: nothing is used unless the customer picks it; the server works the discount out again --}}
+              @php($rd = $loyalty['redeem'])
+              <div class="co-box pts-redeem" wire:key="pts-redeem">
+                <label class="pts-use">
+                  <input type="checkbox" wire:model.live="usePoints">
+                  <span><b>{{ __('loyalty.redeem.use_points') }}</b> <small class="pts-bal">{{ __('loyalty.your_balance', ['n' => $rd['balance']]) }}</small></span>
+                </label>
+                @if ($usePoints)
+                  @if ($rd['mode'] === 'value')
+                    <p class="hint">{{ $rd['value_label'] }}</p>
+                    <div class="rw-pick">
+                      <label class="rcard"><input type="radio" value="all" wire:model.live="pointsWay"><span class="rc-t"><b>{{ __('loyalty.redeem.all_points', ['n' => $rd['balance']]) }}</b></span></label>
+                      <label class="rcard"><input type="radio" value="some" wire:model.live="pointsWay"><span class="rc-t"><b>{{ __('loyalty.redeem.some_points') }}</b></span></label>
+                    </div>
+                    @if ($pointsWay === 'some')
+                      <label class="field"><span>{{ __('loyalty.redeem.points_input') }}</span>
+                        <input type="number" inputmode="numeric" min="1" max="{{ $rd['balance'] }}" wire:model.live.debounce.500ms="pointsCount">
+                      </label>
+                    @endif
+                  @else
+                    <div class="rw-pick">
+                      @foreach ($rd['steps'] as $step)
+                        <label class="rcard @unless ($step['reached']) off @endunless" wire:key="pst-{{ $step['points'] }}">
+                          <input type="radio" value="{{ $step['points'] }}" wire:model.live="pointsStep" @disabled(! $step['reached'])>
+                          <span class="rc-t"><b>{{ $step['label'] }}</b><small>{{ $step['reached'] ? __('loyalty.redeem.reached') : __('loyalty.redeem.need_more', ['n' => $step['left']]) }}</small></span>
+                        </label>
+                      @endforeach
+                    </div>
+                  @endif
+                  @error('points') <p class="field-err">{{ $message }}</p> @enderror
+                  @if ($loyalty['quote']->redeemPoints > 0)
+                    <div class="pts-preview" role="status">
+                      <p><span>{{ __('loyalty.redeem.discount_now') }}</span><b>−{{ $money($totals['points_discount']) }}</b></p>
+                      <p><span>{{ __('loyalty.redeem.points_left', ['n' => $rd['left_after']]) }}</span></p>
+                      <p class="pts-new"><span>{{ __('loyalty.redeem.new_total') }}</span><b>{{ $money($totals['due']) }}</b></p>
+                    </div>
+                  @endif
+                  <p class="hint">{{ __('loyalty.redeem.items_only') }}</p>
+                @endif
+              </div>
+            @endif
+
             <h2 class="co-h2">{{ __('checkout.pay_h') }}</h2>
             {{-- As on the shop's checkout today: online card shown as not available, cash on --}}
             <label class="rcard off"><input type="radio" disabled><span class="rc-t"><b>{{ __('checkout.pay_online') }}</b><small>{{ __('checkout.not_avail') }}</small></span></label>
@@ -154,7 +197,10 @@
           <div class="sum-card"><h2>{{ __('checkout.summary') }}</h2>
             <div class="sum"><span>{{ __('checkout.subtotal') }}</span><b>{{ $money($totals['subtotal']) }}</b></div>
             <div class="sum"><span>{{ __('checkout.coupon_row') }}</span><span>—</span></div>
-            <div class="sum"><span>{{ __('checkout.discounts') }}</span><span>{{ $money($totals['discount']) }}</span></div>
+            <div class="sum"><span>{{ __('checkout.discounts') }}</span><span>{{ $money($totals['other_discount']) }}</span></div>
+            @if ($loyalty['quote']->redeemPoints > 0)
+              <div class="sum rw-sum"><span>{{ __('loyalty.redeem.invoice_line', ['n' => $loyalty['quote']->redeemPoints]) }}</span><span>−{{ $money($totals['points_discount']) }}</span></div>
+            @endif
             @if ($loyalty['reward'])
               <div class="sum rw-sum"><span>{{ __('loyalty.reward_row') }}: {{ $loyalty['reward']->name() }}</span><span>{{ __('loyalty.reward_spends', ['n' => $loyalty['reward']->points]) }}</span></div>
               @if ($loyalty['quote']->freeItem)
@@ -179,7 +225,7 @@
               @endif
             </span></div>
             <div class="sum"><span>{{ __('orders.times.estimate') }}</span><span>{{ $totals['eta'] }}</span></div>
-            <div class="sum total"><span>{{ $loyalty['reward'] ? __('loyalty.new_total') : __('checkout.due') }}</span><span>{{ $money($totals['due']) }}</span></div>
+            <div class="sum total"><span>{{ $loyalty['quote']->redeemPoints > 0 ? __('loyalty.redeem.new_total') : ($loyalty['reward'] ? __('loyalty.new_total') : __('checkout.due')) }}</span><span>{{ $money($totals['due']) }}</span></div>
             @if ($loyalty['reward'] && $loyalty['quote']->itemDiscountFils > 0 && $loyalty['quote']->itemDiscountFils < (int) $loyalty['reward']->discount_fils)
               <p class="hint">{{ __('loyalty.capped') }}</p>
             @endif

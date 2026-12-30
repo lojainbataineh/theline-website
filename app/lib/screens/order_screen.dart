@@ -194,7 +194,9 @@ class _OrderScreenState extends State<OrderScreen> {
         const Divider(),
         _Row(tr(context, 'subtotal'), money(context, order.subtotal)),
         if (order.deliveryFee > 0) _Row(tr(context, 'delivery_fee'), money(context, order.deliveryFee)),
-        if (order.discount > 0) _Row(tr(context, 'discount'), money(context, order.discount)),
+        if (order.discount - order.pointsDiscount > 0.0001) _Row(tr(context, 'discount'), money(context, order.discount - order.pointsDiscount)),
+        if (order.pointsDiscount > 0)
+          _Row(order.loyalty?.redeemLabel ?? tr(context, 'redeem_discount'), '−${money(context, order.pointsDiscount)}'),
         _Row(tr(context, 'total'), money(context, order.total), strong: true),
         if (order.prepMinutes != null) _Row(tr(context, 'prep'), '${order.prepMinutes} ${tr(context, 'min')}'),
         if (order.time?.estimateMinutes != null)
@@ -211,6 +213,8 @@ class _OrderScreenState extends State<OrderScreen> {
       if (order.loyalty != null)
         _Section(tr(context, 'loyalty_order'), [
           _Row(tr(context, 'loyalty_points_order'), '${order.loyalty!.points} ${tr(context, 'points_word')} · ${tr(context, 'loyalty_state_${order.loyalty!.state}')}'),
+          if (order.loyalty!.hasRedeem) _Row(tr(context, 'redeem_used'), '${order.loyalty!.redeemPoints} ${tr(context, 'points_word')}'),
+          if (order.loyalty!.balance != null) _Row(tr(context, 'redeem_balance'), '${order.loyalty!.balance} ${tr(context, 'points_word')}'),
           if (order.loyalty!.hasReward) ...[
             _Row('🎁 ${order.loyalty!.rewardName}', '${order.loyalty!.rewardPoints} ${tr(context, 'points_word')}'),
             _Row(tr(context, 'reward_value'), money(context, order.loyalty!.rewardValue)),

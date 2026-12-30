@@ -59,6 +59,14 @@ final class ShopSettings
         'loyalty.earn.amount',
         'loyalty.earn.points',
         'loyalty.include_delivery',
+        'loyalty.rewards_enabled',
+        'loyalty.redeem.enabled',
+        'loyalty.redeem.mode',
+        'loyalty.redeem.value.points',
+        'loyalty.redeem.value.jod',
+        'loyalty.redeem.steps',
+        'loyalty.redeem.min_points',
+        'loyalty.redeem.max_share',
         'legal.terms_version',
     ];
 

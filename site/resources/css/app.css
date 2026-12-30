@@ -1432,3 +1432,13 @@ s.was{opacity:.6;font-weight:500;font-size:.85em;margin-inline-end:4px}
 .pts-link{margin:-4px 0 12px}
 .inv-pts{margin:12px 0 0;padding:12px 14px;border:1.5px dashed var(--line);border-radius:12px;font-size:14.5px}
 .inv-pts p{margin:2px 0}.inv-pts small{color:var(--stone)}
+
+/* «تبديل النقاط» at checkout */
+.pts-redeem{margin-top:14px}
+.pts-redeem .pts-use{display:flex;gap:10px;align-items:center;font-size:16px;cursor:pointer}
+.pts-redeem .pts-use input{width:22px;height:22px;accent-color:var(--oc-mint,#a8e4c3)}
+.pts-redeem .rw-pick{margin-top:10px}
+.pts-preview{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(168,228,195,.1)}
+.pts-preview p{display:flex;justify-content:space-between;gap:10px;margin:2px 0}
+.pts-preview .pts-new{font-size:17px;font-weight:700}
+

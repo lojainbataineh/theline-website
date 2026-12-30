@@ -75,7 +75,8 @@
     @if ($o->people)<div class="sum"><span>{{ __('orders.people') }}</span><span>{{ $o->people }}</span></div>@endif
     @if ((float) $o->person_fee > 0)<div class="sum"><span>{{ __('orders.person_fee') }}</span><b>{{ Money::format((float) $o->person_fee) }}</b></div>@endif
     @if ($o->channel === OrderChannel::Delivery)<div class="sum"><span>{{ __('orders.fee') }}</span><b>{{ Money::format((float) $o->delivery_fee) }}</b></div>@endif
-    @if ((float) $o->discount > 0)<div class="sum"><span>{{ __('checkout.discounts') }}</span><b>−{{ Money::format((float) $o->discount) }}</b></div>@endif
+    @if ($o->otherDiscount() > 0)<div class="sum"><span>{{ __('checkout.discounts') }}</span><b>−{{ Money::format($o->otherDiscount()) }}</b></div>@endif
+    @if ($o->pointsDiscountLabel())<div class="sum"><span>{{ $o->pointsDiscountLabel() }}</span><b>−{{ Money::format((float) $o->points_discount) }}</b></div>@endif
     <div class="sum total"><span>{{ __('orders.total') }}</span><span>{{ Money::format((float) $o->total) }}</span></div>
     @if ($inv = $o->loyaltyInvoice())
       @include('partials.loyalty-invoice', ['inv' => $inv])

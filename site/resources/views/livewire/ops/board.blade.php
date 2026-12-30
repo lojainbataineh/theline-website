@@ -154,7 +154,8 @@
         <div class="sum"><span>{{ __('orders.subtotal') }}</span><b>{{ Money::format((float) $d->subtotal) }}</b></div>
         @if ((float) $d->person_fee > 0)<div class="sum"><span>{{ __('orders.person_fee') }} ({{ $d->people }})</span><b>{{ Money::format((float) $d->person_fee) }}</b></div>@endif
         @if ($d->channel === OrderChannel::Delivery)<div class="sum"><span>{{ __('orders.fee') }}</span><b>{{ Money::format((float) $d->delivery_fee) }}</b></div>@endif
-        @if ((float) $d->discount > 0)<div class="sum"><span>{{ __('checkout.discounts') }}</span><b>−{{ Money::format((float) $d->discount) }}</b></div>@endif
+        @if ($d->otherDiscount() > 0)<div class="sum"><span>{{ __('checkout.discounts') }}</span><b>−{{ Money::format($d->otherDiscount()) }}</b></div>@endif
+        @if ($d->pointsDiscountLabel())<div class="sum"><span>{{ $d->pointsDiscountLabel('ar') }}</span><b>−{{ Money::format((float) $d->points_discount) }}</b></div>@endif
         <div class="sum total"><span>{{ __('orders.total') }}</span><span>{{ Money::format((float) $d->total) }}</span></div>
         @if ($d->hasLoyalty() || $d->reward)
           {{-- Loyalty (FEATURE-REVIEW item 13) --}}

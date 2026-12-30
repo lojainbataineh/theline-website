@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Customer;
 use App\Models\LoyaltyEntry;
 use App\Models\LoyaltyReward;
+use App\Models\LoyaltySettingChange;
 use App\Models\Product;
 use App\Shop\Loyalty\Points;
 use App\Shop\Loyalty\RewardRules;
@@ -41,15 +42,35 @@ class LoyaltyController extends Controller
             'loyalty.earn.amount' => ['required', 'numeric', 'min:0.1', 'max:1000', 'decimal:0,2'],
             'loyalty.earn.points' => ['required', 'integer', 'min:1', 'max:1000'],
             'loyalty.include_delivery' => ['required', 'boolean'],
+            // «تبديل النقاط» and the rewards switch: optional, so older app builds (earning rule only) keep working
+            'loyalty.rewards_enabled' => ['sometimes', 'boolean'],
+            'loyalty.redeem' => ['sometimes', 'array'],
+            'loyalty.redeem.enabled' => ['sometimes', 'boolean'],
+            'loyalty.redeem.mode' => ['sometimes', 'in:value,steps'],
+            'loyalty.redeem.value.points' => ['sometimes', 'integer', 'min:1', 'max:1000'],
+            'loyalty.redeem.value.jod' => ['sometimes', 'numeric', 'min:0.001', 'max:100', 'decimal:0,3'],
+            'loyalty.redeem.steps' => ['sometimes', 'array', 'max:20'],
+            'loyalty.redeem.steps.*.points' => ['required', 'integer', 'min:1', 'max:100000'],
+            'loyalty.redeem.steps.*.kind' => ['required', 'in:amount,percent'],
+            'loyalty.redeem.steps.*.amount' => ['nullable', 'numeric', 'min:0', 'max:1000'],
+            'loyalty.redeem.steps.*.percent' => ['nullable', 'integer', 'min:0', 'max:100'],
+            'loyalty.redeem.steps.*.max' => ['nullable', 'numeric', 'min:0', 'max:1000'],
+            'loyalty.redeem.min_points' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:100000'],
+            'loyalty.redeem.max_share' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:100'],
         ]);
 
-        $values = LoyaltySettings::prepareValues(collect(LoyaltySettings::keys())->mapWithKeys(fn (string $key): array => [$key => $request->input($key)])->all());
+        // Keys an older build does not send keep their saved values
+        $values = LoyaltySettings::prepareValues(collect(LoyaltySettings::keys())
+            ->filter(fn (string $key): bool => in_array($key, LoyaltySettings::EARN_KEYS, true) || $request->has($key))
+            ->mapWithKeys(fn (string $key): array => [$key => $request->input($key)])->all());
 
         if ($errors = LoyaltySettings::checkValues($values)) {
             throw ValidationException::withMessages(collect($errors)->mapWithKeys(fn (string $message, string $field): array => [Str::after($field, 'data.') => $message])->all());
         }
 
+        $before = Arr::only(ShopSettings::current(), LoyaltySettings::keys());
         ShopSettings::setMany($values);
+        LoyaltySettingChange::record($request->user(), 'app', $before, $values);
 
         return $this->currentSettings();
     }
@@ -58,6 +79,29 @@ class LoyaltyController extends Controller
     public function example(Request $request): JsonResponse
     {
         return response()->json(['data' => ['text' => LoyaltySettings::example($request->query('amount'), $request->query('points'))]]);
+    }
+
+    /**
+     * «تبديل النقاط»: the value way's example and what it costs, for the values the app is typing (not saved).
+     */
+    public function redeemPreview(Request $request): JsonResponse
+    {
+        $current = ShopSettings::current();
+        $values = [
+            'loyalty.earn.amount' => $request->input('earn_amount', $current['loyalty.earn.amount']),
+            'loyalty.earn.points' => $request->input('earn_points', $current['loyalty.earn.points']),
+            'loyalty.redeem.mode' => $request->input('mode', $current['loyalty.redeem.mode']),
+            'loyalty.redeem.value.points' => $request->input('value_points', $current['loyalty.redeem.value.points']),
+            'loyalty.redeem.value.jod' => $request->input('value_jod', $current['loyalty.redeem.value.jod']),
+            'loyalty.redeem.steps' => (array) $request->input('steps', $current['loyalty.redeem.steps']),
+        ];
+        $costs = LoyaltySettings::costs($values);
+
+        return response()->json(['data' => [
+            'example' => LoyaltySettings::valueExample($values['loyalty.redeem.value.points'], $values['loyalty.redeem.value.jod']),
+            'costs' => $costs,
+            'warn' => collect($costs)->contains('warn', true) ? __('loyalty.admin.cost_warn') : null,
+        ]]);
     }
 
     public function rewards(): JsonResponse
@@ -181,6 +225,15 @@ class LoyaltyController extends Controller
                 'customer' => $entry->customer ? ['id' => $entry->customer->id, 'name' => $entry->customer->name, 'phone' => $entry->customer->phone] : null,
             ])->values(),
             'meta' => ['current_page' => $entries->currentPage(), 'last_page' => $entries->lastPage(), 'total' => $entries->total()],
+            // Changes of the loyalty settings (new key; older builds read `data` only)
+            'setting_changes' => $entries->currentPage() === 1 ? LoyaltySettingChange::with('user:id,name')->latest('id')->limit(30)->get()
+                ->map(fn (LoyaltySettingChange $change): array => [
+                    'id' => $change->id,
+                    'by' => $change->user?->name,
+                    'source' => $change->source,
+                    'at' => $change->created_at->toIso8601String(),
+                    'changes' => $change->changes,
+                ])->values() : [],
         ]);
     }
 
@@ -237,9 +290,15 @@ class LoyaltyController extends Controller
     {
         $data = Arr::undot(Arr::only(ShopSettings::current(), LoyaltySettings::keys()));
 
+        $flat = Arr::only(ShopSettings::current(), LoyaltySettings::keys());
+        $costs = LoyaltySettings::costs($flat);
+
         return response()->json([
             'data' => $data,
             'example' => LoyaltySettings::example(Arr::get($data, 'loyalty.earn.amount'), Arr::get($data, 'loyalty.earn.points')),
+            'redeem_example' => LoyaltySettings::valueExample($flat['loyalty.redeem.value.points'], $flat['loyalty.redeem.value.jod']),
+            'redeem_costs' => $costs,
+            'redeem_warn' => collect($costs)->contains('warn', true) ? __('loyalty.admin.cost_warn') : null,
             'delivery_enabled' => (bool) config('shop.delivery.enabled'),
         ]);
     }

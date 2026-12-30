@@ -79,6 +79,7 @@ Route::prefix('v1')->name('api.v1.')->middleware('api.locale')->group(function (
                 Route::get('/settings', [LoyaltyController::class, 'settings'])->name('settings.show');
                 Route::put('/settings', [LoyaltyController::class, 'updateSettings'])->name('settings.update');
                 Route::get('/example', [LoyaltyController::class, 'example'])->name('example');
+                Route::post('/redeem-preview', [LoyaltyController::class, 'redeemPreview'])->name('redeem-preview');
                 Route::get('/products', [LoyaltyController::class, 'products'])->name('products');
                 Route::get('/rewards', [LoyaltyController::class, 'rewards'])->name('rewards.index');
                 Route::post('/rewards', [LoyaltyController::class, 'store'])->name('rewards.store');

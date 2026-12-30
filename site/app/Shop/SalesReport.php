@@ -39,11 +39,11 @@ final class SalesReport
      * Offer discounts (price before the offer − price paid, on paid lines) and reward discounts (what loyalty rewards
      * gave: JOD discounts, free items at their menu price, free delivery) are kept apart (FEATURE-REVIEW item 13).
      *
-     * @return array{orders: int, sales: float, average: float, delivery_fees: float, person_fees: float, cancelled: int, margin: ?float, costed_products: int, sold_products: int, offer_discounts: float, reward_discounts: float, rewards_used: int}
+     * @return array{orders: int, sales: float, average: float, delivery_fees: float, person_fees: float, cancelled: int, margin: ?float, costed_products: int, sold_products: int, offer_discounts: float, reward_discounts: float, rewards_used: int, points_discounts: float, points_redeemed: int, points_orders: int}
      */
     public function summary(): array
     {
-        $totals = $this->orders()->selectRaw('count(*) as orders, coalesce(sum(total), 0) as sales, coalesce(sum(delivery_fee), 0) as fees, coalesce(sum(person_fee), 0) as person_fees, coalesce(sum(reward_value), 0) as rewards, sum(case when reward_id is not null or reward is not null then 1 else 0 end) as rewards_used')->first();
+        $totals = $this->orders()->selectRaw('count(*) as orders, coalesce(sum(total), 0) as sales, coalesce(sum(delivery_fee), 0) as fees, coalesce(sum(person_fee), 0) as person_fees, coalesce(sum(reward_value), 0) as rewards, sum(case when reward_id is not null or reward is not null then 1 else 0 end) as rewards_used, coalesce(sum(points_discount), 0) as points_discounts, coalesce(sum(points_redeemed), 0) as points_redeemed, sum(case when points_redeemed > 0 then 1 else 0 end) as points_orders')->first();
         $orders = (int) $totals->orders;
         $sales = (float) $totals->sales;
 
@@ -67,6 +67,10 @@ final class SalesReport
             'offer_discounts' => Money::round((float) $lines->offers),
             'reward_discounts' => Money::round((float) $totals->rewards),
             'rewards_used' => (int) $totals->rewards_used,
+            // «تبديل النقاط», apart from offers and rewards
+            'points_discounts' => Money::round((float) $totals->points_discounts),
+            'points_redeemed' => (int) $totals->points_redeemed,
+            'points_orders' => (int) $totals->points_orders,
         ];
     }
 

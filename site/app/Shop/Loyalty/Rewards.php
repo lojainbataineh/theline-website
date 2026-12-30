@@ -25,7 +25,7 @@ final class Rewards
      */
     public static function options(?Customer $customer, Collection $lines, string $channel, ?float $fee): Collection
     {
-        if (! Rule::enabled() || ! $customer) {
+        if (! Redeem::rewardsEnabled() || ! $customer) {
             return collect();
         }
 
@@ -69,11 +69,13 @@ final class Rewards
 
     /**
      * The order's money and points. A chosen reward is checked again here; $valueIds are the free item's options.
+     * $redeem is the customer's points choice (Redeem::apply); a reward and points cannot both be used.
      *
      * @param  Collection<int, CartLine>  $lines
      * @param  list<int|string>  $valueIds
+     * @param  array{points?: int|null, step?: int|null}|null  $redeem
      */
-    public static function quote(?Customer $customer, Collection $lines, string $channel, float $fee, float $personFee, ?LoyaltyReward $reward = null, array $valueIds = []): Quote
+    public static function quote(?Customer $customer, Collection $lines, string $channel, float $fee, float $personFee, ?LoyaltyReward $reward = null, array $valueIds = [], ?array $redeem = null): Quote
     {
         $subtotal = (int) $lines->sum(fn (CartLine $line): int => Fils::of($line->unitPrice()) * $line->qty);
         $feeFils = Fils::of($fee);
@@ -83,6 +85,13 @@ final class Rewards
         $feeDiscount = 0;
         $rewardValue = 0;
         $freeItem = null;
+
+        if ($reward && $redeem !== null) {
+            throw ValidationException::withMessages(['points' => __('loyalty.redeem.one_only')]);
+        }
+        if ($reward && ! Redeem::rewardsEnabled()) {
+            throw ValidationException::withMessages(['reward' => __('loyalty.why.ended')]);
+        }
 
         if ($reward && $rule) {
             if (! $customer) {
@@ -110,7 +119,22 @@ final class Rewards
             $reward = null;
         }
 
-        $base = $subtotal - $itemDiscount + ($rule?->includeDelivery ? $feeFils - $feeDiscount : 0);
+        // Points used as a discount: items only, never a fee (Redeem)
+        $used = null;
+        $redeemRule = null;
+        if ($redeem !== null) {
+            if (! Redeem::enabled()) {
+                throw ValidationException::withMessages(['points' => __('loyalty.redeem.off')]);
+            }
+            if (! $customer) {
+                throw ValidationException::withMessages(['points' => __('loyalty.sign_in')]);
+            }
+            $redeemRule = Redeem::current();
+            $used = $redeemRule->apply(Points::balance($customer), $subtotal - $itemDiscount, $redeem);
+        }
+        $redeemDiscount = $used ? min($used['discount_fils'], max(0, $subtotal - $itemDiscount)) : 0;
+
+        $base = $subtotal - $itemDiscount - $redeemDiscount + ($rule?->includeDelivery ? $feeFils - $feeDiscount : 0);
 
         return new Quote(
             subtotalFils: $subtotal,
@@ -124,6 +148,9 @@ final class Rewards
             rewardPoints: $reward ? $reward->points : 0,
             rewardValueFils: $rewardValue,
             freeItem: $freeItem,
+            redeemPoints: $used ? $used['points'] : 0,
+            redeemDiscountFils: $redeemDiscount,
+            redeem: $used ? $redeemRule->snapshot($used['step']) : null,
         );
     }
 

@@ -145,6 +145,21 @@ class _LoyaltyScreenState extends State<LoyaltyScreen> {
                         ),
                         const SizedBox(height: 4),
                         Text('${settings['example'] ?? ''}', style: const TextStyle(color: Brand.ash)),
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            Expanded(child: Text(tr(context, 'redeem_title'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800))),
+                            Chip2(
+                              tr(context, readPath(settings['data'], 'loyalty.redeem.enabled') == true ? 'loyalty_on' : 'loyalty_off'),
+                              color: readPath(settings['data'], 'loyalty.redeem.enabled') == true ? Brand.green : Brand.ash,
+                            ),
+                          ],
+                        ),
+                        if (readPath(settings['data'], 'loyalty.redeem.enabled') == true)
+                          Text(
+                            tr(context, readPath(settings['data'], 'loyalty.redeem.mode') == 'steps' ? 'redeem_mode_steps' : 'redeem_mode_value'),
+                            style: const TextStyle(color: Brand.ash),
+                          ),
                         const SizedBox(height: 6),
                         Text(tr(context, 'tap_to_edit'), style: const TextStyle(color: Brand.orange, fontWeight: FontWeight.w700)),
                       ],
@@ -157,6 +172,11 @@ class _LoyaltyScreenState extends State<LoyaltyScreen> {
                 icon: Icons.history,
                 title: tr(context, 'loyalty_log'),
                 onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const LoyaltyLogScreen())),
+              ),
+              AdminCard(
+                icon: Icons.tune,
+                title: tr(context, 'redeem_log'),
+                onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const LoyaltySettingsLogScreen())),
               ),
               AdminCard(
                 icon: Icons.people_alt_outlined,
@@ -237,16 +257,95 @@ class _LoyaltySettingsScreenState extends State<LoyaltySettingsScreen> {
   Timer? _debounce;
   bool _saving = false;
 
+  // «تبديل النقاط»: points to a discount on the items (never cash), and the rewards switch
+  dynamic _r(String path) => readPath(widget.initial['data'], 'loyalty.$path');
+  late bool _rewardsOn = _r('rewards_enabled') != false;
+  late bool _redeemOn = _r('redeem.enabled') == true;
+  late String _mode = _r('redeem.mode') == 'steps' ? 'steps' : 'value';
+  late final _valuePoints = TextEditingController(text: '${_r('redeem.value.points') ?? 1}');
+  late final _valueJod = TextEditingController(text: '${_r('redeem.value.jod') ?? 0.25}');
+  late final _minPoints = TextEditingController(text: _r('redeem.min_points') == null ? '' : '${_r('redeem.min_points')}');
+  late final _maxShare = TextEditingController(text: _r('redeem.max_share') == null ? '' : '${_r('redeem.max_share')}');
+  late final List<_Step> _steps = [
+    for (final s in (_r('redeem.steps') as List? ?? const []))
+      _Step.from((s as Map).cast<String, dynamic>()),
+  ];
+  late String _redeemExample = '${widget.initial['redeem_example'] ?? ''}';
+  late List<Map<String, dynamic>> _costs = _costList(widget.initial['redeem_costs']);
+  late String? _costWarn = widget.initial['redeem_warn'];
+  Timer? _previewDebounce;
+
+  static List<Map<String, dynamic>> _costList(dynamic raw) => [for (final c in (raw as List? ?? const [])) (c as Map).cast<String, dynamic>()];
+
   @override
   void dispose() {
     _debounce?.cancel();
+    _previewDebounce?.cancel();
     _amount.dispose();
     _points.dispose();
+    _valuePoints.dispose();
+    _valueJod.dispose();
+    _minPoints.dispose();
+    _maxShare.dispose();
+    for (final s in _steps) {
+      s.dispose();
+    }
     super.dispose();
+  }
+
+  List<Map<String, dynamic>> _stepsJson() => [for (final s in _steps) s.toJson()];
+
+  /// The value way's example and what each way costs come from the site, so they count exactly as orders will.
+  void _refreshPreview() {
+    _previewDebounce?.cancel();
+    _previewDebounce = Timer(const Duration(milliseconds: 450), () async {
+      try {
+        final body = await AppScope.read(context).api.sendJson('POST', '/loyalty/redeem-preview', {
+          'earn_amount': _amount.text.trim(),
+          'earn_points': _points.text.trim(),
+          'mode': _mode,
+          'value_points': _valuePoints.text.trim(),
+          'value_jod': _valueJod.text.trim(),
+          'steps': _stepsJson(),
+        });
+        final data = (body?['data'] as Map?)?.cast<String, dynamic>() ?? const {};
+        if (mounted) {
+          setState(() {
+            _redeemExample = '${data['example'] ?? ''}';
+            _costs = _costList(data['costs']);
+            _costWarn = data['warn'];
+          });
+        }
+      } on ApiException {
+        // A help only; the save shows any real problem.
+      }
+    });
+  }
+
+  Future<void> _removeStep(int index) async {
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: Text(tr(dialog, 'redeem_step_delete')),
+        content: Text(tr(dialog, 'redeem_step_delete_ask')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialog, false), child: Text(tr(dialog, 'cancel'))),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Brand.red),
+            onPressed: () => Navigator.pop(dialog, true),
+            child: Text(tr(dialog, 'delete')),
+          ),
+        ],
+      ),
+    );
+    if (sure != true || !mounted) return;
+    setState(() => _steps.removeAt(index).dispose());
+    _refreshPreview();
   }
 
   /// The example comes from the site, so it counts exactly as orders will.
   void _refreshExample() {
+    _refreshPreview();
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 400), () async {
       try {
@@ -260,6 +359,10 @@ class _LoyaltySettingsScreenState extends State<LoyaltySettingsScreen> {
 
   Future<void> _save() async {
     if (_saving || !(_form.currentState?.validate() ?? false)) return;
+    if (_redeemOn && _mode == 'steps' && _steps.isEmpty) {
+      toast(context, tr(context, 'redeem_steps_needed'));
+      return;
+    }
     setState(() => _saving = true);
     try {
       await AppScope.read(context).api.sendJson('PUT', '/loyalty/settings', {
@@ -267,6 +370,16 @@ class _LoyaltySettingsScreenState extends State<LoyaltySettingsScreen> {
           'enabled': _enabled,
           'earn': {'amount': double.parse(_amount.text.trim()), 'points': int.parse(_points.text.trim())},
           'include_delivery': _includeDelivery,
+          'rewards_enabled': _rewardsOn,
+          'redeem': {
+            'enabled': _redeemOn,
+            'mode': _mode,
+            // Both ways are sent, so switching keeps the other one's settings
+            'value': {'points': int.parse(_valuePoints.text.trim()), 'jod': double.parse(_valueJod.text.trim())},
+            'steps': _stepsJson(),
+            'min_points': int.tryParse(_minPoints.text.trim()),
+            'max_share': int.tryParse(_maxShare.text.trim()),
+          },
         },
       });
       if (!mounted) return;
@@ -278,6 +391,236 @@ class _LoyaltySettingsScreenState extends State<LoyaltySettingsScreen> {
       if (mounted) setState(() => _saving = false);
     }
   }
+
+  String? _intIn(String? v, int min, int max, {bool optional = false}) {
+    final t = (v ?? '').trim();
+    if (optional && t.isEmpty) return null;
+    final n = int.tryParse(t);
+    return n == null || n < min || n > max ? tr(context, 'bad_number') : null;
+  }
+
+  String? _decIn(String? v, double min, double max) {
+    final n = double.tryParse((v ?? '').trim());
+    return n == null || n < min || n > max ? tr(context, 'bad_price') : null;
+  }
+
+  /// «تبديل النقاط», under the earning rule: the switch, the way as chips, only the chosen way's fields, the two
+  /// optional limits and what it costs the shop (from the site).
+  List<Widget> _redeemSection(BuildContext context) => [
+    const SizedBox(height: 22),
+    Text(tr(context, 'redeem_title'), style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900)),
+    const SizedBox(height: 4),
+    Text(tr(context, 'redeem_intro'), style: const TextStyle(color: Brand.ash)),
+    const SizedBox(height: 8),
+    Card(
+      child: SwitchListTile(
+        value: _redeemOn,
+        activeThumbColor: Brand.green,
+        onChanged: _saving ? null : (on) => setState(() => _redeemOn = on),
+        title: Text(tr(context, 'redeem_enabled'), style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800)),
+        subtitle: Text(tr(context, 'redeem_enabled_help'), style: const TextStyle(color: Brand.ash)),
+      ),
+    ),
+    const SizedBox(height: 10),
+    FieldLabel(tr(context, 'redeem_mode')),
+    ChoiceChips<String>(
+      choices: [('value', tr(context, 'redeem_mode_value')), ('steps', tr(context, 'redeem_mode_steps'))],
+      value: _mode,
+      enabled: !_saving,
+      onChanged: (m) {
+        setState(() => _mode = m);
+        _refreshPreview();
+      },
+    ),
+    Padding(
+      padding: const EdgeInsetsDirectional.only(start: 4, top: 4, bottom: 14),
+      child: Text(tr(context, 'redeem_mode_example'), style: const TextStyle(color: Brand.ash, fontSize: 13.5)),
+    ),
+    if (_mode == 'value') ...[
+      BigField(
+        label: tr(context, 'redeem_value_points'),
+        controller: _valuePoints,
+        number: true,
+        example: tr(context, 'redeem_value_points_example'),
+        enabled: !_saving,
+        onChanged: (_) => _refreshPreview(),
+        validator: (v) => _intIn(v, 1, 1000),
+      ),
+      BigField(
+        label: tr(context, 'redeem_value_jod'),
+        controller: _valueJod,
+        number: true,
+        decimal: true,
+        suffix: tr(context, 'jod'),
+        example: tr(context, 'redeem_value_jod_example'),
+        enabled: !_saving,
+        onChanged: (_) => _refreshPreview(),
+        validator: (v) => _decIn(v, 0.001, 100),
+      ),
+      Card(
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(tr(context, 'redeem_example'), style: const TextStyle(fontWeight: FontWeight.w800)),
+              const SizedBox(height: 6),
+              Text(_redeemExample, style: const TextStyle(fontSize: 15.5)),
+            ],
+          ),
+        ),
+      ),
+    ] else ...[
+      if (_steps.isEmpty)
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Text(tr(context, 'redeem_steps_none'), style: const TextStyle(color: Brand.ash)),
+        ),
+      for (final (index, step) in _steps.indexed)
+        Card(
+          key: ObjectKey(step),
+          margin: const EdgeInsets.only(bottom: 10),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 6, 6, 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text('${tr(context, 'redeem_step')} ${index + 1}', style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w900)),
+                    ),
+                    IconButton(
+                      tooltip: tr(context, 'delete'),
+                      onPressed: _saving ? null : () => _removeStep(index),
+                      icon: const Icon(Icons.delete_outline, color: Brand.red),
+                    ),
+                  ],
+                ),
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(end: 8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      BigField(
+                        label: tr(context, 'redeem_step_points'),
+                        controller: step.points,
+                        number: true,
+                        example: tr(context, 'redeem_step_points_example'),
+                        enabled: !_saving,
+                        onChanged: (_) => _refreshPreview(),
+                        validator: (v) {
+                          final bad = _intIn(v, 1, 100000);
+                          if (bad != null) return bad;
+                          final n = int.parse(v!.trim());
+                          return _steps.where((o) => int.tryParse(o.points.text.trim()) == n).length > 1 ? tr(context, 'redeem_step_repeat') : null;
+                        },
+                      ),
+                      FieldLabel(tr(context, 'redeem_step_kind')),
+                      ChoiceChips<String>(
+                        choices: [('amount', tr(context, 'redeem_kind_amount')), ('percent', tr(context, 'redeem_kind_percent'))],
+                        value: step.kind,
+                        enabled: !_saving,
+                        onChanged: (k) {
+                          setState(() => step.kind = k);
+                          _refreshPreview();
+                        },
+                      ),
+                      const SizedBox(height: 14),
+                      if (step.kind == 'amount')
+                        BigField(
+                          label: tr(context, 'redeem_step_amount'),
+                          controller: step.amount,
+                          number: true,
+                          decimal: true,
+                          suffix: tr(context, 'jod'),
+                          example: tr(context, 'redeem_step_amount_example'),
+                          enabled: !_saving,
+                          onChanged: (_) => _refreshPreview(),
+                          validator: (v) => _decIn(v, 0.05, 1000),
+                        )
+                      else ...[
+                        BigField(
+                          label: tr(context, 'redeem_step_percent'),
+                          controller: step.percent,
+                          number: true,
+                          suffix: '%',
+                          example: tr(context, 'redeem_step_percent_example'),
+                          enabled: !_saving,
+                          onChanged: (_) => _refreshPreview(),
+                          validator: (v) => _intIn(v, 1, 100),
+                        ),
+                        BigField(
+                          label: tr(context, 'redeem_step_max'),
+                          controller: step.max,
+                          number: true,
+                          decimal: true,
+                          suffix: tr(context, 'jod'),
+                          example: tr(context, 'redeem_step_max_example'),
+                          enabled: !_saving,
+                          onChanged: (_) => _refreshPreview(),
+                          validator: (v) => _decIn(v, 0.05, 1000),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      OutlinedButton.icon(
+        style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+        onPressed: _saving ? null : () => setState(() => _steps.add(_Step.from(const {}))),
+        icon: const Icon(Icons.add),
+        label: Text(tr(context, 'redeem_step_add'), style: const TextStyle(fontSize: 16)),
+      ),
+      const SizedBox(height: 14),
+    ],
+    BigField(
+      label: tr(context, 'redeem_min_points'),
+      controller: _minPoints,
+      number: true,
+      example: tr(context, 'redeem_min_points_example'),
+      enabled: !_saving,
+      validator: (v) => _intIn(v, 1, 100000, optional: true),
+    ),
+    BigField(
+      label: tr(context, 'redeem_max_share'),
+      controller: _maxShare,
+      number: true,
+      suffix: '%',
+      example: tr(context, 'redeem_max_share_example'),
+      enabled: !_saving,
+      validator: (v) => _intIn(v, 1, 100, optional: true),
+    ),
+    Card(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(tr(context, 'redeem_cost'), style: const TextStyle(fontWeight: FontWeight.w800)),
+            const SizedBox(height: 6),
+            if (_costWarn != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Text('⚠️ $_costWarn', style: const TextStyle(color: Brand.red, fontWeight: FontWeight.w800)),
+              ),
+            if (_costs.isEmpty) const Text('—'),
+            for (final c in _costs)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 2),
+                child: Text(
+                  _costs.length > 1 ? '${c['label']}: ${c['text']}' : '${c['text']}',
+                  style: TextStyle(fontSize: 15, color: c['warn'] == true ? Brand.red : null),
+                ),
+              ),
+          ],
+        ),
+      ),
+    ),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -349,6 +692,19 @@ class _LoyaltySettingsScreenState extends State<LoyaltySettingsScreen> {
                 onChanged: _saving ? null : (on) => setState(() => _includeDelivery = on),
                 title: Text(tr(context, 'loyalty_delivery'), style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800)),
                 subtitle: Text(tr(context, deliveryOn ? 'loyalty_delivery_help' : 'loyalty_delivery_off'), style: const TextStyle(color: Brand.ash)),
+              ),
+            ),
+            ..._redeemSection(context),
+            const SizedBox(height: 22),
+            Text(tr(context, 'rewards'), style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900)),
+            const SizedBox(height: 8),
+            Card(
+              child: SwitchListTile(
+                value: _rewardsOn,
+                activeThumbColor: Brand.green,
+                onChanged: _saving ? null : (on) => setState(() => _rewardsOn = on),
+                title: Text(tr(context, 'rewards_enabled'), style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800)),
+                subtitle: Text(tr(context, 'rewards_enabled_help'), style: const TextStyle(color: Brand.ash)),
               ),
             ),
             const PoweredBy(),
@@ -725,6 +1081,37 @@ class _ProductPickerState extends State<_ProductPicker> {
   }
 }
 
+/// One «خصم عند عدد نقاط» step being edited: its points, a fixed amount or a percentage with its largest discount.
+class _Step {
+  _Step.from(Map<String, dynamic> json)
+    : points = TextEditingController(text: json['points'] == null ? '' : '${json['points']}'),
+      kind = json['kind'] == 'percent' ? 'percent' : 'amount',
+      amount = TextEditingController(text: json['amount'] == null ? '' : '${json['amount']}'),
+      percent = TextEditingController(text: json['percent'] == null ? '' : '${json['percent']}'),
+      max = TextEditingController(text: json['max'] == null ? '' : '${json['max']}');
+
+  final TextEditingController points;
+  String kind;
+  final TextEditingController amount;
+  final TextEditingController percent;
+  final TextEditingController max;
+
+  Map<String, dynamic> toJson() => {
+    'points': int.tryParse(points.text.trim()),
+    'kind': kind,
+    'amount': kind == 'amount' ? double.tryParse(amount.text.trim()) : null,
+    'percent': kind == 'percent' ? int.tryParse(percent.text.trim()) : null,
+    'max': kind == 'percent' ? double.tryParse(max.text.trim()) : null,
+  };
+
+  void dispose() {
+    points.dispose();
+    amount.dispose();
+    percent.dispose();
+    max.dispose();
+  }
+}
+
 class _SaveBar extends StatelessWidget {
   const _SaveBar({required this.saving, required this.onSave});
 
@@ -954,6 +1341,77 @@ class LoyaltyLogScreen extends StatelessWidget {
       },
     ),
   );
+}
+
+/// Changes of the loyalty settings (who, when, from the web admin or the app, and each value from → to).
+class LoyaltySettingsLogScreen extends StatefulWidget {
+  const LoyaltySettingsLogScreen({super.key});
+
+  @override
+  State<LoyaltySettingsLogScreen> createState() => _LoyaltySettingsLogScreenState();
+}
+
+class _LoyaltySettingsLogScreenState extends State<LoyaltySettingsLogScreen> {
+  List<Map<String, dynamic>>? _rows;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+  }
+
+  Future<void> _load() async {
+    setState(() => _error = null);
+    try {
+      final body = await AppScope.read(context).api.getJson('/loyalty/adjustments');
+      if (mounted) setState(() => _rows = [for (final r in (body['setting_changes'] as List? ?? const [])) (r as Map).cast<String, dynamic>()]);
+    } on ApiException catch (e) {
+      if (mounted) setState(() => _error = e.message);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = _rows;
+
+    return Scaffold(
+      appBar: AppBar(title: Text(tr(context, 'redeem_log'))),
+      body: RefreshIndicator(
+        onRefresh: _load,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(14, 10, 14, 24),
+          children: [
+            if (rows == null && _error != null)
+              ErrorState(message: _error!, onRetry: _load)
+            else if (rows == null)
+              const SkeletonCards(count: 4)
+            else if (rows.isEmpty)
+              EmptyState(icon: Icons.tune, text: tr(context, 'redeem_log_none'))
+            else
+              for (final row in rows)
+                Card(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  child: ListTile(
+                    title: Text(
+                      [row['by'] ?? '—', tr(context, row['source'] == 'app' ? 'redeem_log_app' : 'redeem_log_admin')].join(' · '),
+                      style: const TextStyle(fontWeight: FontWeight.w800),
+                    ),
+                    subtitle: Text(
+                      [
+                        dateTime(DateTime.tryParse(row['at'] ?? '')?.toLocal()),
+                        for (final c in (row['changes'] as List? ?? const [])) '${c['key']}: ${c['from']} → ${c['to']}',
+                      ].join('\n'),
+                      style: const TextStyle(color: Brand.ash),
+                    ),
+                  ),
+                ),
+            const PoweredBy(),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 /// «نقاط ولاء العملاء»: every customer with points and their balance, highest first, with a name or phone search.
