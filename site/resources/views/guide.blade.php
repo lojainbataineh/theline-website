@@ -37,6 +37,8 @@
   figure img{max-width:100%;height:auto;border:1px solid #3a3434;border-radius:12px;background:#000}
   figure.phone img{width:68%;max-width:300px}
   figcaption{color:#9F9791;font-size:13px;margin-top:6px}
+  blockquote{margin:16px 0 8px;padding:12px 16px;border-radius:12px;background:#2B2727;border-inline-start:4px solid #CE1126;font-weight:700;color:#fff}
+  blockquote p{margin:0}
 </style>
 </head>
 <body>

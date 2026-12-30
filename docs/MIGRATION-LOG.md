@@ -22,6 +22,8 @@ What changes from one shop to the next, in the placeholders of Baianati's migrat
 | {DELIVERY_BANDS} | None (delivery OFF at launch); shop pin 32.538234, 35.865936 |
 | {DELIVERY_MIN_ORDER} | None (optional setting «الحد الأدنى لطلب التوصيل», JOD 0–100; counts the items after offers, before the fee and rewards) (new placeholder) |
 | {TEST_BANDS} | 0–3 km 1 JOD, 3–7 km 2 JOD: on the local database only, for testing; not the shop's (new placeholder) |
+| {GUIDE_TEMPLATE} | Baianati's brochure template, `~/Desktop/baianati-guide-template.pdf` (6 pages, A4): read only, never copied into the repo (new placeholder) |
+| {GUIDE_FONT} | IBM Plex Sans Arabic (OFL, already in `app/assets/fonts`), embedded; the template's Janna LT is a commercial font and is not installed (new placeholder) |
 | {HOURS} | 09:00 to 02:00 every day (the end runs past midnight), Asia/Amman, stop orders 0 minutes before closing; from the Instagram bio, **not confirmed by the shop**; set in «ساعات العمل» |
 | {TIMES} | 5 minutes on every product today; default item time 5, 3 minutes per km, handover 5 (settings «أوقات الطلبات»); busy mode adds its minutes |
 | {LOYALTY} | Points by amount paid, every 5 JOD = 1 point by default, OFF at launch (BRIEF 8.12) |
@@ -2954,3 +2956,103 @@ Branch `delivery-fixes` from master a61d6c8. Not a protocol step: fixes to proto
 
 ### Reusable prompt (template)
 > Small delivery fixes for {SHOP_NAME}. Make a local branch from the default branch, show a short plan and wait for my OK. (1) When the saved address is outside the delivery bands, the checkout summary shows «—» for the time and the due total, keeps the out-of-area message, and shows under the address: "العنوان خارج منطقة التوصيل. غيّر العنوان أو اختر الاستلام من الفرع." with the English; the confirm button stays off and the server keeps refusing. (2) Add an optional "minimum order for delivery" setting ({DELIVERY_MIN_ORDER}; {CURRENCY}, 0–100, empty or 0 = none) to the web admin, the app and the settings API: it counts the items after offers, before the delivery fee and rewards; below it the checkout says "الحد الأدنى للتوصيل X، أضف Y", the button is off and PlaceOrder refuses; pickup and table orders are never affected. (3) Bands with a gap, or a first band that does not start at 0, are saved with a warning that names the gap, in the web admin, the API and the app. (4) Prove with tests, and fix if needed, that a free-delivery reward is never offered or applied while delivery is off or the order is not a delivery (checkout, My points, points exchange, API). Add tests for each point, including a tampered request below the minimum; run the site's and the app's builds and tests; check the checkout at 360 and 430 px in {LANGUAGES} with test bands ({TEST_BANDS}) on the local database only and note in the log to replace them before launch. Update the brief, the API document, the owner guide and its PDFs, and the log. Local commits only.
+
+## User guides — restyled to Baianati's brochure template
+
+Branch `guide-template` from `delivery-fixes` (d470339), because the owner guide's delivery section was written there and that branch is not merged into master yet. Not a protocol step. Local commits only; nothing pushed, merged or deployed. The plan and a sample page (owner guide, Arabic) were shown and approved before the six were built.
+
+### Prompt (in full)
+> Restyle The Line's user guides (6 PDFs) to match Baianati's brochure
+> template exactly.
+>
+> The project: ~/Desktop/TheLine-website, on this Mac. The template is
+> ~/Desktop/baianati-guide-template.pdf (6 pages, A4). Read CLAUDE.md, look at
+> every page of the template as images, and read docs/user-guide/ and
+> docs/tools/make-user-guides.py. Check git: if there is unfinished work, stop
+> and tell me. Make a local branch, guide-template, from master. Show me a
+> short plan in simple Arabic and one sample page (owner guide, Arabic) as an
+> image, and wait for my OK before building all six.
+>
+> Do not copy the template file into the repo; only read it.
+>
+> Match the template's design:
+> - A4 portrait, white page, generous margins, right to left for Arabic.
+> - Purple quarter-circle shapes in the top-right and bottom-left corners
+>   (#8B77B4).
+> - Header: Baianati's logo top-left (site/public/images/baianati.png), and a
+>   small purple line top-right: "بياناتي | دليل ذا لاين" / "Baianati | The
+>   Line guide".
+> - Each section starts on a new page as in the template: a small purple
+>   eyebrow line, a large dark title, a grey lead paragraph of one or two
+>   lines.
+> - Screenshots in rounded frames (about 16 px radius). Where a screen is
+>   shown, frame it like the template's mock window: a light grey top bar
+>   with three dots and a short centred caption.
+> - Text blocks in two columns with purple headings (#5F4882) and dark body
+>   text, as on pages 1, 2, 5 and 6.
+> - Numbered steps as a row of rounded light boxes (#F6F3F9) joined by small
+>   arrows, as on pages 1 and 6, when a section has 3 or 4 short steps; longer
+>   steps stay a numbered list.
+> - One dark purple banner (#5F4882, white text, rounded) per section for the
+>   key point, as in the template.
+> - Tables like page 4: light header row, thin lines, no heavy borders.
+> - Footer on every page: a thin line, "baianati.com | info@baianati.com" on
+>   the left, the section name and the page number "01 / 12" on the right.
+> - Cover page: like page 1 of the template, with The Line's logo
+>   (app/assets/images/logo.png) beside the title, the guide's name, and a
+>   real screenshot as the large image.
+> - Fonts: the template uses Janna LT. Use it only if it is installed on
+>   this Mac and its licence allows embedding; otherwise tell me in the plan
+>   and propose a close free Arabic font (embedded in the PDF). Arabic letters
+>   must join correctly everywhere.
+>
+> Content
+> - Keep every step, screenshot and fact of the present guides; change the
+>   layout, not the meaning. Fix anything that is no longer true (refund
+>   policy, delivery fixes, minimum order, «دليل الاستخدام» opening the PDF).
+> - English versions use the same design left to right.
+> - Rebuild all six PDFs in docs/user-guide/pdf/, and the copies the site and
+>   the app use (the APK's guide PDFs), with the same file names.
+>
+> Check
+> - Open every page of all six PDFs as images: nothing cut, overlapping or
+>   stretched, the Arabic joined, page numbers right, the corners and footer on
+>   every page.
+> - Compare the sample page with the template side by side and list what
+>   still differs.
+> - Run the guide tests, php artisan test, flutter analyze and flutter test,
+>   and check «دليل الاستخدام» still opens the new PDF on the emulator.
+> - Add an entry to docs/MIGRATION-LOG.md with a reusable prompt.
+>
+> Local commits only. Do not push anything to GitHub, merge or deploy unless I
+> clearly ask in this chat, and never send anything to theline.baianati.com.
+> At the end, tell me where the PDFs are.
+
+### What was produced
+- **`docs/tools/make-user-guides.py`, rewritten for the template's design.** A4, white, margins 31 / 15 / 22 mm. The two quarter circles (#8B77B4) and the footer's thin line are one SVG drawn as the page's background; Baianati's logo is a second page background (top-left); the purple line "بياناتي | دليل ذا لاين" / "Baianati | The Line guide", the contact line, the section's name (`string-set`) and "01 / 34" are page margin boxes, so they are on every page.
+- **The Markdown stays plain** (the site's `/guide` page renders the same files with HTML stripped), and the script reads its conventions: every `## ` section starts a page with an eyebrow ("guide's name | Section N of M"), the large title and, as the grey lead, the section's first paragraph; a `**Heading:**` paragraph becomes a purple heading, and two short blocks next to each other share a row of two columns; a list of four or more short points runs in two columns; a numbered list of 3 or 4 short steps becomes the row of light boxes (#F6F3F9) joined by arrows, longer lists stay numbered lists; a `> ` quote is the section's key point and becomes the dark purple banner (#5F4882) at the section's end, and the build stops if a section has none; admin and live-screen shots sit in a mock window (grey bar, three dots, the caption), phone shots in a rounded frame beside their steps; tables have a light header row and thin lines.
+- **Cover:** the shop's name, the guide's title with The Line's logo beside it, the subtitle as the lead, a real screenshot as the large image (owner: the dashboard; staff: the live orders screen; customer: the menu), the guide's introduction, and a banner with the version line. The last page ends with "Powered by" and Baianati's logo.
+- **Content** (all six Markdown files): a lead paragraph where a section had none and one key point per section (45 sections in each language), all taken from facts already in that section. Fixed what was no longer true: the delivery settings are under «المحل» ← «التوصيل والاستلام» (Shop → Delivery and pickup), not "Settings → Delivery"; «دليل الاستخدام» opens the reader's own guide as a PDF in the phone's PDF reader (it no longer "has your guide and the team's guide"). The refund policy, the delivery fixes and the minimum order were already right and were kept.
+- **Six PDFs** in `docs/user-guide/pdf/` with the same file names (owner 34 pages, staff 19, customer 14, in each language), the copies in `site/resources/guide` (Markdown and images) and `app/assets/guide` (the four team PDFs). `site/resources/views/guide.blade.php` styles the key point (`blockquote`).
+- **Checks:** every page of the six PDFs opened as images (corners, header, footer and page numbers on every page; Arabic joined; nothing cut or overlapping); `php artisan test` 496 passed; guide tests 12 passed; `flutter analyze` clean; `flutter test` 89 passed; new debug APKs on the phone and the emulator; on the emulator «دليل الاستخدام» opens the new owner guide in the PDF reader.
+- **Still different from the template:** the font ({GUIDE_FONT} instead of Janna LT); the eyebrow is the guide's name and the section's number, not a marketing line; the windows hold the shop's real dark screens, not a drawn light mock-up; step boxes are a little taller where a step has two lines; the logo is drawn without the template's grey box behind it; pages with little content are left with white space, since every section starts a page.
+
+### Problems and fixes
+- WeasyPrint places a page background from the page's content box, not the sheet: the corners and the logo were shifted by the margins. Fix: negative offsets equal to the margins.
+- A line under the footer drawn with margin-box borders had gaps between the three boxes. Fix: the line is part of the background SVG.
+- Tall screenshots (the live orders screen) in a full-width window were taller than a page: the window's bar stayed on one page and the picture went to the next. Fix: the script reads each picture's size from its header and narrows the window so the picture is at most 135 mm high.
+- The guides indent a list inside a list by 2 or 3 spaces, which the site's CommonMark reads but Python-Markdown does not (it wants 4): the inner points were printed inline. Fix: the script widens the indent before rendering.
+- The bell «🛎» printed as a box with a question mark (no font draws it without the emoji selector). Fix: the script adds the selector.
+- A banner could fall alone on a new page. Fix: `break-before: avoid` on the banner.
+- English text after a heading started with a small letter ("**Someone left the team:** delete their account"). Fix: the script capitalises it.
+- On the emulator the PDF reader first showed the old guide: it was still open on the same file name. After closing the reader the new PDF opened. A reader that is left open can show the old copy until it is closed.
+
+### For the next shop's migration
+- Write the guides for this design from the start: every section opens with one plain sentence (the lead) and has one `> ` line (the key point); steps that are a row of boxes are 3 or 4 lines of at most about 75 letters, each starting with a verb.
+- Keep the Markdown plain: the same files feed the site's page and the PDFs. All design lives in the script.
+- Check the font first: a commercial font that is not installed and licensed for embedding is not used; say so in the plan and embed a free one.
+- Look at every page as an image after each build; small pictures of 8 pages a sheet are enough to see broken pages, then zoom into the doubtful ones.
+- Never copy the template into the repo; keep the side-by-side comparison outside it too.
+
+### Reusable prompt (template)
+> Restyle {SHOP_NAME}'s user guides (owner, staff, customer; {LANGUAGES}) to match {GUIDE_TEMPLATE} exactly; read the template as images and never copy it into the repo. Make a local branch, show a short plan and one sample page (owner guide, Arabic) as an image, and wait for my OK. Design: A4, white, the two purple quarter circles (#8B77B4), Baianati's logo top-left and "بياناتي | دليل {SHOP_NAME_AR}" (the short name) top-right, every section on a new page with an eyebrow, a large title and a grey lead, screens in a mock window (grey bar, three dots, caption), phone shots in rounded frames, two columns with purple headings (#5F4882), a row of light boxes (#F6F3F9) with arrows for 3 or 4 short steps, one dark purple banner per section for the key point, tables with a light header and thin lines, a footer with a thin line, "baianati.com | info@baianati.com", the section's name and "01 / 12", and a cover with the shop's logo beside the title and a real screenshot. Font: the template's only if it is installed and licensed for embedding, otherwise {GUIDE_FONT}, embedded. Keep every step, screenshot and fact; add a lead and one key point per section from facts already there; fix what is no longer true. Keep the Markdown plain (the site renders it) and put the design in docs/tools/make-user-guides.py. Rebuild the PDFs with the same file names and the site's and the app's copies. Check every page as an image, compare a page with the template side by side and list what differs, run the site's and the app's tests, rebuild the app and check «دليل الاستخدام» opens the new PDF on the emulator. Local commits only.

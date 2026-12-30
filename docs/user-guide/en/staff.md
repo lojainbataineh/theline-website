@@ -13,17 +13,23 @@ This guide is for the shop's team. Orders reach you in two places:
 
 Both show the same orders at the same moment. If a teammate accepts an order on the screen, you see it accepted in the app straight away.
 
-This guide is in the app too: **☰** → **User guide**.
+This guide is in the app too: **☰** → **User guide**. It opens as a PDF in the phone's PDF reader.
 
 The live orders screen is in Arabic only, so its buttons are given below in Arabic with their meaning in English.
 
 ## 1. What you need
 
+Three things before your shift: the account, the device, and the internet with the sound up.
+
 - A team account (email and password) from the shop owner. Never share the password.
 - An Android phone with the **The Line** app, or a computer or tablet with a browser.
 - An internet connection, and the sound turned up.
 
+> Never give your password to anyone.
+
 ## 2. Signing in
+
+Sign in once in the app and once on the live orders screen, with the same account.
 
 **In the app:**
 
@@ -63,7 +69,11 @@ Each order shows how long ago it came in: **«الآن»** (now) or **«منذ �
 
 ![The live orders screen](../images/staff-ops-board.jpg)
 
+> On the screen: turn the sound on at the start of every shift, or the bell does not ring.
+
 ## 3. Sounds: what each one means
+
+Two sounds only: one for a new order, one for a waiter call.
 
 | Sound | Meaning |
 |---|---|
@@ -75,7 +85,11 @@ Each order shows how long ago it came in: **«الآن»** (now) or **«منذ �
 - In the app the alarm plays on the phone's **alarm volume**, so a low media volume does not mute it.
 - The alert arrives even when the app is closed and the screen is off (once the phone is set up as in section 11).
 
+> The sound repeats until someone on the team deals with the order or the call.
+
 ## 4. Waiter calls
+
+A customer at a table is calling a member of staff. Go to them, then close the call.
 
 1. When you hear the soft chime, open the **Waiter** tab in the app, or the **«🛎 نداءات النادل»** (Waiter calls) list on the screen.
 2. Read the table number, the note (such as "water please") and how long the call has been waiting.
@@ -85,6 +99,8 @@ Each order shows how long ago it came in: **«الآن»** (now) or **«منذ �
 Tap Done only after you have gone to the table, so a teammate does not think someone already went.
 
 ![A waiter call in the app](../images/app-waiter-en.jpg)
+
+> Tap **Done** only after you have gone to the table.
 
 ## 5. Reading an order
 
@@ -97,6 +113,8 @@ Tap an order in the app to open **Order details**, or tap **«التفاصيل»
 - **Payment**: the payment method, the total and any discount.
 - **Promised time**: the time we promised the customer.
 - **History**: when the order's status changed, and who changed it.
+
+> Always read the notes before you prepare.
 
 ## 6. Order stages: accept, prepare, ready, handed over
 
@@ -118,6 +136,8 @@ Each new order shows under **New orders** as **Pending**.
 
 ![The Ready and Delivered buttons on the screen](../images/staff-ops-flow.jpg)
 
+> Accept, prepare, ready, handed over. The customer sees every step straight away.
+
 ## 7. Cancelling an order
 
 Cancel an order only when you must, for example when an item has run out or the customer asks to cancel.
@@ -137,6 +157,8 @@ If an item ran out, tell the shop owner so they turn off **Available** on the pr
 - If a customer tells you about a wrong, missing or faulty item within the time the policy gives (on WhatsApp, by phone or at the counter): ask for the order number, then replace the item or refund its price.
 - A change of mind after the order is prepared is not refunded. If you are not sure, ask the shop owner.
 
+> The customer sees the cancel reason, so write it politely and clearly.
+
 ## 8. Printing
 
 **Printing is only from the live orders screen or the admin panel. The app does not print.**
@@ -148,6 +170,8 @@ If an item ran out, tell the shop owner so they turn off **Available** on the pr
 
 ![Order details and the Print button](../images/staff-ops-details.jpg)
 
+> The app does not print. Print from the live orders screen or the admin panel.
+
 ## 9. Reward marks on orders
 
 When a customer uses their points, the order shows it:
@@ -157,6 +181,8 @@ When a customer uses their points, the order shows it:
 - **Points on this order** (screen: **«نقاط هذا الطلب»**): the points the customer will earn.
 
 You do not need to do anything. Points are counted by themselves when the order is completed.
+
+> You do not need to do anything: points are counted by themselves when the order is completed.
 
 ## 10. The shop status bar
 
@@ -176,6 +202,8 @@ At the top of the app and the screen is the **Shop status**. Anyone on the team 
 
 **The website QR code:** ☰ → **Website QR code**. To give a customer the menu's link, tap **Share**, or show the code on the phone for them to scan.
 
+> Change the shop status only when the owner or the manager asks you to.
+
 ## 11. Keep notifications on
 
 To get orders while the phone is locked, do this once on the shop's phone. Menu names differ a little between phones.
@@ -188,7 +216,11 @@ To get orders while the phone is locked, do this once on the shop's phone. Menu 
 
 If the app shows a bar saying **Notifications are off for this app**, go back to step 1.
 
+> Do this once on the shop's phone, so orders reach you with the phone locked.
+
 ## 12. When sounds do not come
+
+Six steps in order, simplest first.
 
 1. Look under the shop status: it should say **Connected**. If it says **No connection to the server**, check the internet (Wi-Fi or mobile data).
 2. Turn up the alarm volume and turn off do not disturb.
@@ -197,7 +229,11 @@ If the app shows a bar saying **Notifications are off for this app**, go back to
 5. On the screen: check the button says **«🔔 الصوت مفعّل»** (Sound on). After reloading the page, tap it again.
 6. Until it is fixed, keep the live orders screen open on a computer or tablet, and tell the shop owner.
 
+> Until it is fixed, keep the live orders screen open and tell the owner.
+
 ## 13. Common problems
+
+The most common problems, and the fix for each.
 
 | Problem | What to do |
 |---|---|
@@ -209,7 +245,13 @@ If the app shows a bar saying **Notifications are off for this app**, go back to
 | A customer cannot see the "Call the waiter" button | It shows only after scanning the table's code, and within the working hours. |
 | You need a new password | Ask the shop owner. |
 
+> Phone silent with the app closed? Go back to section 11.
+
 ## 14. Who to contact
+
+Start with the shop owner or the manager.
 
 - First: the shop owner or manager.
 - A technical problem with the app or the site: the shop owner contacts **Baianati** — https://baianati.com
+
+> First the owner or the manager; they contact Baianati.
