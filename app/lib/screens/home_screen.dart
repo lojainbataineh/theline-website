@@ -26,6 +26,7 @@ import 'sections/reports_screen.dart';
 import 'sections/settings_screen.dart';
 import 'sections/tables_screen.dart';
 import 'today_tab.dart';
+import 'website_qr_screen.dart';
 import '../widgets/powered_by.dart';
 
 /// The live screen: new and in-progress orders, waiter calls and today's orders, with the shop status (open, busy, paused) on top.
@@ -88,6 +89,7 @@ class _HomeScreenState extends State<HomeScreen> {
       final Widget screen = switch (section) {
         AdminSection.allOrders => const AllOrdersScreen(),
         AdminSection.tables => const TablesScreen(),
+        AdminSection.websiteQr => const WebsiteQrScreen(),
         AdminSection.customers => const CustomersScreen(),
         AdminSection.messages => const MessagesScreen(),
         AdminSection.ratings => const RatingsScreen(),

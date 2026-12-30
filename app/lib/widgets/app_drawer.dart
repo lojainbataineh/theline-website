@@ -7,7 +7,7 @@ import '../theme.dart';
 import 'common.dart';
 
 /// The sections of the site's web admin (/admin), in the drawer's order. Who sees each one follows the site: the
-/// owner sees everything; staff see the orders and the live screen only (OrderPolicy and the ops board). The server
+/// owner sees everything; staff see the orders, the live screen and the website QR code only (OrderPolicy and the ops board). The server
 /// refuses staff on every owner section as well; hiding it here is only the first step.
 enum AdminSection {
   live(Icons.receipt_long, 'sec_live', ownerOnly: false, group: 'orders'),
@@ -19,6 +19,8 @@ enum AdminSection {
   products(Icons.local_cafe_outlined, 'card_products', ownerOnly: true, group: 'shop'),
   categories(Icons.category_outlined, 'categories', ownerOnly: true, group: 'shop'),
   tables(Icons.qr_code_2, 'sec_tables', ownerOnly: true, group: 'shop'),
+  // The website's QR code to share or print: every signed-in team account, staff too
+  websiteQr(Icons.qr_code_scanner, 'sec_website_qr', ownerOnly: false, group: 'shop'),
   customers(Icons.people_alt_outlined, 'sec_customers', ownerOnly: true, group: 'shop'),
   messages(Icons.mail_outline, 'sec_messages', ownerOnly: true, group: 'shop'),
   ratings(Icons.star_outline, 'sec_ratings', ownerOnly: true, group: 'shop'),

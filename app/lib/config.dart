@@ -16,6 +16,10 @@ class AppConfig {
   /// Notices that must not ring (a customer withdrew an order): no sound (FEATURE-REVIEW item 7).
   static const quietChannelId = 'theline_quiet';
 
+  /// The shop's website, in the side menu's «رمز QR للموقع»: customers scan it and order from the site. Always the
+  /// public address, never a build setting, so no build can print a local or test address.
+  static const websiteUrl = 'https://theline.baianati.com';
+
   static const appVersion = '1.0.2';
 
   /// Baianati's credit line at the end of every screen (protocol Step 10b). The same for every shop.
