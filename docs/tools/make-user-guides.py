@@ -6,7 +6,8 @@ a cover with the shop's logo, the guide, and Baianati's credit line ("Powered by
 Arabic pages are right-to-left with IBM Plex Sans Arabic embedded, so the letters join correctly.
 
 It also copies the team's guides (owner, staff) and their screenshots into site/resources/guide, where the site
-shows them in the dashboard app («دليل الاستخدام», App\\Shop\\UserGuide); the site deploys without docs/.
+shows them on its /guide page (App\\Shop\\UserGuide); the site deploys without docs/. And it copies the team's four
+PDFs into app/assets/guide, which the dashboard app shows from the APK («دليل الاستخدام», GuideScreen).
 
 Needs: Python "markdown" (pip install markdown) and the WeasyPrint command (brew install weasyprint).
 Run from anywhere:  python3 docs/tools/make-user-guides.py
@@ -33,6 +34,7 @@ CREDIT_LOGO = ROOT / "site" / "public" / "images" / "baianati.png"
 CREDIT_URL = "https://baianati.com"
 SITE_GUIDES = ROOT / "site" / "resources" / "guide"
 TEAM_GUIDES = ("owner", "staff")
+APP_GUIDES = ROOT / "app" / "assets" / "guide"
 
 SHOP_NAME = {"ar": "ذا لاين كوفي هاوس", "en": "The Line Coffee House"}
 VERSION_LINE = {"ar": "الإصدار: ديسمبر 2026", "en": "Version: December 2026"}
@@ -207,9 +209,14 @@ def main() -> int:
                 )
                 built.append(target)
     sync_to_site()
+    APP_GUIDES.mkdir(parents=True, exist_ok=True)
+    for target in built:
+        if target.name.split("-")[1] in TEAM_GUIDES:
+            shutil.copyfile(target, APP_GUIDES / target.name)
     for target in built:
         print(target.relative_to(ROOT))
     print(SITE_GUIDES.relative_to(ROOT))
+    print(APP_GUIDES.relative_to(ROOT))
     return 0
 
 

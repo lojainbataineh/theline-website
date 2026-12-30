@@ -3,6 +3,7 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../api/models.dart';
 import '../l10n.dart';
+import '../services/user_guide.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/app_drawer.dart';
@@ -26,7 +27,6 @@ import 'sections/reports_screen.dart';
 import 'sections/settings_screen.dart';
 import 'sections/tables_screen.dart';
 import 'today_tab.dart';
-import 'guide_screen.dart';
 import 'website_qr_screen.dart';
 import '../widgets/powered_by.dart';
 
@@ -117,7 +117,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _openAdminPanel() => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const AdminPanelScreen()));
 
-  void _openGuide() => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const GuideScreen()));
+  void _openGuide() => openUserGuide(context);
 
   @override
   Widget build(BuildContext context) {

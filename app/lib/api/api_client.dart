@@ -58,8 +58,6 @@ class ApiClient {
 
   Future<TeamUser> me() async => TeamUser.fromJson((await _send(() => _dio.get('/me')))['data']);
 
-  /// «دليل الاستخدام»: a signed link (two hours) to the reader's user guide, owner or staff, in [lang].
-  Future<String> guideLink(String lang) async => (await _send(() => _dio.get('/guide-link', queryParameters: {'lang': lang})))['url'] as String;
 
   Future<LiveData> live() async => LiveData.fromJson(await _send(() => _dio.get('/live')));
 
