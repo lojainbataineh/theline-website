@@ -75,7 +75,7 @@ Revokes this device's token only. `204`. Call `DELETE /devices` first, so the ph
 
 ### GET /guide-link?lang=ar|en
 
-The side menu's «دليل الاستخدام» (User guide). Staff and owner. `lang` is optional (`ar` or `en`; default: the request's language); another value is `422`.
+Staff and owner. Since 2026-12-30 the app no longer calls it: «دليل الاستخدام» opens the guide's PDF from the APK (`app/assets/guide/`) in the phone's PDF reader. The endpoint and the page stay for a link from the web. `lang` is optional (`ar` or `en`; default: the request's language); another value is `422`.
 
 `200`: `{ "guide": "owner"|"staff", "url": "…/guide/owner?lang=ar&who=owner&expires=…&signature=…", "expires_in": 7200 }`
 

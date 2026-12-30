@@ -2872,3 +2872,32 @@ Branch `refund-policy` from master e45eb5c. Not a protocol step: it changes BRIE
 
 ### Reusable prompt (template)
 > Replace {SHOP_NAME}'s no-returns rule with a cancellation and refund policy on its own page, in Arabic and English. Search the whole project (terms, item sheet, checkout, receipt, points terms, app, guides, docs) and list every place. Policy: free cancelling before the shop accepts; wrong, missing or faulty items reported within {COMPLAINT_TIME} are replaced or refunded; orders the shop cancels are refunded in full; cash refunds at the shop, card refunds to the same card within {REFUND_DAYS} working days; no refund for a change of mind after preparation. Make it a legal page the shop edits in the web admin and the app (a change gives a new terms version), point the terms to it, put a short "{REFUNDS_LINK}" link on the item sheet, the bag and the checkout box, print its address on the receipt, update the guides and rebuild the PDFs, add tests, and list the placeholders for the shop.
+
+## App follow-up — «دليل الاستخدام» opens the guide's PDF from the APK in the phone's PDF reader
+
+Branch `guide-pdf` from master a5bc800. Not a protocol step: it changes how the app shows the user guides (entry "fuller user guides" above).
+
+### Prompt (in full)
+> عدل على دليل المستخدم بدل ما يفتح مباشرة بس افتح عليه يفتح ملف pdf وكمان بدي يكون من ال apk مش من الويب
+>
+> → A first version drew the PDF's pages inside the app on its own screen. Baianati: «لا ما تحفظ التعديل مش هيك بدي». It was dropped (branch deleted), and asked how the PDF should open: "In the phone's PDF reader".
+
+### What was produced
+- **The PDFs in the APK**: `docs/tools/make-user-guides.py` also copies the team's four PDFs (owner and staff, Arabic and English) into `app/assets/guide/`, listed in `pubspec.yaml` (about 4.3 MB more in the APK).
+- **`openUserGuide`** (`app/lib/services/user_guide.dart`): the side menu item copies the reader's PDF (owner: owner's guide; staff: staff guide; the app's language) from the APK to the app's cache and opens it in the phone's own PDF reader (`open_filex`, through its FileProvider). No screen of its own, no network. No reader on the phone: a short message.
+- **Removed from the app**: `GuideScreen` (the WebView) and the `guideLink` API call. The site's `/guide` page and `GET /api/v1/guide-link` stay; docs/API.md says the app no longer calls them.
+- **New packages**: `open_filex`, `path_provider`. `open_filex` declares storage and media read permissions; the app's manifest removes them (`tools:node="remove"`), since the guide is the app's own file.
+- **Tests**: `guide_test.dart` checks each of the four PDFs is in the app, is a PDF and is byte-for-byte the docs copy; the asset per language; the messages in both languages. Analyze clean, 83 passed.
+- **Checked on the emulator**: the item opens the owner's Arabic guide in Google Drive's PDF viewer; Back returns to the app.
+
+### Problems and fixes
+- The first version (pages drawn on an in-app screen) was not what Baianati wanted: ask how a file should open (in the app or in the phone's reader) before building a viewer.
+- `open_filex` adds READ_MEDIA_* and READ_EXTERNAL_STORAGE to the merged manifest: removed.
+- The phone was off adb at the end; `theline-dashboard-lan-debug.apk` waits for it.
+
+### For the next shop's migration
+- Ship the team's guides as PDFs in the APK, opened in the phone's PDF reader, from the start; keep a test that the app's copies match the docs.
+- After adding a plugin, read the merged manifest's permissions and remove what the app does not need.
+
+### Reusable prompt (template)
+> In {SHOP_NAME}'s dashboard app, make «دليل الاستخدام» open the user guide's PDF from the APK (not the web) in the phone's own PDF reader: copy the team's guides' PDFs into the app's assets with the guide script, open the reader's guide (owner or staff, the app's language), show a message when the phone has no PDF reader, remove permissions the plugin adds that the app does not need, test that the app's copies match the docs, and check on the emulator.
