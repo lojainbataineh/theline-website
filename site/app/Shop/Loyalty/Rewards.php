@@ -32,7 +32,8 @@ final class Rewards
         $balance = Points::balance($customer);
 
         return LoyaltyReward::query()->offered()->with('product')->get()
-            ->filter(fn (LoyaltyReward $reward): bool => $reward->type !== RewardType::FreeDelivery || config('shop.delivery.enabled'))
+            // Free delivery is offered on a delivery order only (and never while delivery is off: the offered scope)
+            ->filter(fn (LoyaltyReward $reward): bool => $reward->type !== RewardType::FreeDelivery || $channel === 'delivery')
             ->map(function (LoyaltyReward $reward) use ($customer, $lines, $channel, $fee, $balance): array {
                 $why = self::whyNot($reward, $customer, $lines, $channel, $fee, $balance);
 

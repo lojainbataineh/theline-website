@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BranchController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\ContactMessageController;
+use App\Http\Controllers\Api\V1\CountsController;
 use App\Http\Controllers\Api\V1\CustomerController;
 use App\Http\Controllers\Api\V1\DeviceController;
 use App\Http\Controllers\Api\V1\GuideController;
@@ -34,6 +35,8 @@ Route::prefix('v1')->name('api.v1.')->middleware('api.locale')->group(function (
         Route::get('/guide-link', GuideController::class)->name('guide-link');
 
         Route::get('/live', LiveController::class)->name('live');
+        // The numbers on the side menu's badges, each account's own sections only
+        Route::get('/counts', CountsController::class)->name('counts');
 
         Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
         Route::get('/orders/today', [OrderController::class, 'today'])->name('orders.today');
@@ -108,6 +111,7 @@ Route::prefix('v1')->name('api.v1.')->middleware('api.locale')->group(function (
 
             Route::get('/contact-messages', [ContactMessageController::class, 'index'])->name('contact-messages.index');
             Route::post('/contact-messages/{contactMessage}/read', [ContactMessageController::class, 'read'])->name('contact-messages.read');
+            Route::post('/contact-messages/{contactMessage}/replied', [ContactMessageController::class, 'replied'])->name('contact-messages.replied');
             Route::delete('/contact-messages/{contactMessage}', [ContactMessageController::class, 'destroy'])->name('contact-messages.destroy');
 
             Route::get('/settings/{group}', [SettingsController::class, 'show'])->whereIn('group', SettingsController::GROUPS)->name('settings.show');

@@ -217,6 +217,49 @@ class AdminSectionsApiTest extends TestCase
         $this->putJson('/api/v1/settings/delivery', $delivery)->assertUnprocessable()->assertJsonValidationErrors('delivery.bands');
     }
 
+    public function test_the_minimum_order_for_delivery_is_saved_and_checked(): void
+    {
+        $this->asOwner();
+        $delivery = $this->getJson('/api/v1/settings/delivery')->assertOk()->assertJsonPath('data.delivery.min_order', null)->json('data');
+
+        $delivery['delivery']['min_order'] = 3.5;
+        $this->putJson('/api/v1/settings/delivery', $delivery)->assertOk()->assertJsonPath('data.delivery.min_order', 3.5);
+        $this->assertSame(3.5, ShopSettings::current()['delivery.min_order']);
+
+        foreach ([100.5, -1, 'abc'] as $bad) {
+            $delivery['delivery']['min_order'] = $bad;
+            $this->putJson('/api/v1/settings/delivery', $delivery)->assertUnprocessable()->assertJsonValidationErrors('delivery.min_order');
+        }
+        $this->assertSame(3.5, ShopSettings::current()['delivery.min_order']);
+
+        // 100 is the top; 0 and an empty box mean no minimum
+        $delivery['delivery']['min_order'] = 100;
+        $this->putJson('/api/v1/settings/delivery', $delivery)->assertOk()->assertJsonPath('data.delivery.min_order', 100);
+        foreach ([0, '', null] as $none) {
+            $delivery['delivery']['min_order'] = $none;
+            $this->putJson('/api/v1/settings/delivery', $delivery)->assertOk()->assertJsonPath('data.delivery.min_order', null);
+        }
+    }
+
+    public function test_bands_with_a_gap_are_saved_and_the_answer_warns(): void
+    {
+        $this->asOwner();
+        $delivery = $this->getJson('/api/v1/settings/delivery')->assertOk()->assertJsonMissingPath('warnings')->json('data');
+
+        $delivery['delivery']['bands'] = [['from' => 0, 'to' => 3, 'fee' => 1], ['from' => 5, 'to' => 7, 'fee' => 2]];
+        $this->putJson('/api/v1/settings/delivery', $delivery)->assertOk()
+            ->assertJsonPath('data.delivery.bands.1.from', 5)
+            ->assertJsonPath('warnings', ['تنبيه: العناوين بين 3 و5 كم لن يتوفر لها توصيل.']);
+        $this->getJson('/api/v1/settings/delivery')->assertOk()->assertJsonCount(1, 'warnings');
+
+        $delivery['delivery']['bands'] = [['from' => 1, 'to' => 3, 'fee' => 1]];
+        $this->putJson('/api/v1/settings/delivery', $delivery)->assertOk()
+            ->assertJsonPath('warnings', ['تنبيه: العناوين بين 0 و1 كم لن يتوفر لها توصيل.']);
+
+        $delivery['delivery']['bands'] = [['from' => 0, 'to' => 3, 'fee' => 1], ['from' => 3, 'to' => 7, 'fee' => 2]];
+        $this->putJson('/api/v1/settings/delivery', $delivery)->assertOk()->assertJsonMissingPath('warnings');
+    }
+
     public function test_an_unknown_settings_page_is_not_found(): void
     {
         $this->asOwner();

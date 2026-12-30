@@ -85,6 +85,31 @@ Staff and owner. Since 2026-12-30 the app no longer calls it: «دليل الا�
 
 ---
 
+## Side menu counts
+
+### GET /counts
+
+What is new in each section of the app's side menu, in one call: the numbers on the menu's badges. Any team account.
+The keys are the app's section names, and each account gets its own sections only.
+
+```json
+{ "data": { "live": 2, "calls": 1, "messages": 3, "ratings": 1 } }
+```
+
+| Key | What it counts | Who gets it |
+|---|---|---|
+| `live` | New orders waiting for the team's answer (pending) | owner, staff |
+| `calls` | Open waiter calls | owner, staff |
+| `messages` | Unread customers' messages | owner only |
+| `ratings` | Ratings waiting for a decision (pending) | owner only |
+
+- Staff get `{ "live", "calls" }` and nothing else; the owner-only keys are left out, not sent as 0.
+- A section with nothing new answers 0: the app shows no badge. A section that is not in the answer has no badge.
+- The app asks with its present refresh (`/live`'s `poll_seconds`) and on each push, and once more right after the
+  owner reads a message or decides a rating. Never ask on a faster loop of its own. The live orders' and the waiter
+  calls' badges are drawn from `/live` itself, which is fresher.
+- The web admin shows the same numbers as navigation badges (orders, ratings, customers' messages).
+
 ## Live screen
 
 ### GET /live
@@ -629,6 +654,8 @@ the team (`owner` or `staff`). It sends them after the customer's response, so t
 |---|---|---|---|
 | `new_order` | An order is placed (any channel) | `order` (reference), `number` | «طلب جديد #1009», then the place · customer · total |
 | `waiter_call` | A table asks for the waiter | `call` (id) | «نداء النادل», then the table and the note |
+| `new_message` | A customer sends the contact form (not for a message dropped as spam). **Owners' devices only** | `message` (id) | «رسالة جديدة من سارة», then the start of the message |
+| `new_rating` | A customer rates a completed order. **Owners' devices only** | `rating` (id) | «تقييم جديد ★★★★», then the order number · customer · the note |
 
 - **Language:** texts follow the account's language (`users.locale`). In Arabic titles the order number sits in a
   left-to-right isolate, so it reads «#1009» and not «1009#».
@@ -641,12 +668,15 @@ the team (`owner` or `staff`). It sends them after the customer's response, so t
   |---|---|---|
   | `new_order` | `theline_orders` | `theline_alarm` |
   | `waiter_call` | `theline_waiter` | `theline_waiter` (a softer three-note chime) |
+  | `new_message`, `new_rating` | `theline_inbox` | `theline_inbox`: one short, soft two-note sound of about 1 second (`docs/tools/make-inbox-sound.py`), importance high, notification audio usage (not alarm). Owners only: staff devices never get these pushes |
   | `order_withdrawn` | `theline_quiet` | none: a customer cancelled before acceptance; it takes the place of that order's loud notification (protocol Step 10) |
 
   The app creates both channels on first start, at maximum importance with alarm audio usage. An app older than
   1.0.2 shows nothing for these pushes while it is closed: update the app and the site together.
 - **Tapping the notification** opens the order (`new_order`; the order reference is the notification's payload),
-  or the app on its live screen (`waiter_call`).
+  or the app on its live screen (`waiter_call`), or the section («رسائل العملاء» for `new_message`, «التقييمات» for
+  `new_rating`; the payload is `section:messages` / `section:ratings`).
+- **With the app open** no notification is shown: an inbox push plays the short sound once and refreshes the counts.
 - **Dead tokens:** a token that Firebase reports as unregistered (404 or `UNREGISTERED`) is deleted. Other errors
   keep the token.
 - **Credentials:** the server reads the service-account file from `FIREBASE_CREDENTIALS` in `.env`. When it is
@@ -767,13 +797,24 @@ Read only, as on the web.
 
 ### Contact messages
 
-- `GET /contact-messages?unread=1&page=…`: newest first, 30 a page.
-  `{ "unread": 2, "data": [ { "id", "name", "email", "phone", "message", "read", "created_at" } ], "meta": {…} }`.
-- `POST /contact-messages/{id}/read`: marks it read; answers the message.
+- `GET /contact-messages?unread=1&replied=1&page=…`: 30 a page. Order: unread first, then the read ones, then the
+  replied ones last; newest first in each. `unread=1` keeps the unread ones, `replied=1` the replied ones.
+  `{ "unread": 2, "replied": 1, "data": [ {row} ], "meta": {…} }`, where a row is
+  `{ "id", "name", "first_name", "email", "phone", "message", "read", "replied", "replied_at", "replied_via", "whatsapp_url", "mailto_url", "created_at" }`.
+  - `whatsapp_url`: `https://wa.me/9627XXXXXXXX?text=…` (the number as `App\Shop\WhatsApp` writes it: 962, no
+    leading 0; the text is a short greeting with the first name, in the message's language), or `null` without a phone.
+  - `mailto_url`: `mailto:…?subject=…` with the subject "رد من ذا لاين | Reply from The Line", or `null` without an email.
+  - `replied_via`: `whatsapp`, `email` or `null`.
+- `POST /contact-messages/{id}/read`: marks it read (the app calls it when the owner opens the message); answers the message.
+- `POST /contact-messages/{id}/replied` `{ "via": "whatsapp|email" }`: the owner says the reply was sent; sets
+  `replied_at`, `replied_via` and, if it was unread, `read_at`. Answers the message. `422` for another `via`.
+  **Nothing is ever sent by the site or the app**: the app opens `whatsapp_url` or `mailto_url`, the owner writes and
+  sends there, the app then asks «هل تم الرد؟» and calls this only on yes.
 - `DELETE /contact-messages/{id}`: `204`.
 
 ### Ratings (protocol Step 10)
-`GET /ratings` (`low=1`: 1 and 2 stars only; `stars`: 1 to 5), newest first, read only: `stars`, `low`, `reasons`
+`GET /ratings` (`low=1`: 1 and 2 stars only; `stars`: 1 to 5), the pending ones first and then all the others
+(newest first in each), read only: `stars`, `low`, `reasons`
 (labels), `comment`, `status` (`pending|approved|hidden`), `status_label`, `public_name` (the first name the site
 shows), `created_at` and `order` (`number`, `reference`, `customer_name`, `customer_phone`). `status=pending|approved|hidden`
 filters by tab. The answer also has `last_30_days` (`average` or `null`, `count`, `low`) and `counts`
@@ -781,7 +822,9 @@ filters by tab. The answer also has `last_30_days` (`average` or `null`, `count`
 
 `PUT /ratings/{id}/status` `{ "status": "approved|hidden|pending" }`: «موافقة ونشر» shows the rating on «نبذة عنا»
 (first name only, never the phone), «إخفاء» keeps it in the admin only. Answers `{ "data": {row}, "counts" }`. New
-ratings are `pending`; who changed it and when are saved.
+ratings are `pending`; who changed it and when are saved. «نبذة عنا» reads the approved ratings on every request
+(no cache) and lists the 6 approved last, the one approved last first: an approval shows at once, even for an old
+rating, and a hidden rating is gone at once.
 
 ### Branches («فروعنا»)
 `GET /branches` (in the shop's order): `{ "data": [ { "id", "name_ar", "name_en", "name", "address_ar", "address_en",
@@ -857,7 +900,7 @@ on the field path (for example `payments.cliq.alias`). Any other group answers `
 | `content_branches` | `content.branches.title.ar/en` (≤ 80), `intro` (≤ 300). |
 | `content_footer` | `content.footer.line.ar/en` (≤ 80), `rights` (≤ 120). |
 | `content_legal` | «الشروط والأحكام»: `content.legal.terms.ar/en` and `content.legal.privacy.ar/en` (≤ 20000), plain text: `## title {#id}` starts a section, `- ` a point. A text equal to the automatic one is saved empty (stays automatic); changed terms set `legal.terms_version` to today. |
-| `delivery` | `delivery.enabled`, `pickup.enabled`, `delivery.bands` (`[{ "from", "to", "fee" }]`, in order, not overlapping; at least one band to switch delivery on), `delivery.origin.lat/lng`, `delivery.origin.address`. The map pin (`contact.map`) follows the origin. |
+| `delivery` | `delivery.enabled`, `pickup.enabled`, `delivery.bands` (`[{ "from", "to", "fee" }]`, in order, not overlapping; at least one band to switch delivery on), `delivery.min_order` (optional, JOD 0–100; empty or 0 is saved as `null` = no minimum; counts the items' total after offers, before the fee and rewards; delivery orders only), `delivery.origin.lat/lng`, `delivery.origin.address`. The map pin (`contact.map`) follows the origin. Bands with a gap, or a first band that does not start at 0, are saved; `GET` and `PUT` then also answer `warnings`: `["تنبيه: العناوين بين 3 و5 كم لن يتوفر لها توصيل."]` (in the request's language; the key is absent when there is none). |
 | `hours` | «ساعات العمل» (protocol Step 10, item 10): `hours.days`, always 7 rows `{ "day": "sat"…"fri", "open": bool, "from": "HH:MM", "until": "HH:MM" }` (the end may be before the start: it runs past midnight, Asia/Amman), and `hours.stop_before_minutes` (whole minutes 0–180, today 0). Today 09:00–02:00 every day (Instagram bio, not confirmed by the shop). |
 | `times` | «أوقات الطلبات» (protocol Step 10, item 12): `times.item_minutes` (whole minutes 0–120, today 5), `times.minutes_per_km` (0.5–15, today 3), `times.handover_minutes` (whole minutes 0–60, today 5). |
 

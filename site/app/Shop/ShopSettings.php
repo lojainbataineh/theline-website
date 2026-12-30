@@ -29,6 +29,7 @@ final class ShopSettings
         'payments.cliq.account_name',
         'delivery.enabled',
         'delivery.bands',
+        'delivery.min_order',
         'delivery.origin.lat',
         'delivery.origin.lng',
         'delivery.origin.address',

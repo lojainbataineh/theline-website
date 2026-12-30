@@ -87,12 +87,13 @@ class OrderTracker extends Component
         }
 
         try {
-            $this->order->rating()->create([
+            $rating = $this->order->rating()->create([
                 'customer_id' => $this->order->customer_id,
                 'stars' => $data['stars'],
                 'reasons' => array_values(array_unique($data['reasons'] ?? [])) ?: null,
                 'comment' => filled($data['comment'] ?? null) ? trim($data['comment']) : null,
             ]);
+            StaffPush::newRating($rating);
         } catch (UniqueConstraintViolationException) {
             // A second tab rated first: the one rating stands.
         }

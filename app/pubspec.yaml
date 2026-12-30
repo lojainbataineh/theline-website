@@ -79,6 +79,7 @@ flutter:
     - assets/images/baianati-white.png
     - assets/sounds/alarm_loop.wav
     - assets/sounds/waiter_chime.wav
+    - assets/sounds/inbox.wav
     # The team's user guides as PDFs («دليل الاستخدام»), copied by docs/tools/make-user-guides.py
     - assets/guide/
 

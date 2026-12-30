@@ -11,6 +11,12 @@ return [
     'order_withdrawn' => [
         'title' => 'The customer cancelled order :n',
     ],
+    'new_message' => [
+        'title' => 'New message from :name',
+    ],
+    'new_rating' => [
+        'title' => 'New rating :stars',
+    ],
     'waiter_call' => [
         'title' => 'Waiter call',
     ],

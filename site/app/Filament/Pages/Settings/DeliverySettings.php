@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages\Settings;
 
+use App\Shop\DeliveryPricing;
 use BackedEnum;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\TextInput;
@@ -40,6 +41,7 @@ class DeliverySettings extends SettingsPage
             'delivery.enabled',
             'pickup.enabled',
             'delivery.bands',
+            'delivery.min_order',
             'delivery.origin.lat',
             'delivery.origin.lng',
             'delivery.origin.address',
@@ -54,6 +56,9 @@ class DeliverySettings extends SettingsPage
             Section::make(__('admin.settings.delivery'))->description(__('admin.settings.delivery_intro'))->columns(2)->schema([
                 Toggle::make('delivery.enabled')->label(__('admin.settings.delivery_on')),
                 Toggle::make('pickup.enabled')->label(__('admin.settings.pickup_on')),
+                // Optional: empty or 0 means no minimum. Delivery orders only.
+                TextInput::make('delivery.min_order')->label(__('admin.settings.min_order'))->helperText(__('admin.settings.min_order_help'))
+                    ->numeric()->minValue(0)->maxValue(100)->step(0.05),
             ]),
             Section::make(__('admin.settings.bands'))->schema([
                 Repeater::make('delivery.bands')->hiddenLabel()
@@ -99,6 +104,14 @@ class DeliverySettings extends SettingsPage
     }
 
     /**
+     * Bands with a gap are saved, and the owner is told which distances get no delivery.
+     */
+    public static function warnings(array $values): array
+    {
+        return DeliveryPricing::gapWarnings($values['delivery.bands'] ?? []);
+    }
+
+    /**
      * Bands are kept as numbers, in order of distance.
      */
     public static function prepareValues(array $values): array
@@ -108,6 +121,10 @@ class DeliverySettings extends SettingsPage
             ->sortBy('from')
             ->values()
             ->all();
+
+        // Empty or 0 = no minimum
+        $minimum = round((float) ($values['delivery.min_order'] ?? 0), 2);
+        $values['delivery.min_order'] = $minimum > 0 ? $minimum : null;
 
         $values['delivery.origin.lat'] = (float) $values['delivery.origin.lat'];
         $values['delivery.origin.lng'] = (float) $values['delivery.origin.lng'];

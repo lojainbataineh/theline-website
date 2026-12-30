@@ -61,6 +61,9 @@ return [
             'waiter_call' => 'theline_waiter',
             // No sound: it replaces the order's loud notification
             'order_withdrawn' => 'theline_quiet',
+            // Owners only: a customer's new message or rating, one short soft sound (docs/tools/make-inbox-sound.py)
+            'new_message' => 'theline_inbox',
+            'new_rating' => 'theline_inbox',
         ],
     ],
 

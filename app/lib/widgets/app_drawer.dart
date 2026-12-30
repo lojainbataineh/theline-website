@@ -22,8 +22,9 @@ enum AdminSection {
   // The website's QR code to share or print: every signed-in team account, staff too
   websiteQr(Icons.qr_code_scanner, 'sec_website_qr', ownerOnly: false, group: 'shop'),
   customers(Icons.people_alt_outlined, 'sec_customers', ownerOnly: true, group: 'shop'),
-  messages(Icons.mail_outline, 'sec_messages', ownerOnly: true, group: 'shop'),
   ratings(Icons.star_outline, 'sec_ratings', ownerOnly: true, group: 'shop'),
+  // «رسائل العملاء» sits directly under «التقييمات», as in the web admin's navigation
+  messages(Icons.mail_outline, 'sec_messages', ownerOnly: true, group: 'shop'),
   branches(Icons.place_outlined, 'sec_branches', ownerOnly: true, group: 'shop'),
   // Loyalty points (FEATURE-REVIEW item 13): an owner with the "manage loyalty" permission only
   loyalty(Icons.stars_outlined, 'sec_loyalty', ownerOnly: true, group: 'shop'),
@@ -95,11 +96,8 @@ class AppDrawer extends StatelessWidget {
                         icon: section.icon,
                         label: tr(context, section.label),
                         selected: section == current,
-                        badge: switch (section) {
-                          AdminSection.live => state.pendingCount,
-                          AdminSection.calls => state.callCount,
-                          _ => 0,
-                        },
+                        // What is new in the section; nothing new shows no badge
+                        badge: state.badgeFor(section.name),
                         onTap: () {
                           Navigator.pop(context);
                           onOpen(section);

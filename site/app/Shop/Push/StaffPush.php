@@ -2,14 +2,19 @@
 
 namespace App\Shop\Push;
 
+use App\Enums\UserRole;
+use App\Models\ContactMessage;
 use App\Models\DeviceToken;
 use App\Models\Order;
+use App\Models\OrderRating;
 use App\Models\WaiterCall;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Throwable;
 
 /**
- * Pushes to every team device: a new order and a waiter call. Sent after the response, so the customer never
+ * Pushes to every team device: a new order and a waiter call; and to the owners' devices only: a customer's new
+ * message and a new rating (the short inbox sound; staff never get these). Sent after the response, so the customer never
  * waits for Firebase. They carry data only (type, title, body, channel and the ids): the app shows the notification
  * itself, on the channel of its type (the alarm for orders, the chime for calls), each in a group of its own.
  * Never send a Firebase "notification" payload: Android 16 mutes such notifications from the second on (protocol Step 8).
@@ -50,6 +55,60 @@ class StaffPush
     public static function waiterCall(WaiterCall $call): void
     {
         dispatch(fn (StaffPush $push) => $push->sendWaiterCall($call->id))->afterResponse();
+    }
+
+    /** A customer's message from the contact page: owners only, the short inbox sound. */
+    public static function newMessage(ContactMessage $message): void
+    {
+        dispatch(fn (StaffPush $push) => $push->sendNewMessage($message->id))->afterResponse();
+    }
+
+    /** A customer rated an order: owners only, the short inbox sound. */
+    public static function newRating(OrderRating $rating): void
+    {
+        dispatch(fn (StaffPush $push) => $push->sendNewRating($rating->id))->afterResponse();
+    }
+
+    public function sendNewMessage(int $messageId): int
+    {
+        $message = ContactMessage::find($messageId);
+
+        if (! $message) {
+            return 0;
+        }
+
+        return $this->toTeam(
+            type: 'new_message',
+            data: ['message' => (string) $message->id],
+            text: fn (string $locale): array => [
+                __('app_push.new_message.title', ['name' => $message->first_name], $locale),
+                Str::limit(trim((string) preg_replace('/\s+/u', ' ', $message->message)), 120),
+            ],
+            ownersOnly: true,
+        );
+    }
+
+    public function sendNewRating(int $ratingId): int
+    {
+        $rating = OrderRating::with('order')->find($ratingId);
+
+        if (! $rating) {
+            return 0;
+        }
+
+        return $this->toTeam(
+            type: 'new_rating',
+            data: ['rating' => (string) $rating->id],
+            text: fn (string $locale): array => [
+                __('app_push.new_rating.title', ['stars' => str_repeat('★', $rating->stars)], $locale),
+                trim(implode(' · ', array_filter([
+                    $rating->order ? $this->orderNumber($rating->order->number, $locale) : null,
+                    $rating->order?->customer_name,
+                    filled($rating->comment) ? Str::limit($rating->comment, 100) : null,
+                ]))),
+            ],
+            ownersOnly: true,
+        );
     }
 
     public function sendNewOrder(int $orderId): int
@@ -95,16 +154,19 @@ class StaffPush
     /**
      * @param  array<string, string>  $data
      * @param  callable(string): array{0: string, 1: string}  $text
+     * @param  bool  $ownersOnly  the owners' devices only (messages and ratings are the owner's sections)
      * @return int Devices the push reached
      */
-    private function toTeam(string $type, array $data, callable $text): int
+    private function toTeam(string $type, array $data, callable $text, bool $ownersOnly = false): int
     {
         if (! $this->fcm->enabled()) {
             return 0;
         }
 
         $sent = 0;
-        $devices = DeviceToken::with('user')->whereHas('user', fn ($query) => $query->whereNotNull('role'))->get();
+        $devices = DeviceToken::with('user')->whereHas('user', fn ($query) => $ownersOnly
+            ? $query->where('role', UserRole::Owner->value)
+            : $query->whereNotNull('role'))->get();
 
         foreach ($devices as $device) {
             [$title, $body] = $text($device->user->locale === 'en' ? 'en' : 'ar');

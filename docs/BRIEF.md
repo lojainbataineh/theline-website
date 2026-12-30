@@ -415,7 +415,7 @@ Asked by Baianati on 2026-12-29; replaces any per-product points plan. **Off at 
 | When points count | — | Pending while the order is open; added at completion; nothing on cancel (the customer's too). A completed order cancelled later takes its points back once | Today a completed order cannot be cancelled, so the take-back is built and tested but not reachable from the screens |
 | Pending | — | Computed from the customer's open orders, not ledger rows | A rule change would otherwise leave stale rows |
 | Ledger | — | `loyalty_entries`: earn, reserve, spend (0 points: the reserve already took them), release, reverse, adjust. One row per event with a unique key; rows are never edited or deleted; balance = sum | No double spend; a retried request counts once |
-| Rewards | — | JOD discount, free menu item, free delivery (offered only while delivery is on). Points, Arabic and English name and text, picture, optional end date and per-customer limit; ordered and switched off from the list | Item 13 |
+| Rewards | — | JOD discount, free menu item, free delivery (offered only while delivery is on, and at checkout only on a delivery order; 8.19). Points, Arabic and English name and text, picture, optional end date and per-customer limit; ordered and switched off from the list | Item 13 |
 | Using a reward | — | One per order, chosen at checkout. Points reserved when the order is saved, spent at completion, returned once on cancel. A JOD discount never goes below zero, never touches the per-person or delivery fee, gives no change | Item 13 |
 | Free item | — | Added at 0.00 with its required options chosen (optional extras are not offered on it). It must be available and listed, and counts against stock | A free item stays simple at the counter |
 | A used reward | — | Can be switched off, not deleted | Old invoices keep naming it (they also keep a snapshot) |
@@ -519,6 +519,36 @@ Asked by Baianati on 2026-12-30.
 | Older app builds | — | The API saves the note only when a request sends it | They must never erase it |
 | Starting data | Test values on «لاتيه اللوتس» (#4, local only) | Cleared; no product carries allergy data | Never invent menu facts |
 
+### 8.19 Delivery fixes after a full delivery test (from / to / why)
+Asked by Baianati on 2026-12-30, branch `delivery-fixes`. Home delivery stays OFF at launch (8.2); these apply once the shop switches it on.
+
+| Decision | From | To | Why |
+|---|---|---|---|
+| Address outside the bands, checkout summary | «الوقت المتوقع» showed a time (e.g. 97 min) and the total showed the items without a fee | Time and due total show «—»; «خارج منطقة التوصيل» stays on the fee row; one line under the address: «العنوان خارج منطقة التوصيل. غيّر العنوان أو اختر الاستلام من الفرع.» / "This address is outside the delivery area. Change the address or choose pickup from the branch." The confirm button stays off and the server refuses, as before | A time and a total for an order that cannot be placed mislead the customer |
+| Minimum order for delivery | None | Optional setting `delivery.min_order` in «الإعدادات ← التوصيل» (web admin, app, API): JOD 0–100, empty or 0 = none, default none | Asked |
+| What the minimum counts | — | The items' total after offers, before the delivery fee and before any reward or points discount (the checkout's «المجموع الفرعي») | Asked, and kept: it is the number the customer sees, and using points never locks a customer out of delivery |
+| Below the minimum | — | «الحد الأدنى للتوصيل X د.أ، أضف Y د.أ» / "Minimum for delivery is X JOD, add Y JOD" above the confirm button, the button off, and `PlaceOrder` refuses on the server. Pickup, table and street orders never have a minimum | Asked |
+| Bands with a gap | Saved silently; addresses in the gap were refused at checkout | Still saved, with a warning naming each gap: «تنبيه: العناوين بين 3 و5 كم لن يتوفر لها توصيل.» Also a first band that does not start at 0 (gap from 0). Web admin: a notice that stays after the save; API: `warnings`; app: a live box under the band editor | A gap may be meant (a river, a highway), so it is not an error; the owner must know |
+| Free-delivery reward | Hidden while delivery is off in the checkout and «نقاطي»; the bar to the next reward on «نقاطي» and the order page could still name it; with delivery on it was listed (greyed) on pickup and table orders | Never offered while delivery is off (the `offered` scope: checkout, «نقاطي», next-reward bar); at checkout listed only on a delivery order; the server refuses it on any other channel or with delivery off, as before. «تبديل النقاط» never pays a fee (unchanged, now tested) | Asked: never offered or applied while delivery is off or the order is not a delivery |
+
+### 8.20 Ratings and customers' messages: publishing, alerts, counts, order and replies (from / to / why)
+Asked by Baianati on 2026-12-30, branch `ratings-messages`.
+
+| Decision | From | To | Why |
+|---|---|---|---|
+| Approved ratings on «نبذة عنا» | The 6 newest by the rating's own date. An older rating approved today stayed off the page once 6 newer ones were approved | The 6 approved last, the one approved last first (`OrderRating::forSite`), read on every request. Hiding removes it at once | "After the owner approves a rating it shows on the site at once". The status, the app's and the admin's actions, the switch and caching were checked and were right; the order and the limit were the cause |
+| Alert for a new message or rating | None: the owner had to open the section | A data-only push to the owners' devices, type `new_message` / `new_rating`, on its own Android channel `theline_inbox` with a short soft sound (about 1 s, `docs/tools/make-inbox-sound.py`); with the app open the sound plays once | Asked. Not the order alarm and not the waiter chime, so the owner tells them apart |
+| Who gets it | — | Owners only, never staff (the two sections are the owner's). A message dropped as spam alerts nobody | Asked |
+| The live orders web screen | Plays the alarm and the chime | Unchanged: no inbox sound there | It is the team's shared screen, and this alert is the owner's only |
+| Counts on the side menu | Live orders and waiter calls only | Also unread messages and pending ratings, from one call (`GET /counts`); staff get their own two only. The web admin already had badges on orders, messages and ratings; kept, the messages badge now in the warning colour | Asked. No other section has "new" items today (customers, tables, products and branches have none) |
+| When the counts refresh | — | With the app's present refresh and on each push, and right after the owner reads a message or decides a rating. No new polling loop | Asked |
+| Order of the ratings list | Newest first | Pending first, then all the others; newest first in each (app and web admin) | Asked. The task calls the first group «بانتظار الرد»; the shop's own label «بانتظار الموافقة» is kept, since a rating waits for an approval, not a reply |
+| Order of the messages list | Newest first | Unread first, then the read ones, then «تم الرد» last; newest first in each (app and web admin). The app's chips: «الكل», «غير مقروءة», «تم الرد» | Asked |
+| Replied state | None | `replied_at` and `replied_via` (whatsapp or email) on the message, set only when the owner says the reply was sent; a replied message is a read one | Asked |
+| Reading a message | The app marked it read on opening; the web admin's view did not (its hook ran only after a submit, and a view has none) | Opening marks it read in both | Asked; the web admin's was a bug |
+| Replying | The app had «WhatsApp» and «Email» buttons with a bare number and a bare address | «رد واتساب» (wa.me, the number as `App\Shop\WhatsApp` writes it, a greeting with the first name in the message's language) and «رد إيميل» (mailto: with the subject "رد من ذا لاين \| Reply from The Line"), each shown only when the message has a phone or an email; the links come from the server. Then «هل تم الرد؟» and replied only on yes. Web admin: the same two links and a «تم الرد» action that asks how | Asked. The site and the app never send anything themselves |
+| Side menu order | «رسائل العملاء» above «التقييمات» | «رسائل العملاء» directly under «التقييمات», in the app and in the web admin's «التقارير والرسائل» group | Asked |
+
 ## 9. Before launch
 Things that must be done before the site goes live (kept here so none is forgotten):
 1. WhatsApp code sign-in (FEATURE-REVIEW item 1): production refuses sign-in until it exists.
@@ -529,3 +559,4 @@ Things that must be done before the site goes live (kept here so none is forgott
 6. Update the PHP packages that have security advisories (Composer blocks new packages until then): Livewire 4.4.x, egulias/email-validator 4.0.x, openspout 4.x (through Filament). Run the full tests after.
 7. Confirm the opening hours with the shop and set them in «ساعات العمل» (today 09:00–02:00 every day, from the Instagram bio).
 8. Run `php artisan push:keys` once on the server (HTTPS) and never again: new keys silence every customer's notifications.
+9. Replace the test delivery bands (0–3 km 1 JOD, 3–7 km 2 JOD, on the local database since 2026-12-30) with the shop's real ones, or switch delivery off (8.2: OFF at launch).

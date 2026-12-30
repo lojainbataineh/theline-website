@@ -50,6 +50,8 @@ return [
         'origin' => ['lat' => 32.538234, 'lng' => 35.865936, 'address' => 'GVJC+723 مجمع عمان, Irbid, Jordan'],
         // Each band: ['from' => km, 'to' => km, 'fee' => JOD]. None are set today (admin-audit.md).
         'bands' => [],
+        // Minimum items' total for a delivery order, in JOD (after offers, before the fee and rewards). null or 0 = none.
+        'min_order' => null,
         'eta_minutes' => [30, 45],
         // A local build without a Google server key may show a demo distance slider instead of a pin (protocol Step 8)
         'demo_distance' => env('SHOP_DEMO_DISTANCE', env('APP_ENV') === 'local'),

@@ -83,6 +83,8 @@ class SettingsController extends Controller
             'data' => Arr::undot(Arr::only(ShopSettings::current(), $page::keys())),
             // The site's own wording, shown under each text box: an empty box keeps it.
             'defaults' => str_starts_with($group, 'content_') ? SiteContent::defaults(Str::after($group, 'content_')) : null,
+            // Saved as they are, but the owner should know (a gap between delivery bands)
+            'warnings' => $page::warnings(Arr::only(ShopSettings::current(), $page::keys())) ?: null,
         ], fn ($value): bool => $value !== null));
     }
 
@@ -138,6 +140,7 @@ class SettingsController extends Controller
                 'delivery.bands.*.from' => ['required', 'numeric', 'min:0', 'max:200'],
                 'delivery.bands.*.to' => ['required', 'numeric', 'min:0.1', 'max:200'],
                 'delivery.bands.*.fee' => ['required', 'numeric', 'min:0', 'max:100'],
+                'delivery.min_order' => ['nullable', 'numeric', 'min:0', 'max:100'],
                 'delivery.origin.lat' => ['required', 'numeric', 'min:-90', 'max:90'],
                 'delivery.origin.lng' => ['required', 'numeric', 'min:-180', 'max:180'],
                 'delivery.origin.address' => ['nullable', 'string', 'max:200'],

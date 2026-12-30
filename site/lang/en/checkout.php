@@ -78,6 +78,8 @@ return [
     'addr_save' => 'Save address',
     'demo_dist' => 'Demo: driving distance',
     'out_range' => 'Outside the delivery area',
+    'out_range_help' => 'This address is outside the delivery area. Change the address or choose pickup from the branch.',
+    'min_order' => 'Minimum for delivery is :min, add :more',
 
     'need_addr' => 'Add the delivery address first.',
     'need_car' => 'Enter the car type and colour.',

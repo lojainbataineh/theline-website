@@ -14,14 +14,26 @@ const _icon = 'ic_stat_theline';
 String channelFor(Map<String, dynamic> data) => switch (data['type']) {
   'waiter_call' => AppConfig.waiterChannelId,
   'order_withdrawn' => AppConfig.quietChannelId,
+  'new_message' || 'new_rating' => AppConfig.inboxChannelId,
   _ => AppConfig.channelId,
 };
 
-/// A notification id and group of its own for every order and call, so a second alert is never bundled and muted.
+/// The owner's inbox pushes (a customer's message, a rating): the short soft sound, never the alarm.
+bool isInboxPush(Map<String, dynamic> data) => channelFor(data) == AppConfig.inboxChannelId;
+
+/// What a tap on the notification opens: an order by its reference, or a side-menu section ("section:messages",
+/// "section:ratings"); null for a waiter call.
+String? payloadFor(Map<String, dynamic> data) => switch (data['type']) {
+  'new_message' => 'section:messages',
+  'new_rating' => 'section:ratings',
+  _ => data['order'] as String?,
+};
+
+/// A notification id and group of its own for every order, call, message and rating, so a second alert is never bundled and muted.
 /// A withdrawn order uses its new-order group, so the quiet notice takes the place of the loud one.
 String groupFor(Map<String, dynamic> data) {
   final type = data['type'] == 'order_withdrawn' ? 'new_order' : data['type'];
-  return 'theline.$type.${data['order'] ?? data['call'] ?? ''}';
+  return 'theline.$type.${data['order'] ?? data['call'] ?? data['message'] ?? data['rating'] ?? ''}';
 }
 
 final _local = FlutterLocalNotificationsPlugin();
@@ -52,6 +64,17 @@ Future<void> _createChannels(String locale) async {
   );
   await android?.createNotificationChannel(
     AndroidNotificationChannel(
+      AppConfig.inboxChannelId,
+      trFor(locale, 'inbox_channel_name'),
+      description: trFor(locale, 'inbox_channel_desc'),
+      importance: Importance.high,
+      sound: const RawResourceAndroidNotificationSound(AppConfig.inboxChannelSound),
+      audioAttributesUsage: AudioAttributesUsage.notification,
+      enableVibration: true,
+    ),
+  );
+  await android?.createNotificationChannel(
+    AndroidNotificationChannel(
       AppConfig.quietChannelId,
       trFor(locale, 'quiet_channel_name'),
       description: trFor(locale, 'quiet_channel_desc'),
@@ -70,27 +93,43 @@ Future<void> showPush(RemoteMessage message) async {
   final channel = channelFor(data);
   final group = groupFor(data);
   final quiet = channel == AppConfig.quietChannelId;
+  final inbox = channel == AppConfig.inboxChannelId;
   await _local.show(
     id: group.hashCode & 0x7fffffff,
     title: title,
     body: data['body'] as String?,
-    payload: data['order'] as String?,
+    payload: payloadFor(data),
     notificationDetails: NotificationDetails(
       android: AndroidNotificationDetails(
         channel,
         quiet
             ? trFor('ar', 'quiet_channel_name')
+            : inbox
+            ? trFor('ar', 'inbox_channel_name')
             : channel == AppConfig.waiterChannelId
             ? trFor('ar', 'waiter_channel_name')
             : trFor('ar', 'channel_name'),
         icon: _icon,
-        importance: quiet ? Importance.defaultImportance : Importance.max,
-        priority: quiet ? Priority.defaultPriority : Priority.max,
+        importance: quiet
+            ? Importance.defaultImportance
+            : inbox
+            ? Importance.high
+            : Importance.max,
+        priority: quiet
+            ? Priority.defaultPriority
+            : inbox
+            ? Priority.high
+            : Priority.max,
         playSound: !quiet,
-        category: quiet ? AndroidNotificationCategory.status : AndroidNotificationCategory.alarm,
-        visibility: NotificationVisibility.public,
+        sound: inbox ? const RawResourceAndroidNotificationSound(AppConfig.inboxChannelSound) : null,
+        category: quiet
+            ? AndroidNotificationCategory.status
+            : inbox
+            ? AndroidNotificationCategory.message
+            : AndroidNotificationCategory.alarm,
+        visibility: inbox ? NotificationVisibility.private : NotificationVisibility.public,
         groupKey: group,
-        audioAttributesUsage: quiet ? AudioAttributesUsage.notification : AudioAttributesUsage.alarm,
+        audioAttributesUsage: quiet || inbox ? AudioAttributesUsage.notification : AudioAttributesUsage.alarm,
       ),
     ),
   );

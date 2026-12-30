@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\ContactMessage;
+use App\Shop\Push\StaffPush;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Attributes\Validate;
@@ -10,7 +11,8 @@ use Livewire\Component;
 
 /**
  * The contact page form, with the platform's fields: first name, last name, phone (optional), email and message.
- * Messages are saved for the shop to read in the web admin; nothing is emailed from here.
+ * Messages are saved for the shop to read in the web admin and the app, and the owners' phones get a short
+ * push (StaffPush::newMessage); nothing is emailed from here.
  *
  * Spam guard (FEATURE-REVIEW item 8; all 8 messages on the platform were spam or marketing): a hidden field people
  * never fill, a form sent less than 3 seconds after it opened, or a message with more than 2 links is answered as
@@ -72,7 +74,7 @@ class ContactForm extends Component
             return;
         }
 
-        ContactMessage::create([
+        $saved = ContactMessage::create([
             'first_name' => $this->firstName,
             'last_name' => $this->lastName,
             'phone' => $this->phone ?: null,
@@ -80,6 +82,7 @@ class ContactForm extends Component
             'message' => $this->message,
             'locale' => app()->getLocale(),
         ]);
+        StaffPush::newMessage($saved);
 
         $this->reset('firstName', 'lastName', 'phone', 'email', 'message');
         $this->sent = true;

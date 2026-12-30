@@ -20,6 +20,10 @@ What changes from one shop to the next, in the placeholders of Baianati's migrat
 | {PAYMENTS} | Cash only. Card, Visa on delivery and CliQ built but OFF, as on the platform |
 | {QR_PERSON_FEE} | 0.50 JOD per person on table orders, people count asked in the QR pop-up (new placeholder: JO LION has it OFF) |
 | {DELIVERY_BANDS} | None (delivery OFF at launch); shop pin 32.538234, 35.865936 |
+| {DELIVERY_MIN_ORDER} | None (optional setting «الحد الأدنى لطلب التوصيل», JOD 0–100; counts the items after offers, before the fee and rewards) (new placeholder) |
+| {TEST_BANDS} | 0–3 km 1 JOD, 3–7 km 2 JOD: on the local database only, for testing; not the shop's (new placeholder) |
+| {GUIDE_TEMPLATE} | Baianati's brochure template, `~/Desktop/baianati-guide-template.pdf` (6 pages, A4): read only, never copied into the repo (new placeholder) |
+| {GUIDE_FONT} | IBM Plex Sans Arabic (OFL, already in `app/assets/fonts`), embedded; the template's Janna LT is a commercial font and is not installed (new placeholder) |
 | {HOURS} | 09:00 to 02:00 every day (the end runs past midnight), Asia/Amman, stop orders 0 minutes before closing; from the Instagram bio, **not confirmed by the shop**; set in «ساعات العمل» |
 | {TIMES} | 5 minutes on every product today; default item time 5, 3 minutes per km, handover 5 (settings «أوقات الطلبات»); busy mode adds its minutes |
 | {LOYALTY} | Points by amount paid, every 5 JOD = 1 point by default, OFF at launch (BRIEF 8.12) |
@@ -36,6 +40,9 @@ What changes from one shop to the next, in the placeholders of Baianati's migrat
 | {PRODUCTS_ICON} | A coffee cup (coffee house) |
 | {PACKAGE_ID} | com.baianati.theline.dashboard |
 | {SENDER_AND_KEYS} | Firebase: done (app file in place; FIREBASE_CREDENTIALS line in .env). GitHub private repo: done. Release signing key: done. Google Cloud key (Maps JS, Places New, Routes), WhatsApp sender, domain: open |
+| {INBOX_CHANNEL}, {INBOX_SOUND} | `theline_inbox`, `theline_inbox.wav`: E6 then A6, 1.0 s, level 0.55, made by `docs/tools/make-inbox-sound.py`; owners only (new placeholder) |
+| {REPLY_SUBJECT}, {REPLY_GREETING} | "رد من ذا لاين \| Reply from The Line"; «مرحباً {name}، معك ذا لاين كوفي هاوس.» / "Hello {name}, this is The Line Coffee House." (new placeholder) |
+| {RATINGS_ON_ABOUT} | 6: how many approved ratings «نبذة عنا» shows, the ones approved last (new placeholder) |
 
 Step map, this log's numbering → the protocol's: 1–3 → 1 and 1.5 · 4 → 2 (2b, 2c) · 5 → 3 · 6 → 4a · 7 → 4b · 8, 9 → 5 · "New UI: Option C" → 6 · the app's side menu → 7. Still to do: 10b, 8, 9, 10, Local running.
 
@@ -2901,3 +2908,215 @@ Branch `guide-pdf` from master a5bc800. Not a protocol step: it changes how the 
 
 ### Reusable prompt (template)
 > In {SHOP_NAME}'s dashboard app, make «دليل الاستخدام» open the user guide's PDF from the APK (not the web) in the phone's own PDF reader: copy the team's guides' PDFs into the app's assets with the guide script, open the reader's guide (owner or staff, the app's language), show a message when the phone has no PDF reader, remove permissions the plugin adds that the app does not need, test that the app's copies match the docs, and check on the emulator.
+
+## Delivery follow-up — small delivery fixes found in a full delivery test
+
+Branch `delivery-fixes` from master a61d6c8. Not a protocol step: fixes to protocol Step 8's delivery (BRIEF 8.19). Local commits only; nothing pushed, merged or deployed.
+
+**Before launch: replace the test delivery bands with the shop's real ones, or switch delivery off.** (The local database has delivery ON with the test bands 0–3 km 1 JOD and 3–7 km 2 JOD, and the shop's pin as it was; no minimum order is set.)
+
+### Prompt (in full)
+> Small delivery fixes for The Line, found in a full delivery test.
+>
+> The project: ~/Desktop/TheLine-website, on this Mac. Read CLAUDE.md first. Check git: if there is unfinished work, stop and tell me. Make a local branch, delivery-fixes, from master. Show me a short plan in simple Arabic and wait for my OK.
+>
+> 1. Out of the delivery area: when the saved address is outside the bands, the checkout summary still shows "الوقت المتوقع" (e.g. 97 min) and a total without a delivery fee. Hide the time and the due total there (show "—"), keep the "خارج منطقة التوصيل" message, and show one short line under the address: "العنوان خارج منطقة التوصيل. غيّر العنوان أو اختر الاستلام من الفرع." with the English. The confirm button stays disabled and the server keeps refusing, as now.
+>
+> 2. Minimum order for delivery: a new optional setting in the admin's delivery settings, "الحد الأدنى لطلب التوصيل | Minimum order for delivery" (JOD, empty or 0 = none, default none). It counts the items' total after offers and before the delivery fee and rewards (say in the plan if you think another base is better). Below it, the checkout shows "الحد الأدنى للتوصيل X د.أ، أضف Y د.أ" with the English, the confirm button is disabled, and PlaceOrder refuses on the server. Pickup and table orders are never affected. Add it to the app's delivery settings screen and to the API settings, with validation (0–100).
+>
+> 3. Gaps between bands: when the admin saves bands with a gap (e.g. 0–3 then 5–7), save them but show a clear warning naming the gap: "تنبيه: العناوين بين 3 و5 كم لن يتوفر لها توصيل." Also a first band that does not start at 0. Same warning in the app if it edits bands.
+>
+> 4. The "free delivery" reward: check that while delivery is off, or the order is not a delivery, a free-delivery reward is never offered or applied, in the checkout, My points, the points exchange and the API. If something shows it, fix it; if not, add a test that proves it.
+>
+> Tests for each point: out-of-area summary, minimum order below/at/above (and not for pickup or table), a tampered request below the minimum refused by the server, gap and non-zero-start warnings, and the reward. Run npm run build, php artisan test, flutter analyze and flutter test. Check the checkout in the browser at 360 and 430 px in both languages, using test bands on the local database only, and leave delivery on with the test bands (0–3 km 1 JOD, 3–7 km 2 JOD) on the local database, keeping the shop's pin as it is. Add a line to docs/MIGRATION-LOG.md: "Before launch: replace the test delivery bands with the shop's real ones, or switch delivery off."
+>
+> Update docs/BRIEF.md, docs/API.md, the owner guide in docs/user-guide (and rebuild its PDFs) and docs/MIGRATION-LOG.md with a reusable prompt.
+>
+> Local commits only. Do not push anything to GitHub, merge or deploy unless I clearly ask in this chat, and never send anything to theline.baianati.com. At the end, tell me in simple Arabic what changed and where the owner sets the minimum.
+>
+> → Plan shown in Arabic; Baianati: «موافق، ابدأ». The base for the minimum was kept as asked (items after offers, before the fee and rewards).
+
+### What was produced
+- **Out of the area** (`Checkout::totals`, `checkout.blade.php`): `totals` gains `out_of_area`; while the order is blocked the time and the due total are «—»; `checkout.out_range_help` under the address row. The button and the server refusal are unchanged.
+- **Minimum order** (`config shop.delivery.min_order`, `ShopSettings::EDITABLE`, `DeliverySettings`, `SettingsController`, the app's `deliveryFields`): `DeliveryPricing::minimumOrder()` and `shortOfMinimum()`; the checkout shows `checkout.min_order` above the confirm button and turns it off; `Checkout::placeOrder` and `PlaceOrder::handle` both refuse (`minimum`). Empty or 0 is saved as null.
+- **Gaps** (`DeliveryPricing::gaps` / `gapWarnings`): a new `SettingsPage::warnings()` hook; the web page sends a persistent warning notice after the save, the API answers `warnings`, the app shows a live box under the band editor (`bandGaps`, same rule in Dart).
+- **Free delivery**: two things showed it and were fixed. (1) `Points::nextReward` (the bar on «نقاطي» and the order page's points block) could name a free-delivery reward while delivery was off: the `LoyaltyReward::offered` scope now leaves it out, which covers the checkout, «نقاطي» and the bar in one place. (2) With delivery on, the checkout listed it greyed out on pickup and table orders: `Rewards::options` now lists it on a delivery order only. Applying it was already refused by `Rewards::whyNot`; «تبديل النقاط» never touched a fee. All of it is now tested.
+- **Tests**: `DeliveryFixesTest` (17), 5 more in `SettingsAdminTest`, 2 more in `AdminSectionsApiTest`; app `delivery_bands_test.dart` (6). Site 496 passed, app analyze clean and all tests passed, `npm run build` clean.
+- **Browser** (local site, a fresh session on `localhost:8000`, 360 and 430 px, Arabic and English): out-of-area address (pin 41 km away, measured by the server) and an order below a temporary 5 JOD minimum; no sideways scroll. The temporary minimum was removed afterwards.
+- **Docs**: BRIEF 8.19 and "Before launch" item 9, API.md (the `delivery` group and `warnings`), owner guides §9 in both languages, the PDFs and the site and app copies rebuilt.
+- **App**: phone APK (`theline-dashboard-lan-debug.apk`, API 192.168.1.176:8001) and the emulator build installed. Checked on the emulator: «التوصيل والاستلام» shows the two test bands, the new «الحد الأدنى لطلب التوصيل» box with its example, and the warning box when the first band is removed (left without saving).
+- **Not checked by eye**: the web admin's warning notice (covered by tests only).
+
+### Problems and fixes
+- The browser pane's session on `127.0.0.1:8000` was a table session (no delivery choice): the check used `localhost:8000`, which has its own cookies, instead of clearing the first one.
+- Filament's `assertNotified('title')` looks at the last notice only: the test asserts the warning, not «تم الحفظ» before it.
+- With delivery on, the checkout opens on «توصيل سريع», so pickup tests must pick pickup first.
+
+### For the next shop's migration
+- Build these into protocol Step 8 from the start: «—» for the time and total of an order that cannot be placed, the minimum order setting, the gap warning, and free delivery left out of every "offered" list while delivery is off.
+- Put "what is offered" in one query scope, so a new place that lists rewards cannot forget a rule.
+- Keep a second local host name for browser checks that need a clean session.
+
+### Reusable prompt (template)
+> Small delivery fixes for {SHOP_NAME}. Make a local branch from the default branch, show a short plan and wait for my OK. (1) When the saved address is outside the delivery bands, the checkout summary shows «—» for the time and the due total, keeps the out-of-area message, and shows under the address: "العنوان خارج منطقة التوصيل. غيّر العنوان أو اختر الاستلام من الفرع." with the English; the confirm button stays off and the server keeps refusing. (2) Add an optional "minimum order for delivery" setting ({DELIVERY_MIN_ORDER}; {CURRENCY}, 0–100, empty or 0 = none) to the web admin, the app and the settings API: it counts the items after offers, before the delivery fee and rewards; below it the checkout says "الحد الأدنى للتوصيل X، أضف Y", the button is off and PlaceOrder refuses; pickup and table orders are never affected. (3) Bands with a gap, or a first band that does not start at 0, are saved with a warning that names the gap, in the web admin, the API and the app. (4) Prove with tests, and fix if needed, that a free-delivery reward is never offered or applied while delivery is off or the order is not a delivery (checkout, My points, points exchange, API). Add tests for each point, including a tampered request below the minimum; run the site's and the app's builds and tests; check the checkout at 360 and 430 px in {LANGUAGES} with test bands ({TEST_BANDS}) on the local database only and note in the log to replace them before launch. Update the brief, the API document, the owner guide and its PDFs, and the log. Local commits only.
+
+## User guides — restyled to Baianati's brochure template
+
+Branch `guide-template` from `delivery-fixes` (d470339), because the owner guide's delivery section was written there and that branch is not merged into master yet. Not a protocol step. Local commits only; nothing pushed, merged or deployed. The plan and a sample page (owner guide, Arabic) were shown and approved before the six were built.
+
+### Prompt (in full)
+> Restyle The Line's user guides (6 PDFs) to match Baianati's brochure
+> template exactly.
+>
+> The project: ~/Desktop/TheLine-website, on this Mac. The template is
+> ~/Desktop/baianati-guide-template.pdf (6 pages, A4). Read CLAUDE.md, look at
+> every page of the template as images, and read docs/user-guide/ and
+> docs/tools/make-user-guides.py. Check git: if there is unfinished work, stop
+> and tell me. Make a local branch, guide-template, from master. Show me a
+> short plan in simple Arabic and one sample page (owner guide, Arabic) as an
+> image, and wait for my OK before building all six.
+>
+> Do not copy the template file into the repo; only read it.
+>
+> Match the template's design:
+> - A4 portrait, white page, generous margins, right to left for Arabic.
+> - Purple quarter-circle shapes in the top-right and bottom-left corners
+>   (#8B77B4).
+> - Header: Baianati's logo top-left (site/public/images/baianati.png), and a
+>   small purple line top-right: "بياناتي | دليل ذا لاين" / "Baianati | The
+>   Line guide".
+> - Each section starts on a new page as in the template: a small purple
+>   eyebrow line, a large dark title, a grey lead paragraph of one or two
+>   lines.
+> - Screenshots in rounded frames (about 16 px radius). Where a screen is
+>   shown, frame it like the template's mock window: a light grey top bar
+>   with three dots and a short centred caption.
+> - Text blocks in two columns with purple headings (#5F4882) and dark body
+>   text, as on pages 1, 2, 5 and 6.
+> - Numbered steps as a row of rounded light boxes (#F6F3F9) joined by small
+>   arrows, as on pages 1 and 6, when a section has 3 or 4 short steps; longer
+>   steps stay a numbered list.
+> - One dark purple banner (#5F4882, white text, rounded) per section for the
+>   key point, as in the template.
+> - Tables like page 4: light header row, thin lines, no heavy borders.
+> - Footer on every page: a thin line, "baianati.com | info@baianati.com" on
+>   the left, the section name and the page number "01 / 12" on the right.
+> - Cover page: like page 1 of the template, with The Line's logo
+>   (app/assets/images/logo.png) beside the title, the guide's name, and a
+>   real screenshot as the large image.
+> - Fonts: the template uses Janna LT. Use it only if it is installed on
+>   this Mac and its licence allows embedding; otherwise tell me in the plan
+>   and propose a close free Arabic font (embedded in the PDF). Arabic letters
+>   must join correctly everywhere.
+>
+> Content
+> - Keep every step, screenshot and fact of the present guides; change the
+>   layout, not the meaning. Fix anything that is no longer true (refund
+>   policy, delivery fixes, minimum order, «دليل الاستخدام» opening the PDF).
+> - English versions use the same design left to right.
+> - Rebuild all six PDFs in docs/user-guide/pdf/, and the copies the site and
+>   the app use (the APK's guide PDFs), with the same file names.
+>
+> Check
+> - Open every page of all six PDFs as images: nothing cut, overlapping or
+>   stretched, the Arabic joined, page numbers right, the corners and footer on
+>   every page.
+> - Compare the sample page with the template side by side and list what
+>   still differs.
+> - Run the guide tests, php artisan test, flutter analyze and flutter test,
+>   and check «دليل الاستخدام» still opens the new PDF on the emulator.
+> - Add an entry to docs/MIGRATION-LOG.md with a reusable prompt.
+>
+> Local commits only. Do not push anything to GitHub, merge or deploy unless I
+> clearly ask in this chat, and never send anything to theline.baianati.com.
+> At the end, tell me where the PDFs are.
+
+### What was produced
+- **`docs/tools/make-user-guides.py`, rewritten for the template's design.** A4, white, margins 31 / 15 / 22 mm. The two quarter circles (#8B77B4) and the footer's thin line are one SVG drawn as the page's background; Baianati's logo is a second page background (top-left); the purple line "بياناتي | دليل ذا لاين" / "Baianati | The Line guide", the contact line, the section's name (`string-set`) and "01 / 34" are page margin boxes, so they are on every page.
+- **The Markdown stays plain** (the site's `/guide` page renders the same files with HTML stripped), and the script reads its conventions: every `## ` section starts a page with an eyebrow ("guide's name | Section N of M"), the large title and, as the grey lead, the section's first paragraph; a `**Heading:**` paragraph becomes a purple heading, and two short blocks next to each other share a row of two columns; a list of four or more short points runs in two columns; a numbered list of 3 or 4 short steps becomes the row of light boxes (#F6F3F9) joined by arrows, longer lists stay numbered lists; a `> ` quote is the section's key point and becomes the dark purple banner (#5F4882) at the section's end, and the build stops if a section has none; admin and live-screen shots sit in a mock window (grey bar, three dots, the caption), phone shots in a rounded frame beside their steps; tables have a light header row and thin lines.
+- **Cover:** the shop's name, the guide's title with The Line's logo beside it, the subtitle as the lead, a real screenshot as the large image (owner: the dashboard; staff: the live orders screen; customer: the menu), the guide's introduction, and a banner with the version line. The last page ends with "Powered by" and Baianati's logo.
+- **Content** (all six Markdown files): a lead paragraph where a section had none and one key point per section (45 sections in each language), all taken from facts already in that section. Fixed what was no longer true: the delivery settings are under «المحل» ← «التوصيل والاستلام» (Shop → Delivery and pickup), not "Settings → Delivery"; «دليل الاستخدام» opens the reader's own guide as a PDF in the phone's PDF reader (it no longer "has your guide and the team's guide"). The refund policy, the delivery fixes and the minimum order were already right and were kept.
+- **Six PDFs** in `docs/user-guide/pdf/` with the same file names (owner 34 pages, staff 19, customer 14, in each language), the copies in `site/resources/guide` (Markdown and images) and `app/assets/guide` (the four team PDFs). `site/resources/views/guide.blade.php` styles the key point (`blockquote`).
+- **Checks:** every page of the six PDFs opened as images (corners, header, footer and page numbers on every page; Arabic joined; nothing cut or overlapping); `php artisan test` 496 passed; guide tests 12 passed; `flutter analyze` clean; `flutter test` 89 passed; new debug APKs on the phone and the emulator; on the emulator «دليل الاستخدام» opens the new owner guide in the PDF reader.
+- **Still different from the template:** the font ({GUIDE_FONT} instead of Janna LT); the eyebrow is the guide's name and the section's number, not a marketing line; the windows hold the shop's real dark screens, not a drawn light mock-up; step boxes are a little taller where a step has two lines; the logo is drawn without the template's grey box behind it; pages with little content are left with white space, since every section starts a page.
+
+### Problems and fixes
+- WeasyPrint places a page background from the page's content box, not the sheet: the corners and the logo were shifted by the margins. Fix: negative offsets equal to the margins.
+- A line under the footer drawn with margin-box borders had gaps between the three boxes. Fix: the line is part of the background SVG.
+- Tall screenshots (the live orders screen) in a full-width window were taller than a page: the window's bar stayed on one page and the picture went to the next. Fix: the script reads each picture's size from its header and narrows the window so the picture is at most 135 mm high.
+- The guides indent a list inside a list by 2 or 3 spaces, which the site's CommonMark reads but Python-Markdown does not (it wants 4): the inner points were printed inline. Fix: the script widens the indent before rendering.
+- The bell «🛎» printed as a box with a question mark (no font draws it without the emoji selector). Fix: the script adds the selector.
+- A banner could fall alone on a new page. Fix: `break-before: avoid` on the banner.
+- English text after a heading started with a small letter ("**Someone left the team:** delete their account"). Fix: the script capitalises it.
+- On the emulator the PDF reader first showed the old guide: it was still open on the same file name. After closing the reader the new PDF opened. A reader that is left open can show the old copy until it is closed.
+
+### For the next shop's migration
+- Write the guides for this design from the start: every section opens with one plain sentence (the lead) and has one `> ` line (the key point); steps that are a row of boxes are 3 or 4 lines of at most about 75 letters, each starting with a verb.
+- Keep the Markdown plain: the same files feed the site's page and the PDFs. All design lives in the script.
+- Check the font first: a commercial font that is not installed and licensed for embedding is not used; say so in the plan and embed a free one.
+- Look at every page as an image after each build; small pictures of 8 pages a sheet are enough to see broken pages, then zoom into the doubtful ones.
+- Never copy the template into the repo; keep the side-by-side comparison outside it too.
+
+### Reusable prompt (template)
+> Restyle {SHOP_NAME}'s user guides (owner, staff, customer; {LANGUAGES}) to match {GUIDE_TEMPLATE} exactly; read the template as images and never copy it into the repo. Make a local branch, show a short plan and one sample page (owner guide, Arabic) as an image, and wait for my OK. Design: A4, white, the two purple quarter circles (#8B77B4), Baianati's logo top-left and "بياناتي | دليل {SHOP_NAME_AR}" (the short name) top-right, every section on a new page with an eyebrow, a large title and a grey lead, screens in a mock window (grey bar, three dots, caption), phone shots in rounded frames, two columns with purple headings (#5F4882), a row of light boxes (#F6F3F9) with arrows for 3 or 4 short steps, one dark purple banner per section for the key point, tables with a light header and thin lines, a footer with a thin line, "baianati.com | info@baianati.com", the section's name and "01 / 12", and a cover with the shop's logo beside the title and a real screenshot. Font: the template's only if it is installed and licensed for embedding, otherwise {GUIDE_FONT}, embedded. Keep every step, screenshot and fact; add a lead and one key point per section from facts already there; fix what is no longer true. Keep the Markdown plain (the site renders it) and put the design in docs/tools/make-user-guides.py. Rebuild the PDFs with the same file names and the site's and the app's copies. Check every page as an image, compare a page with the template side by side and list what differs, run the site's and the app's tests, rebuild the app and check «دليل الاستخدام» opens the new PDF on the emulator. Local commits only.
+
+## Ratings and customers' messages — publishing, the inbox sound, counts, list order and replies
+
+Branch `ratings-messages` from `guide-template` (55f0ebe), on Baianati's yes: master does not have `delivery-fixes` and `guide-template` yet, and the owner guide had to be edited on top of the new design. Not a protocol step: additions to protocol Step 8 (a new alert type) and Step 10 (ratings, BRIEF 8.20). Local commits only; nothing pushed, merged or deployed. The plan was shown in Arabic and approved before any change.
+
+### Prompt (in full)
+> Ratings and customers' messages in The Line's staff app and web admin: publish approved ratings, sounds, unread counts, order of lists, replies.
+>
+> The project: `~/Desktop/TheLine-website`, on this Mac. Read `CLAUDE.md` first. Check git: if there is unfinished work, stop and tell me. Make a local branch, `ratings-messages`, from master (see the background about two unmerged branches first, and raise it in the plan). Show me a short plan in simple Arabic and wait for my OK.
+>
+> 1. Approved ratings do not show on the website. Today a rating is pending, approved or hidden (`OrderRating`, `RatingStatus`), and «نبذة عنا» (about page) should show approved ones with the first name only. Find why an approved rating does not appear (status saved from the app or the admin, the query, a limit, caching, a minimum number of stars, the content switch) and fix it. After the owner approves a rating it shows on the site at once, newest first. Hiding it removes it at once. Test the whole way: rate as a customer, approve from the app and from the web admin, see it on the about page, hide it, gone.
+>
+> 2. A short sound for new messages and new ratings. When a customer sends a contact message or rates an order, the owner's phone gets a push with a short, soft sound of its own (not the order alarm, not the waiter chime), on its own Android channel (e.g. `theline_inbox`), data-only like the other pushes. Make the sound with a small script in `docs/tools` like the waiter chime (about 1 second). Owners only; never for staff.
+>
+> 3. Unread counts as numbers on every section in the app's side menu, and on the web admin's navigation where Filament allows a badge:
+>    - live orders: new orders waiting; waiter calls: open calls;
+>    - customers' messages: unread; ratings: waiting for a decision;
+>    - any other section that has "new" items. A section with nothing new shows no badge. Counts update with the app's present refresh (and on each push), never with a new polling loop faster than today's. One API call returns all counts (e.g. `GET /api/v1/counts`), respecting roles: staff see only their own sections' counts.
+>
+> 4. Order of the lists (app and web admin):
+>    - Ratings: first «بانتظار الرد» (pending), newest first, then all the others newest first.
+>    - Customers' messages: first unread, newest first; then the rest ("الكل") newest first; then «تم الرد» (replied) last. Add a replied state to messages (`replied_at` and how: whatsapp or email), set when the owner replies from the app or the admin, and opening a message marks it read.
+>
+> 5. Replying to a message: on the message screen, two buttons, «رد واتساب» and «رد إيميل», shown only when the message has a phone or an email. WhatsApp opens wa.me with the customer's number (normalized like `App\Shop\WhatsApp`) and a short greeting with their first name; email opens the phone's mail app (mailto:) with the subject "رد من ذا لاين | Reply from The Line". The app never sends anything by itself: the owner writes and sends in WhatsApp or the mail app. After tapping, ask "هل تم الرد؟" and mark replied only on yes.
+>
+> 6. Side menu order: move «رسائل العملاء» to sit directly under «التقييمات» (`AdminSection` in `app/lib/widgets/app_drawer.dart`), and the same order in the web admin's navigation.
+>
+> Tests for each point (rating visible after approval and gone after hiding, the counts per role, the list orders, replied state, the reply links, the push channel for owners only). Run `npm run build`, `php artisan test`, `flutter analyze` and `flutter test`. Check on the emulator: a new message and a new rating each make the short sound with the app closed, the badges appear and clear, and the reply buttons open WhatsApp and mail. Use test data only; never message a real customer.
+>
+> Update `docs/API.md`, `docs/BRIEF.md`, the owner guide in `docs/user-guide` (and rebuild its PDFs) and `docs/MIGRATION-LOG.md` with a reusable prompt.
+>
+> Local commits only. Do not push anything to GitHub, merge or deploy unless I clearly ask in this chat, and never send anything to theline.baianati.com. At the end, tell me in simple Arabic what changed and how to test it on my phone.
+
+### What was produced
+- **Why an approved rating did not show (point 1).** Everything named in the prompt was checked on the local site and was right: the status is saved from the app (`PUT /ratings/{id}/status`) and from the web admin, «نبذة عنا» has no cache and no minimum of stars, and the switch «إظهار آراء العملاء المعتمدة» was on. The local database simply had no approved rating (3 pending, 1 hidden), and a rating approved through the API showed on the page at once. The one real fault was the query: the page took the {RATINGS_ON_ABOUT} newest ratings by their own date, so an older rating approved today never appeared once {RATINGS_ON_ABOUT} newer ones were approved. Now `OrderRating::forSite()` lists the ones approved last (`status_at`), the last approved first.
+- **Inbox push (point 2).** `StaffPush::newMessage` / `newRating` (types `new_message`, `new_rating`), data-only, to owners' devices only, sent after the customer's response from `ContactForm::send` (never for a message dropped as spam) and `OrderTracker::rate`. Channel {INBOX_CHANNEL} with {INBOX_SOUND} (`docs/tools/make-inbox-sound.py`), importance high, notification audio usage. In the app: the channel, `channelFor`, `groupFor`, `payloadFor` (a tap opens the section), and `Alarm.playInbox()` when the app is open. No branch in `site/resources/js/ops.js`: the live screen is the team's shared screen and this alert is the owner's only (BRIEF 8.20).
+- **Counts (point 3).** `GET /api/v1/counts` (`CountsController`): `live`, `calls` for every team account; `messages`, `ratings` for the owner only. The app reads it inside `refreshLive` (so with the present refresh and on each push) and after reading a message or deciding a rating; `AppState.badgeFor(section)` feeds the drawer. The web admin already had badges on orders, messages and ratings.
+- **List order (point 4).** `OrderRating::inboxOrder()` (pending first) and `ContactMessage::inboxOrder()` (unread, read, replied), used by the API and as Filament's default sort. Migration `add_reply_to_contact_messages_table` (`replied_at`, `replied_via`).
+- **Replies (point 5).** `ContactMessage::whatsappUrl()` / `mailtoUrl()` build the links on the server ({REPLY_GREETING}, {REPLY_SUBJECT}); `POST /contact-messages/{id}/replied`. App: «رد واتساب», «رد إيميل», then «هل تم الرد؟». Web admin: the two links and a «تم الرد» action that asks how; its view action now marks the message read.
+- **Menu order (point 6).** `AdminSection.messages` directly after `ratings`; Filament sort 2 (ratings) and 3 (messages).
+- **Tests.** Site: `RatingsAndMessagesTest` (10) and one more in `StaffPushTest`; 507 passed. App: `ratings_messages_test.dart` (8) and `alerts_test.dart`; 97 passed, `flutter analyze` clean, `npm run build` clean.
+- **Emulator.** With the app closed and the screen off, a message sent from the local contact page and a rating push arrived as two notifications on {INBOX_CHANNEL}, and the system log shows the sound played for each (8 seconds apart). The drawer showed 2 on «التقييمات» and 1 on «رسائل العملاء»; opening the message cleared its badge at once. «رد واتساب» opened wa.me (in Chrome: the emulator has no WhatsApp) and «رد إيميل» opened Gmail's compose; «ليس بعد» left the message as it was and «نعم، تم الرد» moved it to «تم الرد» (via email). New debug APKs are on the emulator and the phone.
+- **Docs.** `docs/API.md` (counts, pushes, contact messages, ratings), BRIEF 8.20, the owner guide's sections 11 and 13 in both languages and the six PDFs rebuilt (owner 35 pages; the changed pages checked as images).
+- **Left in the local database:** one test message («تجربة اختبار», replied) and rating #4 approved (it shows on the local «نبذة عنا»).
+
+### Problems and fixes
+- A first check script run through `php artisan tinker <file>` never ended (tinker stayed open with a transaction). Fix: `tinker --execute` with stdin closed. Tests cover the same ground now.
+- `dart format` without the project's width reformatted 67 files. Fix: the untouched files were restored from git and the four touched ones re-edited by hand. Do not run `dart format` on the whole app.
+- In a test, `Livewire::test()` of a Filament page gave no component after `Sanctum::actingAs`. Fix: check the web admin first, then the API.
+- Filament's `ViewAction::after()` never runs (a view has no submit), so opening a message in the web admin had never marked it read. Fix: `mountUsing`.
+- The user guide's PDFs are inside the APK: after the guide was rebuilt the APKs were built and installed again.
+
+### For the next shop's migration
+- A public list with a limit is ordered by the date of the owner's decision, not by the item's own date; test "an old one approved today shows first".
+- Build the reply links on the server and let the app only open them; the app asks before it marks anything as replied.
+- One counts endpoint keyed by the app's section names; owner-only keys are left out for staff, not sent as 0.
+- An owner-only alert gets its own channel and sound and has no branch on the team's shared web screen.
+- Check "app closed, screen off, two alerts in a row" in the system log (`RingtonePlayer: play uri=`), since the emulator cannot be heard.
+
+### Reusable prompt (template)
+> Ratings and customers' messages for {SHOP_NAME}'s staff app and web admin. Make a local branch, show a short plan and wait for my OK. (1) «نبذة عنا» shows the {RATINGS_ON_ABOUT} ratings the owner approved last, the last approved first, read on every request: an approval shows at once (also for an old rating) and a hidden one is gone at once; first name only. (2) A customer's new contact message (not spam) and a new rating send a data-only push to the owners' devices only, on the Android channel {INBOX_CHANNEL} with {INBOX_SOUND} made by a script in docs/tools (about 1 second, softer than the order alarm and the waiter chime); with the app open the sound plays once; a tap opens the section; no sound on the team's live web screen. (3) One call, GET /api/v1/counts, keyed by the app's section names: new orders and open waiter calls for every team account, unread messages and pending ratings for the owner only; badges in the app's side menu and Filament's navigation, none when 0; refreshed with the app's present refresh, on each push and after the owner acts, never on a new loop. (4) Ratings list: pending first, then the others; messages list: unread, then read, then replied; newest first in each; in the API and as the web admin's default order. Messages get replied_at and replied_via (whatsapp, email); opening a message marks it read. (5) «رد واتساب» (wa.me, the number as App\Shop\WhatsApp writes it, {REPLY_GREETING}) and «رد إيميل» (mailto: with the subject {REPLY_SUBJECT}), each only when the message has a phone or an email, links built on the server; the app and the site send nothing; then «هل تم الرد؟» and replied only on yes. (6) «رسائل العملاء» directly under «التقييمات» in the app and the web admin. Tests for each point; npm run build, php artisan test, flutter analyze, flutter test; on the emulator with the app closed and the screen off, two alerts in a row each play the sound (check the system log), the badges appear and clear, the reply buttons open WhatsApp and mail; test data only. Never run dart format on the whole app. Update docs/API.md, docs/BRIEF.md, the owner guide and its PDFs, rebuild and reinstall the APKs after the guide, and add a log entry. Local commits only.

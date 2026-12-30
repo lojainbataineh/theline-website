@@ -67,6 +67,12 @@ class PlaceOrder
             if ($fee === null) {
                 throw ValidationException::withMessages(['savedAddress' => __('checkout.out_range')]);
             }
+            // The shop's minimum for delivery: the items' total after offers, before the fee and any reward
+            if (($short = $this->pricing->shortOfMinimum($this->cart->subtotal())) > 0) {
+                throw ValidationException::withMessages(['minimum' => __('checkout.min_order', [
+                    'min' => Money::format($this->pricing->minimumOrder()), 'more' => Money::format($short),
+                ])]);
+            }
         }
 
         $unit = $channel === OrderChannel::Table || $channel === OrderChannel::Street ? $session->unit : null;
