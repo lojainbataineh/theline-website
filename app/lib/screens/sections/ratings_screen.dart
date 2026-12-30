@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../api/api_client.dart';
@@ -48,6 +50,8 @@ class _RatingsScreenState extends State<RatingsScreen> {
         ),
       );
       reload();
+      // The side menu's badge follows the decision at once
+      if (mounted) unawaited(AppScope.read(context).refreshCounts());
     } on ApiException catch (e) {
       if (mounted) toast(context, e.message);
     } finally {

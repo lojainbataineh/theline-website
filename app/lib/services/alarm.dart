@@ -18,6 +18,7 @@ List<AlarmSound> alarmPattern({required bool orders, required bool calls}) {
 
 class Alarm {
   final AudioPlayer _player = AudioPlayer(playerId: 'theline-alarm');
+  AudioPlayer? _inbox;
   StreamSubscription<void>? _done;
   List<AlarmSound> _pattern = const [];
   int _step = 0;
@@ -83,8 +84,30 @@ class Alarm {
     return true;
   }
 
+  /// The owner's inbox sound, once, while the app is open: a customer's new message or a new rating. Short and soft,
+  /// on the notification stream, and it never touches the alarm pattern.
+  Future<void> playInbox() async {
+    try {
+      _inbox ??= AudioPlayer(playerId: 'theline-inbox');
+      await _inbox!.setAudioContext(
+        AudioContext(
+          android: const AudioContextAndroid(
+            usageType: AndroidUsageType.notification,
+            contentType: AndroidContentType.sonification,
+            audioFocus: AndroidAudioFocus.none,
+          ),
+        ),
+      );
+      await _inbox!.setReleaseMode(ReleaseMode.stop);
+      await _inbox!.play(AssetSource('sounds/inbox.wav'));
+    } catch (_) {
+      // No sound is better than a crash.
+    }
+  }
+
   Future<void> dispose() async {
     await _done?.cancel();
+    await _inbox?.dispose();
     await _player.dispose();
   }
 }

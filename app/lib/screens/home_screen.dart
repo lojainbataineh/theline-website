@@ -65,6 +65,17 @@ class _HomeScreenState extends State<HomeScreen> {
         if (mounted) Navigator.push(context, OrderRoute(builder: (_) => OrderScreen(reference: reference)));
       });
     }
+    // A tapped message or rating notification opens its section (owners only: the site sends these to no one else)
+    final section = state.openSectionRequest;
+    if (section != null) {
+      state.openSectionRequest = null;
+      final target = AdminSection.values.where((s) => s.name == section).firstOrNull;
+      if (target != null && AdminSection.visibleTo(state.user).contains(target)) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _open(target);
+        });
+      }
+    }
   }
 
   /// The drawer section that matches the open tab.

@@ -13,6 +13,11 @@ class AppConfig {
   static const waiterChannelId = 'theline_waiter';
   static const waiterChannelSound = 'theline_waiter';
 
+  /// The owner's inbox: a customer's new message or a new rating, one short soft sound of its own
+  /// (docs/tools/make-inbox-sound.py). Owners only; the site never sends these to staff.
+  static const inboxChannelId = 'theline_inbox';
+  static const inboxChannelSound = 'theline_inbox';
+
   /// Notices that must not ring (a customer withdrew an order): no sound (FEATURE-REVIEW item 7).
   static const quietChannelId = 'theline_quiet';
 

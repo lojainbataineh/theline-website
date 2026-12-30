@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The channel sounds and the notification icon are named only in code and payloads, so resource shrinking must keep them. -->
 <resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@raw/theline_alarm,@raw/theline_waiter,@drawable/ic_stat_theline" />
+    tools:keep="@raw/theline_alarm,@raw/theline_waiter,@raw/theline_inbox,@drawable/ic_stat_theline" />

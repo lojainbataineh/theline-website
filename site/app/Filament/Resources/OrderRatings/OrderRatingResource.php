@@ -27,7 +27,8 @@ class OrderRatingResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedStar;
 
-    protected static ?int $navigationSort = 3;
+    /** «التقييمات» then «رسائل العملاء» right under it, as in the app's side menu. */
+    protected static ?int $navigationSort = 2;
 
     public static function getModelLabel(): string
     {
@@ -46,7 +47,7 @@ class OrderRatingResource extends Resource
 
     public static function getNavigationBadge(): ?string
     {
-        $pending = OrderRating::query()->where('status', RatingStatus::Pending->value)->count();
+        $pending = OrderRating::pendingCount();
 
         return $pending > 0 ? (string) $pending : null;
     }
@@ -59,7 +60,8 @@ class OrderRatingResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
-            ->defaultSort('id', 'desc')
+            // Waiting for a decision first, then the others; newest first in each
+            ->defaultSort(fn (Builder $query) => $query->inboxOrder())
             ->modifyQueryUsing(fn (Builder $query) => $query->with('order'))
             ->columns([
                 TextColumn::make('stars')->label(__('admin.rating.stars'))

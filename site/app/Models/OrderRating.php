@@ -54,6 +54,32 @@ class OrderRating extends Model
         $query->where('status', RatingStatus::Approved->value);
     }
 
+    /**
+     * What «نبذة عنا» shows: approved only, the one approved last first. Ordering by the approval (not by the rating's
+     * own date) is what makes a rating appear at once: an older rating approved today is not pushed out by newer ones.
+     *
+     * @param  Builder<OrderRating>  $query
+     */
+    public function scopeForSite(Builder $query): void
+    {
+        $query->where('status', RatingStatus::Approved->value)->orderByDesc('status_at')->orderByDesc('id');
+    }
+
+    /**
+     * The owner's list: the ones waiting for a decision first, then all the others; newest first in each.
+     *
+     * @param  Builder<OrderRating>  $query
+     */
+    public function scopeInboxOrder(Builder $query): void
+    {
+        $query->orderByRaw('case when status = ? then 0 else 1 end', [RatingStatus::Pending->value])->orderByDesc('id');
+    }
+
+    public static function pendingCount(): int
+    {
+        return self::query()->where('status', RatingStatus::Pending->value)->count();
+    }
+
     /** Approve, hide or send back to waiting; who did it and when are kept. */
     public function moveTo(RatingStatus $status, ?User $by): void
     {

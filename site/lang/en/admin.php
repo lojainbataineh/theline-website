@@ -339,6 +339,15 @@ return [
         'read' => 'Read',
         'unread' => 'New',
         'mark_read' => 'Mark as read',
+        'replied' => 'Replied',
+        'not_replied' => 'Not replied yet',
+        'via' => ['whatsapp' => 'WhatsApp', 'email' => 'Email'],
+        'reply_whatsapp' => 'Reply on WhatsApp',
+        'reply_email' => 'Reply by email',
+        'mark_replied' => 'Replied',
+        'replied_q' => 'Did you reply?',
+        'replied_how' => 'How did you reply?',
+        'reply_greeting' => 'Hello :name, this is The Line Coffee House.',
     ],
 
     'user' => [

@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
 /**
- * Customers' ratings for the app (FEATURE-REVIEW item 4): newest first, by status (all, pending, approved, hidden) with
+ * Customers' ratings for the app (FEATURE-REVIEW item 4): the ones waiting for a decision first then the others (newest first in each), by status (all, pending, approved, hidden) with
  * each status's count, low ones (1–2 stars) on request, and the last 30 days' average. The owner approves or hides a
  * rating; only approved ones show on the site. Owner only (route group and OrderRatingPolicy).
  */
@@ -31,7 +31,7 @@ class RatingController extends Controller
             ->when($request->boolean('low'), fn ($q) => $q->where('stars', '<=', OrderRating::LOW))
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->input('status')))
             ->when($request->filled('stars'), fn ($q) => $q->where('stars', (int) $request->input('stars')))
-            ->latest('id')
+            ->inboxOrder()
             ->paginate(30)
             ->withQueryString();
 

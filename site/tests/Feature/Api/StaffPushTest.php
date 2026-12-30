@@ -2,8 +2,11 @@
 
 namespace Tests\Feature\Api;
 
+use App\Enums\OrderStatus;
+use App\Models\ContactMessage;
 use App\Models\DeviceToken;
 use App\Models\Order;
+use App\Models\OrderRating;
 use App\Models\SalesUnit;
 use App\Models\User;
 use App\Models\WaiterCall;
@@ -158,5 +161,35 @@ class StaffPushTest extends TestCase
         $this->postJson('/waiter-calls', ['note' => 'Bill'])->assertCreated();
 
         Http::assertSent(fn (Request $request): bool => ($request['message']['data']['type'] ?? null) === 'waiter_call');
+    }
+
+    public function test_a_new_message_and_a_new_rating_reach_the_owners_only_on_the_inbox_channel(): void
+    {
+        DeviceToken::factory()->for(User::factory()->staff()->create())->create(['token' => 'staff-phone']);
+        DeviceToken::factory()->for(User::factory()->owner()->create())->create(['token' => 'owner-phone']);
+        DeviceToken::factory()->for(User::factory()->owner()->create(['locale' => 'en']))->create(['token' => 'owner-phone-en']);
+        $message = ContactMessage::factory()->create(['first_name' => 'Sara', 'message' => "Do you open\non Fridays?"]);
+        $order = Order::factory()->status(OrderStatus::Completed)->create(['number' => 1010]);
+        $rating = OrderRating::create(['order_id' => $order->id, 'customer_id' => $order->customer_id, 'stars' => 4, 'comment' => 'Nice']);
+
+        $this->assertSame(2, app(StaffPush::class)->sendNewMessage($message->id));
+        $this->assertSame(2, app(StaffPush::class)->sendNewRating($rating->id));
+
+        Http::assertNotSent(fn (Request $request): bool => ($request['message']['token'] ?? null) === 'staff-phone');
+        Http::assertSent(fn (Request $request): bool => ($request['message']['token'] ?? null) === 'owner-phone'
+            && $request['message']['data']['type'] === 'new_message'
+            && $request['message']['data']['channel'] === 'theline_inbox'
+            && $request['message']['data']['message'] === (string) $message->id
+            && $request['message']['data']['title'] === 'رسالة جديدة من Sara'
+            && $request['message']['data']['body'] === 'Do you open on Fridays?'
+            && ! isset($request['message']['notification']));
+        Http::assertSent(fn (Request $request): bool => ($request['message']['token'] ?? null) === 'owner-phone-en'
+            && $request['message']['data']['type'] === 'new_rating'
+            && $request['message']['data']['channel'] === 'theline_inbox'
+            && $request['message']['data']['rating'] === (string) $rating->id
+            && $request['message']['data']['title'] === 'New rating ★★★★'
+            && str_contains($request['message']['data']['body'], '#1010')
+            && str_contains($request['message']['data']['body'], 'Nice')
+            && ! isset($request['message']['notification']));
     }
 }

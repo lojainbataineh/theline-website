@@ -61,6 +61,12 @@ class ApiClient {
 
   Future<LiveData> live() async => LiveData.fromJson(await _send(() => _dio.get('/live')));
 
+  /// The numbers on the side menu's badges, by section name; only this account's own sections come back.
+  Future<Map<String, int>> counts() async {
+    final data = (await _send(() => _dio.get('/counts')))['data'] as Map? ?? const {};
+    return {for (final entry in data.entries) '${entry.key}': (entry.value as num?)?.toInt() ?? 0};
+  }
+
   Future<TodayData> today() async => TodayData.fromJson(await _send(() => _dio.get('/orders/today')));
 
   Future<Order> order(String reference) async => Order.fromJson((await _send(() => _dio.get('/orders/$reference')))['data']);

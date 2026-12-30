@@ -13,6 +13,9 @@ use Illuminate\Contracts\View\View;
 
 class PageController extends Controller
 {
+    /** How many approved ratings «نبذة عنا» shows: the ones approved last. */
+    public const RATINGS_ON_ABOUT = 6;
+
     /**
      * Home: the scroll story from data/scenes.json, then the menu teaser.
      */
@@ -43,12 +46,13 @@ class PageController extends Controller
 
     /**
      * About: facts (address, hours, what is on the menu, how to order) with the shop's own texts (SiteContent), and
-     * the latest approved ratings when the shop shows them.
+     * the ratings the shop approved last, when the shop shows them. Read on every request, never cached, so an
+     * approval shows at once and a hidden rating is gone at once.
      */
     public function about(Catalog $catalog): View
     {
         $ratings = SiteContent::on('about', 'show_ratings')
-            ? OrderRating::approved()->with('order:id,customer_name')->latest('id')->limit(6)->get()
+            ? OrderRating::forSite()->with('order:id,customer_name')->limit(self::RATINGS_ON_ABOUT)->get()
             : collect();
 
         return view('pages.about', ['sections' => $catalog->sections(), 'ratings' => $ratings]);

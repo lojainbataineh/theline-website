@@ -339,6 +339,15 @@ return [
         'read' => 'مقروءة',
         'unread' => 'جديدة',
         'mark_read' => 'تمت القراءة',
+        'replied' => 'تم الرد',
+        'not_replied' => 'لم يتم الرد بعد',
+        'via' => ['whatsapp' => 'واتساب', 'email' => 'إيميل'],
+        'reply_whatsapp' => 'رد واتساب',
+        'reply_email' => 'رد إيميل',
+        'mark_replied' => 'تم الرد',
+        'replied_q' => 'هل تم الرد؟',
+        'replied_how' => 'كيف تم الرد؟',
+        'reply_greeting' => 'مرحباً :name، معك ذا لاين كوفي هاوس.',
     ],
 
     'user' => [

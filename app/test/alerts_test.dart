@@ -17,6 +17,8 @@ void main() {
     expect(channelFor({'type': 'waiter_call', 'call': '9'}), AppConfig.waiterChannelId);
     expect(channelFor({'type': 'order_withdrawn', 'order': 'abc'}), AppConfig.quietChannelId);
     expect(AppConfig.channelId, isNot(AppConfig.waiterChannelId));
+    expect(channelFor({'type': 'new_message', 'message': '4'}), AppConfig.inboxChannelId);
+    expect(channelFor({'type': 'new_rating', 'rating': '9'}), AppConfig.inboxChannelId);
   });
 
   test('a withdrawn order replaces its own loud notification', () {

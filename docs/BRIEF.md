@@ -531,6 +531,24 @@ Asked by Baianati on 2026-12-30, branch `delivery-fixes`. Home delivery stays OF
 | Bands with a gap | Saved silently; addresses in the gap were refused at checkout | Still saved, with a warning naming each gap: «تنبيه: العناوين بين 3 و5 كم لن يتوفر لها توصيل.» Also a first band that does not start at 0 (gap from 0). Web admin: a notice that stays after the save; API: `warnings`; app: a live box under the band editor | A gap may be meant (a river, a highway), so it is not an error; the owner must know |
 | Free-delivery reward | Hidden while delivery is off in the checkout and «نقاطي»; the bar to the next reward on «نقاطي» and the order page could still name it; with delivery on it was listed (greyed) on pickup and table orders | Never offered while delivery is off (the `offered` scope: checkout, «نقاطي», next-reward bar); at checkout listed only on a delivery order; the server refuses it on any other channel or with delivery off, as before. «تبديل النقاط» never pays a fee (unchanged, now tested) | Asked: never offered or applied while delivery is off or the order is not a delivery |
 
+### 8.20 Ratings and customers' messages: publishing, alerts, counts, order and replies (from / to / why)
+Asked by Baianati on 2026-12-30, branch `ratings-messages`.
+
+| Decision | From | To | Why |
+|---|---|---|---|
+| Approved ratings on «نبذة عنا» | The 6 newest by the rating's own date. An older rating approved today stayed off the page once 6 newer ones were approved | The 6 approved last, the one approved last first (`OrderRating::forSite`), read on every request. Hiding removes it at once | "After the owner approves a rating it shows on the site at once". The status, the app's and the admin's actions, the switch and caching were checked and were right; the order and the limit were the cause |
+| Alert for a new message or rating | None: the owner had to open the section | A data-only push to the owners' devices, type `new_message` / `new_rating`, on its own Android channel `theline_inbox` with a short soft sound (about 1 s, `docs/tools/make-inbox-sound.py`); with the app open the sound plays once | Asked. Not the order alarm and not the waiter chime, so the owner tells them apart |
+| Who gets it | — | Owners only, never staff (the two sections are the owner's). A message dropped as spam alerts nobody | Asked |
+| The live orders web screen | Plays the alarm and the chime | Unchanged: no inbox sound there | It is the team's shared screen, and this alert is the owner's only |
+| Counts on the side menu | Live orders and waiter calls only | Also unread messages and pending ratings, from one call (`GET /counts`); staff get their own two only. The web admin already had badges on orders, messages and ratings; kept, the messages badge now in the warning colour | Asked. No other section has "new" items today (customers, tables, products and branches have none) |
+| When the counts refresh | — | With the app's present refresh and on each push, and right after the owner reads a message or decides a rating. No new polling loop | Asked |
+| Order of the ratings list | Newest first | Pending first, then all the others; newest first in each (app and web admin) | Asked. The task calls the first group «بانتظار الرد»; the shop's own label «بانتظار الموافقة» is kept, since a rating waits for an approval, not a reply |
+| Order of the messages list | Newest first | Unread first, then the read ones, then «تم الرد» last; newest first in each (app and web admin). The app's chips: «الكل», «غير مقروءة», «تم الرد» | Asked |
+| Replied state | None | `replied_at` and `replied_via` (whatsapp or email) on the message, set only when the owner says the reply was sent; a replied message is a read one | Asked |
+| Reading a message | The app marked it read on opening; the web admin's view did not (its hook ran only after a submit, and a view has none) | Opening marks it read in both | Asked; the web admin's was a bug |
+| Replying | The app had «WhatsApp» and «Email» buttons with a bare number and a bare address | «رد واتساب» (wa.me, the number as `App\Shop\WhatsApp` writes it, a greeting with the first name in the message's language) and «رد إيميل» (mailto: with the subject "رد من ذا لاين \| Reply from The Line"), each shown only when the message has a phone or an email; the links come from the server. Then «هل تم الرد؟» and replied only on yes. Web admin: the same two links and a «تم الرد» action that asks how | Asked. The site and the app never send anything themselves |
+| Side menu order | «رسائل العملاء» above «التقييمات» | «رسائل العملاء» directly under «التقييمات», in the app and in the web admin's «التقارير والرسائل» group | Asked |
+
 ## 9. Before launch
 Things that must be done before the site goes live (kept here so none is forgotten):
 1. WhatsApp code sign-in (FEATURE-REVIEW item 1): production refuses sign-in until it exists.

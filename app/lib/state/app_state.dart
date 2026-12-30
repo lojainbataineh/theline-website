@@ -33,12 +33,26 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   /// Set when a notification was tapped: the home screen opens this order.
   String? openOrderRequest;
 
+  /// Set when a message or rating notification was tapped: the home screen opens this section ("messages", "ratings").
+  String? openSectionRequest;
+
+  /// What is new in each side-menu section, by section name (GET /counts): only this account's own sections.
+  Map<String, int> counts = const {};
+
   Timer? _timer;
   bool _refreshing = false;
 
   bool get signedIn => user != null;
   int get pendingCount => live?.pending.length ?? 0;
   int get callCount => live?.calls.length ?? 0;
+
+  /// The number on a side-menu section's badge; 0 shows no badge. The live orders and the waiter calls come from the
+  /// live screen's own data (the freshest); the other sections from [counts].
+  int badgeFor(String section) => switch (section) {
+    'live' => pendingCount,
+    'calls' => callCount,
+    _ => counts[section] ?? 0,
+  };
 
   Future<void> boot() async {
     WidgetsBinding.instance.addObserver(this);
@@ -48,9 +62,17 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
 
     await push.init(
       locale: locale,
-      onMessage: (_) => refreshLive(),
-      onOpen: (String? order) {
-        if (order != null) openOrderRequest = order;
+      onMessage: (message) {
+        // The app is open: no notification, the short inbox sound once (the alarm rings from the live data).
+        if (isInboxPush(message.data)) unawaited(alarm.playInbox());
+        refreshLive();
+      },
+      onOpen: (String? payload) {
+        if (payload != null && payload.startsWith('section:')) {
+          openSectionRequest = payload.substring(8);
+        } else if (payload != null) {
+          openOrderRequest = payload;
+        }
         refreshLive();
       },
     );
@@ -121,6 +143,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     api.token = null;
     user = null;
     live = null;
+    counts = const {};
     // The web admin's session (cookies) goes with the app's.
     try {
       await AdminPanelScreen.clearWebSession();
@@ -156,6 +179,22 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     }
     await alarm.update(orders: pendingCount > 0, calls: callCount > 0);
     notifyListeners();
+    // The side menu's badges ride on this same refresh (and so on each push): never a loop of their own.
+    await refreshCounts();
+  }
+
+  /// Reads the side menu's badges. Also called right after the owner reads a message or decides a rating, so a
+  /// badge clears at once. Staff have nothing beyond the live screen's own numbers, so they do not ask.
+  Future<void> refreshCounts() async {
+    if (!signedIn || !(user?.isOwner ?? false)) return;
+    try {
+      final next = await api.counts();
+      if (next.toString() == counts.toString()) return;
+      counts = next;
+      notifyListeners();
+    } on ApiException catch (_) {
+      // Keep the last numbers; the next refresh tries again.
+    }
   }
 
   /// Runs one order button. Returns null on success, or the message to show (a 409 shows the fresh state).
