@@ -95,6 +95,9 @@ class Catalog
                 // The price struck through while an offer runs (FEATURE-REVIEW item 11)
                 'was' => $product->onOffer() ? $product->listPrice() : null,
                 'prep' => $product->prep_time_min,
+                // Calories and allergens (protocol Step 10, item 33): null / empty when not filled in, and then not shown
+                'kcal' => $product->calories ?: null,
+                'allergens' => Allergens::labels($product->allergens),
                 'available' => $product->isOrderable(),
                 'listed' => $product->listed_on_menu,
                 'stock' => $product->stockLimit(),

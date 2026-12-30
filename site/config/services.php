@@ -64,4 +64,12 @@ return [
         ],
     ],
 
+    // Customers' order notifications (protocol Step 10, item 30): the site's own keys, made by `php artisan push:keys`
+    'webpush' => [
+        'public_key' => env('VAPID_PUBLIC_KEY'),
+        'private_key' => env('VAPID_PRIVATE_KEY'),
+        // Who the push services may contact; empty = mailto: the shop's email (config/shop.php)
+        'subject' => env('VAPID_SUBJECT'),
+    ],
+
 ];

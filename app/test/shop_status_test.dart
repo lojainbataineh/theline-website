@@ -39,4 +39,12 @@ void main() {
   test('an unknown status is read as open', () {
     expect(ShopStatus.fromJson({'status': 'closed'}).isOpen, isTrue);
   });
+
+  test('the working hours say when they close the shop (protocol Step 10, item 10)', () {
+    final s = ShopStatus.fromJson({'status': 'open', 'closed_by': 'hours', 'opens_label': 'بنفتح بكرا الساعة 9:00 ص'});
+    expect(s.closedByHours, isTrue);
+    expect(s.opensLabel, 'بنفتح بكرا الساعة 9:00 ص');
+    expect(ShopStatus.fromJson({'status': 'paused', 'closed_by': 'pause'}).closedByHours, isFalse);
+    expect(ShopStatus.fromJson({'status': 'open'}).closedBy, isNull, reason: 'An older server sends no closed_by.');
+  });
 }

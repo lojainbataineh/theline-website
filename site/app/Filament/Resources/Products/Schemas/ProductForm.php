@@ -4,12 +4,14 @@ namespace App\Filament\Resources\Products\Schemas;
 
 use App\Filament\Resources\Categories\CategoryResource;
 use App\Models\Category;
+use App\Shop\Allergens;
 use Filament\Actions\Action;
+use Filament\Forms\Components\CheckboxList;
+use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
-use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Grid;
@@ -104,6 +106,12 @@ class ProductForm
                     TextInput::make('cost_price')->label(__('admin.product.cost_price'))->helperText(__('admin.product.cost_price_help'))
                         ->numeric()->minValue(0)->maxValue(999)->step(0.01),
                     TextInput::make('prep_time_min')->label(__('admin.product.prep'))->integer()->minValue(0)->maxValue(240),
+                    // Calories and allergens (protocol Step 10, item 33): optional; shown on the item sheet only when filled in
+                    TextInput::make('calories')->label(__('admin.product.calories'))->helperText(__('admin.product.calories_help'))
+                        ->integer()->minValue(0)->maxValue(5000)->suffix(__('admin.product.kcal')),
+                    CheckboxList::make('allergens')->label(__('admin.product.allergens'))->helperText(__('admin.product.allergens_help'))
+                        ->options(Allergens::options())->columns(2)->columnSpanFull()
+                        ->dehydrateStateUsing(fn (?array $state): ?array => Allergens::clean($state) ?: null),
                     TextInput::make('stock_qty')->label(__('admin.product.stock'))->integer()->minValue(0),
                     Toggle::make('available')->label(__('admin.product.available'))->default(true),
                     Toggle::make('listed_on_menu')->label(__('admin.product.listed'))->helperText(__('admin.product.listed_help'))->default(true),

@@ -9,6 +9,7 @@
 return [
     // layout
     'brand' => 'ذا لاين كوفي هاوس',
+    'brand_short' => 'ذا لاين',
     'nav_home' => 'الرئيسية',
     'nav_menu' => 'المنيو',
     'nav_order_ways' => 'طرق الطلب',
@@ -26,6 +27,9 @@ return [
     'terms' => 'الشروط والأحكام',
     'privacy' => 'سياسة الخصوصية',
     'rights' => 'جميع الحقوق محفوظة.',
+    'kcal' => 'سعرة',
+    'contains' => 'يحتوي على',
+    'allergens' => ['milk' => 'حليب', 'eggs' => 'بيض', 'nuts' => 'مكسرات', 'peanuts' => 'فول سوداني', 'gluten' => 'قمح (غلوتين)', 'soy' => 'صويا', 'sesame' => 'سمسم', 'fish' => 'سمك', 'shellfish' => 'قشريات', 'mustard' => 'خردل'],
     'live_time' => 'طلبك #:n: الموعد الجديد :time',
     'live_toast' => 'طلبك #:n: :status',
     'jod' => 'د.أ',

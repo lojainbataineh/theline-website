@@ -12,6 +12,7 @@ use App\Http\Controllers\Ops\ReceiptController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PointsController;
+use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\TableSessionController;
 use App\Http\Controllers\WaiterCallController;
 use App\Http\Middleware\ReadOnlySession;
@@ -45,6 +46,8 @@ Route::get('/points/terms', [PointsController::class, 'terms'])->name('points.te
 // The customer's live order status, polled from every page; reads the session, never writes it (protocol Step 8).
 Route::get('/live/orders', LiveOrdersController::class)->middleware(ReadOnlySession::class)->name('orders.live');
 Route::livewire('/orders/{order}', OrderTracker::class)->name('orders.show');
+// Order notifications (protocol Step 10, item 30): only from the order's own page
+Route::post('/orders/{order}/push', [PushSubscriptionController::class, 'store'])->middleware('throttle:10,1,push-subscribe')->name('orders.push');
 
 // "How to order" on the home page: remember pickup (or delivery, when on) for checkout, then open the menu
 Route::get('/order/{channel}', function (Request $request, string $channel) {

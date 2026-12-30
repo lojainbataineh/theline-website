@@ -19,7 +19,7 @@ class Product extends Model
 
     protected $fillable = [
         'id', 'sku', 'slug', 'category_id', 'name_ar', 'name_en', 'description_ar', 'description_en',
-        'price', 'sale_price', 'sale_starts_at', 'sale_ends_at', 'cost_price', 'prep_time_min', 'image', 'available', 'listed_on_menu', 'stock_qty', 'sort',
+        'price', 'sale_price', 'sale_starts_at', 'sale_ends_at', 'cost_price', 'prep_time_min', 'calories', 'allergens', 'image', 'available', 'listed_on_menu', 'stock_qty', 'sort',
     ];
 
     protected function casts(): array
@@ -31,6 +31,8 @@ class Product extends Model
             'sale_ends_at' => 'datetime',
             'cost_price' => 'decimal:2',
             'prep_time_min' => 'integer',
+            'calories' => 'integer',
+            'allergens' => 'array',
             'available' => 'boolean',
             'listed_on_menu' => 'boolean',
             'stock_qty' => 'integer',

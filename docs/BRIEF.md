@@ -471,6 +471,19 @@ Asked by Baianati on 2026-12-29 with screenshots of the Karamish dashboard app; 
 | Stage pictures | None | Six line pictures in the brand colours, one file per stage in `site/public/images/stages/` (received, preparing, ready, on-the-way, delivered, cancelled), plus `empty.svg` for «طلباتي» with no orders. A missing file shows the logo (DESIGN.md §11) | The brief |
 | Settings | — | «أوقات الطلبات» in the web admin (Shop) and in the app's side menu (Settings); the busy minutes stay on the shop status | Every value the shop may change is a setting (CLAUDE.md, protocol Step 10) |
 
+### 8.16 Working hours, calories and allergens, home screen and customers' notifications (protocol Step 10, items 10, 33, 30; from / to / why)
+
+| Decision | From | To | Why |
+|---|---|---|---|
+| Opening and closing | By hand only (the pause) | A weekly schedule per day (open or closed, from, until; the end may be after midnight) in Asia/Amman, plus «إيقاف الطلبات قبل الإغلاق» N minutes. Starting values: **09:00–02:00 every day, stop 0** | FEATURE-REVIEW item 6. The hours come from the Instagram bio; **the shop has not confirmed them**: the owner sets the real ones in «ساعات العمل» |
+| Outside the hours | Orders accepted at any hour | The menu can be browsed, a bar says when the shop opens («المحل مسكّر هلأ — بنفتح بكرا الساعة 9:00 ص»), and the server refuses orders (table QR included) | An order at 3 am waits for nobody |
+| The pause and busy | — | The pause («موقوف») wins while it is on, also inside the hours; busy keeps working inside the hours only. The live screen, /admin and the app say which one closes the shop | The brief |
+| Waiter calls outside the hours | Always open at a seated table | Refused (and the button hidden) outside the hours; **the team's pause does not block them** | Guests already seated still need the waiter when the team pauses new orders; nobody is there after closing |
+| Calories and allergens | Not built | Two optional product fields: calories and allergens from a fixed list (milk, eggs, nuts, peanuts, gluten, soy, sesame, fish, shellfish, mustard). The item sheet shows each only when filled in. In the web admin, the API and the app. Starting values: empty for every item (no source gives them) | FEATURE-REVIEW item 15; never invent menu facts |
+| Home screen | Not built | A manifest with icons made from the logo (dark Option C background, cream logo), a service worker that keeps only static files and one offline page («ما في اتصال بالإنترنت», never "the site is down"), and an install card after the first order or on the second visit, closed for good once closed | FEATURE-REVIEW item 14 |
+| Customers' notifications | Live status on the open page only | Standard Web Push with the site's own keys (`php artisan push:keys`). Asked only on the page of an open order, by a tap; sent on accepted (with the time), ready (per channel), cancelled by the shop (with the reason) and a changed time, after the response | FEATURE-REVIEW item 14. **Needs HTTPS on the real site; on an iPhone it works only once the site is added to the home screen** |
+| Web Push library | `minishlink/web-push` (in the plan) | Written on PHP's openssl (RFC 8291 + RFC 8292, `app/Shop/Push/WebPush.php`), no new package | Composer refused to add any package: the locked Livewire, email-validator and openspout versions have security advisories (see 9.6). Turning the audit off was not an option |
+
 ## 9. Before launch
 Things that must be done before the site goes live (kept here so none is forgotten):
 1. WhatsApp code sign-in (FEATURE-REVIEW item 1): production refuses sign-in until it exists.
@@ -478,3 +491,6 @@ Things that must be done before the site goes live (kept here so none is forgott
 3. The host runs Laravel's scheduler (one cron line, `php artisan schedule:run` every minute), so `shop:prune` keeps the promised keeping periods.
 4. The domain and the 301 redirect from theline.baianati.com (8.4, item 3).
 5. Google Maps keys from the shop's own Google Cloud project, before home delivery is switched on.
+6. Update the PHP packages that have security advisories (Composer blocks new packages until then): Livewire 4.4.x, egulias/email-validator 4.0.x, openspout 4.x (through Filament). Run the full tests after.
+7. Confirm the opening hours with the shop and set them in «ساعات العمل» (today 09:00–02:00 every day, from the Instagram bio).
+8. Run `php artisan push:keys` once on the server (HTTPS) and never again: new keys silence every customer's notifications.

@@ -20,7 +20,7 @@ What changes from one shop to the next, in the placeholders of Baianati's migrat
 | {PAYMENTS} | Cash only. Card, Visa on delivery and CliQ built but OFF, as on the platform |
 | {QR_PERSON_FEE} | 0.50 JOD per person on table orders, people count asked in the QR pop-up (new placeholder: JO LION has it OFF) |
 | {DELIVERY_BANDS} | None (delivery OFF at launch); shop pin 32.538234, 35.865936 |
-| {HOURS} | 09:00 to 02:00 daily, from the Instagram bio; last order open; confirm with the shop |
+| {HOURS} | 09:00 to 02:00 every day (the end runs past midnight), Asia/Amman, stop orders 0 minutes before closing; from the Instagram bio, **not confirmed by the shop**; set in «ساعات العمل» |
 | {TIMES} | 5 minutes on every product today; default item time 5, 3 minutes per km, handover 5 (settings «أوقات الطلبات»); busy mode adds its minutes |
 | {LOYALTY} | Points by amount paid, every 5 JOD = 1 point by default, OFF at launch (BRIEF 8.12) |
 | {LEGAL_KEEP} | Orders 5 years, contact messages 1 year, sessions 2 hours idle (BRIEF 8.13) |
@@ -2380,3 +2380,71 @@ them» (orders kept 5 years, contact messages 1 year). The pasted prompt:
 ### Reusable prompt (template)
 > Order times and the tracking page with a picture per stage, for {SHOP_NAME}. An order takes as long as its slowest item ({TIMES}; an item without a time uses a default setting); delivery adds Google Routes' driving time (else distance × minutes per km) and a handover margin; busy minutes are added. Show the estimate before and after ordering. The team accepts with the computed minutes or changes them with big −5 / +5 buttons on the live screen, the web admin and the app, and can move the time later the same way; every change goes into the order history and reaches the customer's page live. Every value is a setting in the web admin and the app. The tracking page shows the time (a clock time or a short range) and one friendly sentence, then the stage picture, the steps with their times worded per channel ({CHANNELS}), then a summary, call, WhatsApp and only the actions that apply now; never a negative countdown. One simple line picture per stage in {BRAND_COLOURS}, one file each in `site/public/images/stages/`, the logo when missing, and a DESIGN.md note on a later {CHARACTER}. Tests for each rule; keep older app builds working. Check at 375 and 1280 px in both {LANGUAGES}, then on a real phone. Commit on a branch; do not push, merge or deploy.
 
+## Protocol Step 10 (items 10, 33, 30) — working hours, calories and allergens, home screen and customers' notifications
+- Date: 2026-12-30 · Branch: `step10-rest` (from master 7ca5376; not merged, not pushed). In this shop's FEATURE-REVIEW these are items 6, 15 and 14.
+
+### Prompt (in full)
+> Step 10, the remaining items for The Line (theline): working hours, calories and allergens, home screen and customer notifications. Protocol Step 10, items 10, 33 and 30 (the JO LION worked example). Read CLAUDE.md, docs/MIGRATION-LOG.md, docs/BRIEF.md, docs/DESIGN.md, docs/API.md and docs/FEATURE-REVIEW.md first.
+>
+> Check that git is clean and which branch you are on; work on a new branch step10-rest made from master (after order-tracking is merged, if it exists). Check what exists already and reuse it: ShopStatus (open / busy / paused), ShopSettings and the settings API, orders-live.js, the staff app's settings. Then show me a short plan in simple Arabic and wait for my OK. Build one item at a time, one commit each, in this order: 10, 33, 30.
+>
+> Every value the shop may change is a setting in the web admin and in the app, with a sensible starting value; list the starting values in the report. Arabic and English, phone first, the current Option C look. The server enforces every rule; the page only shows it.
+>
+> 10. Working hours
+> A weekly schedule per day (open or closed, from, until; the end may be after midnight) in Asia/Amman, starting with 09:00 to 02:00 every day (the Instagram bio; the shop has not confirmed it, so say so in the report), and "stop orders N minutes before closing", starting at 0. Outside the hours the menu can be browsed, a bar says when the shop opens, and the server refuses orders, table QR orders and waiter calls included. The existing pause ("موقوف") wins while it is on; busy keeps working inside the hours. The live screen, /admin and the app say which one is closing the shop (the schedule or the pause).
+>
+> 33. Calories and allergens
+> Two optional product fields: calories, and allergens from a fixed list (milk, eggs, nuts, peanuts, gluten, soy, sesame, fish, shellfish, mustard). The item sheet shows each only when it is filled in, and nothing otherwise. In the admin's product form, the API and the app's product form.
+>
+> 30. Home screen and customer notifications
+> A web app manifest with icons made from the logo (assets/brand/), a service worker that keeps only static files and one offline page (never prices, pages or orders; the offline page says "no connection" and does not pretend the site is down), and an install card after the first order or on the second visit, closed for good once closed. Standard Web Push with the site's own keys, made by a command that writes them into .env without printing them. Ask for permission only on the page of an open order, never on the first visit. Send on acceptance with the time, ready (worded per channel: table, pickup, delivery), cancelled by the shop with the reason, and a changed time; after the response, never blocking the team. Accept only the known push services' addresses, and delete a subscription that is gone. Say in the plan that notifications need HTTPS on the real site, and that on an iPhone they work only once the site is added to the home screen.
+>
+> Tests: hours across midnight, a closed day, stop-before-closing, the pause winning, a table order and a waiter call outside the hours; calories and allergens shown only when filled; the push keys command, a subscription saved only from an order page, each push type with the push service faked, a dead subscription removed, an unknown push address refused; the API fields for the app, older fields kept for older app builds. Run all older site and app tests, npm run build before php artisan test.
+>
+> Check every customer flow in the browser at 375 and 1280 px in both languages, and guide me on my real Android phone: close the shop by the schedule, read an item's allergens, add the site to the home screen, and get a notification when an order is accepted (local http may block notifications; say so and test what can be tested).
+>
+> Commit on the branch step10-rest, and update docs/API.md, docs/BRIEF.md, docs/FEATURE-REVIEW.md and docs/MIGRATION-LOG.md (with the reusable prompts and the shop-signature value {HOURS}). Do not push to GitHub unless I ask. Do not merge until I approve. Do not deploy anything, and never send anything to theline.baianati.com.
+>
+> At the end, tell me in simple Arabic what is done, what is not, and how to set the hours and an item's allergens from the app.
+>
+> (Plan answer: "OK, start".)
+
+### What was produced
+- **Item 10, working hours** (commit ee7710d):
+  - `App\Shop\OpeningHours`: the week from `shop.hours.days` (a missing day is closed), windows that run past midnight, `takesOrders()` (inside the window and before end − stop minutes), `opensAt()` / `opensLabel()`;
+  - `ShopStatus::closedBy()`: `pause` wins, then `hours`; `activeExtraMinutes()` keeps busy inside the hours only; `/live` and the status API gain `takes_orders`, `closed_by`, `hours_open`, `opens_at`, `opens_label`, `closes_at` (`accepts_orders` and `receiving` unchanged);
+  - the storefront bar «المحل مسكّر هلأ — بنفتح بكرا الساعة 9:00 ص»; checkout refuses with the same text; the waiter button and calls are refused (423) outside the hours;
+  - the live screen and the web admin's status widget say «مغلق حسب ساعات العمل · يفتح…» or «موقوف من الفريق»; the app's status bar the same;
+  - settings: «ساعات العمل» in the web admin (7 day rows, time pickers, stop minutes), the `hours` settings API group, and an app screen with a card per day (open / closed chips, big from / until time buttons).
+- **Item 33, calories and allergens** (commit 3f99c7c): `products.calories`, `products.allergens` (`App\Shop\Allergens`, fixed list, kept in its order); the item sheet line «🔥 5 سعرة · يحتوي على: حليب، مكسرات» only when filled in; web admin number + checkboxes; API fields; app number field + chips.
+- **Item 30, home screen and Web Push** (commit bc3fb47):
+  - `public/manifest.webmanifest` and icons made by `docs/tools/make-app-icons.php` (PHP GD, from `assets/brand/logo.png`: cream logo on #100c09; 192, 512, maskable 512, apple-touch 180);
+  - `public/sw.js`: precaches only `offline.html` and one icon, caches `/build/assets`, `/fonts`, `/images`, `/icons`, `/story` on first use, pages always from the network; `offline.html` says «ما في اتصال بالإنترنت» and that the site is fine;
+  - `resources/js/pwa.js`: registers the worker; the install card after the first order or the second visit (Android: the browser's prompt; iPhone: the Share hint), never again once closed; the notification card on the page of an open order, asking only on a tap;
+  - `app/Shop/Push/WebPush.php` (RFC 8291 aes128gcm + RFC 8292 VAPID on openssl), `CustomerPush` (accepted with the time, ready per channel, cancelled by the shop with the reason, changed time; after the response; 404/410 deletes), `push_subscriptions`, `POST /orders/{reference}/push` (own open order, known push hosts only), `php artisan push:keys` (writes `.env`, prints nothing, keeps existing keys).
+- **Starting values:** hours 09:00–02:00 every day (not confirmed by the shop), stop before closing 0; calories and allergens empty for every item; push keys made locally only (not on any server).
+- **Tests:** site 429 passed (new: `WorkingHoursTest` 8, `CaloriesAllergensTest` 3, `CustomerPushTest` 9 (the browser's side decrypts each message and the VAPID header is checked), `HomeScreenTest` 3); `tests/TestCase.php` opens the shop around the clock for every other test. App 61 passed, `flutter analyze` clean. `npm run build` ran before the tests.
+- **Browser checks** (127.0.0.1, 375 and 1280 px, Arabic and English): the hours bar and the checkout refusal with Wednesday closed (the setting was put back); the item sheet with and without calories/allergens (the test values were removed again); the notification card and the install card (shown by hand, as the built-in browser blocks notifications and service workers); closing the install card keeps it closed.
+
+### Problems and fixes
+- `composer require minishlink/web-push` failed: Composer's audit blocks every resolution while locked Livewire 4.4, egulias/email-validator 4.0 and openspout 4.x have advisories. Web Push was written on openssl instead (about 150 lines, two RFCs), with a test that decrypts each message; the package updates went into BRIEF 9.6.
+- Every older test would fail at night once orders follow the hours: the base `TestCase` now opens all seven days 00:00–00:00.
+- A customer's own cancel goes through `moveTo()` too: it would have pushed "the shop cancelled". `moveTo()` gained `notifyCustomer`, false for that path.
+- The emulated phone in the built-in browser (Android UA, touch points on a Mac) was read as an iPad; the iPad check now needs "Macintosh" in the user agent.
+- The built-in browser does not run service workers, and Chrome on the emulator stopped at its first-run terms (not accepted on the owner's behalf): the real push check is on the owner's phone.
+
+### Not tested
+- A real notification end to end (needs a secure address: `adb reverse` to `localhost` on the phone, or HTTPS on the server).
+- Install on an iPhone.
+
+### For the next shop's migration
+- Put working hours into ShopStatus in Step 6, with the base `TestCase` opening the shop around the clock from the start.
+- Make the push keys and the manifest part of the launch checklist; run `push:keys` once on the server and never again.
+- Check `composer require` early: an audit block on locked packages stops every new package, and is better fixed by updating them before launch.
+
+### Reusable prompts (templates)
+> **Working hours.** A weekly schedule per day (open or closed, from, until; the end may run past midnight) in {TIME_ZONE}, starting with {HOURS}, and "stop orders N minutes before closing". Outside the hours the menu stays open, a bar says when the shop opens, and the server refuses orders (table QR included) and waiter calls. The team's pause wins; busy works inside the hours only. The live screen, the web admin and the app say which one closes the shop. A settings page, the settings API and an app form; tests across midnight, a closed day, stop-before-closing, the pause winning, a table order and a waiter call outside the hours; the base test case opens the shop around the clock.
+
+> **Calories and allergens.** Two optional product fields: calories, and allergens from a fixed list (milk, eggs, nuts, peanuts, gluten, soy, sesame, fish, shellfish, mustard). The item sheet shows each only when filled in. In the web admin's product form, the API and the app's product form (chips). Never fill them in for the shop.
+
+> **Home screen and customers' notifications.** A manifest with icons made from {LOGO} with PHP GD, a service worker that keeps only static files and one offline page ("no connection", never "the site is down"; never prices, pages or orders), and an install card after the first order or on the second visit, closed for good once closed. Standard Web Push with the site's own keys from a command that writes `.env` without printing them; permission asked only by a tap on the page of an open order. Send after the response on accepted (with the time), ready (worded per {CHANNELS}), cancelled by the shop (with the reason) and a changed time; known push services only; delete a subscription reported gone. Tests with the push service faked, decrypting what was sent. Say that it needs HTTPS and that an iPhone needs the site on the home screen.

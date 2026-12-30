@@ -53,6 +53,7 @@ Works in development only: **customer sign-in** (name and phone, refused in prod
 
 - 2026-12-28: Baianati picked 2, 4, 5, 7, 8, 10 and 11 for protocol Step 10 («موافق بلش»). Built the same day (BRIEF 8.11).
 - 2026-12-29: item 13 (loyalty points) asked for by Baianati as points by amount paid, off at launch. Built on branch `loyalty` (BRIEF 8.12).
+- 2026-12-30: items 6 (working hours), 15 (calories and allergens) and 14 (home screen and Web Push) asked for by Baianati as protocol Step 10 items 10, 33 and 30. Built on branch `step10-rest` (BRIEF 8.16). The hours start at 09:00–02:00 every day from the Instagram bio, not confirmed by the shop (question 2 below stays open).
 
 ## Build order
 2 → 8 → 4 → 7 → 5 → 6 (when the hours come) → 10 → 11 → 1 (when the sender exists) → 3 and 12 (launch).

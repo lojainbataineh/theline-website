@@ -5,6 +5,7 @@ namespace App\Http\Resources\V1;
 use App\Models\OptionGroup;
 use App\Models\OptionValue;
 use App\Models\Product;
+use App\Shop\Allergens;
 use App\Shop\ProductCategories;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -36,6 +37,9 @@ class ProductResource extends JsonResource
             'on_offer' => $this->resource->onOffer(),
             'cost_price' => $this->cost_price === null ? null : (float) $this->cost_price,
             'prep_time_min' => $this->prep_time_min,
+            // Calories and allergens (protocol Step 10, item 33); new keys, older app builds ignore them
+            'calories' => $this->calories,
+            'allergens' => Allergens::clean($this->allergens),
             'image_url' => $this->imageUrl(),
             'has_image' => filled($this->image),
             'available' => (bool) $this->available,

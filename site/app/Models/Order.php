@@ -9,6 +9,7 @@ use App\Enums\PaymentStatus;
 use App\Shop\Loyalty\Points;
 use App\Shop\Loyalty\Rule;
 use App\Shop\OrderTimes;
+use App\Shop\Push\CustomerPush;
 use Database\Factories\OrderFactory;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -83,8 +84,9 @@ class Order extends Model
      * is locked and read again first, so when two devices tap at the same moment only one move happens.
      * Accepting may carry the minutes the team chose (protocol Step 10, item 12): the promised time becomes now + those
      * minutes and the history row keeps them. Without minutes, accepting keeps the minutes worked out at ordering.
+     * The customer gets a Web Push for accepted, ready and cancelled (protocol Step 10, item 30), unless it is their own cancel.
      */
-    public function moveTo(OrderStatus $to, ?User $by = null, ?string $reason = null, ?int $minutes = null): void
+    public function moveTo(OrderStatus $to, ?User $by = null, ?string $reason = null, ?int $minutes = null, bool $notifyCustomer = true): void
     {
         if ($to === OrderStatus::Cancelled && blank($reason)) {
             throw new InvalidArgumentException('A cancelled order needs a reason.');
@@ -120,6 +122,11 @@ class Order extends Model
             // Points earned, spent, released or taken back in the same transaction (FEATURE-REVIEW item 13)
             Points::orderMoved($this, $from, $to);
         });
+
+        // The customer's notification, after the response (protocol Step 10, item 30); not for their own cancel
+        if ($notifyCustomer) {
+            CustomerPush::orderMoved($this, $to);
+        }
     }
 
     /**
@@ -158,6 +165,7 @@ class Order extends Model
                 'promised_at' => $promised,
             ]);
             $this->unsetRelation('statusChanges');
+            CustomerPush::timeChanged($this);
 
             return true;
         });
@@ -181,7 +189,7 @@ class Order extends Model
                 return false;
             }
 
-            $this->moveTo(OrderStatus::Cancelled, null, filled($reason) ? trim($reason) : __('orders.cancel_self.default_reason', [], $this->locale ?? 'ar'));
+            $this->moveTo(OrderStatus::Cancelled, null, filled($reason) ? trim($reason) : __('orders.cancel_self.default_reason', [], $this->locale ?? 'ar'), notifyCustomer: false);
 
             return true;
         });

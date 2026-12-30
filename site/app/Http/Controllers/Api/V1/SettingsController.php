@@ -8,6 +8,7 @@ use App\Filament\Pages\Settings\DeliverySettings;
 use App\Filament\Pages\Settings\FooterContent;
 use App\Filament\Pages\Settings\HeaderContent;
 use App\Filament\Pages\Settings\HomeContent;
+use App\Filament\Pages\Settings\HoursSettings;
 use App\Filament\Pages\Settings\LegalContent;
 use App\Filament\Pages\Settings\PaymentSettings;
 use App\Filament\Pages\Settings\SettingsPage;
@@ -31,7 +32,7 @@ use Illuminate\Validation\ValidationException;
 class SettingsController extends Controller
 {
     /** @var list<string> */
-    public const GROUPS = ['payments', 'storefront', 'delivery', 'times', 'content_header', 'content_home', 'content_about', 'content_branches', 'content_footer', 'content_legal'];
+    public const GROUPS = ['payments', 'storefront', 'delivery', 'times', 'hours', 'content_header', 'content_home', 'content_about', 'content_branches', 'content_footer', 'content_legal'];
 
     /** @var array<string, class-string<SettingsPage>> */
     private const PAGES = [
@@ -39,6 +40,7 @@ class SettingsController extends Controller
         'storefront' => StorefrontSettings::class,
         'delivery' => DeliverySettings::class,
         'times' => TimesSettings::class,
+        'hours' => HoursSettings::class,
         'content_header' => HeaderContent::class,
         'content_home' => HomeContent::class,
         'content_about' => AboutContent::class,
@@ -97,6 +99,9 @@ class SettingsController extends Controller
 
         if ($group === 'times') {
             return TimesSettings::RULES;
+        }
+        if ($group === 'hours') {
+            return HoursSettings::RULES;
         }
 
         return match ($group) {

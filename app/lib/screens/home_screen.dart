@@ -101,6 +101,7 @@ class _HomeScreenState extends State<HomeScreen> {
         AdminSection.contentFooter => SettingsScreen(group: 'content_footer', title: tr(context, 'cg_footer'), fields: contentFields['footer']!),
         AdminSection.legal => const LegalScreen(),
         AdminSection.delivery => SettingsScreen(group: 'delivery', title: tr(context, 'sec_delivery'), fields: deliveryFields),
+        AdminSection.hours => SettingsScreen(group: 'hours', title: tr(context, 'hours_settings'), fields: hoursFields),
         AdminSection.times => SettingsScreen(group: 'times', title: tr(context, 'times_settings'), fields: timesFields),
         AdminSection.loyalty => const LoyaltyScreen(),
         AdminSection.reports => const ReportsScreen(),

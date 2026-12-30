@@ -56,6 +56,21 @@
     @endif
   </section>
 
+  @if ($o->status->isOpen())
+    {{-- Order notifications (protocol Step 10, item 30): resources/js/pwa.js shows it where Web Push works --}}
+    <section class="trk-card push-card" id="pushCard" wire:ignore hidden data-url="{{ route('orders.push', $o) }}" data-order="{{ $o->reference }}" aria-labelledby="pushTitle">
+      <span class="pc-bell" aria-hidden="true">🔔</span>
+      <div class="pc-body">
+        <h2 class="pc-title" id="pushTitle">{{ __('customer_push.card_title') }}</h2>
+        <p class="pc-text" aria-live="polite">{{ __('customer_push.card_text') }}</p>
+        <div class="pc-actions">
+          <button type="button" class="btn primary pc-on">{{ __('customer_push.card_on') }}</button>
+          <button type="button" class="link-btn pc-later">{{ __('customer_push.card_later') }}</button>
+        </div>
+      </div>
+    </section>
+  @endif
+
   <section class="trk-card trk-sum">
     <h2 class="co-h2">{{ __('orders.times.summary') }}</h2>
     <dl class="trk-facts">

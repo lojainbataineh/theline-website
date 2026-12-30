@@ -35,6 +35,8 @@ final class ShopSettings
         'contact.map.lat',
         'contact.map.lng',
         'pickup.enabled',
+        'hours.days',
+        'hours.stop_before_minutes',
         'times.item_minutes',
         'times.minutes_per_km',
         'times.handover_minutes',

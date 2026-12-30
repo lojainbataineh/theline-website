@@ -15,7 +15,7 @@ class ShopStatusBar extends StatefulWidget {
 
   static const amber = Color(0xFFF2B43A);
 
-  static Color colorOf(ShopStatus status) => status.isBusy ? amber : (status.isPaused ? Brand.red : Brand.green);
+  static Color colorOf(ShopStatus status) => status.isPaused || status.closedByHours ? Brand.red : (status.isBusy ? amber : Brand.green);
 
   @override
   State<ShopStatusBar> createState() => _ShopStatusBarState();
@@ -58,12 +58,19 @@ class _ShopStatusBarState extends State<ShopStatusBar> {
     final status = state.live?.shopStatus ?? const ShopStatus(status: 'open');
     final color = ShopStatusBar.colorOf(status);
     final left = status.minutesLeft();
-    final label = status.isBusy
+    // The team's pause wins; otherwise the working hours may close the shop (protocol Step 10, item 10)
+    final byHours = !status.isPaused && status.closedByHours;
+    final label = byHours
+        ? tr(context, 'closed_by_hours')
+        : status.isBusy
         ? tr(context, 'status_busy_label').replaceAll('{n}', '${status.extraMinutes}')
         : tr(context, status.isPaused ? 'status_paused' : 'status_open');
-    final detail = status.isBusy
+    final detail = byHours
+        ? tr(context, 'opens_label').replaceAll('{t}', status.opensLabel ?? '')
+        : status.isBusy
         ? (left != null ? tr(context, 'status_left').replaceAll('{n}', '$left') : tr(context, 'status_until_off'))
         : tr(context, 'status_hint_${status.status}');
+    final showDetail = status.isBusy || byHours;
 
     final updated = state.updatedAt;
     final linkColor = state.offline ? Brand.red : Brand.green;
@@ -81,7 +88,7 @@ class _ShopStatusBarState extends State<ShopStatusBar> {
           color: color.withValues(alpha: status.isPaused ? .30 : .18),
           child: Semantics(
             liveRegion: true,
-            label: '${tr(context, 'shop_status')}: $label${status.isBusy ? ', $detail' : ''}',
+            label: '${tr(context, 'shop_status')}: $label${showDetail ? ', $detail' : ''}',
             child: Padding(
               padding: const EdgeInsetsDirectional.fromSTEB(18, 10, 8, 10),
               child: Row(
@@ -96,7 +103,7 @@ class _ShopStatusBarState extends State<ShopStatusBar> {
                         children: [
                           Text('${tr(context, 'shop_status')}: $label', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 19)),
                           // Busy keeps its time left; open and paused need no second line
-                          if (status.isBusy) Text(detail, style: const TextStyle(color: Brand.ash, fontSize: 13)),
+                          if (showDetail) Text(detail, style: const TextStyle(color: Brand.ash, fontSize: 13)),
                         ],
                       ),
                     ),

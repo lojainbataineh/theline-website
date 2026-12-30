@@ -8,6 +8,7 @@
 return [
     // layout
     'brand' => 'The Line Coffee House',
+    'brand_short' => 'The Line',
     'nav_home' => 'Home',
     'nav_menu' => 'Menu',
     'nav_order_ways' => 'How to order',
@@ -25,6 +26,9 @@ return [
     'terms' => 'Terms & Conditions',
     'privacy' => 'Privacy Policy',
     'rights' => 'All rights reserved.',
+    'kcal' => 'kcal',
+    'contains' => 'Contains',
+    'allergens' => ['milk' => 'Milk', 'eggs' => 'Eggs', 'nuts' => 'Tree nuts', 'peanuts' => 'Peanuts', 'gluten' => 'Gluten', 'soy' => 'Soy', 'sesame' => 'Sesame', 'fish' => 'Fish', 'shellfish' => 'Shellfish', 'mustard' => 'Mustard'],
     'live_time' => 'Your order #:n: new time :time',
     'live_toast' => 'Your order #:n: :status',
     'jod' => 'JOD',

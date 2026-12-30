@@ -14,9 +14,13 @@
     if ($askPeople) { session(['qr_popup_seen' => true]); }
     $personFeeLabel = Money::format((float) config('shop.sales_units.per_person_fee'));
     $shopStatus = \App\Shop\ShopStatus::current();
-    $receiving = $shopStatus->acceptsOrders();
+    // The pause or the working hours (protocol Step 10, item 10) close ordering; the menu stays open.
+    $closedBy = $shopStatus->closedBy();
+    $receiving = $closedBy === null;
     // The busy notice shows where ordering happens: the menu and the cart / checkout.
-    $busyExtra = in_array($page, ['menu', 'checkout'], true) ? $shopStatus->extraMinutes : 0;
+    $busyExtra = in_array($page, ['menu', 'checkout'], true) ? $shopStatus->activeExtraMinutes() : 0;
+    // Outside the hours there is nobody to call: no waiter button
+    $hoursOpen = \App\Shop\OpeningHours::isOpen();
 @endphp
 <!doctype html>
 <html lang="{{ app()->getLocale() }}" dir="{{ $isAr ? 'rtl' : 'ltr' }}" @class(['page-light' => $page !== 'home', 'has-table' => $unit, 'is-closed' => ! $receiving, 'is-busy' => $busyExtra > 0, 'has-cart' => $cart['count'] > 0 && $page !== 'checkout'])>
@@ -28,6 +32,10 @@
 <meta name="theme-color" content="#100c09">
 <link rel="icon" href="{{ asset('favicon.png') }}">
 <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
+{{-- Home screen (protocol Step 10, item 30) --}}
+<link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="{{ __('shop.brand_short') }}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=Anton&family=Archivo+Black&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -44,9 +52,11 @@
 
 @include('partials.header', ['page' => $page, 'cart' => $cart])
 
-@unless ($receiving)
+@if ($closedBy === 'hours')
+  <p class="closed-bar hours-bar" role="status">🕘 {{ __('hours.closed_bar', ['when' => \App\Shop\OpeningHours::opensLabel()]) }}</p>
+@elseif ($closedBy === 'pause')
   <p class="closed-bar" role="status">{{ __('orders.closed_bar') }}</p>
-@endunless
+@endif
 @if ($busyExtra > 0)
   <p class="closed-bar busy-bar" role="status">⏱ {{ __('status.busy_bar', ['n' => $busyExtra]) }}</p>
 @endif
@@ -55,7 +65,7 @@
   {{-- QR session bar: the sales unit, the 30-minute timer and call the waiter --}}
   <div class="table-bar" id="tableBar" data-seconds-left="{{ $unit->secondsLeft() }}">
     <span class="tb-meta"><b>{{ $unit->isStreet() ? '🚗' : '☕' }} <bdi>{{ $unit->label() }}</bdi></b><small id="tbTimer"></small></span>
-    @if ($unit->showsWaiterButton())
+    @if ($unit->showsWaiterButton() && $hoursOpen)
       <button class="btn primary xs" id="waiterBtn" type="button" data-label="🔔 {{ __('shop.call_waiter') }}">🔔 {{ __('shop.call_waiter') }}</button>
     @endif
   </div>
@@ -130,9 +140,14 @@
             'delivery' => (bool) config('shop.delivery.enabled'),
             'person_fee_label' => $personFeeLabel,
             // Extra minutes a busy shop adds to every preparation time shown.
-            'busy_extra' => $shopStatus->extraMinutes,
+            'busy_extra' => $shopStatus->activeExtraMinutes(),
         ],
         'catalog' => $catalog ?? null,
+        // Home screen and order notifications (resources/js/pwa.js, protocol Step 10, item 30)
+        'pwa' => [
+            'push_key' => config('services.webpush.public_key') ?: null,
+            'strings' => __('customer_push'),
+        ],
     ];
 @endphp
 <script>window.TL_CONFIG = {{ Js::from($tlConfig) }};</script>

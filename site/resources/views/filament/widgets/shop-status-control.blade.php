@@ -27,6 +27,14 @@
       </div>
     </div>
     <p style="margin-top:6px;opacity:.75">{{ __('status.state_hint.'.$state->value) }}</p>
+    {{-- Which one closes ordering now (protocol Step 10, item 10) --}}
+    @if ($status->closedBy() === 'hours')
+      <p role="status" style="margin-top:6px;font-weight:700;color:#CE1126">🕘 {{ __('hours.team.closed_hours') }} · {{ __('hours.team.opens', ['when' => \App\Shop\OpeningHours::opensLabel()]) }}</p>
+    @elseif ($status->closedBy() === 'pause')
+      <p role="status" style="margin-top:6px;font-weight:700;color:#CE1126">⏸ {{ __('hours.team.closed_pause') }}</p>
+    @elseif ($closes = \App\Shop\OpeningHours::closesAt())
+      <p style="margin-top:6px;opacity:.75">{{ __('hours.team.closes', ['t' => \App\Shop\OrderTimes::clock($closes)]) }}</p>
+    @endif
 
     @if ($busyOpen)
       <form wire:submit="saveBusy" style="margin-top:16px;padding:16px;border:1px solid rgba(183,121,31,.5);border-radius:12px">

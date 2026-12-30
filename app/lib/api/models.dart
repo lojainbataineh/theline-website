@@ -221,13 +221,16 @@ class WaiterCall {
 
 /// The shop's ordering status: open, busy (orders still come in, with [extraMinutes] more wait) or paused.
 class ShopStatus {
-  const ShopStatus({required this.status, this.extraMinutes = 0, this.endsAt, this.changedBy});
+  const ShopStatus({required this.status, this.extraMinutes = 0, this.endsAt, this.changedBy, this.closedBy, this.opensLabel, this.closesAt});
 
   ShopStatus.fromJson(Map<String, dynamic> json)
     : status = const {'open', 'busy', 'paused'}.contains(json['status']) ? json['status'] : 'open',
       extraMinutes = (json['extra_minutes'] as num?)?.toInt() ?? 0,
       endsAt = _date(json['ends_at']),
-      changedBy = json['changed_by'];
+      changedBy = json['changed_by'],
+      closedBy = json['closed_by'],
+      opensLabel = json['opens_label'],
+      closesAt = _date(json['closes_at']);
 
   /// The status from an older server that only sends the receiving switch.
   ShopStatus.fromReceiving(bool receiving) : this(status: receiving ? 'open' : 'paused');
@@ -241,6 +244,17 @@ class ShopStatus {
   final int extraMinutes;
   final DateTime? endsAt;
   final String? changedBy;
+
+  /// What closes ordering now (protocol Step 10, item 10): 'pause', 'hours' or null. Null from an older server.
+  final String? closedBy;
+
+  /// "بنفتح بكرا الساعة 9:00 ص" while the working hours close the shop.
+  final String? opensLabel;
+
+  /// When today's working hours end; null while closed.
+  final DateTime? closesAt;
+
+  bool get closedByHours => closedBy == 'hours';
 
   bool get isOpen => status == 'open';
   bool get isBusy => status == 'busy';
@@ -324,6 +338,8 @@ class ProductItem {
       onOffer = json.containsKey('on_offer') ? json['on_offer'] == true : json['sale_price'] != null,
       costPrice = json['cost_price'] == null ? null : _num(json['cost_price']),
       prepMinutes = json['prep_time_min'],
+      calories = (json['calories'] as num?)?.toInt(),
+      allergens = ((json['allergens'] as List?) ?? []).whereType<String>().toList(),
       imageUrl = json['image_url'],
       hasImage = json['has_image'] == true,
       available = json['available'] == true,
@@ -350,8 +366,15 @@ class ProductItem {
   final bool onOffer;
   final double? costPrice;
   final int? prepMinutes;
+
+  /// Calories and allergens (protocol Step 10, item 33): optional; empty from an older server.
+  final int? calories;
+  final List<String> allergens;
   final String? imageUrl;
   final bool hasImage;
+
+  /// The fixed list of allergen keys, in the site's order.
+  static const allergenKeys = ['milk', 'eggs', 'nuts', 'peanuts', 'gluten', 'soy', 'sesame', 'fish', 'shellfish', 'mustard'];
   bool available;
   final bool listedOnMenu;
 
