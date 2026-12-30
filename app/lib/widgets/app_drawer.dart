@@ -60,11 +60,14 @@ enum AdminSection {
 
 /// The side menu, opened by ☰ in the app bar. In Arabic it opens from the right (the app's start side).
 class AppDrawer extends StatelessWidget {
-  const AppDrawer({super.key, required this.current, required this.onOpen, required this.onAdminPanel});
+  const AppDrawer({super.key, required this.current, required this.onOpen, required this.onAdminPanel, required this.onGuide});
 
   final AdminSection current;
   final ValueChanged<AdminSection> onOpen;
   final VoidCallback onAdminPanel;
+
+  /// «دليل الاستخدام»: every team member (the owner's guide or the staff's).
+  final VoidCallback onGuide;
 
   @override
   Widget build(BuildContext context) {
@@ -118,6 +121,14 @@ class AppDrawer extends StatelessWidget {
               ),
             ),
             const Divider(height: 1, color: Brand.char2),
+            _Item(
+              icon: Icons.menu_book_outlined,
+              label: tr(context, 'user_guide'),
+              onTap: () {
+                Navigator.pop(context);
+                onGuide();
+              },
+            ),
             _Item(
               icon: Icons.translate,
               label: tr(context, 'language'),

@@ -2773,3 +2773,34 @@ Branch `user-guides` from master 4d43b1f. Not a protocol step: the hand-over doc
 
 ### Reusable prompt (template)
 > Write {SHOP_NAME}'s user guides in {LANGUAGES}: owner (admin panel and the app's admin sections), staff (the team app and the live orders screen) and customer (the website, short). Read the code for every step and use the exact labels from the lang files; describe nothing that does not exist, and mark {NOT_ACTIVE_YET} as "not active yet" without explaining them. Short numbered steps, one action each; each guide starts with "what you need" and ends with common problems and who to contact. One real screenshot per main step from the local site and the emulator (customer and staff at phone size, admin at desktop), demo data only, no real names or phones, never the live store {OLD_URL}. Markdown in docs/user-guide/ar|en, images in docs/user-guide/images, and six PDFs in docs/user-guide/pdf with {LOGO} on the cover, an embedded Arabic font and Baianati's credit line at the end (docs/tools/make-user-guides.py). Check every PDF page, the Arabic joining and each screenshot against its step; put back any local setting changed for the shots. Local commits only.
+
+## Documentation follow-up — fuller user guides, and «دليل الاستخدام» in the app's side menu
+
+Branch `guide-in-app` from master 3b7d79d. Not a protocol step: it builds on the user guides entry above.
+
+### Prompt (in full)
+> بدي اعدل دليل المستخدم وتضيفه بالثلاث نقاط يون شامل
+>
+> → Clarified with three questions. Where in the app: "قائمة التطبيق ☰ (Recommended)". What "comprehensive" means: "نفس الأقسام بتفصيل أكثر". How it opens: "صفحة بالموقع للفريق (Recommended)".
+
+### What was produced
+- **Fuller guides** (`docs/user-guide/ar|en/*.md`): the same sections, with more steps and explanation. Owner: every box of the product form, the option types, category fields, how Busy and Paused work, table codes, points maths, ratings tabs, orders search and CSV, every report figure, the content pages, branches, payments, website settings, changing a password, removing a leaver, two more common problems. Staff: what each tab and screen part shows, reading an order, the promised-time and late marks, the "changed on another device" message, the Today tab, charging the phone. Customer: language, the table session's 30 minutes, the category bar and search, required and optional options, the note limit, the order summary, the order number, live updates, the shop's cancel reason, rating reasons, more common problems. Every new label was grepped in `site/lang`, `app/lib/l10n.dart` and Filament's own files; four claims were dropped or corrected on checking (the customer is not "remembered" for long, My orders needs sign-in, the number of people shows on the live screen only, the time buttons read −5 / +5).
+- **PDFs** rebuilt: owner 21 pages (ar) / 23 (en), staff 11 / 13, customer 7 / 8.
+- **The site page `/guide/{owner|staff}`** (`GuideController`, `App\Shop\UserGuide`, `guide.blade.php`, `lang/*/guide.php`): the guide in the reader's language on a page of its own (dark, Alexandria, RTL or LTR), images inline, ending with `<x-powered-by>`. It needs no web session: the link is signed for two hours, and so are its images. The owner's page has tabs to both guides; a staff link to the owner's guide is 403. `noindex`, `private, no-store`.
+- **The API** `GET /api/v1/guide-link?lang=` (staff and owner) returns the signed link for the reader's guide. Documented in docs/API.md.
+- **The guides travel with the site**: `make-user-guides.py` now copies the owner and staff Markdown and only their images into `site/resources/guide/` (the site deploys without docs/), and a test fails when the copies differ.
+- **The app**: «دليل الاستخدام» / "User guide" in the side menu, above the language, for everyone. `GuideScreen` asks for the link, then shows the page in a WebView (JavaScript off; other sites open in the phone's browser), with the shared loading and error states; an expired link shows the retry state, which fetches a new one.
+- **Tests**: site `GuideTest` (12 tests: auth, roles, language, signatures, expiry, images, the credit line, the copies in step, no stray Markdown); app `guide_test.dart` (own-site check, labels). Site suite 469 tests pass; app analyze clean, 80 tests pass. Built and installed on the emulator and the phone.
+
+### Problems and fixes
+- The admin panel in the app (`AdminPanelScreen`) asks for the password every time it opens; a signed link avoids that for a read-only page and keeps the app's token out of the WebView.
+- The site cannot read `docs/` once deployed: the guides are copied into `site/resources/guide/`, with a test to keep the copies honest.
+- On the emulator the site page showed stray `**` in 34 places: the PDF's Markdown reader opens bold after an attached «و» («و**«…»**»), CommonMark on the site does not. The «و» moved inside the bold (`**و«…»**`), and a test now fails when a rendered guide still has `**` or an unconverted image path.
+
+### For the next shop's migration
+- Put the guides in the team app from the start: a signed, read-only site page needs no password and is always the site's latest text.
+- Arabic Markdown read by two renderers: never attach a letter to `**` (write `**و«…»**`, not `و**«…»**`), and test the rendered HTML for stray marks.
+- When expanding a guide, check every new sentence against the code, not only every label: behaviour claims ("it remembers you", "it shows the people count") are where mistakes creep in.
+
+### Reusable prompt (template)
+> Make {SHOP_NAME}'s user guides fuller (the same sections, more steps and explanation, every label and claim checked in the code) and put them in the team app: «دليل الاستخدام» in the side menu opens a site page that shows the owner's guide to the owner (with a tab to the staff guide) and the staff guide to staff, in the app's language, through a signed two-hour link from the API (no password). Copy the guides into the site so it deploys without docs/, test that the copies match, end the page with Baianati's credit line, document the API, rebuild the PDFs, and check on the emulator against the local site. Local commits only.

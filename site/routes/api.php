@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\ContactMessageController;
 use App\Http\Controllers\Api\V1\CustomerController;
 use App\Http\Controllers\Api\V1\DeviceController;
+use App\Http\Controllers\Api\V1\GuideController;
 use App\Http\Controllers\Api\V1\LiveController;
 use App\Http\Controllers\Api\V1\LoyaltyController;
 use App\Http\Controllers\Api\V1\OrderController;
@@ -29,6 +30,8 @@ Route::prefix('v1')->name('api.v1.')->middleware('api.locale')->group(function (
     Route::middleware(['auth:sanctum', 'staff', 'throttle:120,1,api'])->group(function (): void {
         Route::post('/auth/logout', [AuthController::class, 'logout'])->name('logout');
         Route::get('/me', [AuthController::class, 'me'])->name('me');
+        // «دليل الاستخدام»: a signed link to the reader's user guide (owner or staff)
+        Route::get('/guide-link', GuideController::class)->name('guide-link');
 
         Route::get('/live', LiveController::class)->name('live');
 
