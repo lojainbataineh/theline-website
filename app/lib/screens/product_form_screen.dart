@@ -10,6 +10,7 @@ import '../state/app_state.dart';
 import '../theme.dart';
 import 'category_form_screen.dart';
 import 'option_group_screen.dart';
+import '../widgets/form_fields.dart';
 import '../widgets/powered_by.dart';
 
 /// Add a product ([product] null) or edit one, with the web admin's product form fields and limits, including its
@@ -37,6 +38,8 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
   late final _costPrice = TextEditingController(text: _number(widget.product?.costPrice));
   late final _prep = TextEditingController(text: widget.product?.prepMinutes?.toString() ?? '');
   late final _stock = TextEditingController(text: widget.product?.stockQty?.toString() ?? '');
+  late final _calories = TextEditingController(text: widget.product?.calories?.toString() ?? '');
+  late final Set<String> _allergens = {...?widget.product?.allergens};
   late int? _categoryId = widget.product?.categoryId;
   /// The categories to choose from; one added here with "+ New category" joins them and is chosen.
   late final List<CategoryOption> _categories = [...widget.categories];
@@ -58,7 +61,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
 
   @override
   void dispose() {
-    for (final field in [_nameAr, _nameEn, _descriptionAr, _descriptionEn, _price, _salePrice, _saleStarts, _saleEnds, _costPrice, _prep, _stock]) {
+    for (final field in [_nameAr, _nameEn, _descriptionAr, _descriptionEn, _price, _salePrice, _saleStarts, _saleEnds, _costPrice, _prep, _stock, _calories]) {
       field.dispose();
     }
     super.dispose();
@@ -96,6 +99,8 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
       'cost_price': _money(_costPrice),
       'prep_time_min': whole(_prep),
       'stock_qty': whole(_stock),
+      'calories': whole(_calories),
+      'allergens': [for (final key in ProductItem.allergenKeys) if (_allergens.contains(key)) key],
       'available': _available,
       'listed_on_menu': _listed,
     };
@@ -304,6 +309,26 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
               ],
             ),
             _field(_stock, 'stock', number: true, helper: tr(context, 'stock_hint'), validator: (v) => _wholeCheck(v, 100000)),
+            // Calories and allergens (protocol Step 10, item 33): optional, shown to customers only when filled in
+            _field(_calories, 'calories', number: true, helper: tr(context, 'calories_hint'), validator: (v) => _wholeCheck(v, 5000)),
+            const SizedBox(height: 4),
+            FieldLabel(tr(context, 'allergens')),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final key in ProductItem.allergenKeys)
+                  FilterChip(
+                    label: Padding(padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6), child: Text(tr(context, 'allergen_$key'), style: const TextStyle(fontSize: 15.5))),
+                    selected: _allergens.contains(key),
+                    onSelected: _saving ? null : (on) => setState(() => on ? _allergens.add(key) : _allergens.remove(key)),
+                  ),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: 4, top: 6, bottom: 8),
+              child: Text(tr(context, 'allergens_hint'), style: const TextStyle(color: Brand.ash, fontSize: 13.5)),
+            ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               value: _available,

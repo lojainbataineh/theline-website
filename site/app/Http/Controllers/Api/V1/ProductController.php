@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\V1\ProductResource;
 use App\Models\Category;
 use App\Models\Product;
+use App\Shop\Allergens;
 use App\Shop\ProductCategories;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -133,6 +134,7 @@ class ProductController extends Controller
     {
         $data = $request->validate($this->rules(creating: true));
         $this->checkSalePrice($data, null);
+        $data = $this->cleanAllergens($data);
 
         $product = Product::create([
             ...$data,
@@ -155,6 +157,7 @@ class ProductController extends Controller
     {
         $data = $request->validate($this->rules(creating: false));
         $this->checkSalePrice($data, $product);
+        $data = $this->cleanAllergens($data);
         $before = ProductCategories::of($product);
 
         $product->update($data);
@@ -286,10 +289,28 @@ class ProductController extends Controller
             'sale_ends_at' => ['sometimes', 'nullable', 'date'],
             'cost_price' => ['sometimes', 'nullable', 'numeric', 'min:0', 'max:999'],
             'prep_time_min' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:240'],
+            'calories' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:5000'],
+            'allergens' => ['sometimes', 'nullable', 'array'],
+            'allergens.*' => ['string', 'distinct', Rule::in(Allergens::ALL)],
             'stock_qty' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:100000'],
             'available' => ['sometimes', 'boolean'],
             'listed_on_menu' => ['sometimes', 'boolean'],
         ];
+    }
+
+    /**
+     * Allergens are kept in the fixed list's order; none = null (nothing shown on the item sheet).
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private function cleanAllergens(array $data): array
+    {
+        if (array_key_exists('allergens', $data)) {
+            $data['allergens'] = Allergens::clean($data['allergens']) ?: null;
+        }
+
+        return $data;
     }
 
     /**

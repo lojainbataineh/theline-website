@@ -338,6 +338,8 @@ class ProductItem {
       onOffer = json.containsKey('on_offer') ? json['on_offer'] == true : json['sale_price'] != null,
       costPrice = json['cost_price'] == null ? null : _num(json['cost_price']),
       prepMinutes = json['prep_time_min'],
+      calories = (json['calories'] as num?)?.toInt(),
+      allergens = ((json['allergens'] as List?) ?? []).whereType<String>().toList(),
       imageUrl = json['image_url'],
       hasImage = json['has_image'] == true,
       available = json['available'] == true,
@@ -364,8 +366,15 @@ class ProductItem {
   final bool onOffer;
   final double? costPrice;
   final int? prepMinutes;
+
+  /// Calories and allergens (protocol Step 10, item 33): optional; empty from an older server.
+  final int? calories;
+  final List<String> allergens;
   final String? imageUrl;
   final bool hasImage;
+
+  /// The fixed list of allergen keys, in the site's order.
+  static const allergenKeys = ['milk', 'eggs', 'nuts', 'peanuts', 'gluten', 'soy', 'sesame', 'fish', 'shellfish', 'mustard'];
   bool available;
   final bool listedOnMenu;
 

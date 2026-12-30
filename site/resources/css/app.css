@@ -619,6 +619,10 @@ body.ops{--o-bg:#141212;--o-card:#221E1E;--o-card2:#2E2929;--o-line:#3A3434;--o-
 .ops-col h2{display:flex;align-items:center;gap:10px;font-size:20px;margin:6px 0 10px}
 .ops-col .pill-n{background:var(--o-card2);border-radius:999px;padding:2px 10px;font-size:15px}
 .ops-empty{color:var(--o-muted);background:var(--o-card);border-radius:16px;padding:18px;text-align:center}
+/* Calories and allergens on the item sheet (protocol Step 10, item 33) */
+.is-facts{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0 4px;font-size:14px;color:var(--stone)}
+.is-facts .allergens b{font-weight:700}
+body:not(.ops) .is-facts{color:#d9c3ab}
 .ops-status-closed{margin:6px 0 0;padding:6px 10px;border-radius:10px;background:rgba(206,17,38,.18);font-size:14px}
 .ops-order{background:var(--o-card);border:1.5px solid var(--o-line);border-radius:18px;padding:14px 16px;margin-bottom:12px}
 .ops-order.is-new{border-color:var(--red);box-shadow:0 0 0 3px rgba(206,17,38,.25)}

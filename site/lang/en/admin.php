@@ -164,6 +164,11 @@ return [
     ],
 
     'product' => [
+        'calories' => 'Calories',
+        'calories_help' => 'Optional. Example: 120. Shown on the item sheet only when filled in',
+        'kcal' => 'kcal',
+        'allergens' => 'Allergens',
+        'allergens_help' => 'Optional. Shown on the item sheet only when some are ticked',
         'new_in_category' => '+ New product',
         'model' => 'product',
         'plural' => 'Products',
