@@ -62,6 +62,7 @@ class LoyaltySiteTest extends TestCase
     public function test_a_reward_is_picked_shows_the_new_total_and_is_saved(): void
     {
         $customer = Customer::factory()->create(['phone' => '0791234567']);
+        session(['customer_id' => $customer->id]);
         Points::adjust($customer, 15, 'Test', $this->owner, (string) Str::uuid());
         $reward = LoyaltyReward::factory()->create(['points' => 10, 'discount_fils' => 2000, 'name_ar' => 'خصم دينارين']);
         LoyaltyReward::factory()->create(['points' => 50, 'name_ar' => 'مكافأة بعيدة']);
@@ -87,6 +88,7 @@ class LoyaltySiteTest extends TestCase
     public function test_a_free_item_asks_its_required_options_at_checkout(): void
     {
         $customer = Customer::factory()->create(['phone' => '0791234567']);
+        session(['customer_id' => $customer->id]);
         Points::adjust($customer, 10, 'Test', $this->owner, (string) Str::uuid());
         $coffee = Product::factory()->create(['price' => 2, 'name_ar' => 'قهوة تجربة']);
         $group = OptionGroup::factory()->required()->create(['product_id' => $coffee->id, 'name_ar' => 'السكر']);
