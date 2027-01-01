@@ -14,6 +14,8 @@ class Customer extends Model
 
     protected $fillable = ['name', 'phone'];
 
+    protected $hidden = ['device_hash'];
+
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class);
