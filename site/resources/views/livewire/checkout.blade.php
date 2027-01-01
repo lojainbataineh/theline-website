@@ -276,19 +276,15 @@
       </div>
     @endif
 
-  {{-- Sign-in sheet (platform wording). The WhatsApp code comes in a later step. --}}
+  {{-- Name and phone for the order; no code (App\Shop\CustomerSession) --}}
   <dialog class="sheet" wire:ignore.self x-data="{ open: $wire.$entangle('signInOpen') }"
           x-effect="open ? ($el.open || $el.showModal()) : ($el.open && $el.close())" @close="open = false">
     <form class="sh-in" wire:submit="signIn" novalidate>
-      <div class="sh-top"><h2 class="d-m">{{ __('checkout.signin') }}</h2><button type="button" class="ghost" @click="open = false" aria-label="{{ __('shop.close') }}">✕</button></div>
-      <p class="hint">{{ __('checkout.signin_l') }}</p>
+      <div class="sh-top"><h2 class="d-m">{{ __('checkout.who') }}</h2><button type="button" class="ghost" @click="open = false" aria-label="{{ __('shop.close') }}">✕</button></div>
+      <p class="hint">{{ __('checkout.who_l') }}</p>
       <label class="field @error('name') err @enderror"><span>{{ __('checkout.name') }}</span><input wire:model="name" autocomplete="name">@error('name')<small class="field-err">{{ $message }}</small>@enderror</label>
       <label class="field @error('phone') err @enderror"><span>{{ __('checkout.phone') }}</span><input wire:model="phone" inputmode="tel" autocomplete="tel" placeholder="07XXXXXXXX" dir="ltr">@error('phone')<small class="field-err">{{ $message }}</small>@enderror</label>
-      <button type="button" class="btn outline sm block" disabled>{{ __('checkout.send_code') }}</button>
-      <label class="field" style="margin-top:12px"><span>{{ __('checkout.code') }}</span><input inputmode="numeric" maxlength="6" dir="ltr" disabled></label>
-      <p class="dev-note">{{ __('checkout.signin_dev') }}</p>
       <button type="submit" class="btn primary block">{{ __('checkout.signin_go') }}</button>
-      <p class="hint" style="margin-top:10px">{{ __('checkout.signin_auto') }}</p>
     </form>
   </dialog>
 
