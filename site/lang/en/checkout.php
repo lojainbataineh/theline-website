@@ -55,13 +55,11 @@ return [
     'pay_cash_l' => 'Pay with cash when you receive your order',
 
     'signin' => 'Sign in',
-    'signin_l' => 'Enter your name and phone number, then tap Send code to receive a WhatsApp verification code.',
+    'who' => 'Who is the order for?',
+    'who_l' => 'Enter your name and phone number, so the shop can call you about the order.',
+    'slow_down' => 'Too many tries. Wait a little and try again, or call us.',
     'name' => 'Full name',
     'phone' => 'Phone number',
-    'code' => 'Verification code',
-    'send_code' => 'Send code',
-    'signin_auto' => 'New customers are registered automatically after verification — no separate sign-up needed.',
-    'signin_dev' => 'Development build: the WhatsApp code arrives in a later step. Tap Continue without a code.',
     'signin_go' => 'Continue',
     'signed_as' => 'Signed in as',
 
