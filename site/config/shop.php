@@ -165,6 +165,13 @@ return [
         'live_poll_seconds' => 4,
     ],
 
+    // Ordering needs no code: limits on new profiles and on orders, as [most, minutes]. The address limits are wide
+    // because every customer on the shop's own Wi-Fi shares one address.
+    'limits' => [
+        'profile' => ['device' => [10, 60], 'ip' => [120, 60], 'phone' => [10, 60]],
+        'order' => ['device' => [6, 10], 'ip' => [120, 60], 'phone' => [12, 60]],
+    ],
+
     // Local builds only: the team account the seeder creates for the live orders screen (values in .env)
     'dev_staff' => [
         'email' => env('DEV_STAFF_EMAIL'),
