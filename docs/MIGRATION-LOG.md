@@ -3222,3 +3222,21 @@ Not a protocol step. Asked by Baianati on 2026-12-30, after the repository went 
 
 ### Reusable prompt (template)
 > Check that {SHOP_NAME}'s user guides ({LANGUAGES}) match the app and the admin as they are now, after {FEATURE}: the text of every section it touches, every picture that shows a changed screen, the copies in site/resources/guide and app/assets/guide, and the PDFs' dates. Tell me in simple Arabic what is up to date and what is missing, and wait. On my yes: take the pictures again from the local site and the emulator with test data only (both languages), fix the text, rebuild the PDFs with docs/tools/make-user-guides.py, look at the changed pages as images, run the guide tests, rebuild and install the app on the emulator and the phone (the guide is inside the APK), and add the log entry. Local commit only.
+
+## Ordering without a WhatsApp code
+- Date: 2027-01-02. Deployed to the test address `theline-new.baianati.com`.
+
+### What was asked
+Baianati: remove the WhatsApp code from the site now, deploy the change and put it on git.
+
+### What was produced
+- **Sign-in**: name and phone only, in production too. The code field, its button and the development note are gone; the sheet is titled «لمين الطلب؟».
+- **Privacy**: a phone proves nothing without a code, so `App\Shop\CustomerSession` ties a profile to the device: a random value in the `tl_device` cookie (one year), its SHA-256 in `customers.device_hash`. `customers.phone` is no longer unique.
+- **Limits** (config `shop.limits`): new profiles and orders per device, address and phone.
+- **Texts**: the privacy policy names the device cookie; the points terms no longer mention a code.
+- **Tests**: `SignInWithoutCodeTest`; the loyalty tests open the customer by session, because a phone no longer does.
+
+### What to know
+- Clearing the browser's data or changing the phone starts a new profile: earlier orders and points do not show there. Decide this before loyalty points are switched on.
+- The same person on two devices is two customers in the admin's list and reports.
+- The user guides (Markdown and PDF) were not changed.

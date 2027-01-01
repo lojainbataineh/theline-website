@@ -17,7 +17,6 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
 use App\Shop\Cart;
-use App\Shop\CustomerSession;
 use App\Shop\Loyalty\Points;
 use App\Shop\Loyalty\Redeem;
 use App\Shop\PlaceOrder;
@@ -281,7 +280,7 @@ class PointsRedeemTest extends TestCase
         // The customer cancels before acceptance: the points come back once
         $own = $this->place(12, ['points' => 20]);
         $this->assertSame(40, Points::balance($this->customer));
-        CustomerSession::signIn($this->customer->name, $this->customer->phone);
+        session(['customer_id' => $this->customer->id]);
         Livewire::test(OrderTracker::class, ['order' => $own])->call('cancel');
         $this->assertSame(60, Points::balance($this->customer));
 
@@ -355,6 +354,7 @@ class PointsRedeemTest extends TestCase
     {
         $this->give(20);
         app(Cart::class)->add(Product::factory()->create(['price' => 12])->id, 1);
+        session(['customer_id' => $this->customer->id]);
 
         Livewire::test(Checkout::class)
             ->set('name', $this->customer->name)->set('phone', $this->customer->phone)->call('signIn')
@@ -375,7 +375,7 @@ class PointsRedeemTest extends TestCase
         $order = $this->place(12);
         $line = 'خصم نقاط الولاء (20 نقطة)';
 
-        CustomerSession::signIn($this->customer->name, $this->customer->phone);
+        session(['customer_id' => $this->customer->id]);
         Livewire::test(OrderTracker::class, ['order' => $order])->assertSee($line)->assertSee('−5.00 د.أ');
 
         $this->actingAs(User::factory()->staff()->create());
@@ -396,7 +396,7 @@ class PointsRedeemTest extends TestCase
     public function test_the_points_page_says_what_the_balance_gives(): void
     {
         $this->give(20);
-        CustomerSession::signIn($this->customer->name, $this->customer->phone);
+        session(['customer_id' => $this->customer->id]);
         $this->get('/points')->assertOk()->assertSee('رصيدك 20 نقطة = خصم 5.00 د.أ');
 
         $this->steps([['points' => 30, 'kind' => 'amount', 'amount' => 3]]);

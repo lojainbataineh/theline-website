@@ -37,6 +37,7 @@ return [
             ], 'note' => 'We do not sell your information or give it to anyone for advertising.'],
             ['id' => 'cookies', 'title' => 'Cookies and browser storage', 'text' => 'We use only the cookies the website needs to work:', 'items' => [
                 ['lead' => 'Session cookie:', 'text' => 'keeps your sign-in, bag, language and table session; it ends after 2 hours without use.'],
+                ['lead' => 'Device cookie:', 'text' => 'recognises your browser once you order, so only you see your orders there. It lasts a year; if you delete it, earlier orders no longer show on this device.'],
                 ['lead' => 'Security cookie (XSRF-TOKEN):', 'text' => 'protects forms from forged use.'],
             ], 'note' => 'We use no advertising or cross-site tracking cookies, no visitor analytics, and store nothing else in your browser.'],
             ['id' => 'keep', 'title' => 'How long we keep information', 'items' => [

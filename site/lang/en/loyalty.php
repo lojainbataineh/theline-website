@@ -224,7 +224,7 @@ return [
             ['title' => 'Rewards', 'text' => 'One reward per order. Its points are held when you confirm the order, spent when it is completed, and returned if it is cancelled. A discount never makes the total less than zero, gives no cash back and does not cover the per-person fee or the delivery fee. A free item depends on availability. Some rewards have a last day or a limit per customer.'],
             ['title' => 'Expiry', 'text' => 'Points do not expire while the programme runs.'],
             ['title' => 'Changes', 'text' => 'The shop may change the points rule or the rewards, or stop the programme. A change never affects points of orders saved before it. The shop corrects points added by mistake, and every correction is recorded with its reason.'],
-            ['title' => 'Your account', 'text' => 'Points are tied to your phone number. Never share your sign-in code. If something looks wrong with your balance, contact us.'],
+            ['title' => 'Your account', 'text' => 'Points are kept on the device and browser you order from. If you change device, clear your browser data or see something wrong with your balance, contact us.'],
         ],
     ],
 ];
