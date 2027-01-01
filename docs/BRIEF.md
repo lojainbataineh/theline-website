@@ -551,7 +551,7 @@ Asked by Baianati on 2026-12-30, branch `ratings-messages`.
 
 ## 9. Before launch
 Things that must be done before the site goes live (kept here so none is forgotten):
-1. WhatsApp code sign-in (FEATURE-REVIEW item 1): production refuses sign-in until it exists.
+1. ~~WhatsApp code sign-in~~ Removed by Baianati on 2027-01-02: customers order with name and phone, no code. A profile belongs to the device, never to a phone number (`App\Shop\CustomerSession`).
 2. **A lawyer approves the legal texts**: the privacy policy, the terms and conditions, and the loyalty points terms.
 3. The host runs Laravel's scheduler (one cron line, `php artisan schedule:run` every minute), so `shop:prune` keeps the promised keeping periods.
 4. The domain and the 301 redirect from theline.baianati.com (8.4, item 3).
